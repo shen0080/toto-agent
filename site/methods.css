@@ -18,3 +18,9 @@ fieldset{border:0;padding:0}details{border-top:1px solid var(--line)}summary{pad
 #save{justify-self:start}
 .make.solo{grid-template-columns:minmax(0,760px)}
 @media(max-width:820px){.make{grid-template-columns:minmax(0,1fr)}}
+/* 八字: the entry form and the four pillars */
+.birth{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.25fr);gap:28px 56px;margin-top:20px;align-items:start}#bazi-form .btn{margin:16px 0 14px}#chart .empty{color:var(--soft);border:1.5px solid var(--line);display:grid;place-items:center;min-height:240px;max-width:none;margin:0;padding:20px;text-align:center}
+.pillars{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));border:1.5px solid var(--gold);margin-bottom:14px}.pillars>div{display:grid;justify-items:center;align-content:start;padding:12px 4px 14px}.pillars>div+div{border-left:1px solid var(--line)}
+.pillars span{color:var(--soft);font-size:16px}.pillars b{font:400 clamp(38px,5vw,54px)/1.25 var(--head)}.pillars small{font-size:15px;color:var(--soft)}.pillars i{align-self:center;color:var(--soft);padding:40px 4px;text-align:center}
+.count{display:flex;flex-wrap:wrap;gap:4px 20px}#bazi .wood{color:#7ed08f}#bazi .fire{color:#ff8468}#bazi .earth{color:#e3b45c}#bazi .metal{color:#f3ead9}#bazi .water{color:#86b8f0}
+@media(max-width:820px){.birth{grid-template-columns:minmax(0,1fr)}}

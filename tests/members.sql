@@ -10,6 +10,7 @@ grant usage on schema public to anon, authenticated, service_role;
 alter default privileges in schema public grant all on tables to anon, authenticated, service_role;      -- as Supabase does
 alter default privileges in schema public grant all on functions to anon, authenticated, service_role;
 \ir ../supabase/migrations/20261227083926_members.sql
+\ir ../supabase/migrations/20261227160000_bazi.sql
 
 create function public.t(label text, ok boolean) returns void language plpgsql as $$ begin if ok is not true then raise exception 'FAILED: %', label; end if; raise notice 'ok: %', label; end $$;
 create function public.fails(label text, q text, want text) returns void language plpgsql as $$
@@ -27,10 +28,12 @@ select fails('visitor cannot read profiles', 'select * from profiles', 'permissi
 select fails('visitor cannot read methods', 'select * from methods', 'permission denied');
 select fails('visitor cannot read tickets', 'select * from tickets', 'permission denied');
 select fails('visitor cannot score', $$select score_draw(1, '[]')$$, 'permission denied');
+select fails('visitor cannot save pillars', $$select set_bazi('{1,2,3}')$$, 'permission denied');
 select fails('visitor cannot add a method', $$select add_method('abc', '{}')$$, 'permission denied');
 select t('visitor can read the empty ranking', (select count(*) = 0 from top_members()));
 
 set role authenticated; set "test.user" = '00000000-0000-0000-0000-000000000001';
+select fails('pillars need a name first', $$select set_bazi('{1,2,3}')$$, 'display name first');
 select fails('needs a name first', $$select add_method('Moon', '{}')$$, 'display name first');
 select fails('must be 18', $$select set_profile('Ann', false)$$, '18');
 select fails('no email as a name', $$select set_profile('ann@mail.com', true)$$, 'links');
@@ -41,6 +44,16 @@ select set_profile('  Ann   Tan ', true);
 select t('name tidied', (select display_name = 'Ann Tan' from profiles));
 select set_profile('陈美玲', true); select set_profile('Ann Tan', true);
 select add_method('Moon', :r), add_method('Moon 2', :r), add_method('Moon 3', :r) \g /dev/null
+select set_bazi('{6,17,59,0}');
+select t('own pillars saved', (select bazi = '{6,17,59,0}' from profiles));
+select set_profile('Ann Tan', true);
+select t('a new name keeps the pillars', (select bazi = '{6,17,59,0}' from profiles));
+select fails('pillar out of range', $$select set_bazi('{6,17,60}')$$, 'valid');
+select fails('too few pillars', $$select set_bazi('{6,17}')$$, 'valid');
+select fails('empty pillars', $$select set_bazi('{}')$$, 'valid');
+select fails('nested pillars', $$select set_bazi('{{1,2},{3,4}}')$$, 'valid');
+select fails('missing pillar', $$select set_bazi('{6,null,17}')$$, 'valid');
+select fails('cannot write pillars directly', $$update profiles set bazi = null$$, 'permission denied');
 select fails('only 3 methods', format('select add_method(%L, %L)', 'Four', :r), 'already have 3');
 select fails('unknown setting', $$select add_method('Bad', '{"weights":{"evil":3},"own":[],"avoid":[],"bet":6,"mix":"any","check":"none"}')$$, 'recognise');
 select fails('extra key', $$select add_method('Bad', '{"weights":{"overdue":3},"own":[],"avoid":[],"bet":6,"mix":"any","check":"none","x":1}')$$, 'recognise');
@@ -61,10 +74,13 @@ select fails('cannot reset chat limit', $$select use_chat('00000000-0000-0000-00
 set "test.user" = '00000000-0000-0000-0000-000000000002';
 select fails('names are unique', $$select set_profile('ann tan', true)$$, 'taken');
 select set_profile('Ben', true);
+select t('cannot see another member''s pillars', (select count(*) = 0 from profiles where bazi is not null));
+select set_bazi('{1,2,3}'); select set_bazi(null);
+select t('pillars removed', (select bazi is null from profiles));
 select t('cannot see another member', (select count(*) = 1 from profiles) and (select count(*) = 0 from methods));
 select fails('cannot rename another''s', $$select rename_method(1, 'Mine now')$$, 'not found');
 select fails('cannot retire another''s', $$select retire_method(1)$$, 'not found');
-select add_method('Ben one', :r) \g /dev/null
+select add_method('Ben one', '{"weights":{"moon_phase":3,"my_fire":2},"own":[8],"avoid":[4],"bet":6,"mix":"any","check":"none"}') \g /dev/null
 set "test.user" = '00000000-0000-0000-0000-000000000003'; select set_profile('Cat', true); select add_method('Cat one', :r) \g /dev/null
 set "test.user" = '00000000-0000-0000-0000-000000000004'; select set_profile('Dan', true); select add_method('Dan one', :r) \g /dev/null
 set "test.user" = '00000000-0000-0000-0000-000000000005'; select set_profile('Eve', true); select add_method('Eve one', :r) \g /dev/null
@@ -97,6 +113,7 @@ select t('sees own tickets only', (select count(distinct method_id) = 3 from tic
 select retire_method(1); select add_method('Moon 4', :r) \g /dev/null
 select delete_me();
 reset role;
+select t('nobody else''s pillars changed', (select count(*) = 0 from profiles where bazi is not null));
 select t('deleting the account removes everything', (select count(*) = 0 from methods where user_id = '00000000-0000-0000-0000-000000000001')
   and (select count(*) = 0 from tickets where method_id <= 3) and (select count(*) = 0 from chat_use where user_id = '00000000-0000-0000-0000-000000000001')
   and (select count(*) = 0 from profiles where display_name = 'Ann Tan'));

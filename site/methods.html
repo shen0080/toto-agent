@@ -18,7 +18,7 @@
 <nav class="site" aria-label="Main menu"><a class="brand" href="index.html" aria-label="TOTO Prediction, home"><svg viewBox="-50 -50 100 100" aria-hidden="true"><circle r="48" fill="#fffdf6"/><path d="M0-48A48 48 0 0 1 0 48A24 24 0 0 1 0 0A24 24 0 0 0 0-48Z" fill="#221310"/><circle cy="-24" r="7" fill="#221310"/><circle cy="24" r="7" fill="#fffdf6"/><circle r="48" fill="none" stroke="#ffc83d" stroke-width="4"/></svg><b><span class="toto">TOTO</span> Prediction</b></a><div id="links"><a class="top" href="index.html">Home</a>
 <div class="group"><button type="button" class="top" aria-expanded="false" aria-controls="drop0">Picks</button><div class="drop" id="drop0"><a href="index.html#picks"><b>All picks</b><small>The agent's six numbers, then every method's</small></a><a href="index.html#reading"><b>Reading</b><small>Hetu, Luoshu and I Ching behind the pick</small></a></div></div>
 <div class="group"><button type="button" class="top" aria-expanded="false" aria-controls="drop1">Results</button><div class="drop" id="drop1"><a href="index.html#test"><b>Test results</b><small>Every method against random picks</small></a><a href="index.html#live"><b>Live record</b><small>Real draws, win or lose</small></a><a href="index.html#versions"><b>Versions</b><small>What changed in the agent and when</small></a></div></div>
-<div class="group"><button type="button" class="top here" aria-expanded="false" aria-controls="drop2">Members</button><div class="drop" id="drop2"><a href="methods.html" aria-current="page"><b>Your methods</b><small>Your picks and scores</small></a><a href="methods.html#maker"><b>Design a method</b><small>Up to 3 of your own</small></a></div></div>
+<div class="group"><button type="button" class="top here" aria-expanded="false" aria-controls="drop2">Members</button><div class="drop" id="drop2"><a href="methods.html" aria-current="page"><b>Your methods</b><small>Your picks and scores</small></a><a href="methods.html#bazi"><b>Your 八字</b><small>Four Pillars from your birth date</small></a><a href="methods.html#maker"><b>Design a method</b><small>Up to 3 of your own</small></a></div></div>
 <div class="group"><button type="button" class="top" aria-expanded="false" aria-controls="drop3"><span>Dream<span class="long"> numbers</span><span class="slim">s</span></span></button><div class="drop" id="drop3"><a href="dream.html"><b>Decipher a dream</b><small>Turn a dream into six numbers</small></a><a href="dream.html#dream-win"><b>Do they win?</b><small>What we checked</small></a><a href="dream.html#dream-sources"><b>Where they come from</b><small>The old books and number lists</small></a></div></div>
 <div class="group"><button type="button" class="top" aria-expanded="false" aria-controls="drop4">About</button><div class="drop" id="drop4"><a href="index.html#how"><b>How it works</b><small>Scoring, data and playing safe</small></a><a href="privacy.html"><b>Privacy</b><small>What we store and how to delete it</small></a></div></div>
 </div><div class="account" id="account"><a class="gold" href="methods.html#login">Log in</a></div></nav>
@@ -48,6 +48,18 @@
   <h2 id="hello"></h2><p id="slots"></p>
   <div class="mine" id="mine"></div>
 </section>
+<section class="band" id="bazi">
+  <h2>Your 八字</h2><p>Your 八字, or Four Pillars, are eight characters for the year, month, day and hour you were born. Add them and you can mix your own lucky element into your methods.</p>
+  <div class="birth">
+    <form id="bazi-form"><div class="grid2"><div><label for="born">Date of birth</label><input id="born" type="date" min="1900-01-01" required></div><div><label for="hour">Time of birth</label><input id="hour" type="time" required></div></div>
+      <label class="tick"><input type="checkbox" id="no-hour"> I don't know the time</label>
+      <button class="btn">Show my 八字</button>
+      <p class="small">Your birth date and time stay in this browser. If you press Save, we keep only the eight characters, and only you can see them. <a href="privacy.html">What we store</a></p>
+      <p class="small">Use the Western calendar date and the time on the clock in Singapore. Some 八字 masters adjust the clock to the Sun, which can change the hour pillar.</p></form>
+    <div id="chart" aria-live="polite"></div>
+  </div>
+  <p class="msg" id="bazi-msg" role="status"></p>
+</section>
 <section class="band tint" id="maker">
   <h2>Design a method</h2><p id="maker-lead">Tell the agent your idea and it fills in the settings, or set them yourself. Nothing is saved until you press Save.</p>
   <div class="make">
@@ -59,18 +71,19 @@
       <div class="grid2"><div><label for="bet">Bet type</label><select id="bet"></select></div><div><label for="mix">Balance</label><select id="mix"><option value="any">Any mix</option><option value="odd_even">Half odd, half even</option><option value="low_high">Half 1–24, half 25–49</option></select></div>
       <div><label for="check">Divination check</label><select id="check"><option value="none">None</option><option value="plum_blossom">Plum Blossom I Ching</option><option value="bazi_element">BaZi lucky element</option></select></div></div>
       <div class="grid2"><div><label for="own">Your numbers, up to 6</label><input id="own" inputmode="numeric" placeholder="8, 18"></div><div><label for="avoid">Numbers to avoid, up to 18</label><input id="avoid" inputmode="numeric" placeholder="4, 14"></div></div>
-      <fieldset id="ingredients"><legend>Ingredients and their strength</legend></fieldset>
+      <fieldset id="ingredients"><legend>Ingredients and their strength</legend><div class="ing" id="own-bazi"><label for="w-bazi">Your 八字<small id="own-bazi-note"></small></label><input type="range" id="w-bazi" min="0" max="5" value="0"><output for="w-bazi"></output></div></fieldset>
       <p class="msg" id="build-msg" role="status"></p><button class="btn" id="save">Save this method</button>
       <p class="small">Saved settings can't be changed, so the score stays honest. You can retire a method and start a new one from zero.</p></form>
   </div>
 </section>
 <section class="band"><h2>Your account</h2><div class="inline"><button class="btn quiet" id="rename-me">Change display name</button><button class="btn quiet" id="signout">Log out</button><button class="btn quiet" id="delete">Delete my account</button></div>
-  <div id="delete-ask" hidden><p>This deletes your name, methods and scores for good.</p><div class="inline"><button class="btn" id="delete-yes">Delete everything</button><button class="btn quiet" id="delete-no">Keep my account</button></div></div><p class="msg" id="account-msg" role="status"></p></section>
+  <div id="delete-ask" hidden><p>This deletes your name, 八字, methods and scores for good.</p><div class="inline"><button class="btn" id="delete-yes">Delete everything</button><button class="btn quiet" id="delete-no">Keep my account</button></div></div><p class="msg" id="account-msg" role="status"></p></section>
 </div>
 </main>
 <footer class="band foot"><p>This is an experiment with simulated money. It isn't betting advice and isn't connected to Singapore Pools. If gambling is causing worry, the <a href="https://www.msf.gov.sg/ncpg/services/national-problem-gambling-helpline-and-webchat">National Problem Gambling Helpline</a> is open daily, 8am to 11pm.</p><p><a href="privacy.html">Privacy</a></p></footer>
 <script>Lang.page()</script>
 <script src="names.js"></script>
+<script src="bazi.js"></script>
 <script src="config.js"></script>
 <script src="supabase.js"></script>
 <script src="members.js"></script>

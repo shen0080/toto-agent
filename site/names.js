@@ -1,4 +1,5 @@
 /* What visitors see for each method. Shared by the home page and the methods page. */
+const ELEMENTS = {wood: L('wood', '木'), fire: L('fire', '火'), earth: L('earth', '土'), metal: L('metal', '金'), water: L('water', '水')};
 const NAMES = {
   agent: [L('The agent', '智能体'), L('combines all the methods into one pick', '综合所有方法得出一组号码')], random_rival: [L('Random rival', '随机对手'), L('a random pick, for comparison', '随机选号，作为比较')],
   hot_all: [L('Hot numbers', '热门号码'), L('drawn most often since 2014', '2014 年以来最常开出')], hot_last_50: [L('Hot lately', '近期热门'), L('most often in the last 50 draws', '最近 50 期最常开出')], cold_last_50: [L('Cold lately', '近期冷门'), L('least often in the last 50 draws', '最近 50 期最少开出')],
@@ -10,6 +11,7 @@ const NAMES = {
   season: [L('Season', '季节'), L("Sun's position", '太阳的位置')], moon_phase: [L('Moon phase', '月相'), ''], moon_direction: [L('Moon direction', '月亮方位'), L('seen from Singapore', '从新加坡观看')], moon_distance: [L('Moon distance', '月亮距离'), ''], tidal_force: [L('Tidal force', '潮汐力'), ''],
   planet_pull_direction: [L('Planets: direction', '行星：方向'), L("of their combined pull", '合引力的方向')], planet_pull_strength: [L('Planets: strength', '行星：强度'), L('of their combined pull', '合引力的强度')],
   sunspots: [L('Sunspots', '太阳黑子'), ''], solar_radio_flux: [L('Solar radio flux', '太阳射电通量'), ''], magnetic_storms: [L('Magnetic storms', '地磁暴'), ''], astrophysics_vote: [L('Sky vote', '天象投票'), L('most-chosen numbers', '最多方法选中的号码')]};
+for (const [k, e] of Object.entries(ELEMENTS)) NAMES['my_' + k] = [L('Your 八字', '我的八字'), L(`lucky element ${e}`, `喜用五行：${e}`)];
 const CHECK = {plum_blossom: L('Plum Blossom check', '梅花易数检验'), bazi_element: L('BaZi check', '八字检验'), moon_blocks: L('Moon blocks (a coin toss)', '掷筊（等于抛硬币）')};
 const FAMILIES = [[L('Statistics', '统计'), ['hot_all', 'hot_last_50', 'cold_last_50', 'overdue', 'recent_weighted', 'follows_last_draw', 'common_pairs', 'learned_model', 'combined_vote']],
   [L('Metaphysics', '玄学'), ['chinese_bazi', 'chinese_iching', 'western_astrology', 'western_numerology', 'indian_vedic', 'egyptian_decans', 'metaphysical_vote', 'all_streams_vote']],

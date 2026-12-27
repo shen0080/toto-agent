@@ -2,8 +2,9 @@
 import datetime as dt, io, json, os, random, re, sys, contextlib
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__))); sys.path.insert(0, os.path.join(ROOT, 'agent'))
 import members
-from methods import SIDE, method_ticket, replay_wins
+from methods import PERSONAL, SIDE, element_ticket, method_ticket, replay_wins
 from recipes import METHODS, rows
+from streams import HE_TU
 
 R = {r['draw']: r for r in rows()}
 with open(os.path.join(ROOT, 'agent', 'history_tickets.json')) as f: H = {int(k): v for k, v in json.load(f).items()}
@@ -13,7 +14,7 @@ BASE = dict(weights={}, own=[], avoid=[], bet=6, mix='any', check='none')
 rnd = random.Random(1); draws = list(H)
 for _ in range(1500):
     own = rnd.sample(range(1, 50), rnd.randint(0, 6)); avoid = rnd.sample([n for n in range(1, 50) if n not in own], rnd.randint(0, 18))
-    r = dict(weights={m: rnd.randint(1, 5) for m in rnd.sample(METHODS, rnd.randint(1, 5))}, own=own, avoid=avoid, bet=rnd.randint(6, 12),
+    r = dict(weights={m: rnd.randint(1, 5) for m in rnd.sample([*METHODS, *PERSONAL], rnd.randint(1, 5))}, own=own, avoid=avoid, bet=rnd.randint(6, 12),
              mix=rnd.choice(['any', *SIDE]), check=rnd.choice(['none', 'plum_blossom', 'bazi_element']))
     d = rnd.choice(draws); t = method_ticket(r, H[d], d, R[d]['date'])
     assert len(set(t)) == r['bet'] and not set(t) & set(avoid) and t == method_ticket(r, H[d], d, R[d]['date']), r
@@ -22,6 +23,13 @@ assert method_ticket(dict(BASE, own=[1, 2, 3, 4, 5, 6]), H[draws[0]], draws[0], 
 assert method_ticket(dict(BASE, weights={'sunspots': 1}), {}, 1, dt.date(2026, 1, 1)) is None
 # one method alone repeats that method's published result
 for m, k in dict(chinese_iching=28, moon_phase=25, hot_all=19).items(): assert replay_wins(dict(BASE, weights={m: 3}), H, R) == k, m
+
+# a member's lucky element: six numbers with its He Tu digits, different from draw to draw
+for m, e in PERSONAL.items():
+    seen = {tuple(element_ticket(e, R[d]['date'])) for d in draws[:40]}
+    assert len(seen) > 5 and all(n % 10 in HE_TU[e] for t in seen for n in t), m
+    assert method_ticket(dict(BASE, weights={m: 3}), H[draws[0]], draws[0], R[draws[0]]['date']) == sorted(element_ticket(e, R[draws[0]]['date'])), m
+    print(m, 'on past test draws:', replay_wins(dict(BASE, weights={m: 3}), H, R))
 
 # the job: score what can be scored, save new tickets before the draw only, never twice
 last = max(R); nxt = last+1; win, extra = R[last]['win'], R[last]['extra']
