@@ -1,4 +1,4 @@
-/* The five-element scenes behind the page: gold palace (earth), bamboo and peonies (wood), a vermilion bird over its volcano (fire), the gate and
+/* The five-element scenes behind the page: gold palace (earth, About), bamboo and peonies (wood), a vermilion bird over its volcano (fire), the gate and
    its leaping carp (metal), moonlit palace (water). menu.js picks the scene through #sky's data-scene. Rendered layers (see art/) are joined in one shader, so the clouds drift and
    the view has depth. The still picture in style.css shows first, and stays for people who ask for less motion,
    save data, or have no WebGL. */
@@ -15,7 +15,7 @@ const VERT = `#version 300 es
 in vec2 p;void main(){gl_Position=vec4(p,0,1);}`;
 const FRAG = `#version 300 es
 precision highp float;
-uniform sampler2D t0,t1,t2,t3,t4,t5,t6;uniform vec2 res,look;uniform float time,dive,kind;out vec4 o;
+uniform sampler2D t0,t1,t2,t3,t4,t5,t6;uniform vec2 res,look;uniform float time,dive,kind;uniform vec3 spot;out vec4 o;
 float h(vec2 p){p=fract(p*vec2(123.34,456.21));p+=dot(p,p+45.32);return fract(p.x*p.y);}
 float n(vec2 p){vec2 i=floor(p),f=fract(p);f=f*f*(3.-2.*f);return mix(mix(h(i),h(i+vec2(1,0)),f.x),mix(h(i+vec2(0,1)),h(i+1.),f.x),f.y);}
 float fbm(vec2 p){return n(p)*.5+n(p*2.03+7.)*.27+n(p*4.1+3.)*.14;}
@@ -45,7 +45,7 @@ void main(){
   if(gate){low=vec3(.50,.56,.64);high=vec3(.12,.15,.20);glow=vec3(.82,.92,1.);dark=vec3(.04,.047,.062);tint=vec3(1.12,1.20,1.32);dye=.93;}
   if(wood){low=vec3(.34,.46,.22);high=vec3(.02,.06,.04);glow=vec3(.80,1.,.48);dark=vec3(.018,.042,.028);tint=vec3(.93,1.08,.86);dye=.94;}
   if(fire){low=vec3(.55,.10,.05);high=vec3(.06,.012,.02);glow=vec3(1.,.36,.14);dark=vec3(.062,.014,.018);tint=vec3(1.12,.36,.27);dye=.88;}
-  if(gate){hall=tall?vec2(.02,.255):vec2(.27*wide,.385);size=tall?A*1.15:min(1.02,wide*.60);}
+  if(gate){hall=tall?vec2(.02,.255):vec2(.27*wide,.385);size=tall?A*1.15:min(1.02,wide*.60);if(spot.z>0.){hall=spot.xy;size=spot.z;}}
   if(fire){hall=tall?vec2(.0,.24):vec2(.26*wide,.275);size=tall?A*1.9:min(1.25,wide*.76);}
   if(wood){hall=tall?vec2(.0,.45):vec2(.26*wide,.55);size=tall?A*1.5:1.2;}
   if(night){hall=tall?vec2(.04,.70):vec2(.27*wide,.44);size=tall?A*1.12:min(.95,wide*.56);}
@@ -97,7 +97,7 @@ void main(){
   float foot=wood?(tall?.19:.10):fire?hp.y-size*.10:gate?hp.y-size*.24:hp.y-size*.13;
   k=tone(crisp2(bank(t4,q-look*vec2(.026,.012),foot+.185+d*.14,1.9,.0042,.045,.32)),vec3(.98,.87,.76),vec3(.8,.48,.24),.03);over(c,k);lamp*=1.-k.a;
   if(gate){           // the carp leaps the gate, then rests out of sight before the next leap
-    float t=mod(time-37.6,11.)/4.8;if(t<1.){float s=size*(tall?.40:.35);vec2 at=hp+size*vec2(mix(-.62,.56,t),mix(-.42,.42,4.*t*(1.-t)));
+    float t=mod(time-37.6,11.)/4.8;if(t<1.){float s=size*(tall?.40:.35);vec2 at=hp+size*vec2(mix(-.62,.56,t),mix(-.42,spot.z>0.&&spot.x==0.?.34:.42,4.*t*(1.-t)));
       float g=atan(.82*4.*(1.-2.*t),1.14)*.72;vec2 v=q-at;v=mat2(cos(g),-sin(g),sin(g),cos(g))*v;float tail=clamp(.2-v.x/s,0.,1.);v.y+=sin(time*7.+v.x/s*4.)*.05*s*tail*tail;
       vec2 b=q-at+vec2(cos(g),sin(g))*s*.45;vec2 w=q*46.+vec2(0,time*3.);vec2 id=floor(w);float z=h(id);      // drops thrown off behind it
       c+=vec3(.9,.97,1.)*step(.80,z)*smoothstep(.30*z,.02,length(fract(w)-.5-(vec2(h(id+7.),h(id+19.))-.5)*.5))*exp(-dot(b,b)/(s*s*.10))*.95;
@@ -126,6 +126,7 @@ void main(){
     float y=dot(c,vec3(.3,.59,.11));
     c=mix(y*y*vec3(.20,.24,.24)+y*vec3(.50,.62,.86)+vec3(.008,.012,.035),vec3(1.,.66,.30)*1.05,lamp*.85);}
   float veil=tall?(night?smoothstep(.66,.50,q.y)*.82:smoothstep(gate?.50:fire?.66:.47,gate?.63:fire?.80:.60,q.y)*.80):smoothstep(.02,-.62*wide*.6,q.x)*(.62+.14*smoothstep(.5,.2,q.y));
+  if(spot.z>0.)veil=0.;
   c=mix(c,dark,veil);
   c=mix(c,dark*1.35,smoothstep(.5,1.5,d)*.5);
   c*=1.-.28*dot((q-vec2(0,.5))/vec2(A,1.),(q-vec2(0,.5))/vec2(A,1.))*2.;
@@ -134,7 +135,18 @@ let on = !matchMedia('(prefers-reduced-motion: reduce)').matches && !navigator.c
 let gl, U, raf = 0, last = 0, clock = 40, mx = 0, my = 0, lx = 0, ly = 0, dive = 0, ready = false, slow = 0, scale = Math.min(devicePixelRatio || 1, small ? 1.5 : 1.25);
 const cv = document.createElement('canvas');
 
-function size() { cv.width = Math.round(box.clientWidth * scale); cv.height = Math.round(box.clientHeight * scale); }
+// On the home page the gate stands where the two boxes leave room: between them, or under them in a narrower window.
+function place() {
+  let spot = [0, 0, 0];
+  const left = document.querySelector('[data-view=home] .words'), right = document.getElementById('top3'), W = box.clientWidth, H = box.clientHeight;
+  if (wanted() === 'gate' && document.body.dataset.at === 'home' && innerWidth >= 480 && right && !right.hidden) {
+    const a = left.getBoundingClientRect(), b = right.getBoundingClientRect(), gap = b.left - a.right, under = innerHeight - a.bottom - scrollY;
+    if (gap > 240) { const z = Math.min(gap * 1.62 / H, .98); spot = [((a.right + b.left) / 2 - W / 2) / H, 1 - (innerHeight * .60) / H, z]; }
+    else { const z = Math.min(Math.max(under, 200) * 1.42 / H, W * 1.3 / H, .98); spot = [0, 1 - innerHeight / H + z * .26, z]; }
+  }
+  gl.uniform3f(U.spot, ...spot);
+}
+function size() { cv.width = Math.round(box.clientWidth * scale); cv.height = Math.round(box.clientHeight * scale); place(); }
 function draw(now = 0) {
   const gone = Math.min(scrollY / innerHeight, 1.15);   // below that the clouds hold still, to save power
   if (on) raf = requestAnimationFrame(draw);
@@ -166,7 +178,7 @@ async function scene() {
   const kind = wanted(), all = await Promise.all(LAYERS[kind].map((n, i) => layer(n, i > 2 && i < 6)));
   if (kind !== wanted()) return false;
   all.forEach((t, i) => { gl.activeTexture(gl.TEXTURE0 + i); gl.bindTexture(gl.TEXTURE_2D, t); });
-  gl.uniform1f(U.kind, KINDS.indexOf(kind)); clock = 40; return true;
+  gl.uniform1f(U.kind, KINDS.indexOf(kind)); clock = 40; place(); return true;
 }
 async function start() {
   if (ready) return;
@@ -183,13 +195,14 @@ async function start() {
   const at = gl.getAttribLocation(pr, 'p'); gl.enableVertexAttribArray(at); gl.vertexAttribPointer(at, 2, gl.FLOAT, false, 0, 0);
   gl.pixelStorei(gl.UNPACK_PREMULTIPLY_ALPHA_WEBGL, true);
   for (let i = 0; i < 7; i++) gl.uniform1i(gl.getUniformLocation(pr, 't' + i), i);
-  U = Object.fromEntries(['res', 'look', 'time', 'dive', 'kind'].map(k => [k, gl.getUniformLocation(pr, k)]));
+  U = Object.fromEntries(['res', 'look', 'time', 'dive', 'kind', 'spot'].map(k => [k, gl.getUniformLocation(pr, k)]));
   await scene(); ready = true; size(); box.append(cv);
   // Another menu item, another scene: its still picture shows at once, then the moving one fades in over it.
   new MutationObserver(async () => {
     cv.style.transition = 'none'; cv.classList.remove('in');
     try { if (await scene()) { if (!on) draw(); requestAnimationFrame(() => { cv.style.transition = ''; cv.classList.add('in'); }); } } catch (e) { console.warn('The still picture stays:', e.message); }
   }).observe(box, {attributes: true, attributeFilter: ['data-scene']});
+  const boxes = document.querySelector('[data-view=home]'); if (boxes) new ResizeObserver(() => { place(); if (!on) draw(); }).observe(boxes);
   addEventListener('resize', () => { size(); if (!on) draw(); });
   addEventListener('scroll', () => { if (!on && scrollY < innerHeight * 1.6) draw(); }, {passive: true});
   if (matchMedia('(hover:hover)').matches) addEventListener('pointermove', e => { mx = e.clientX / innerWidth * 2 - 1; my = 1 - e.clientY / innerHeight * 2; }, {passive: true});
