@@ -1,16 +1,16 @@
 /* The main menu. On the home page each menu item shows its own view, so nobody has to scroll through everything. */
 (() => {
 const nav = document.querySelector('.site'), box = document.getElementById('links');
-const links = [...box.querySelectorAll('.drop a')], home = links[0], groups = [...box.querySelectorAll('.group')];
+const links = [...box.querySelectorAll('.drop a')], home = nav.querySelector('.brand'), groups = [...box.querySelectorAll('.group')];
 const drop = one => groups.forEach(g => { g.classList.toggle('open', g === one); g.firstElementChild.setAttribute('aria-expanded', g === one); });
+const goHome = () => { if (location.pathname !== home.pathname) location.href = home.href; else if (location.hash.length > 1 && location.hash !== '#home') location.hash = 'home'; else scrollTo({top: 0}); };
 let timer;
 groups.forEach(g => {
   g.addEventListener('pointerenter', e => { if (e.pointerType === 'mouse') { clearTimeout(timer); drop(g); } });
   g.addEventListener('pointerleave', e => { if (e.pointerType === 'mouse') timer = setTimeout(drop, 180); });
   // The mouse has already opened the list by hovering, so its click must not close it again.
-  g.firstElementChild.addEventListener('click', e => drop(g.classList.contains('open') && e.pointerType !== 'mouse' ? null : g));
-  // Home still takes one click with a mouse. Touch and keyboard open its list first.
-  if (g.contains(home)) g.firstElementChild.addEventListener('click', e => { if (e.pointerType === 'mouse') home.click(); });
+  // Home is a page as well as a list: a mouse click goes there, and with touch or keyboard the second press does.
+  g.firstElementChild.addEventListener('click', e => g === groups[0] && (e.pointerType === 'mouse' || g.classList.contains('open')) ? (drop(), goHome()) : drop(g.classList.contains('open') && e.pointerType !== 'mouse' ? null : g));
   g.addEventListener('focusout', e => { if (e.relatedTarget && !g.contains(e.relatedTarget)) drop(); });
 });
 addEventListener('keydown', e => {
@@ -47,13 +47,13 @@ function show(moved) {
   views.forEach(v => v.classList.toggle('off', v.dataset.view !== name));
   document.body.dataset.at = name;
   element(SCENE[name] || 'hall', document.querySelector(`[data-view=${name}] :is(h1, h2)`));
-  const link = name === 'home' ? home : links.find(a => a.hash === '#' + name && a.pathname === home.pathname), mark = (a, on) => on ? a.setAttribute('aria-current', 'page') : a.removeAttribute('aria-current');
+  const link = links.find(a => a.hash === '#' + name && a.pathname === home.pathname), mark = (a, on) => on ? a.setAttribute('aria-current', 'page') : a.removeAttribute('aria-current');
   links.forEach(a => mark(a, a === link));
-  groups.forEach(g => g.firstElementChild.classList.toggle('here', g.contains(link || null)));
-  document.title = link && link !== home ? link.firstElementChild.textContent + L(', ', '，') + base : base;
+  groups.forEach(g => g.firstElementChild.classList.toggle('here', name === 'home' ? g === groups[0] : g.contains(link || null)));
+  document.title = link ? link.firstElementChild.textContent + L(', ', '，') + base : base;
   if (id === 'top3') { const part = document.getElementById(id); part.scrollIntoView({block: 'center'}); part.tabIndex = -1; part.focus({preventScroll: true}); }
   else if (moved || name !== 'home') scrollTo({top: 0, behavior: 'instant'});
-  if (moved && link) { const h = document.querySelector(`[data-view=${name}] :is(h1, h2)`); h.tabIndex = -1; h.focus({preventScroll: true}); }
+  if (moved) { const h = document.querySelector(`[data-view=${name}] :is(h1, h2)`); h.tabIndex = -1; h.focus({preventScroll: true}); }
 }
 addEventListener('hashchange', () => show(true));
 links.forEach(a => { if (a.pathname === home.pathname) a.addEventListener('click', e => { e.preventDefault(); const to = a.hash || '#home'; if (location.hash === to) show(true); else location.hash = to; }); });

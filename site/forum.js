@@ -106,8 +106,7 @@ async function reports() {
 
 function go(moved) {
   const h = location.hash.slice(1), t = h.match(/^t(\d+)$/), id = t ? 'topic' : h === 'new' ? (member ? 'write' : 'guest') : ['reported', 'rules'].includes(h) ? h : 'list';
-  show(id); const at = ['new', 'rules'].includes(h) ? '#' + h : '';
-  document.querySelectorAll('.drop a[href^="forum.html"]').forEach(a => a.hash === at ? a.setAttribute('aria-current', 'page') : a.removeAttribute('aria-current'));
+  show(id);
   if (t) { topic = +t[1]; $('reply').value = ''; read(); } else if (id === 'list') list(); else if (id === 'reported') reports(); else if (id === 'rules' || id === 'guest') turn++; else { tell('write-msg', ''); if (section) $('section').value = section; }
   if (moved || id !== 'list') { $(id).scrollIntoView({behavior: 'instant'}); const f = $(id).querySelector('h2'); f.tabIndex = -1; f.focus({preventScroll: true}); }
 }
