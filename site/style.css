@@ -82,4 +82,4 @@ h1,h2,h3{font-family:'Noto Serif SC','Songti SC',serif}
 .foot{background:var(--night);color:#fbeeda}.foot .small{color:#d8c3ae}.cols{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,250px),1fr));gap:22px 36px;margin-top:20px}.cols p{font-size:15px}
 @media(max-width:640px){.row{grid-template-columns:minmax(0,1fr) 34px 66px;gap:0 10px}.row .plot{grid-column:1/-1;grid-row:2;min-height:22px;margin-bottom:8px}.row.head .plot{display:none}.row .n{padding-bottom:3px}
 .bar{grid-template-columns:minmax(0,1fr) 40px}.bar span:first-child{grid-column:1/-1;margin-bottom:-8px;font-size:15px}.tray{border-radius:20px}}
-@media(max-width:430px){.brand{display:none}.site div{justify-content:space-between}}
+@media(max-width:430px){.brand{display:none}.site div{justify-content:space-between}.site div a{padding:0 9px}}
