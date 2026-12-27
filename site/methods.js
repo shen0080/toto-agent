@@ -21,7 +21,9 @@ async function load() {
   if (!await M.ready()) { me = null; return show('signin'); }
   me = await M.me();
   if (!me.name) return show('naming');
-  show('member'); $('hello').textContent = `${me.name}'s methods`;
+  const first = $('member').hidden;
+  show('member'); if (first && location.hash === '#maker') $('maker').scrollIntoView();
+  $('hello').textContent = `${me.name}'s methods`;
   const free = 3 - me.methods.length;
   $('slots').textContent = free === 3 ? "You don't have a method yet. Design your first one below." : free ? `You can add ${free} more.` : 'You have 3 methods, the most you can run at once. Retire one to add another.';
   $('save').disabled = !free; $('mine').innerHTML = me.methods.map(card).join('');
