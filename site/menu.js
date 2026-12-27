@@ -33,13 +33,13 @@ const ELEMENT = {
   hall: ['earth', '金玉满堂', L('Earth: may gold and jade fill your hall', '五行属土')], wood: ['wood', '花开富贵 竹报平安', L('Wood: blossoms for prosperity, bamboo for peace', '五行属木')],
   fire: ['fire', '大展鸿图', L('Fire: spread your wings toward great plans', '五行属火')], gate: ['metal', '鱼跃龙门', L('Metal: the carp leaps the dragon gate', '五行属金')], night: ['water', '美梦成真', L('Water: may your good dreams come true', '五行属水')]};
 // The forum shares the gold palace with Home but has its own wish.
-if (document.getElementById('sky')?.dataset.wish === 'forum') ELEMENT.hall = ['earth', '家业兴旺', L('Earth: may your home and work flourish', '五行属土')];
+if (document.getElementById('sky')?.dataset.wish === 'forum') ELEMENT.hall = ['earth', '家业兴旺', L('May your home and work flourish', '')];
 const SCENE = {reading: 'wood', picks: 'wood', test: 'fire', live: 'fire', versions: 'fire'}, sky = document.getElementById('sky');
 function element(kind, title) {
   const [name, wish, note] = ELEMENT[kind];
   document.body.dataset.element = name; if (sky.dataset.scene !== kind) sky.dataset.scene = kind;
   if (title.previousElementSibling?.className === 'wish') return;
-  const p = document.createElement('p'); p.className = 'wish'; p.innerHTML = `<b lang="zh">${wish}</b><small>${note}</small>`; title.before(p);
+  const p = document.createElement('p'); p.className = 'wish'; p.innerHTML = `<b lang="zh">${wish}</b>${note && `<small>${note}</small>`}`; title.before(p);
 }
 if (sky.dataset.scene && !document.querySelector('[data-view]')) element(sky.dataset.scene, document.querySelector('h1'));
 const views = [...document.querySelectorAll('[data-view]')], base = document.title;
