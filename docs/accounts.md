@@ -10,7 +10,8 @@ Accounts opened on 27 December 2026 with Google and email. The chat and Facebook
 | 2 | Google Cloud: "Continue with Google" | Free | OAuth client secret | Supabase, Authentication > Sign In / Providers > Google |
 | 3 | Resend: sign-in emails | Free up to 3,000 a month, 100 a day | API key | Supabase, Authentication > Emails > SMTP Settings |
 | 4 | Claude Console: the chat agent | Prepaid credit. Claude Haiku 5.5, very roughly US$0.50 for 1,000 messages | API key | Supabase, Edge Functions > Secrets |
-| 5 | Meta for Developers: Facebook, later | Free, may need Meta's review | App secret | Supabase, Authentication > Sign In / Providers > Facebook |
+| 5 | Cloudflare Workers AI: the dream page's microphone | Free, about 200 minutes of speech a day. On the free Workers plan it stops for the day instead of charging | API token | Supabase, Edge Functions > Secrets |
+| 6 | Meta for Developers: Facebook, later | Free, may need Meta's review | App secret | Supabase, Authentication > Sign In / Providers > Facebook |
 
 ## 1. Supabase
 Project `toto-agent` in Singapore, free plan, set up 27 December 2026. The database and the `agent-chat` function are in place.
@@ -36,7 +37,13 @@ Members can name and save methods without the chat.
 2. Create a key for this site only and save it in [Supabase, Edge Functions > Secrets](https://supabase.com/dashboard/project/jhmzlsohbsyhvolkijru/functions/secrets) as `ANTHROPIC_API_KEY`. Then set `chat: true` in `site/config.js`.
 3. Limits: 20 messages a day for each member and 500 a day in total, changed with `CHAT_PER_MEMBER` and `CHAT_PER_DAY`.
 
-## 5. Switch on
+## 5. Speech on the dream page
+The `transcribe` function sends a recording to Cloudflare's `whisper-large-v3-turbo`, which works out by itself whether it hears English or Mandarin. Nothing is saved.
+1. [Cloudflare, API tokens](https://dash.cloudflare.com/profile/api-tokens): Create Token, use the Workers AI template, choose only your own account, create. Stay on the free Workers plan, so it can never charge.
+2. [Supabase, Edge Functions > Secrets](https://supabase.com/dashboard/project/jhmzlsohbsyhvolkijru/functions/secrets): save the token as `CLOUDFLARE_AI_TOKEN` and the account ID as `CLOUDFLARE_ACCOUNT_ID`.
+3. Set `speech: true` in `site/config.js`. Checks: `deno run -A tests/transcribe_test.ts`.
+
+## 6. Switch on
 `site/config.js` holds the project's address, its publishable key, the ways to sign in and whether the chat is on.
 
 ## Running it

@@ -21,3 +21,7 @@ select{font:500 18px var(--text);background:var(--bg);color:var(--ink);border:1.
 .symbols p{grid-column:1/-1;margin:4px 0 0;font-size:17px}.symbols .omen{font-family:var(--head);font-size:20px;font-weight:400}
 .two{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,320px),1fr));gap:8px 48px;margin-top:8px}
 .back{display:inline-block;padding:11px 0;margin-bottom:8px;font-weight:500}
+.speak{display:flex;flex-wrap:wrap;align-items:center;gap:8px 14px;margin:0 0 12px}.speak[hidden]{display:none}.speak p{margin:0;font-size:17px;flex:1 1 230px}
+.dream .speak button{display:inline-flex;align-items:center;gap:10px;background:#0e1220d9;color:#fff;border:1.5px solid var(--el)}.speak svg{width:22px;height:22px;fill:currentColor}
+.dream .speak[data-mode=on] button{background:#a8152b;border-color:#fff;animation:hear 1.4s ease-in-out infinite}.speak[data-mode=busy] button{opacity:.75;cursor:wait}
+@keyframes hear{50%{box-shadow:0 0 0 9px #ff5a6e40}}@media(prefers-reduced-motion:reduce){.dream .speak[data-mode=on] button{animation:none}}

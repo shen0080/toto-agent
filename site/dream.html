@@ -29,9 +29,10 @@
     <p class="lead">Describe it in English or Chinese. You get its symbols, what the old dream books say, and six TOTO numbers.</p>
     <form id="dream-form">
       <label for="dream-text">Your dream</label>
-      <textarea id="dream-text" rows="4" maxlength="5000">I was flying over the sea when a big snake chased me. Then my late grandmother gave me a red packet with 38 inside.</textarea>
+      <div class="speak" id="speak" hidden><button type="button" id="speak-go"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2a3 3 0 0 0-3 3v6a3 3 0 0 0 6 0V5a3 3 0 0 0-3-3Z"/><path d="M5.5 10.5v.5a6.5 6.5 0 0 0 13 0v-.5M12 17.5V22M8 22h8" fill="none" stroke="currentColor" stroke-width="1.8"/></svg><span></span></button><p id="speak-note" role="status"></p></div>
+      <textarea id="dream-text" rows="3" maxlength="5000">I was flying over the sea when a big snake chased me. Then my late grandmother gave me a red packet with 38 inside.</textarea>
       <div class="go"><button type="submit" id="dream-go">Decipher my dream</button><button type="button" id="dream-clear" class="quiet">Clear</button></div>
-      <p class="privacy"><span id="dream-sample">This is an example. Type your own dream over it. </span>Your dream stays on this page. It isn't sent or saved.</p>
+      <p class="privacy"><span id="dream-sample">This is an example. Type your own dream over it. </span>Typed dreams stay on this page. If you speak, the recording goes to Cloudflare to be turned into text. We don't save either.</p>
     </form>
   </div>
   <div class="tray" id="dream-out" aria-live="polite"></div>
@@ -66,6 +67,8 @@
 <script>Lang.page()</script>
 <script src="dream.js"></script>
 <script src="dream-ui.js"></script>
+<script src="config.js"></script>
+<script src="speak.js"></script>
 <script src="scene.js" defer></script>
 <script src="menu.js"></script>
 </body>
