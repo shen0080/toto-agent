@@ -26,12 +26,25 @@ function who() {
   if (name) { account.firstChild.textContent = name; account.firstChild.setAttribute('aria-label', name + L(', your methods and account', '，我的方法与账户')); }
 }
 who(); addEventListener('toto-member', who);
+// Every tab belongs to one of the five elements, with its own scene, colour and good wish.
+const ELEMENT = {
+  hall: ['earth', '金玉满堂', L('Earth: may gold and jade fill your hall', '五行属土')], wood: ['wood', '花开富贵 竹报平安', L('Wood: blossoms for prosperity, bamboo for peace', '五行属木')],
+  fire: ['fire', '大展鸿图', L('Fire: spread your wings toward great plans', '五行属火')], gate: ['metal', '鱼跃龙门', L('Metal: the carp leaps the dragon gate', '五行属金')], night: ['water', '美梦成真', L('Water: may your good dreams come true', '五行属水')]};
+const SCENE = {reading: 'wood', picks: 'wood', test: 'fire', live: 'fire', versions: 'fire'}, sky = document.getElementById('sky');
+function element(kind, title) {
+  const [name, wish, note] = ELEMENT[kind];
+  document.body.dataset.element = name; if (sky.dataset.scene !== kind) sky.dataset.scene = kind;
+  if (title.previousElementSibling?.className === 'wish') return;
+  const p = document.createElement('p'); p.className = 'wish'; p.innerHTML = `<b lang="zh">${wish}</b><small>${note}</small>`; title.before(p);
+}
+if (sky.dataset.scene && !document.querySelector('[data-view]')) element(sky.dataset.scene, document.querySelector('h1'));
 const views = [...document.querySelectorAll('[data-view]')], base = document.title;
 if (!views.length) return;
 function show(moved) {
   const id = location.hash.slice(1), name = views.some(v => v.dataset.view === id) ? id : 'home';
   views.forEach(v => v.classList.toggle('off', v.dataset.view !== name));
   document.body.dataset.at = name;
+  element(SCENE[name] || 'hall', document.querySelector(`[data-view=${name}] :is(h1, h2)`));
   const link = links.find(a => a.hash === '#' + name), mark = (a, on) => on ? a.setAttribute('aria-current', 'page') : a.removeAttribute('aria-current');
   links.forEach(a => mark(a, a === link));
   mark(home, name === 'home');

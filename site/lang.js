@@ -58,7 +58,7 @@ const Lang = (() => {
     'Save this method': '保存这个方法', "Saved settings can't be changed, so the score stays honest. You can retire a method and start a new one from zero.": '设定保存后不能更改，这样得分才真实。您可以停用一个方法，再从零开始新的方法。',
     'Your account': '我的账户', 'Change display name': '更改显示名称', 'Log out': '退出登录', 'Delete my account': '删除我的账户', 'This deletes your name, methods and scores for good.': '这会永久删除您的名称、方法和得分。', 'Delete everything': '全部删除', 'Keep my account': '保留账户',
     // dreams
-    '<span lang="zh">解梦</span> What did you dream?': '解梦：您梦见了什么？', 'Describe it in English or Chinese. You get its symbols, what the old dream books say, and six TOTO numbers.': '用中文或英文描述梦境，就能看到其中的意象、古代解梦书的说法，以及六个 TOTO 号码。', 'Your dream': '您的梦',
+    'What did you dream?': '您梦见了什么？', 'Describe it in English or Chinese. You get its symbols, what the old dream books say, and six TOTO numbers.': '用中文或英文描述梦境，就能看到其中的意象、古代解梦书的说法，以及六个 TOTO 号码。', 'Your dream': '您的梦',
     'I was flying over the sea when a big snake chased me. Then my late grandmother gave me a red packet with 38 inside.': '我在大海上飞，一条大蛇追着我。后来，过世的外婆给了我一个红包，里面有 38 元。',
     'Decipher my dream': '为我解梦', 'Clear': '清除', '<span id="dream-sample">This is an example. Type your own dream over it. </span>Your dream stays on this page. It isn\'t sent or saved.': '<span id="dream-sample">这是示例，请改成您自己的梦。</span>您的梦只留在这个页面，不会被传送或保存。',
     "Dream numbers don't improve your odds. Any ticket has about a 1 in 54 chance of matching 3 or more.": '梦境号码不会提高您的中奖机会。任何一注对中 3 个或以上号码的机会都约为 54 分之 1。',

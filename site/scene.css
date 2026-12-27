@@ -12,14 +12,13 @@ main>.band,#member>.band{background:#170e13f2}main>.tint,#member>.tint{backgroun
 .link,.odd,.even{stroke:var(--gold)}.odd{fill:#170e13}.even{fill:var(--gold)}.luoshu,.luoshu div{border-color:#c79a5a}.luoshu .on{background:var(--sun)}
 .balls b{background:radial-gradient(circle at 50% 50%,#fffaf0 0 42%,transparent 43%),radial-gradient(circle at 32% 20%,#fff 0 3%,transparent 11%),radial-gradient(circle at 34% 24%,#ff8d7e,#d81f35 42%,#6f0719);box-shadow:0 10px 26px #000a,inset 0 -6px 14px #0006}
 #sky{position:fixed;inset:0;height:100lvh;z-index:-1;background:#2a1712 url(img/still-wide.webp) 60% 50%/cover no-repeat}
-#sky[data-scene=gate]{background-image:url(img/still-gate.webp)}#sky[data-scene=night]{background-image:url(img/still-night.webp)}
+#sky[data-scene=gate]{background-image:url(img/still-gate.webp)}#sky[data-scene=night]{background-image:url(img/still-night.webp)}#sky[data-scene=wood]{background-image:url(img/still-wood.webp)}#sky[data-scene=fire]{background-image:url(img/still-fire.webp)}
 .quiet-sky{opacity:.75}
 #sky canvas{display:block;width:100%;height:100%;opacity:0}#sky canvas.in{opacity:1;transition:opacity .8s}
 main,footer{position:relative}
 .site{position:fixed;inset:0 0 auto;background:#140c0ff2;border-bottom:1px solid #ffc83d55}
 .opening{position:relative;min-height:100svh;display:grid;grid-template-rows:1fr auto;gap:28px;padding:96px max(20px,5vw,calc((100vw - 1360px)/2)) 28px;color:#fff3da}
 .words{align-self:center;max-width:590px}
-.words .zh{font:400 clamp(26px,2.6vw,38px)/1 var(--head);color:var(--gold);margin:0 0 18px}
 .opening h1{font-size:clamp(40px,min(4.6vw,8vh),70px);line-height:1.12;text-shadow:0 2px 30px #1a0d0ab0}
 .opening .lead{font-size:clamp(19px,1.5vw,22px);max-width:27em;margin:20px 0 26px;text-shadow:0 1px 14px #1a0d0a}
 .do{display:flex;flex-wrap:wrap;gap:12px;margin:0}.do .line{background:#1c1012b3;color:#fff3da;border:1.5px solid var(--gold)}
@@ -31,10 +30,10 @@ main,footer{position:relative}
 .inner{min-height:78svh}.short{min-height:52svh}.inner h1{max-width:13ch}
 .dream.opening{grid-template-columns:minmax(0,640px);grid-template-rows:auto;min-height:100svh}.dream .ask{align-self:center}.dream .tray{background:#0e1220e6}.dream .privacy{text-shadow:0 1px 10px #000}
 @media(max-width:900px){.split{grid-template-columns:minmax(0,1fr)}.split .side{position:static}}
-@media(max-aspect-ratio:9/10){#sky{background-image:url(img/still-tall.webp);background-position:50% 50%}#sky[data-scene=gate]{background-image:url(img/still-gate-tall.webp)}#sky[data-scene=night]{background-image:url(img/still-night-tall.webp)}}
+@media(max-aspect-ratio:9/10){#sky{background-image:url(img/still-tall.webp);background-position:50% 50%}#sky[data-scene=gate]{background-image:url(img/still-gate-tall.webp)}#sky[data-scene=night]{background-image:url(img/still-night-tall.webp)}#sky[data-scene=wood]{background-image:url(img/still-wood-tall.webp)}#sky[data-scene=fire]{background-image:url(img/still-fire-tall.webp)}}
 @media(max-width:760px){
   .opening{padding:76px 18px 18px;grid-template-rows:auto 1fr auto;gap:0}
-  .words{align-self:start}.words .zh{display:none}.opening h1{font-size:clamp(32px,9vw,42px)}
+  .words{align-self:start}.opening h1{font-size:clamp(32px,9vw,42px)}
   .opening .lead{font-size:18px;margin:12px 0 0}.do{position:relative;margin-top:min(78vw,40svh)}.do .btn{flex:1 1 150px;text-align:center;padding-inline:12px}
   .opening .top3{display:block;margin-top:14px;padding:14px 16px}.opening .top3 ol{margin:8px 0}
   .inner{min-height:86svh;padding-bottom:28px}.short{min-height:44svh}
@@ -96,3 +95,18 @@ main>[data-view=how]{background:#170e13d0!important}.brief{background:#140c0f!im
 @media(max-width:430px){.tongue{margin-left:4px;padding:0 6px}.site .account{gap:4px}}
 @media(max-width:410px){.site .brand{gap:5px;font-size:17px}.brand svg{width:28px;height:28px}.site .account a{padding:0 7px;font-size:18px}.tongue{--h:18px;padding:0 7px}}
 @media(max-width:350px){.brand svg{display:none}}
+/* Five elements: each tab has its own scene, veil and accent. */
+:root,[data-element=earth]{--veil:23 14 19;--el:#ffc83d}[data-element=wood]{--veil:9 26 17;--el:#a6e887}[data-element=fire]{--veil:33 8 10;--el:#ff9a6b}[data-element=metal]{--veil:18 22 30;--el:#eef3fb}[data-element=water]{--veil:15 18 32;--el:#b4ccff}
+.wish{display:flex;flex-wrap:wrap;align-items:baseline;gap:2px 16px;max-width:none;margin:0 0 14px;color:var(--el);text-shadow:0 1px 12px #000a}
+.wish b{font:400 clamp(26px,2.5vw,36px)/1.15 'Ma Shan Zheng','Songti SC',serif;letter-spacing:.06em}.wish small{font-size:16px;color:#f3e6d3}
+body main>[data-view]{background:linear-gradient(100deg,rgb(var(--veil)/.88) 34%,rgb(var(--veil)/.55) 62%,rgb(var(--veil)/.08))!important}
+body main>:is([data-view=test],[data-view=picks],[data-view=reading]){background:linear-gradient(rgb(var(--veil)/.38),rgb(var(--veil)/.80) 300px)!important}
+body main>[data-view=picks]{background:linear-gradient(rgb(var(--veil)/.28),rgb(var(--veil)/.66) 320px)!important}
+body main>[data-view=how]{background:rgb(var(--veil)/.78)!important}
+@media(max-width:900px){body main>[data-view]{background:rgb(var(--veil)/.74)!important}body main>:is([data-view=live],[data-view=versions]){background:linear-gradient(rgb(var(--veil)/.72) 230px,rgb(var(--veil)/.10) 400px)!important}}
+body .recipe,body .draw{background:rgb(var(--veil)/.74);padding:14px 18px;margin-top:12px;border:1px solid #c79a5a40}#live .stats{text-shadow:0 1px 10px #000}
+.group:nth-child(2){--el:#a6e887}.group:nth-child(3){--el:#ff9a6b}.group:nth-child(4){--el:#eef3fb}.group:nth-child(5){--el:#b4ccff}.group:nth-child(6){--el:#ffc83d}
+.group .top::after,.group .drop a::before{background:var(--el)}.group .top.here::after{background:#221310}
+@media(max-width:600px){body main>:is([data-view=live],[data-view=versions]){background:linear-gradient(rgb(var(--veil)/.74) 380px,rgb(var(--veil)/.14) 560px)!important}}
+[data-view=live] .small,[data-view=versions] .small{color:#f0dfcb;text-shadow:0 1px 8px #000}
+@media(min-aspect-ratio:9/10) and (max-aspect-ratio:3/2){#sky:is([data-scene=gate],[data-scene=wood],[data-scene=fire]){background-position:84% 50%}}
