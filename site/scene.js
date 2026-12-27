@@ -137,14 +137,14 @@ let on = !matchMedia('(prefers-reduced-motion: reduce)').matches && !navigator.c
 let gl, U, raf = 0, last = 0, clock = 40, mx = 0, my = 0, lx = 0, ly = 0, dive = 0, ready = false, slow = 0, scale = Math.min(devicePixelRatio || 1, small ? 1.5 : 1.25);
 const cv = document.createElement('canvas');
 
-// On the home page the palace stands where the Top 3 box doesn't cover it: beside the headline, or in the open space under both boxes in a narrower window.
+// On the home page the palace stands where the Top 3 box doesn't cover it: beside the headline, or through the clear lower part of the headline box in a narrower window.
 function place() {
   const left = document.querySelector('[data-view=home] .words'), right = document.getElementById('top3'), W = box.clientWidth, H = box.clientHeight;
   let spot = [0, 0, 0];
   if (wanted() === 'hall' && document.body.dataset.at === 'home' && innerWidth >= 480 && right && !right.hidden) {
     const a = left.getBoundingClientRect(), b = right.getBoundingClientRect(), from = a.left + Math.min(a.width * .5, 480), gap = b.left - from;
-    if (gap > 330) { const z = gap * 1.2 / H; spot = [((from + b.left) / 2 - gap * .05 - W / 2) / H, 1 - (a.top + scrollY + a.height * .40) / H, z]; }
-    else { const low = a.bottom + scrollY + 6, z = Math.min(Math.max(innerHeight - low, 230) * 1.75 / H, W * 1.05 / H); spot = [0, 1 - low / H + z * .03, z]; }
+    if (gap > 330) { const z = gap * 1.2 / H; spot = [((from + b.left) / 2 - gap * .05 - W / 2) / H, 1 - (a.top + scrollY + a.height * .36) / H, z]; }
+    else { const z = Math.min(W * .74, a.height * 1.3) / H; spot = [0, 1 - (a.top + scrollY + a.height * .6) / H, z]; }
   }
   gl.uniform3f(U.spot, ...spot);
 }

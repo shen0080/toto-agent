@@ -110,7 +110,7 @@ body .recipe,body .draw{background:rgb(var(--veil)/.74);padding:14px 18px;margin
 #picks .tray{margin:18px 0 12px;background:rgb(var(--veil)/.72);border:1px solid #c79a5a55}#picks .odds{margin:0 0 26px;text-shadow:0 1px 10px #000}#picks .balls b{font-size:clamp(20px,3.6vw,46px)}
 body{min-height:100vh;display:flex;flex-direction:column}body>main,body>footer{width:100%}body>footer{flex:1 0 auto}
 @media(min-width:1100px){.opening[data-view=home] .words{background:linear-gradient(90deg,#170d10e6 38%,#170d1014 68%)}.opening[data-view=home] .lead{max-width:19em}}
-@media(min-width:480px) and (max-width:1099px){.opening[data-view=home]{min-height:max(calc(100svh - 150px),600px);padding-top:116px}
-  .opening[data-view=home] .words{padding:14px 20px 16px}.opening[data-view=home] .wish{margin-bottom:6px}.opening[data-view=home] h1{font-size:clamp(30px,5vw,46px)}.opening[data-view=home] .lead{font-size:18px;margin:10px 0 14px}
-  .opening .top3 li small{display:none}.opening .top3 li{padding:5px 0}}
-@media(min-width:480px) and (max-width:1099px){.opening[data-view=home] .words{background:linear-gradient(90deg,#170d10d8 45%,#170d1060)}}
+@media(min-width:480px) and (max-width:1099px){.opening[data-view=home]{padding-top:116px}
+  .opening[data-view=home] .words{padding:14px 20px 16px}.opening[data-view=home] .wish{margin-bottom:6px}.opening[data-view=home] h1{font-size:clamp(30px,5vw,46px)}.opening[data-view=home] .lead{font-size:18px;margin:10px 0 14px}}
+@media(min-width:480px) and (max-width:1099px){.opening[data-view=home] .words{background:linear-gradient(168deg,#170d10e0 50%,#170d1026 74%)}}
+@media(min-width:480px){.opening[data-view=home]{min-height:min(calc(100svh - 142px),780px);align-content:stretch;padding-bottom:36px}}
