@@ -144,7 +144,7 @@ function place() {
   if (wanted() === 'hall' && document.body.dataset.at === 'home' && innerWidth >= 480 && right && !right.hidden) {
     const a = left.getBoundingClientRect(), b = right.getBoundingClientRect(), from = a.left + Math.min(a.width * .5, 480), gap = b.left - from;
     if (gap > 330) { const z = gap * 1.2 / H; spot = [((from + b.left) / 2 - gap * .05 - W / 2) / H, 1 - (a.top + scrollY + a.height * .54) / H, z]; }
-    else { const low = a.bottom + scrollY + 6, z = Math.min(Math.max(innerHeight - low, 230) * 1.5 / H, W * 1.05 / H); spot = [0, 1 - low / H - z * .31, z]; }
+    else { const low = a.bottom + scrollY + 6, z = Math.min(Math.max(innerHeight - low, 230) * 1.75 / H, W * 1.05 / H); spot = [0, 1 - low / H - z * .15, z]; }
   }
   gl.uniform3f(U.spot, ...spot);
 }
