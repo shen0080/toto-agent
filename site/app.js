@@ -20,6 +20,14 @@ if (window.Members) {
 }
 
 $('hetu').innerHTML = ART.hetu();
+// One group at a time, with a button for each group and one for all of them.
+function tabs(box, groups, head = '') {
+  const draw = at => {
+    box.innerHTML = `<div class="tabs" role="group" aria-label="Show">${[...groups.map(g => g[0]), 'All'].map((t, i) => `<button type="button" aria-pressed="${i === at}">${esc(t)}</button>`).join('')}</div>${head}<div class="panes${at === groups.length ? ' all' : ''}">${groups.filter((g, i) => i === at || at === groups.length).map(g => `<div class="pane"><h3>${esc(g[0])}</h3>${g[1]}</div>`).join('')}</div>`;
+    box.querySelectorAll('.tabs button').forEach((b, i) => b.addEventListener('click', () => { draw(i); box.querySelectorAll('.tabs button')[i].focus(); }));
+  };
+  draw(0);
+}
 function show(d) {
   const n = d.next, r = d.replay, by = Object.fromEntries(r.methods.map(m => [m.method, m.wins])), net = Object.fromEntries(r.methods.map(m => [m.method, m.net]));
   if (n) {
@@ -28,7 +36,7 @@ function show(d) {
       <p>Draw ${+n.draw}. Version ${esc(n.version)}. Saved ${esc(time(n.locked_at))}, Singapore time.${past ? ' The result is scored here once it is published.' : ''}</p>`;
     const g = n.reading; $('luoshu').innerHTML = ART.luoshu(n.tickets.agent); $('hex').innerHTML = ART.hexagram(g.lines, g.moving_line);
     $('hex-text').textContent = `The agent's pick casts hexagram ${g.hexagram}, changing to ${g.changed} through line ${g.moving_line}, shown in red. The Plum Blossom reading is ${g.plum_blossom ? 'favourable' : 'unfavourable'} and the BaZi reading is ${g.bazi ? 'favourable' : 'unfavourable'}. In our test, favourable picks won no more often.`;
-  } else $('reading').hidden = true, document.querySelectorAll('a[href$="#reading"]').forEach(a => a.remove()), $('tray').innerHTML = '<h3>The next picks are on their way</h3><p>They appear here after the latest result is scored.</p>';
+  } else document.querySelectorAll('[data-view=reading]').forEach(e => e.hidden = true), document.querySelectorAll('a[href$="#reading"]').forEach(a => a.remove()), $('tray').innerHTML = '<h3>The next picks are on their way</h3><p>They appear here after the latest result is scored.</p>';
 
   const top = r.methods.reduce((a, b) => b.wins > a.wins ? b : a), max = 32, at = w => `${w / max * 100}%`;
   $('test-title').textContent = `On ${r.draws.toLocaleString('en-SG')} past draws, no method clearly beat random picks`;
@@ -36,8 +44,8 @@ function show(d) {
   const paid = r.methods.filter(m => m.net != null), rich = paid.reduce((a, b) => b.net > a.net ? b : a), lost = paid.filter(m => m.net < 0).length;
   $('money-text').textContent = `With S$1 on every draw, ${lost} of ${paid.length} methods would have lost money, and a typical random picker would have lost S$${Math.abs(Math.round(r.money.typical))}. ${name(rich.method)} did best at ${cash(rich.net)}, and the best of ${r.money.compared} random pickers does that well about ${Math.round(r.money.best_by_luck * 100)}% of the time.`;
   const line = k => k in by ? `<div class="row ${k}"><div class="n">${esc(name(k))}<small>${esc(NAMES[k]?.[1] || '')}</small></div><div class="plot"><i class="zone" style="left:${at(r.low)};width:${at(r.high - r.low)}"></i><i class="mid" style="left:${at(r.expected)}"></i><i class="dot" style="left:${at(by[k])}"></i></div><div>${by[k]}</div><div>${cash(net[k])}</div></div>` : '';
-  $('chart').innerHTML = `<div class="row head"><div>Method</div><div class="plot"></div><div>Wins</div><div>Money</div></div>` + line('agent') +
-    FAMILIES.map(([f, ks]) => `<div class="row famrow"><div class="fam">${f}</div></div>` + ks.filter(k => k in by).sort((a, b) => by[b] - by[a]).map(line).join('')).join('');
+  tabs($('chart'), FAMILIES.map(([f, ks]) => [f, ks.filter(k => k in by).sort((a, b) => by[b] - by[a]).map(line).join('')]),
+    `<div class="row head"><div>Method</div><div class="plot"></div><div>Wins</div><div>Money</div></div>` + line('agent'));
   $('test-note').textContent = `Draws ${r.first} to ${r.last}. The agent row is version 1, which gives every method one equal vote. The next 104 draws are set aside for one final check and haven't been scored. Money is prizes minus S$1 a draw; one big prize can decide it. A dash means it wasn't worked out for that vote. Entering all ${r.draws.toLocaleString('en-SG')} draws with one S$1 ticket would have cost S$${r.draws.toLocaleString('en-SG')}.`;
 
   const c = Object.entries(r.checks), b0 = c[0][1];
@@ -56,7 +64,8 @@ function show(d) {
     $('picks-title').textContent = `Every pick for draw ${n.draw}`;
     $('picks-text').textContent = `There are ${n.any_win.different} different picks here, so there is about a ${Math.round(n.any_win.chance * 100)}% chance that at least one matches 3 or more by luck alone. One winner on this list is not proof that a method works.`;
     const list = (t, ks) => `<div><h3>${t}</h3>${ks.filter(k => k in T).map(k => pick(k, T[k])).join('')}</div>`, rest = Object.keys(T).filter(k => !used.has(k));
-    $('families').innerHTML = FAMILIES.map(([f, ks]) => list(f, ks)).join('') + list('After a divination check', rest.filter(k => k.includes('+'))) + `<div>${list('Challengers and random rival', rest.filter(k => !k.includes('+')))}</div>`;
+    const group = (f, ks) => [f, `<div class="picks">${ks.filter(k => n.tickets[k]).map(k => pick(k, n.tickets[k])).join('')}</div>`];
+    tabs($('families'), [...FAMILIES.map(([f, ks]) => group(f, ks)), group('Divination checked', rest.filter(k => k.includes('+'))), group('Challengers', rest.filter(k => !k.includes('+')))]);
   } else $('picks').hidden = true;
 
   $('recipes').innerHTML = `<div class="recipe"><h3>Current version: ${esc(d.champion.version)}</h3><p>${esc(d.champion.recipe)}.</p></div>` + d.challengers.map(c => `<div class="recipe"><h3>Challenger ${+c.id}</h3><p>${esc(c.recipe)}. ${c.replay_wins} wins on ${c.replay_draws.toLocaleString('en-SG')} past draws, but it was picked because of those, so they don't count.
@@ -64,5 +73,5 @@ function show(d) {
     '<p class="small">The second part of the version number goes up after every draw the agent learns from. The first goes up only when a challenger earns its place.</p>';
   $('updated').textContent = `Last updated ${time(d.updated)}, Singapore time.`;
 }
-fetch('data.json', {cache: 'no-cache'}).then(r => { if (!r.ok) throw Error(r.status); return r.json(); }).then(show).then(() => { if (location.hash) document.querySelector(location.hash)?.scrollIntoView(); }).catch(e => { console.error(e); $('tray').innerHTML = "<h3>The picks didn't load</h3><p>Please refresh the page.</p>"; });
+fetch('data.json', {cache: 'no-cache'}).then(r => { if (!r.ok) throw Error(r.status); return r.json(); }).then(show).catch(e => { console.error(e); $('tray').innerHTML = "<h3>The picks didn't load</h3><p>Please refresh the page.</p>"; });
 }

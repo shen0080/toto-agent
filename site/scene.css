@@ -48,3 +48,22 @@ main,footer{position:relative}
 }
 main.band{background:#170e13f2}main.band h2{font-size:clamp(21px,2vw,26px);margin-top:34px}main.band h2:first-child{margin-top:0}
 .dream .balls b{font-size:clamp(18px,2.7vw,34px)}
+
+/* Home page views: each one opens over the palace, with its words on a dark veil. */
+main>[data-view]{min-height:calc(100svh - 150px);padding-top:clamp(104px,15vh,150px);background:linear-gradient(100deg,#170e13eb 40%,#170e13bd 72%,#170e1380)!important}
+main>[data-view=test],main>[data-view=picks]{background:linear-gradient(#170e13bd,#170e13eb 260px)!important}
+[data-view] h2{outline:0}main>[data-view]+[data-view=reading]{min-height:0;padding-top:24px}
+main>[data-view=reading]{background:#170e13d9!important}main>[data-view=live],main>[data-view=versions]{align-content:start}
+h2.sub{font-size:clamp(22px,2.2vw,30px)}.brief{padding-block:28px}.brief p{font-size:14px;margin-bottom:6px;max-width:90ch}
+/* Top 3: a small card beside the headline. */
+@media(min-width:901px){
+  .opening[data-view=home]{grid-template:1fr/minmax(0,590px) 300px;gap:0 36px;align-items:center}
+  .opening .top3{display:block;align-self:end;margin-bottom:max(28px,9vh)}
+}
+.opening .top3{padding:14px 18px;border-radius:16px;background:#170d10d9}.opening .top3 h2{font-size:18px}
+.opening .top3 ol{grid-template-columns:minmax(0,1fr);margin:6px 0}.opening .top3 li{padding:7px 0;gap:12px;border-top:1px solid #6b5145}
+.opening .top3 i{font-size:24px}.opening .top3 li b{font-size:15px}.opening .top3 li span{font-size:14px}.opening .top3 strong{font-size:16px}.opening .top3 .small{font-size:13px;line-height:1.4}
+.site #links a[aria-current]:hover{background:var(--gold);color:#221310}
+main>[data-view=live],main>[data-view=versions],main>[data-view=how]{background:linear-gradient(100deg,#170e13e6 38%,#170e1399 64%,#170e1333)!important}
+main>[data-view=how]{background:#170e13d0!important}.brief{background:#140c0f!important}
+@media(max-width:900px){main>[data-view=live],main>[data-view=versions]{background:#170e13c7!important}}
