@@ -32,12 +32,12 @@ Project `toto-agent` in Singapore, free plan, set up 27 December 2026. The datab
 5. Before opening, switch on CAPTCHA protection or keep the hourly email limit low, so nobody can use the form to send emails to strangers.
 
 ## 4. Agent chat (optional)
-Members can name and save methods without the chat. It runs on free models on OpenRouter, or on Claude if no OpenRouter key is saved.
-1. [OpenRouter keys](https://openrouter.ai/settings/keys): create a key for this site only, with a credit limit of $0 or the lowest it allows. Never paste it in a chat or in this repository.
-2. [Supabase, Edge Functions > Secrets](https://supabase.com/dashboard/project/jhmzlsohbsyhvolkijru/functions/secrets): save it as `OPENROUTER_API_KEY`. Then set `chat: true` in `site/config.js`.
-3. Free models allow 20 messages a minute and 50 a day for the whole site, or 1,000 a day once the account has bought $10 of credit. So the chat stops at 10 a day for each member and 45 in total. Change these with `CHAT_PER_MEMBER` and `CHAT_PER_DAY`.
-4. `CHAT_MODELS` changes the models, separated by commas. Only names ending in `:free` are used. If a new model's host has different privacy terms, change the privacy page and the note under the chat too.
-5. Claude instead: save `ANTHROPIC_API_KEY` and remove the OpenRouter key. It needs prepaid credit. Limits are then 20 and 500.
+Members can name and save methods without the chat. A free Gemma model answers: OpenRouter is asked first, and Cloudflare Workers AI answers when OpenRouter's free models are busy, which was every time on 28 December 2026.
+1. [OpenRouter keys](https://openrouter.ai/settings/keys): a key for this site only, with the lowest credit limit. Never paste it in a chat or in this repository.
+2. [Supabase, Edge Functions > Secrets](https://supabase.com/dashboard/project/jhmzlsohbsyhvolkijru/functions/secrets): save it as `OPENROUTER_API_KEY`. The Cloudflare secrets are the ones in section 5.
+3. Set `chat: true` in `site/config.js`.
+4. Limits: 10 messages a day for each member and 100 in total, changed with `CHAT_PER_MEMBER` and `CHAT_PER_DAY`. One answer uses about 20 of Cloudflare's 10,000 free units ("Neurons") a day, which the microphone shares.
+5. `CHAT_MODELS` changes the OpenRouter models, separated by commas. Only names ending in `:free` are used. If a new model's host has different privacy terms, change the privacy page and the note under the chat too.
 Checks: `deno run -A tests/chat_test.ts`.
 
 ## 5. Speech on the dream page
