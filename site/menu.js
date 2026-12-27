@@ -1,27 +1,23 @@
 /* The main menu. On the home page each menu item shows its own view, so nobody has to scroll through everything. */
 (() => {
-const nav = document.querySelector('.site'), btn = document.getElementById('menu'), box = document.getElementById('links');
-const home = box.querySelector('a'), links = [...box.querySelectorAll('.drop a')], groups = [...box.querySelectorAll('.group')], wide = matchMedia('(min-width:861px)');
+const nav = document.querySelector('.site'), box = document.getElementById('links');
+const home = box.querySelector('a'), links = [...box.querySelectorAll('.drop a')], groups = [...box.querySelectorAll('.group')];
 const drop = one => groups.forEach(g => { g.classList.toggle('open', g === one); g.firstElementChild.setAttribute('aria-expanded', g === one); });
-const open = on => { nav.classList.toggle('open', on); btn.setAttribute('aria-expanded', on); drop(on ? groups.find(g => g.querySelector('.here')) : null); };
 let timer;
 groups.forEach(g => {
-  const top = g.firstElementChild;
-  g.addEventListener('pointerenter', e => { if (e.pointerType === 'mouse' && wide.matches) { clearTimeout(timer); drop(g); } });
-  g.addEventListener('pointerleave', e => { if (e.pointerType === 'mouse' && wide.matches) timer = setTimeout(drop, 180); });
+  g.addEventListener('pointerenter', e => { if (e.pointerType === 'mouse') { clearTimeout(timer); drop(g); } });
+  g.addEventListener('pointerleave', e => { if (e.pointerType === 'mouse') timer = setTimeout(drop, 180); });
   // The mouse has already opened the list by hovering, so its click must not close it again.
-  top.addEventListener('click', e => drop(g.classList.contains('open') && !(wide.matches && e.pointerType === 'mouse') ? null : g));
-  g.addEventListener('focusout', e => { if (wide.matches && e.relatedTarget && !g.contains(e.relatedTarget)) drop(); });
+  g.firstElementChild.addEventListener('click', e => drop(g.classList.contains('open') && e.pointerType !== 'mouse' ? null : g));
+  g.addEventListener('focusout', e => { if (e.relatedTarget && !g.contains(e.relatedTarget)) drop(); });
 });
-btn.addEventListener('click', () => open(!nav.classList.contains('open')));
-wide.addEventListener('change', () => open(false));
 addEventListener('keydown', e => {
-  if (e.key !== 'Escape') return;
-  const g = groups.find(x => x.classList.contains('open')), inside = nav.contains(document.activeElement);
-  if (wide.matches) { drop(); if (g && inside) g.firstElementChild.focus(); }
-  else if (nav.classList.contains('open')) { open(false); btn.focus(); }
+  const g = groups.find(x => x.classList.contains('open'));
+  if (e.key !== 'Escape' || !g) return;
+  const inside = g.contains(document.activeElement);
+  drop(); if (inside) g.firstElementChild.focus();
 });
-document.addEventListener('click', e => { if (!nav.contains(e.target) || e.target.closest('#links a')) open(false); });
+document.addEventListener('click', e => { if (!nav.contains(e.target) || e.target.closest('#links a')) drop(); });
 const views = [...document.querySelectorAll('[data-view]')], base = document.title;
 if (!views.length) return;
 function show(moved) {
