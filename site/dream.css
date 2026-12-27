@@ -5,7 +5,7 @@
 .dream form{margin-top:20px}.dream label{font-weight:700;display:block;margin-bottom:6px}
 .dream textarea{border-radius:0;width:100%;font:19px/1.5 var(--text);padding:14px 16px;border:0;background:#fffdf6;color:#221310;resize:vertical}
 .go{display:flex;flex-wrap:wrap;gap:10px;margin:12px 0}
-.dream button,.symbols button,select{border-radius:0;font:700 18px var(--text);min-height:46px;padding:0 20px;cursor:pointer}
+.dream button,.symbols button,select{border-radius:0;font:400 21px var(--head);min-height:46px;padding:0 20px;cursor:pointer}
 .dream button{border:0;background:var(--gold);color:#221310}.dream .quiet{background:transparent;color:var(--on-sun);border:1.5px solid currentColor}
 .dream button:hover{filter:brightness(1.06)}
 button:focus-visible,textarea:focus-visible,select:focus-visible{outline:3px solid var(--hot);outline-offset:3px}.dream :focus-visible{outline-color:#fff}
@@ -13,11 +13,11 @@ button:focus-visible,textarea:focus-visible,select:focus-visible{outline:3px sol
 .why{list-style:none;margin:0;padding:0;display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,270px),1fr));gap:8px 28px;font-size:17px}
 .why li{display:grid;grid-template-columns:34px minmax(0,1fr);gap:10px;color:#ead9c4}.why b{color:var(--gold);font-size:18px;line-height:1.3;text-align:right}
 .addrow{display:flex;flex-wrap:wrap;align-items:center;gap:8px 14px;margin:6px 0 22px}.addrow label{font-weight:700}
-select{background:var(--bg);color:var(--ink);border:1.5px solid var(--ink);font-weight:500;max-width:100%}
+select{font:500 18px var(--text);background:var(--bg);color:var(--ink);border:1.5px solid var(--ink);font-weight:500;max-width:100%}
 .symbols{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,330px),1fr));gap:26px 40px}
 .symbols article{border-top:2px solid var(--ink);padding-top:12px;display:grid;grid-template-columns:auto minmax(0,1fr) auto;gap:4px 14px;align-items:center;align-content:start}
 .symbols h3{margin:0}.symbols .zi{font:400 34px/1.1 var(--head);color:var(--hot);white-space:nowrap}
-.symbols button{min-height:44px;padding:0 12px;background:transparent;color:var(--ink);border:1.5px solid var(--line);font-size:16px;font-weight:500}
+.symbols button{min-height:44px;padding:0 12px;background:transparent;color:var(--ink);border:1.5px solid var(--line);font-size:19px}
 .symbols p{grid-column:1/-1;margin:4px 0 0;font-size:17px}.symbols .omen{font-family:var(--head);font-size:20px;font-weight:400}
 .two{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,320px),1fr));gap:8px 48px;margin-top:8px}
 .back{display:inline-block;padding:11px 0;margin-bottom:8px;font-weight:500}

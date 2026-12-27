@@ -10,7 +10,7 @@ textarea{resize:vertical}input[type=range]{min-height:44px;padding:0;border:0;ba
 .msg{min-height:1.5em;margin:10px 0;font-weight:500}.msg.bad{color:var(--hot)}
 .mine{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,320px),1fr));gap:32px 40px}.mine article{border-top:3px solid var(--sun);padding-top:14px}.mine h3{overflow-wrap:anywhere;font-size:25px}
 .mine dl{display:flex;flex-wrap:wrap;gap:6px 26px;margin:12px 0}.mine dt{font-size:15px;color:var(--soft)}.mine dd{margin:0;font-size:22px;font-weight:700;font-variant-numeric:lining-nums tabular-nums}
-.mine .acts{display:flex;flex-wrap:wrap;gap:8px;margin-top:12px}.mine .acts .btn{font-size:16px;padding:0 14px}.mine form{margin-top:10px}
+.mine .acts{display:flex;flex-wrap:wrap;gap:8px;margin-top:12px}.mine .acts .btn{font-size:19px;padding:0 14px}.mine form{margin-top:10px}
 .make{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.25fr);gap:32px 56px;margin-top:20px;align-items:start}.make h3{font-size:24px;margin-bottom:12px}
 .log{display:grid;gap:10px;margin-bottom:14px;max-height:420px;overflow-y:auto}.log p{margin:0;padding:10px 14px;background:var(--bg);white-space:pre-wrap;overflow-wrap:anywhere;justify-self:start;max-width:92%}.log .me{background:var(--sun);color:var(--on-sun);justify-self:end}
 #chat-form .btn{margin:10px 0 14px}#build{display:grid;gap:16px}#build>*{margin-block:0}.grid2{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,190px),1fr));gap:14px;align-items:end}
