@@ -31,10 +31,10 @@ function who() {
   if (now === drawn) return; drawn = now;                              // nothing new, so a list that is open stays as it is
   if (!name) return void (account.innerHTML = guest);
   let info = null; try { info = JSON.parse(stored('toto-member-info')); } catch {}
-  const net = info && (info.net < 0 ? '−' : info.net > 0 ? '+' : '') + 'S$' + Math.abs(info.net).toLocaleString('en-SG', {maximumFractionDigits: 2}), item = (hash, title, note) => `<a href="methods.html${hash}"><b>${title}</b><small>${note}</small></a>`;
+  const net = info && (info.net < 0 ? '−' : info.net > 0 ? '+' : '') + 'S$' + Math.abs(info.net).toLocaleString('en-SG', {maximumFractionDigits: 2}), item = (page, title, note) => `<a href="${page}"><b>${title}</b><small>${note}</small></a>`;
   account.innerHTML = `<div class="group"><a class="gold" href="methods.html" aria-expanded="false" aria-controls="drop-me">${safe(name)}</a><div class="drop" id="drop-me">
     <div class="card"><strong>${safe(name)}</strong>${info ? `${info.email ? `<span>${safe(info.email)}</span>` : ''}<dl><div><dt>${L('Methods', '方法')}</dt><dd>${L(`${+info.methods} of 3`, `${+info.methods} / 3`)}</dd></div><div><dt>${L('Net score', '净得分')}</dt><dd>${net}</dd></div></dl>` : ''}</div>
-    ${item('', L('Your methods', '我的方法'), L('Your picks and scores', '您的选号与得分'))}${item('#settings', L('Your account', '我的账户'), L('Change your name or delete the account', '更改名称或删除账户'))}
+    ${item('methods.html', L('Your methods', '我的方法'), L('Your picks and scores', '您的选号与得分'))}${item('account.html', L('Your account', '我的账户'), L('Change your name or delete the account', '更改名称或删除账户'))}
     <button type="button">${L('Log out', '退出登录')}</button><p role="status"></p></div></div>`;
   const g = account.firstElementChild, link = g.firstElementChild, out = g.querySelector('button'); let timer;
   if (open) unfold(true);

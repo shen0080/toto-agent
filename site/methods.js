@@ -1,28 +1,16 @@
 /* The methods page: sign in, see your methods, design a new one. */
 {
-const $ = i => document.getElementById(i), M = window.Members, esc = s => String(s).replace(/[&<>"']/g, c => `&#${c.charCodeAt()};`);
-const cash = x => (x < 0 ? '−' : x > 0 ? '+' : '') + 'S$' + Math.abs(x).toLocaleString('en-SG', {maximumFractionDigits: 2});
+const {$, tell, act, watchName} = MemberUI, M = window.Members, esc = s => String(s).replace(/[&<>"']/g, c => `&#${c.charCodeAt()};`);
+const {cash} = MemberUI;
 const C = (n, k) => { let r = 1; for (let i = 0; i < k; i++) r = r * (n - i) / (i + 1); return r; };
 const chance = b => [3, 4, 5, 6].reduce((s, k) => s + C(6, k) * C(43, b - k) / C(49, b), 0);     // of 3 or more matches with b numbers
 const betName = b => b > 6 ? L('System ', '系统 ') + b : L('Ordinary bet', '普通投注'), price = b => L('', '每期 ') + `S$${C(b, 6).toLocaleString('en-SG')}` + L(' a draw', '');
 const PROVIDERS = {google: 'Google', facebook: 'Facebook', apple: 'Apple', azure: 'Microsoft', github: 'GitHub'};
 const MIX = {odd_even: L('half odd, half even', '单双各半'), low_high: L('half 1–24, half 25–49', '1–24 与 25–49 各半')}, comma = L(', ', '、');
 const GROUPS = FAMILIES.map(([f, ks]) => [f, ks.filter(k => !k.endsWith('_vote'))]);
-const tell = (id, text, bad) => { $(id).textContent = text; $(id).classList.toggle('bad', !!bad); };
-// Runs a form's action once at a time and shows what went wrong next to it.
-const act = (msg, f) => async e => {
-  e.preventDefault(); const b = e.submitter || e.currentTarget; if (b.disabled) return; b.disabled = true; tell(msg, '');
-  try { await f(e); } catch (x) { tell(msg, Lang.tr(x.message) || L('Something went wrong. Please try again.', '出了点问题，请再试一次。'), true); } finally { b.disabled = b.id === 'save' && me?.methods?.length >= 3; }
-};
-
 let me = null, talk = [], draft = null, fresh = 0;          // draft: pillars worked out but not saved; fresh: id of the method just saved
 function show(id) { for (const s of ['closed', 'signin', 'naming', 'member']) $(s).hidden = s !== id; }
-// The title bar on every page shows this name in place of its Log in button.
-function remember(name) {
-  const keep = (k, v) => v ? localStorage.setItem(k, v) : localStorage.removeItem(k), done = name ? me.methods.flatMap(m => m.tickets).filter(t => t.prize !== null) : [];
-  try { keep('toto-member', name); keep('toto-member-info', name && JSON.stringify({email: me.email, methods: me.methods.length, net: done.reduce((s, t) => s + +t.prize - t.cost, 0)})); } catch {}
-  dispatchEvent(new Event('toto-member'));
-}
+const remember = name => MemberUI.remember(name, me);
 const asked = () => location.hash === '#login';
 addEventListener('hashchange', () => { if (asked() && !$('signin').hidden) $('signin').scrollIntoView(); });
 async function load() {
@@ -30,14 +18,14 @@ async function load() {
   me = await M.me(); remember(me.name || L('Your account', '我的账户'));
   if (!me.name) return show('naming');
   let back = ''; try { back = sessionStorage.getItem('toto-back'); sessionStorage.removeItem('toto-back'); } catch {}
-  if (/^forum(#\w+)?$/.test(back)) return location.replace(back.replace('forum', 'forum.html'));            // they came here from the forum to log in
+  if (/^(forum(#\w+)?|account)$/.test(back)) return location.replace(back.replace(/^\w+/, '$&.html'));            // they came here from another page to log in
   const first = $('member').hidden;
-  show('member'); if (first && ['#maker', '#bazi', '#settings'].includes(location.hash)) $(location.hash.slice(1)).scrollIntoView();
+  show('member'); if (first && ['#maker', '#bazi'].includes(location.hash)) $(location.hash.slice(1)).scrollIntoView();
   $('hello').textContent = me.name + L("'s methods", ' 的方法');
   const free = 3 - me.methods.length;
   $('slots').textContent = free === 3 ? L("You don't have a method yet. Design your first one below.", '您还没有方法。请在下面设计第一个。')
     : free ? L(`You can add ${free} more.`, `您还可以加入 ${free} 个。`) : L('You have 3 methods, the most you can run at once. Retire one to add another.', '您已有 3 个方法，这是上限。停用一个后才能再加入。');
-  $('save').disabled = !free; drawCards();
+  $('save').disabled = !free; $('save').toggleAttribute('data-off', !free); drawCards();
   drawBazi();
 }
 function recipe(r) {
@@ -199,19 +187,7 @@ else {
   $('email-form').addEventListener('submit', act('signin-msg', async () => { email = $('email').value.trim(); await M.sendCode(email); $('code-form').hidden = false; $('code').focus(); tell('signin-msg', L(`We've sent a code to ${email}. It can take a minute.`, `验证码已发送至 ${email}，可能需要一分钟。`)); }));
   $('code-form').addEventListener('submit', act('signin-msg', async () => { await M.checkCode(email, $('code').value.trim()); await load(); }));
   $('name-form').addEventListener('submit', act('name-msg', async () => { await M.setName($('display').value, $('adult').checked); await load(); }));
-  // Says whether a username is free while it is being typed. Saving checks again.
-  let typing;
-  $('display').addEventListener('input', () => {
-    clearTimeout(typing); tell('name-free', ''); tell('name-msg', ''); const n = $('display').value.trim(); if (n.length < 2 || n === me?.name) return;
-    typing = setTimeout(async () => {
-      let free, wrong; try { free = await M.usernameFree(n); } catch (x) { wrong = Lang.tr(x.message); }
-      if ($('display').value.trim() === n) tell('name-free', wrong || (free ? L(`${n} is free.`, `${n} 可以使用。`) : L(`${n} is taken.`, `${n} 已有人使用。`)), !free);
-    }, 400);
-  });
-  $('rename-me').addEventListener('click', () => { $('display').value = me.name; tell('name-free', ''); show('naming'); $('display').focus(); });
-  $('signout').addEventListener('click', act('account-msg', async () => { await M.signOut(); talk = []; clearBirth(); $('log').replaceChildren(); await load(); }));
-  $('delete').addEventListener('click', () => { $('delete-ask').hidden = false; }); $('delete-no').addEventListener('click', () => { $('delete-ask').hidden = true; });
-  $('delete-yes').addEventListener('click', act('account-msg', async () => { await M.deleteMe(); await load(); tell('signin-msg', L('Your account and everything in it has been deleted.', '您的账户及其中所有内容已删除。')); }));
+  watchName(() => me?.name);
   const start = () => load().catch(e => { console.error(e); show('signin'); tell('signin-msg', L("Your account didn't load. Please refresh the page.", '您的账户未能载入，请刷新页面。'), true); });
   M.onChange?.(start); start();
 }
