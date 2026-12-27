@@ -14,7 +14,7 @@ import csv, datetime as dt, os, sys
 import numpy as np
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 sys.path[:0] = [os.path.join(ROOT, 'toto', p) for p in ('divination', 'metaphysical', '')]
-from checks import CHECKS, checked
+from checks import CHECKS, checked_ranked
 from toto_agent import P_WIN
 
 STAT = ['hot_all', 'hot_last_50', 'cold_last_50', 'overdue', 'recent_weighted', 'follows_last_draw', 'common_pairs', 'learned_model']
@@ -63,11 +63,15 @@ def weights(recipe, hits, there):
     return np.exp(recipe['strength']*z)*np.array(recipe['groups'], float)[GROUP]
 
 
-def make_ticket(recipe, w, X, draw, date):
+def make_ranked(recipe, w, X, draw, date):
+    """12 numbers, best first. The first six are the agent's ticket, the rest are for System bets."""
     votes = w @ X
     votes = votes/(votes.max() or 1)+np.random.default_rng(draw).random(49)*1e-6           # ties broken by a fixed shuffle
-    t = sorted(int(i)+1 for i in np.argsort(-votes)[:6])
-    return checked(t, date, CHECKS[recipe['check']])[0] if recipe['check'] else t
+    t = [int(i)+1 for i in np.argsort(-votes)[:12]]
+    return checked_ranked(t, date, CHECKS[recipe['check']]) if recipe['check'] else t
+
+
+def make_ticket(recipe, w, X, draw, date): return sorted(make_ranked(recipe, w, X, draw, date)[:6])
 
 
 def replay(recipe, rec):
@@ -79,8 +83,8 @@ def replay(recipe, rec):
     return wins, total
 
 
-def next_ticket(recipe, rec, tickets, draw, date):
-    return make_ticket(recipe, weights(recipe, rec.hits, rec.there)[-1], onehot(tickets), draw, date)
+def next_ranked(recipe, rec, tickets, draw, date):
+    return make_ranked(recipe, weights(recipe, rec.hits, rec.there)[-1], onehot(tickets), draw, date)
 
 
 def ideas(draw, n=20):

@@ -1,7 +1,8 @@
 """Score a TOTO bet by real prize money. All amounts are in Singapore dollars.
 
-A bet is 6 numbers (ordinary, $1) or 7 to 12 numbers (System 7 to System 12). A system bet is every
-six-number combination of its numbers at $1 each, and each combination wins only its best prize.
+A bet is 6 numbers (ordinary, $1), 7 to 12 numbers (System 7 to System 12), or 5 numbers (System Roll). A system
+bet is every six-number combination of its numbers at $1 each, and each combination wins only its best prize. In
+System Roll the sixth number rolls through the other 44, so it is 44 combinations.
 
     cost(numbers)                               7 numbers -> 7
     prize(numbers, win, extra, shares)          prize money, 0 for a miss
@@ -25,13 +26,14 @@ class NotPublished(Exception):
 
 def check(numbers):
     t = set(numbers)
-    if len(t) != len(numbers) or not 6 <= len(t) <= 12 or not all(1 <= x <= 49 for x in t):
-        raise ValueError(f'need 6 to 12 different numbers from 1 to 49: {numbers}')
+    if len(t) != len(numbers) or not 5 <= len(t) <= 12 or not all(1 <= x <= 49 for x in t):
+        raise ValueError(f'need 5 to 12 different numbers from 1 to 49: {numbers}')
     return t
 
 
 def cost(numbers):
-    return comb(len(check(numbers)), 6)
+    n = len(check(numbers))
+    return 44 if n == 5 else comb(n, 6)
 
 
 def group(matches, extra):
@@ -42,6 +44,10 @@ def group(matches, extra):
 def winning_shares(numbers, win, extra):
     """{group: how many of the bet's combinations win it}"""
     t = check(numbers); m = len(t & set(win)); a = int(extra in t); other = len(t)-m-a; out = {}
+    if len(t) == 5:                                                               # the rolling number: a winning one, the additional one, or neither
+        for g, n in ((group(m+1, bool(a)), 6-m), (group(m, True), 1-a), (group(m, bool(a)), 44-(6-m)-(1-a))):
+            if g and n: out[g] = out.get(g, 0)+n
+        return dict(sorted(out.items()))
     for k in range(3, 7):
         for x in range(a+1):
             n = comb(m, k)*comb(other, 6-k-x) if 6-k-x >= 0 else 0

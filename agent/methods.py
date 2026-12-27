@@ -10,15 +10,16 @@ rules = {"weights": {"moon_phase": 3, ...},   strength 1-5 for any of the agent'
 """
 import numpy as np
 from bazi import bazi_ticket, element_ticket
-from checks import day_values
-from recipes import CHECKS, METHODS, checked, onehot
+from checks import day_values, redraw
+from recipes import CHECKS, METHODS, onehot
 from streams import CYCLE
 
 SIDE = dict(odd_even=lambda n: n % 2 == 1, low_high=lambda n: n <= 24)
 
 
-def method_ticket(rules, tickets, draw, date, birth=None):
-    """The method's numbers, or None if none of the methods it relies on has a pick for this draw. birth is (pillars, luck), for my_bazi only."""
+def method_ranked(rules, tickets, draw, date, birth=None):
+    """The method's 12 numbers, best first, or None if none of the methods it relies on has a pick for this draw.
+    A bet on n numbers uses the first n. birth is (pillars, luck), for my_bazi only."""
     votes = np.array([rules['weights'].get(m, 0) for m in METHODS], float) @ onehot(tickets)
     if 'my_bazi' in rules['weights'] and birth: votes[np.array(bazi_ticket(*birth, date), int)-1] += rules['weights']['my_bazi']
     votes[np.array(rules['own'], int)-1] += 5
@@ -30,11 +31,17 @@ def method_ticket(rules, tickets, draw, date, birth=None):
     pick = order[:6] if side is None else [n for n in order if side(n)][:3]+[n for n in order if not side(n)][:3]
     if rules['check'] != 'none':                                                  # the reading is always cast on six numbers
         ok = lambda t, d: CHECKS[rules['check']](t, d) and not set(t) & set(rules['avoid']) and (side is None or half(t) == 3)
-        pick = checked(pick, date, ok)[0]
-    while len(pick) < rules['bet']:                                               # a System bet adds the next best numbers
+        pick = redraw(sorted(pick, key=order.index), date, ok)[0]
+    else: pick = sorted(pick, key=order.index)
+    while len(pick) < 12:                                                         # a System bet adds the next best numbers
         even = side is None or 2*half(pick) == len(pick)
         pick = pick+[next(n for n in order if n not in pick and (even or side(n) == (2*half(pick) < len(pick))))]
-    return sorted(pick)
+    return pick
+
+
+def method_ticket(rules, tickets, draw, date, birth=None):
+    t = method_ranked(rules, tickets, draw, date, birth)
+    return t and sorted(t[:rules['bet']])
 
 
 def browser_parts(draw, date):

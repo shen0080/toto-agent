@@ -127,6 +127,7 @@ green|绿色|Green|wood|H17|green|绿,綠|`;
   const PARTNERS = { 1: [18, 3], 2: [18, 8], 3: [1, 6, 23, 28], 4: [28, 20, 10], 5: [18, 25], 6: [3, 14, 32], 7: [32, 6], 8: [2, 11, 6],
     9: [31, 36, 16], 10: [12, 29, 23, 9], 11: [9, 8, 20], 12: [13, 16, 29], 13: [21, 14, 12], 14: [17, 31, 28], 15: [35], 16: [4, 12, 9],
     17: [14, 31, 3], 18: [1, 2, 17, 19] };
+  const FROM = { fire: 'wood', earth: 'fire', metal: 'earth', water: 'metal', wood: 'water' };      // the element that produces each one
   const HETU = { water: [1, 6], fire: [2, 7], wood: [3, 8], metal: [4, 9], earth: [5, 0] };
   const SOURCES = { H: 'Hua Hoey', L: 'Lao lottery', S: 'Neapolitan Smorfia', O: 'our own link' };
 
@@ -206,14 +207,15 @@ green|绿色|Green|wood|H17|green|绿,綠|`;
      last digit, and step 4 uses that element. Numbers seen in the dream still come first. */
   function pick(symbols, numbers, favour) {
     const reasons = [], has = n => reasons.some(r => r.n === n);
-    const take = (n, why) => { if (reasons.length < 6 && !has(n)) reasons.push({ n, ...why }); };
+    const take = (n, why) => { if (reasons.length < 12 && !has(n)) reasons.push({ n, ...why }); };
     for (const x of numbers) for (const b of x.balls) take(b, { kind: 'seen', seen: x.seen });
     const fits = n => HETU[favour].includes(n % 10), rounds = favour ? [fits, () => true] : [() => true];
     for (const ok of rounds) for (let k = 0; k < 9; k++) for (const s of symbols) if (s.numbers[k] && ok(s.numbers[k].n)) take(s.numbers[k].n, { kind: 'symbol', symbol: s.id, sources: s.numbers[k].sources });
-    for (const ok of rounds) for (let i = 0; i < reasons.length && reasons.length < 6; i++) for (const p of PARTNERS[reasons[i].n] || []) if (ok(p)) take(p, { kind: 'partner', of: reasons[i].n });
+    for (const ok of rounds) for (let i = 0; i < reasons.length && reasons.length < 12; i++) for (const p of PARTNERS[reasons[i].n] || []) if (ok(p)) take(p, { kind: 'partner', of: reasons[i].n });
     if (reasons.length) {
-      const element = favour || (symbols.length ? symbols[0].element : Object.keys(HETU).find(e => HETU[e].includes(reasons[0].n % 10)));
-      for (let i = 1, n = reasons[0].n; i < 49; i++) { const c = (n + i - 1) % 49 + 1; if (HETU[element].includes(c % 10)) take(c, { kind: 'element', element }); }
+      let element = favour || (symbols.length ? symbols[0].element : Object.keys(HETU).find(e => HETU[e].includes(reasons[0].n % 10)));
+      const n = reasons[0].n;                                 // when one element's numbers run out, go on with the element that produces it
+      for (let e = 0; e < 5 && reasons.length < 12; e++, element = FROM[element]) for (let i = 1; i < 49; i++) { const c = (n + i - 1) % 49 + 1; if (HETU[element].includes(c % 10)) take(c, { kind: 'element', element }); }
     }
     if (favour) for (const r of reasons) r.fits = fits(r.n);
     return reasons;
@@ -221,12 +223,12 @@ green|绿色|Green|wood|H17|green|绿,綠|`;
 
   function read(text, { add = [], drop = [], favour = '' } = {}) {
     text = String(text || '').slice(0, 5000);
-    if (CARE_RE.test(text)) return { care: true, symbols: [], numbers: [], ticket: [], reasons: [] };
+    if (CARE_RE.test(text)) return { care: true, symbols: [], numbers: [], ticket: [], reasons: [], all: [] };
     const symbols = findSymbols(text).filter(s => !drop.includes(s.id));
     for (const id of add) if (byId[id] && !symbols.includes(byId[id])) symbols.push(byId[id]);
     const numbers = findNumbers(text).filter(x => !drop.includes('#' + x.seen));
-    const reasons = pick(symbols, numbers, HETU[favour] ? favour : '');
-    return { care: false, symbols, numbers, reasons, ticket: reasons.map(r => r.n).sort((a, b) => a - b) };
+    const all = pick(symbols, numbers, HETU[favour] ? favour : ''), reasons = all.slice(0, 6);            // all: 12 numbers, best first, for the bigger bets
+    return { care: false, symbols, numbers, all, reasons, ticket: reasons.map(r => r.n).sort((a, b) => a - b) };
   }
 
   return { read, SYMBOLS, SOURCES, HETU };

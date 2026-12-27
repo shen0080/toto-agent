@@ -16,6 +16,7 @@
 
   // Members can let their saved 八字 choose among the dream's numbers, or let one of their methods fill the rest of the ticket.
   // All of it happens in this browser. member: null while unknown, {} when logged out, else {me, next, element}.
+  let bet = '6';                                       // the bet type shown
   let member = null, mixed = null;                     // mixed: '' for the dream only, 'bazi' or a method's id; null until chosen
   const el = e => L(e, ZH[e]);
   const bring = src => new Promise((ok, no) => { const s = document.createElement('script'); s.src = src; s.onload = ok; s.onerror = no; document.body.append(s); });
@@ -45,8 +46,8 @@
   }
   // The dream's first numbers, at most 3, always stay in. The method picks the rest by its own settings.
   function pair(m, res) {
-    const from = res.reasons.filter(r => ['seen', 'symbol'].includes(r.kind) && !m.rules.avoid.includes(r.n)).slice(0, 3), ticket = window.Pick.ticket(m.rules, member.next, member.me, from.map(r => r.n)) || [];
-    return { ...res, ticket, reasons: [...from, ...ticket.filter(n => !from.some(r => r.n === n)).map(n => ({ n, kind: 'method', name: m.name }))] };
+    const from = res.reasons.filter(r => ['seen', 'symbol'].includes(r.kind) && !m.rules.avoid.includes(r.n)).slice(0, 3), list = window.Pick.ranked(m.rules, member.next, member.me, from.map(r => r.n)) || [];
+    return { ...res, all: list.map(n => from.find(r => r.n === n) || { n, kind: 'method', name: m.name }) };
   }
 
   function why(r) {
@@ -66,9 +67,11 @@
     if (res.care) out.innerHTML = L('<h3>This sounds heavy, and it matters more than lottery numbers.</h3><p>If you are thinking about hurting yourself, please talk to someone now. In Singapore, call the Samaritans of Singapore on <a href="tel:1767">1767</a>, any time of day. In danger, call 995 or 999.</p>',
       '<h3>这听起来很沉重，比彩票号码重要得多。</h3><p>如果您想伤害自己，请现在就找人谈谈。在新加坡，可随时拨打新加坡援人协会（Samaritans of Singapore）热线 <a href="tel:1767">1767</a>。如有危险，请拨 995 或 999。</p>');
     else if (!res.ticket.length) out.innerHTML = L('<h3>We didn\'t recognise a symbol yet</h3><p>Name the animals, people, places or numbers in your dream, or pick one from the list below.</p>', '<h3>还没有认出意象</h3><p>请写出梦中的动物、人物、地点或数字，或从下面的列表中选择。</p>');
-    else out.innerHTML = `<h3>${using ? L('Your dream and 八字 numbers', '您的梦境与八字号码') : m ? L('Your dream and method numbers', '您的梦境与方法号码') : L("Your dream's numbers", '您的梦境号码')}</h3>${member?.me ? offer() : ''}<div class="balls">${res.ticket.map(n => `<b>${n}</b>`).join('')}</div>
+    else out.innerHTML = `<h3>${using ? L('Your dream and 八字 numbers', '您的梦境与八字号码') : m ? L('Your dream and method numbers', '您的梦境与方法号码') : L("Your dream's numbers", '您的梦境号码')}</h3>${member?.me ? offer() : ''}<div class="bets" id="dream-bets"></div><div class="balls">${Bets.balls(res.all.map(r => r.n), bet)}</div>
+      <p class="bet-cost">${L(`${Bets.name(bet)} costs ${Bets.sgd(Bets.cost(bet))}. The chance of 3 or more matches is about 1 in ${Bets.odds(bet)}, whatever you dreamt. Dream numbers aren't scored.`, `${Bets.name(bet)}投注，费用 ${Bets.sgd(Bets.cost(bet))}。无论梦见什么，对中 3 个或以上的机会都约为 ${Bets.odds(bet)} 分之 1。梦境号码不计分。`)}</p>${bet === 'roll' ? `<p>${Bets.ROLL}</p>` : ''}${bet === '6' ? '' : `<p class="small">${Bets.WHY}</p>`}
       ${fit ? `<p class="fit">${fit}</p>` : ''}
-      <ul class="why">${res.reasons.map(r => `<li><b>${r.n}</b><span>${why(r)}${r.fits ? `<em>${L('fits your 八字', '合您的八字')}</em>` : ''}</span></li>`).join('')}</ul>${member?.me ? '' : offer()}`;
+      <ul class="why">${res.all.slice(0, Bets.SIZE[bet]).map(r => `<li><b>${r.n}</b><span>${why(r)}${r.fits ? `<em>${L('fits your 八字', '合您的八字')}</em>` : ''}</span></li>`).join('')}</ul>${member?.me ? '' : offer()}`;
+    if ($('dream-bets')) Bets.selector($('dream-bets'), bet, t => { bet = t; draw(); });
     $('dream-reading').hidden = res.care;
     const cards = res.numbers.map(x => `<article><span class="zi">${esc(x.seen)}</span><h3>${L('A number you saw', '您看到的数字')}</h3><button type="button" data-drop="#${esc(x.seen)}" aria-label="${L('Remove ', '移除 ')}${esc(x.seen)}">${L('Remove', '移除')}</button><p>${L(`Gives ${x.balls.join(', ')}.`, `得出 ${x.balls.join('、')}。`)}</p></article>`)
       .concat(res.symbols.map(s => `<article><span class="zi" lang="zh">${esc(s.zh)}</span><h3>${esc(L(s.en, `五行属${ZH[s.element]}`))}</h3><button type="button" data-drop="${s.id}" aria-label="${L('Remove ', '移除')}${esc(label(s))}">${L('Remove', '移除')}</button>

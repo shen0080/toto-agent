@@ -44,3 +44,9 @@ for (const favour of Object.keys(D.HETU)) {
 }
 assert(D.read('tiger').reasons.every(r => r.fits === undefined)); eq(D.read('tiger', { favour: 'nonsense' }), D.read('tiger'));
 console.log('dream with 八字: all passed');
+
+// The bigger bets go on from the same six: 12 different numbers, in rank order, for every symbol, number and element.
+for (const favour of ['', ...Object.keys(D.HETU)]) for (const [t, o] of [...D.SYMBOLS.map(s => ['', { add: [s.id] }]), ...Array.from({ length: 600 }, (_, i) => [String(1 + i * 16), {}]), ['snake 8 18 28 38 48 3 13', {}]]) {
+  const r = D.read(t, { ...o, favour }), l = r.all.map(x => x.n);
+  assert(l.length === 12 && new Set(l).size === 12 && l.every(n => n >= 1 && n <= 49), t); eq(l.slice(0, 6).sort((a, b) => a - b), r.ticket);
+}

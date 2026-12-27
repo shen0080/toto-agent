@@ -1,7 +1,7 @@
 """python3 tests/test_pick.py - a method's numbers worked out in the browser against the after-draw job. Needs node."""
 import json, os, random, subprocess, sys
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__))); sys.path.insert(0, os.path.join(ROOT, 'agent'))
-from methods import SIDE, browser_parts, method_ticket
+from methods import SIDE, browser_parts, method_ranked, method_ticket
 from recipes import METHODS, rows
 
 with open(os.path.join(ROOT, 'agent', 'history_tickets.json')) as f: H = {int(k): v for k, v in json.load(f).items()}
@@ -15,12 +15,16 @@ for i in range(3000):
 nexts = {d: dict(draw=d, date=str(days[d]), tickets=H[d], parts=browser_parts(d, days[d])) for d in draws}
 js = 'globalThis.window = globalThis;'+''.join(open(os.path.join(ROOT, 'site', f)).read()+'\n;' for f in ('bazi.js', 'pick.js'))+'''
 const {cases, nexts} = JSON.parse(require('fs').readFileSync(0));
-console.log(JSON.stringify(cases.map(([r, d, [bazi, luck], keep]) => [Pick.ticket(r, nexts[d], {bazi, luck}), Pick.ticket(r, nexts[d], {bazi, luck}, keep)])));'''
+console.log(JSON.stringify(cases.map(([r, d, [bazi, luck], keep]) => [Pick.ticket(r, nexts[d], {bazi, luck}), Pick.ticket(r, nexts[d], {bazi, luck}, keep), Pick.ranked(r, nexts[d], {bazi, luck})])));'''
 got = json.loads(subprocess.run(['node', '-e', js], input=json.dumps(dict(cases=cases, nexts=nexts)), capture_output=True, text=True, check=True).stdout)
 none = 0
-for (r, d, (p, l), keep), (mine, kept) in zip(cases, got):
+for (r, d, (p, l), keep), (mine, kept, full) in zip(cases, got):
     want = method_ticket(r, H[d], d, days[d], (tuple(p), l and tuple(l)))
     assert mine == want, (r, d, p, l, mine, want); none += want is None
+    list12 = method_ranked(r, H[d], d, days[d], (tuple(p), l and tuple(l))); assert full == list12, (r, d, full, list12)
+    if full:                                                                      # every bet size keeps the avoid list and the balance
+        assert len(set(full)) == 12 and not set(full) & set(r['avoid']) and sorted(full[:r['bet']]) == want
+        if r['mix'] != 'any': assert all(abs(2*sum(map(SIDE[r['mix']], full[:b]))-b) <= 1 for b in range(5, 13)), (r, full)
     assert set(keep) <= set(kept) and len(set(kept)) == r['bet'] and not set(kept) & set(r['avoid']), (r, d, keep, kept)      # a dream's numbers stay in
     if r['mix'] != 'any': assert abs(2*sum(map(SIDE[r['mix']], kept))-r['bet']) <= 1, (r, kept)
 print(f'pick: {len(cases)} methods gave the same numbers in the browser ({none} had no ingredient with numbers for the draw)')

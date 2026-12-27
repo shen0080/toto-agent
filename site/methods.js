@@ -8,6 +8,7 @@ const betName = b => b > 6 ? L('System ', '系统 ') + b : L('Ordinary bet', '�
 const PROVIDERS = {google: 'Google', facebook: 'Facebook', apple: 'Apple', azure: 'Microsoft', github: 'GitHub'};
 const MIX = {odd_even: L('half odd, half even', '单双各半'), low_high: L('half 1–24, half 25–49', '1–24 与 25–49 各半')}, comma = L(', ', '、');
 const GROUPS = FAMILIES.map(([f, ks]) => [f, ks.filter(k => !k.endsWith('_vote'))]);
+const open = new Set();                          // methods whose list of all bet types is open
 let me = null, talk = [], draft = null, fresh = 0;          // draft: pillars worked out but not saved; fresh: id of the method just saved
 function show(id) { for (const s of ['closed', 'signin', 'naming', 'member']) $(s).hidden = s !== id; }
 const remember = name => MemberUI.remember(name, me);
@@ -39,6 +40,7 @@ function card(m) {
   return `<article data-id="${+m.id}"><h3 tabindex="-1">${esc(m.name)}</h3>${m.id === fresh ? `<p class="saved">${waiting ? L('Saved. Press “Show my numbers now” to see its numbers for the next draw.', '已保存。按“立即显示我的号码”，即可看到它下一期的号码。') : L('Saved.', '已保存。')}</p>` : ''}<p class="small">${L(`${betName(b)}, ${price(b)}, simulated. ${esc(recipe(m.rules))}.`, `${betName(b)}，${price(b)}（模拟）。${esc(recipe(m.rules))}。`)}</p>
     ${last ? `<p>${L(`Draw ${+last.draw}, ${esc(last.date)}${last.prize === null ? '' : `, ${+last.matches} matched`}`, `第 ${+last.draw} 期，${esc(last.date)}${last.prize === null ? '' : `，对中 ${+last.matches} 个`}`)}</p><span class="mini">${last.numbers.map(n => `<b>${+n}</b>`).join('')}</span>` : L('<p>Its first numbers are saved on the next update, before the next draw.</p>', '<p>它的第一组号码会在下次更新时、下一期开彩前保存。</p>')}
     ${waiting ? `<div class="now" aria-live="polite"><button class="btn" data-do="now">${L('Show my numbers now', '立即显示我的号码')}</button></div>` : ''}
+    ${next?.parts ? `<details class="all-bets"${open.has(m.id) ? ' open' : ''}><summary>${L('Numbers for every bet type', '每种投注类型的号码')}</summary><div>${open.has(m.id) ? everyBet(m) : ''}</div></details>` : ''}
     <dl><div><dt>${L('Net score', '净得分')}</dt><dd>${cash(sum('prize') - sum('cost')) }</dd></div><div><dt>${L('Draws', '期数')}</dt><dd>${done.length}</dd></div><div><dt>${L('Wins', '中奖')}</dt><dd>${done.filter(t => t.prize > 0).length}</dd></div></dl>
     <p class="small">${m.replay_wins === null ? L('A test on past draws is coming with the next update.', '过往开彩的测试会在下次更新时完成。') : L(`On 1,048 past draws it would have matched 3 or more ${+m.replay_wins} times. Random picks average ${(1048 * chance(b)).toFixed(1)}. Past draws don't count for the ranking.`,
       `在 1,048 期过往开彩中，它会对中 3 个或以上 ${+m.replay_wins} 次，随机选号平均 ${(1048 * chance(b)).toFixed(1)} 次。过往开彩不计入排名。`)}</p>
@@ -52,6 +54,16 @@ function numbersNow(m) {
   return `<p>${L(`Draw ${+next.draw}, ${esc(next.date)}`, `第 ${+next.draw} 期，${esc(next.date)}`)}</p><span class="mini">${t.map(n => `<b>${n}</b>`).join('')}</span>
     <p class="small">${left < 90 * 6e4 ? L('It may be too late for this draw to count in your score. The next one will.', '这一期可能来不及计入得分，下一期会计入。') : L('The next update saves these same numbers for your score.', '下次更新会保存这组号码，用来计分。')}</p>`;
 }
+// The method's numbers for all bet types. Only the type it was saved with counts for its score.
+function everyBet(m) {
+  const list = Pick.ranked(m.rules, next, me); if (!list) return `<p>${L(`None of its ingredients has numbers for draw ${+next.draw}.`, `它所用的成分在第 ${+next.draw} 期都没有号码。`)}</p>`;
+  return `<p class="small">${L(`Draw ${+next.draw}, ${esc(next.date)}. Only the bet type you saved this method with counts for its score and the top 3.`, `第 ${+next.draw} 期，${esc(next.date)}。只有您保存此方法时所选的投注类型计入得分和前三名。`)}</p>${Bets.table(list, t => t === String(m.rules.bet) ? L('Scored', '计分') : L('Not scored', '不计分'))}<p class="small">${Bets.ROLL}${L(' ', '')}${Bets.WHY}</p>`;
+}
+$('mine').addEventListener('toggle', e => {
+  if (!e.target.matches('.all-bets')) return; const id = +e.target.closest('article').dataset.id;
+  if (!e.target.open) return void open.delete(id);
+  open.add(id); e.target.lastElementChild.innerHTML = everyBet(me.methods.find(m => m.id === id));
+}, true);
 $('mine').addEventListener('click', async e => {
   const b = e.target.closest('[data-do]'); if (!b) return;
   const a = b.closest('article'), m = me.methods.find(x => x.id === +a.dataset.id), ask = a.querySelector('.ask'), go = b.dataset.do;

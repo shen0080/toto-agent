@@ -12,8 +12,9 @@ Usage: python3 agent/update.py            (needs network)
 import csv, datetime as dt, glob, json, math, os, subprocess, sys, tempfile, urllib.request
 import numpy as np
 import recipes as R
+from lists import BETS, ranked_lists, rival
 from methods import browser_parts
-from money_score import NotPublished, score as money, shares_from_draw
+from money_score import NotPublished, cost, prize, score as money, shares_from_draw
 from recipes import META, METHODS, P_WIN, ROOT, SKY, STAT, Record, rows
 from checks import cast
 from streams import TRIGRAMS, hexagram
@@ -133,6 +134,23 @@ def add_money(state, shares):
             except NotPublished as e: print(f"draw {r['draw']}, {k}: {e}")
 
 
+def add_prizes(state, shares):
+    """Prize money of the bigger bets, {bet type: {method: S$}}, for draws saved with their ranked lists. None waits for
+    a prize amount, so it is a win already. The agent never learns from these."""
+    all_shares = None
+    for r in state['results']:
+        if not r['counted'] or r.get('bets') and all(v is not None for m in r['bets'].values() for v in m.values()): continue
+        lists = load(p('picks', f"{r['draw']}.json")).get('lists')
+        if not lists: continue
+        if all_shares is None: all_shares = shares()
+        r['bets'] = {b: {k: prize_of(t[:size], r, all_shares.get(r['draw'])) for k, t in lists.items()} for b, size in BETS.items() if b != '6'}
+
+
+def prize_of(numbers, r, shares):
+    try: return prize(numbers, r['win'], r['additional'], shares)
+    except NotPublished: return None
+
+
 # ---------- 3. learning ----------
 def bar(c):
     """Evidence needed. Rises with each new challenger so all of them together have at most a 5% chance of a lucky promotion."""
@@ -191,34 +209,42 @@ def make_tickets(n, day):
     return out
 
 
+def recipes_of(state): return {'agent': state['champion']['recipe'], **{f"challenger_{c['id']}": c['recipe'] for c in state['challengers']}}
+
+
 def lock(state, rec, n, day, now):
-    methods = make_tickets(n, day)
-    t = dict(agent=R.next_ticket(state['champion']['recipe'], rec, methods, n, day))
-    for c in state['challengers']: t[f"challenger_{c['id']}"] = R.next_ticket(c['recipe'], rec, methods, n, day)
-    t['random_rival'] = sorted(int(x)+1 for x in np.random.default_rng([n, 49]).choice(49, 6, replace=False))
+    methods = make_tickets(n, day); recipes = recipes_of(state)
+    t = {k: sorted(R.next_ranked(r, rec, methods, n, day)[:6]) for k, r in recipes.items()}
+    t['random_rival'] = sorted(rival(n)[:6])
     version = f"{state['champion']['version']}.{state['learned']}"
     up, low, move = cast(t['agent'], day)
     main = TRIGRAMS[low]+TRIGRAMS[up]; changed = tuple(x ^ (i == move) for i, x in enumerate(main))
     pb, bz = (bool(R.CHECKS[k](t['agent'], day)) for k in ('plum_blossom', 'bazi_element'))
-    x = dict(draw=n, date=str(day), locked_at=now.isoformat(timespec='seconds'), version=version, tickets={**t, **methods},
+    x = dict(draw=n, date=str(day), locked_at=now.isoformat(timespec='seconds'), version=version, tickets={**t, **methods}, lists=ranked_lists(n, day, recipes, rec, {**t, **methods}),
              reading=dict(lines=list(main), hexagram=hexagram(main), changed=hexagram(changed), moving_line=move+1, plum_blossom=pb, bazi=bz))
     save(p('picks', f'{n}.json'), x)
     return x
 
 
 # ---------- 5. website ----------
-def luck(wins, n, methods):
+def chance_of(size):
+    """Chance that a bet wins anything: 3 or more matches, or 2 of the 5 numbers in System Roll."""
+    return sum(math.comb(6, k)*math.comb(43, size-k) for k in range(2 if size == 5 else 3, min(size, 6)+1))/math.comb(49, size)
+
+
+def luck(wins, n, methods, p=P_WIN):
     """Range that 95% of random pickers fall in, and the chance that the best of this many random pickers gets this many wins."""
-    c = np.cumsum([math.comb(n, k)*P_WIN**k*(1-P_WIN)**(n-k) for k in range(120)])
+    c = np.cumsum(np.cumprod([(1-p)**n]+[(n-k+1)/k*p/(1-p) for k in range(1, n//2)]))
     return dict(low=int((c < .025).sum()), high=int((c < .975).sum()), best_by_luck=float(1-c[wins-1]**methods))
 
 
 def any_win(tickets, sims=200000):
-    """Chance that at least one of these tickets matches 3 or more, by simulation."""
-    X = np.array([R.marks(t) for t in {tuple(t) for t in tickets}], np.float32); r = np.random.default_rng(1); hit = 0
+    """Chance that at least one of these tickets matches 3 or more (2 or more for System Roll's five numbers), by simulation."""
+    need = 2 if len(next(iter(tickets))) == 5 else 3
+    X = np.array([R.marks(t) for t in {tuple(sorted(t)) for t in tickets}], np.float32); r = np.random.default_rng(1); hit = 0
     for _ in range(sims//20000):
         D = np.zeros((20000, 49), np.float32); np.put_along_axis(D, r.random((20000, 49)).argpartition(6, 1)[:, :6], 1, 1)
-        hit += ((D @ X.T) >= 3).any(1).sum()
+        hit += ((D @ X.T) >= need).any(1).sum()
     return dict(chance=round(hit/sims, 3), different=len(X))
 
 
@@ -233,22 +259,35 @@ def site_data(state, known, now):
     picks = [load(x) for x in glob.glob(p('picks', '*.json'))]
     nxt = max(picks, key=lambda x: x['draw']) if picks else None
     if nxt and nxt['draw'] <= max(known): nxt = None
-    if nxt: nxt = {**nxt, 'any_win': any_win(nxt['tickets'].values()), 'parts': browser_parts(nxt['draw'], dt.date.fromisoformat(nxt['date']))}
+    if nxt:
+        saved = 'lists' in nxt; extra = p('picks', 'extra', f"{nxt['draw']}.json")          # a draw saved before bet types had lists can still show them, unscored
+        if not saved and os.path.exists(extra): nxt = {**nxt, 'lists': load(extra)['lists']}
+        lists = nxt.get('lists', {})
+        nxt = {**nxt, 'lists_saved': saved, 'any_wins': {b: any_win([t[:size] for t in lists.values()], 100000) for b, size in BETS.items() if lists and b != '6'}}
+        nxt = {**nxt, 'any_win': any_win(nxt['tickets'].values()), 'parts': browser_parts(nxt['draw'], dt.date.fromisoformat(nxt['date']))}
     live = {}
     for r in state['results']:
         for k, s in r['scores'].items():
             a = live.setdefault(k, dict(draws=0, wins=0, net=0, waiting=0)); a['draws'] += 1; a['wins'] += s == 1
             v = r.get('money', {}).get(k); a['net'] += v or 0; a['waiting'] += v is None
+    live_bets = {}
+    for r in state['results']:
+        for b, m in r.get('bets', {}).items():
+            for k, v in m.items():
+                a = live_bets.setdefault(b, {}).setdefault(k, dict(draws=0, wins=0, prizes=0, waiting=0)); a['draws'] += 1; a['wins'] += v != 0; a['prizes'] += v or 0; a['waiting'] += v is None
+    past = f('bet_scores.json'); n_past = past['draws']
+    replay_bets = {b: dict(methods=m, expected=n_past*chance_of(BETS[b]), **luck(max(x['wins'] for x in m.values()), n_past, len(m), chance_of(BETS[b]))) for b, m in past['bets'].items() if b != '6'}
     by = {x['draw']: x for x in picks}
     history = [dict(draw=r['draw'], date=r['date'], win=r['win'], additional=r['additional'], sources=r['sources'], counted=r['counted'], version=r.get('version'),
-                    agent=by[r['draw']]['tickets']['agent'] if r['counted'] else None, winners=[k for k, s in r['scores'].items() if s == 1],
+                    agent=by[r['draw']]['tickets']['agent'] if r['counted'] else None, agent_list=by[r['draw']].get('lists', {}).get('agent') if r['counted'] else None,
+                    bets={b: dict(prize=m['agent'], winners=[k for k, v in m.items() if v != 0], tickets=len(m)) for b, m in r.get('bets', {}).items() if 'agent' in m}, winners=[k for k, s in r['scores'].items() if s == 1],
                     net=r.get('money', {}).get('agent'), tickets=len(r['scores']), notes=r.get('notes', [])) for r in reversed(state['results'])]
     money_test = dict(typical=cash['random_net_low_mid_high'][1], best_by_luck=cash['random_best_of_this_many_as_good'], compared=len(cash['methods']))
     return dict(updated=now.isoformat(timespec='seconds'), chance=P_WIN, last_draw=max(known), next=nxt,
                 champion=dict(version=f"{state['champion']['version']}.{state['learned']}", recipe=R.describe(state['champion']['recipe'])),
                 challengers=[dict(id=c['id'], recipe=R.describe(c['recipe']), from_draw=c['from_draw'], replay_wins=c['replay_wins'], replay_draws=c['replay_draws'], draws=c['draws'], wins=c['wins'],
                                   champion_wins=c['champion_wins'], evidence=c['evidence'], needed=bar(c)) for c in state['challengers']],
-                live=live, history=history, replay=dict(draws=1048, first=3095, last=4142, methods=replay, money=money_test, expected=1048*P_WIN, **luck(max(x['wins'] for x in replay), 1048, len(replay)),
+                live=live, live_bets=live_bets, history=history, replay=dict(draws=1048, first=3095, last=4142, methods=replay, money=money_test, bets=replay_bets, expected=1048*P_WIN, **luck(max(x['wins'] for x in replay), 1048, len(replay)),
                 checks={k: dict(before=v['wins_without'], after=v['wins_with'], chance=v['chance_wins']) for k, v in div['checks'].items()}, checked_methods=div['generators']))
 
 
@@ -281,7 +320,7 @@ def update(found, now, shares=dict):
             state['learned'] += 1; res['notes'] = learn(state, record(state, known), n)
         else: res['notes'] = ['No ticket was saved before this draw, so it was not scored.']
         print(f"draw {n}: agent {'scored' if res['counted'] else 'not scored'} {res['scores'].get('agent')}")
-    add_money(state, shares)
+    add_money(state, shares); add_prizes(state, shares)
     last = max(known); n, day = next_draw(last, dt.date.fromisoformat(known[last][0]), load(p('schedule.json')))
     if not os.path.exists(p('picks', f'{n}.json')) and now < draw_time(day):
         x = lock(state, record(state, known), n, day, now); print(f"saved tickets for draw {n} on {day}: agent {x['tickets']['agent']}")

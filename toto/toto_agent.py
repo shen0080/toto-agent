@@ -44,13 +44,17 @@ def follows_last(M):
     return (M[:-1] @ M[-1]) @ M[1:] / (M[:-1].sum(0) @ M[-1]) - M.mean(0)
 
 
-def pairs(M):
-    """Greedy ticket: start with the commonest pair, add the best-connected number."""
+def pair_order(M, n=12):
+    """Greedy list: start with the commonest pair, add the best-connected number."""
     C = (M.T @ M).astype(float); np.fill_diagonal(C, -1)
-    t = list(np.unravel_index(C.argmax(), C.shape))
-    while len(t) < 6:
+    t = [int(i) for i in np.unravel_index(C.argmax(), C.shape)]
+    while len(t) < n:
         s = C[t].sum(0); s[t] = -1; t.append(int(s.argmax()))
-    out = np.zeros(49); out[t] = 1
+    return [i+1 for i in t]
+
+
+def pairs(M):
+    out = np.zeros(49); out[np.array(pair_order(M, 6))-1] = 1
     return out
 
 
@@ -81,21 +85,31 @@ def predictors():
                 recent_weighted=fading, follows_last_draw=follows_last, common_pairs=pairs, learned_model=Learned())
 
 
-def ticket(values, rng):
-    """Top six numbers; ties are broken at random."""
-    return sorted(int(i)+1 for i in np.lexsort((rng.random(49), -np.asarray(values, float)))[:6])
+def ranked(values, rng):
+    """Top 12 numbers, best first; ties are broken at random. The first six are the ticket, the rest are for System bets."""
+    return [int(i)+1 for i in np.lexsort((rng.random(49), -np.asarray(values, float)))[:12]]
+
+
+def ticket(values, rng): return sorted(ranked(values, rng)[:6])
+
+
+def ranked_all(fns, M, rng):
+    """Every predictor's 12 numbers for the draw after M, best first, and the vote between their tickets."""
+    out, votes = {}, np.zeros(49)
+    for k, f in fns.items():
+        out[k] = ranked(f(M), rng); votes[np.array(out[k][:6])-1] += 1
+    if 'common_pairs' in out: out['common_pairs'] = pair_order(M)
+    return {**out, 'combined_vote': ranked(votes, rng)}
+
+
+def replay_ranked(M, start=WARMUP):
+    fns, rng = predictors(), np.random.default_rng(49)
+    return [ranked_all(fns, M[:t], rng) for t in range(start, len(M))]
 
 
 def replay(M, start=WARMUP):
-    names = list(predictors())+['combined_vote']
-    fns, rng = predictors(), np.random.default_rng(49)
-    picks = {k: [] for k in names}
-    for t in range(start, len(M)):
-        votes = np.zeros(49)
-        for k, f in fns.items():
-            tk = ticket(f(M[:t]), rng); picks[k].append(tk); votes[np.array(tk)-1] += 1
-        picks['combined_vote'].append(ticket(votes, rng))
-    return picks
+    rows = replay_ranked(M, start)
+    return {k: [sorted(r[k][:6]) for r in rows] for k in [*predictors(), 'combined_vote']}
 
 
 def main(path, out):

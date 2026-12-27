@@ -39,11 +39,17 @@ class Update(unittest.TestCase):
             for m in u.META+['season', 'moon_phase', 'tidal_force']:          # live tickets equal the replayed ones
                 self.assertEqual(saved['tickets'][m], self.history[str(n)][m], m)
             for t in saved['tickets'].values(): self.assertTrue(len(set(t)) == 6 and min(t) >= 1 and max(t) <= 49)
+            self.assertGreaterEqual(set(saved['lists']), {'agent', 'random_rival', 'hot_all', 'combined_vote', 'all_streams_vote', 'chinese_bazi+plum_blossom', 'moon_phase', 'astrophysics_vote'})
+            for k, t in saved['lists'].items(): self.assertTrue(len(set(t)) == 12 and sorted(t[:6]) == saved['tickets'][k], k)     # every list starts with the ticket
             before = json.dumps(saved)
             u.update([{n: real[n]}], self.at(n, hour=22)); s = self.load('state.json')
             self.assertEqual(json.dumps(self.load('picks', f'{n}.json')), before)      # saved tickets never change
             hit = len(set(saved['tickets']['agent']) & set(real[n][1])) >= 3; wins += hit
             self.assertEqual(s['results'][-1]['scores']['agent'], 1 if hit else -1)
+            for b, m in s['results'][-1]['bets'].items():                          # the bigger bets are scored from the same lists
+                size = u.BETS[b]; need = 2 if b == 'roll' else 3
+                for k, v in m.items(): self.assertEqual(v != 0, len(set(saved['lists'][k][:size]) & set(real[n][1])) >= need, (b, k))
+            self.assertEqual(len(s['results'][-1]['bets']), 7)
             self.assertEqual(s['live'], dict(draws=n-CUT, wins=wins)); self.assertEqual(s['learned'], n-CUT)
             u.update([{n: real[n]}, {n: real[n]}], self.at(n, 1, 9)); s2 = self.load('state.json')     # running again adds nothing
             self.assertEqual(s2['live'], s['live']); self.assertEqual(s2['results'][-1]['sources'], 2)

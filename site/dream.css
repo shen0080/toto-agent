@@ -27,3 +27,5 @@ select{font:500 18px var(--text);background:var(--bg);color:var(--ink);border:1.
 @keyframes hear{50%{box-shadow:0 0 0 9px #ff5a6e40}}@media(prefers-reduced-motion:reduce){.dream .speak[data-mode=on] button{animation:none}}
 .mix{margin:14px 0 0}.mix select{width:min(100%,420px)}
 .tray .fit{margin:0 0 14px}.tray .offer{margin-top:16px}.why em{display:block;font-style:normal;color:var(--gold);font-size:16px}
+.dream .bets .tabs button{padding:0 11px;font-size:18px;min-height:44px;background:#1c1012b3;color:var(--ink);border:1.5px solid #c79a5a}.dream .bets .tabs button[aria-pressed=true]{background:var(--gold);color:#221310;border-color:var(--gold)}
+.dream .bets{margin-top:14px}.dream .tray .bet-cost,.dream .tray .bet-cost~p{margin:0 0 12px}.dream .tray .why{margin-bottom:14px}

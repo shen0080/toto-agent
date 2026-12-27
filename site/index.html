@@ -50,20 +50,27 @@
 </section>
 <section class="band split" id="test" data-view="test">
   <div class="side"><h2 id="test-title">How every method did on past draws</h2>
+  <div class="bets" id="test-bets"></div>
   <p id="test-text"></p>
   <p id="money-text"></p>
+  <p class="bet-why" hidden></p>
   <p class="key"><span><i class="dot"></i>wins with 3 or more matches</span><span><i class="mid"></i>average random picker</span><span><i class="zone"></i>where 95% of random pickers land</span></p>
   <p class="small" id="test-note"></p></div>
   <div class="chart" id="chart"></div>
 </section>
 <section class="band scenic" id="live" data-view="live">
   <h2>Live record</h2>
+  <div class="bets" id="live-bets"></div>
   <div id="live-body"></div>
 </section>
 <section class="band tint" id="picks" data-view="picks">
   <h2 id="picks-title">Every pick for the next draw</h2>
+  <div class="bets" id="picks-bets"></div>
   <div class="tray" id="tray" aria-live="polite"><p>Loading the latest picks…</p></div>
-  <p class="odds">These numbers don't improve your odds. Any ticket has about a 1 in 54 chance of matching 3 or more.</p>
+  <p class="odds" id="picks-odds">These numbers don't improve your odds. An Ordinary ticket has about a 1 in 54 chance of matching 3 or more.</p>
+  <p class="bet-why" hidden></p>
+  <p id="picks-late" hidden></p>
+  <div id="picks-table"></div>
   <p id="picks-text"></p>
   <div class="families" id="families"></div>
 </section>
@@ -75,7 +82,7 @@
 <section class="band foot" id="how" data-view="how">
   <h2>How it works</h2>
   <div class="cols">
-    <div><h3>Scoring</h3><p>Each pick is a simulated S$1 bet, and its score is the prize minus the bet. Three matching numbers pay S$10, so they score +S$9. A miss scores −S$1, including 2 numbers plus the additional number. The top four prizes use each draw's published amount. On average, a bet loses about half its money.</p></div>
+    <div><h3>Scoring</h3><p>Each pick is a simulated S$1 bet, and its score is the prize minus the bet. Three matching numbers pay S$10, so they score +S$9. A miss scores −S$1, including 2 numbers plus the additional number. The top four prizes use each draw's published amount. On average, a bet loses about half its money. System bets are scored the same way, prize minus cost, but the agent learns only from the Ordinary bet.</p></div>
     <div><h3>No hindsight</h3><p>Every pick is saved before the draw and never changed. A pick saved late doesn't count. In the past-draw test, each method saw only the draws before the one it was picking for.</p></div>
     <div><h3>Data</h3><p>Results: <a href="https://github.com/TheEverestLab/TOTO-SG-Data">TOTO-SG-Data</a> and <a href="https://github.com/playingmeow/SingaporePools">SingaporePools dataset</a>, checked against each other. Solar data: <a href="https://kp.gfz.de/">GFZ Potsdam</a> (CC BY 4.0), sunspot numbers from WDC-SILSO (CC BY-NC 4.0).</p></div>
     <div><h3>Play safe</h3><p>This is an experiment, not betting advice, and it isn't connected to Singapore Pools. Always check results with the official source. If gambling is causing worry, the <a href="https://www.msf.gov.sg/ncpg/services/national-problem-gambling-helpline-and-webchat">National Problem Gambling Helpline</a> is open daily, 8am to 11pm.</p></div>
@@ -87,6 +94,7 @@
 <script>Lang.page()</script>
 <script src="art.js"></script>
 <script src="names.js"></script>
+<script src="bets.js"></script>
 <script src="config.js"></script>
 <script src="members.js"></script>
 <script src="app.js"></script>

@@ -54,12 +54,24 @@ def moon_blocks(t, d):
 CHECKS = {f.__name__: f for f in (plum_blossom, bazi_element, moon_blocks)}
 
 
-def checked(t, d, check):
-    """Until the check accepts, the moving line picks which ball changes; it moves up to the next free number."""
-    first = t = sorted(t)
+def redraw(t, d, check):
+    """Until the check accepts, the moving line picks which ball changes; it moves up to the next free number.
+    t keeps its order, and a new ball takes the place of the one it replaced."""
+    first = t = list(t)
     for k in range(MAX_REDRAWS+1):
-        if check(t, d): return t, k, True
-        i = cast(t, d)[2]; c = wrap(t[i]+1)
+        if check(sorted(t), d): return t, k, True
+        old = sorted(t)[cast(t, d)[2]]; c = wrap(old+1)
         while c in t: c = wrap(c+1)
-        t = sorted(t[:i]+[c]+t[i+1:])
+        t = [c if n == old else n for n in t]
     return first, k, False
+
+
+def checked(t, d, check):
+    t, k, ok = redraw(t, d, check)
+    return sorted(t), k, ok
+
+
+def checked_ranked(ranked, d, check):
+    """A ranked list of 12 whose first six have been checked; the rest are the next best of the unchecked list."""
+    t = redraw(ranked[:6], d, check)[0]
+    return (t+[n for n in ranked if n not in t])[:12]

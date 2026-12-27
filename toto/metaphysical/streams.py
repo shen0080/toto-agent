@@ -6,9 +6,11 @@ None of these traditions defines a way to pick 6 balls from 49. The calendar and
 sky values are computed the traditional way; turning them into balls is our choice.
 
 METHODS[name](draw_date, history=None) -> six sorted numbers from 1 to 49.
+METHODS[name].ranked(draw_date) -> 12 numbers, best first; the first six are the ticket, the rest are for System bets.
 Needs: pip install ephem==4.2.1 lunar_python==1.5.0
 """
 import datetime as dt
+import functools
 import math
 from collections import Counter
 import ephem
@@ -20,20 +22,30 @@ root = lambda n: (int(n)-1) % 9+1                 # digital root
 near = lambda n, anchor: min((n-anchor) % 49, (anchor-n) % 49)
 
 
-def first_six(candidates):
-    """First six different numbers; a repeat moves up to the next free number."""
+def in_order(candidates):
+    """The candidates as written, then again until there are 12; a repeat moves up to the next free number."""
     out = []
-    for c in candidates:
-        c = wrap(c)
+    while len(out) < 12:
+        c = wrap(candidates[len(out) % len(candidates)])
         while c in out: c = wrap(c+1)
         out.append(c)
-        if len(out) == 6: return sorted(out)
-    raise ValueError('fewer than six candidates')
+    return out
 
 
-def top_six(value, anchor):
-    """Six highest values; ties go to the number nearest the anchor."""
-    return sorted(sorted(range(1, 50), key=lambda n: (-value(n), near(n, anchor), n))[:6])
+def by_value(value, anchor):
+    """The 12 highest values; ties go to the number nearest the anchor."""
+    return sorted(range(1, 50), key=lambda n: (-value(n), near(n, anchor), n))[:12]
+
+
+def top_six(value, anchor): return sorted(by_value(value, anchor)[:6])
+
+
+def method(ranked):
+    """A method is written as its ranked list; calling it gives the ticket, which is the first six."""
+    @functools.wraps(ranked)
+    def ticket(d, history=None): return sorted(ranked(d)[:6])
+    ticket.ranked = ranked
+    return ticket
 
 
 # ---------- Chinese ----------
@@ -61,10 +73,11 @@ def bazi_parts(d):
     return pillars, lucky, stars, next(i for i in range(60) if i % 10 == s and i % 12 == b)+1
 
 
-def chinese_bazi(d, history=None):
+@method
+def chinese_bazi(d):
     """Four Pillars lucky element -> He Tu digits, ranked by the Flying Stars."""
     _, lucky, stars, day60 = bazi_parts(d)
-    return top_six(lambda n: 10*(n % 10 in HE_TU[lucky])+sum(w*(root(n) == s) for w, s in zip((4, 3, 2, 1), stars)), day60)
+    return by_value(lambda n: 10*(n % 10 in HE_TU[lucky])+sum(w*(root(n) == s) for w, s in zip((4, 3, 2, 1), stars)), day60)
 
 
 # Trigrams in Plum Blossom order 1-8, lines from the bottom; King Wen numbers by [lower][upper].
@@ -86,10 +99,11 @@ def iching_parts(d):
     return [hexagram(h) for h in (main, changed, mutual, tuple(1-x for x in main), main[::-1])], up+1, low+1, move+1
 
 
-def chinese_iching(d, history=None):
+@method
+def chinese_iching(d):
     """Plum Blossom hexagrams: main, changed, mutual, opposite, reversed; then the moving line."""
     hexes, up, low, move = iching_parts(d)
-    return first_six(hexes+[move])
+    return in_order(hexes+[move])
 
 
 # ---------- Sky positions ----------
@@ -103,17 +117,19 @@ def longitudes(d):
 
 
 # ---------- Western ----------
-def western_astrology(d, history=None):
-    """Sun to Jupiter: the zodiac circle is cut into 49 equal parts, one per ball."""
+@method
+def western_astrology(d):
+    """Sun to Jupiter, then Saturn: the zodiac circle is cut into 49 equal parts, one per ball."""
     lon = longitudes(d)
-    return first_six([int(lon[p]/360*49)+1 for p in ('Sun', 'Moon', 'Mercury', 'Venus', 'Mars', 'Jupiter')])
+    return in_order([int(lon[p]/360*49)+1 for p in ('Sun', 'Moon', 'Mercury', 'Venus', 'Mars', 'Jupiter', 'Saturn')])
 
 
-def western_numerology(d, history=None):
+@method
+def western_numerology(d):
     """Pythagorean: ranks balls by digital root against the date's life path, day, month and year."""
     path = root(sum(map(int, d.strftime('%Y%m%d'))))
     keys = ((path, 4), (root(d.day), 3), (root(d.month), 2), (root(d.year), 1))
-    return top_six(lambda n: sum(w for k, w in keys if root(n) == k), wrap(d.day+d.month))
+    return by_value(lambda n: sum(w for k, w in keys if root(n) == k), wrap(d.day+d.month))
 
 
 # ---------- Indian ----------
@@ -131,10 +147,11 @@ def vedic_parts(d):
     return nak+1, tithi, DASHA[nak % 9], SIGN_LORD[int(moon/30)], DAY_LORD[d.weekday()]
 
 
-def indian_vedic(d, history=None):
+@method
+def indian_vedic(d):
     """Nakshatra and tithi numbers, then balls ruled by the nakshatra, Moon-sign and weekday lords."""
     nak, tithi, nl, sl, dl = vedic_parts(d)
-    return top_six(lambda n: 10*(n in (nak, tithi))+3*(root(n) == GRAHA[nl])+2*(root(n) == GRAHA[sl])+2*(root(n) == GRAHA[dl]), nak+tithi)
+    return by_value(lambda n: 10*(n in (nak, tithi))+3*(root(n) == GRAHA[nl])+2*(root(n) == GRAHA[sl])+2*(root(n) == GRAHA[dl]), nak+tithi)
 
 
 # ---------- Egyptian ----------
@@ -144,23 +161,28 @@ def egyptian_parts(d):
     return day//30+1, day % 30+1, day//10+1             # month (13 = the five extra days), day, decan
 
 
-def egyptian_decans(d, history=None):
+@method
+def egyptian_decans(d):
     """Decan, day and month, then steps of 7, 9 (the Ennead) and 42 (judges of Ma'at) from the decan."""
     month, day, decan = egyptian_parts(d)
-    return first_six([decan, day, month, decan+day+7, decan+month+9, day+month+42])
+    return in_order([decan, day, month, decan+day+7, decan+month+9, day+month+42])
 
 
 SINGLE = {f.__name__: f for f in (chinese_bazi, chinese_iching, western_astrology, western_numerology, indian_vedic, egyptian_decans)}
 
 
-def vote(tickets, anchor):
+def ranked_vote(tickets, anchor):
     c = Counter(n for t in tickets for n in t)
-    return top_six(lambda n: c[n], anchor)
+    return by_value(lambda n: c[n], anchor)
 
 
-def metaphysical_vote(d, history=None):
+def vote(tickets, anchor): return sorted(ranked_vote(tickets, anchor)[:6])
+
+
+@method
+def metaphysical_vote(d):
     """Numbers most of the six streams agree on; ties go to those nearest the day of the year."""
-    return vote([f(d) for f in SINGLE.values()], wrap(d.timetuple().tm_yday))
+    return ranked_vote([f(d) for f in SINGLE.values()], wrap(d.timetuple().tm_yday))
 
 
 METHODS = {**SINGLE, 'metaphysical_vote': metaphysical_vote}

@@ -26,7 +26,7 @@
 <header class="opening inner dream">
   <div class="ask">
     <h1>What did you dream?</h1>
-    <p class="lead">Describe it in English or Chinese. You get its symbols, what the old dream books say, and six TOTO numbers.</p>
+    <p class="lead">Describe it in English or Chinese. You get its symbols, what the old dream books say, and TOTO numbers for every bet type.</p>
     <form id="dream-form">
       <label for="dream-text">Your dream</label>
       <div class="speak" id="speak" hidden><button type="button" id="speak-go"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2a3 3 0 0 0-3 3v6a3 3 0 0 0 6 0V5a3 3 0 0 0-3-3Z"/><path d="M5.5 10.5v.5a6.5 6.5 0 0 0 13 0v-.5M12 17.5V22M8 22h8" fill="none" stroke="currentColor" stroke-width="1.8"/></svg><span></span></button><p id="speak-note" role="status"></p></div>
@@ -36,7 +36,7 @@
     </form>
   </div>
   <div class="tray" id="dream-out" aria-live="polite"></div>
-  <p class="odds">Dream numbers don't improve your odds. Any ticket has about a 1 in 54 chance of matching 3 or more.</p>
+  <p class="odds">Dream numbers don't improve your odds. An Ordinary ticket has about a 1 in 54 chance of matching 3 or more.</p>
 </header>
 <main>
 <section class="band tint" id="dream-reading">
@@ -67,6 +67,7 @@
 <script>Lang.page()</script>
 <script src="dream.js"></script>
 <script src="config.js"></script>
+<script src="bets.js"></script>
 <script src="dream-ui.js"></script>
 <script src="speak.js"></script>
 <script src="scene.js" defer></script>

@@ -24,6 +24,15 @@ for n in range(6, 13):
             g = group(len(set(x) & set(W)), A in x)
             if g: c[g] = c.get(g, 0)+1
         assert winning_shares(t, W, A) == dict(sorted(c.items()))
+# System Roll: 5 numbers with each of the other 44, against the 44 ordinary bets one by one
+assert cost(o[:5]) == 44 and winning_shares(o[:5], W, A) == {} and winning_shares([1, 2]+o[:3], W, A) == {7: 4}
+assert winning_shares([1, 2, A]+o[:2], W, A) == {6: 4} and winning_shares([1, 2, 3, 4, 5], W, A) == {1: 1, 2: 1, 3: 42}
+for _ in range(300):
+    t = r.sample(range(1, 16), 5); rolled = [t+[x] for x in range(1, 50) if x not in t]
+    assert len(rolled) == 44 and prize(t, W, A, S) == sum(prize(x, W, A, S) for x in rolled)
+# every System bet's money against its ordinary bets one by one
+for n in range(7, 13):
+    t = r.sample(range(1, 16), n); assert prize(t, W, A, S) == sum(prize(x, W, A, S) for x in combinations(t, 6))
 # Jerry's examples, with the cost taken off wins too
 miss6, miss7, hit = o[:6], o[:7], [1, 2, 3]+o[:3]
 assert score(miss6, W, A) == -1 and score(miss7, W, A) == -7 and score(hit, W, A) == 9 and score(W, W, A, S) == 999999
