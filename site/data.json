@@ -1,5 +1,5 @@
 {
- "updated": "2026-12-28T01:45:51+08:00",
+ "updated": "2026-12-28T02:52:16+08:00",
  "chance": 0.01863754500202234,
  "last_draw": 4246,
  "next": {
@@ -320,6 +320,557 @@
    "plum_blossom": true,
    "bazi": true
   },
+  "lists": {
+   "agent": [
+    46,
+    38,
+    20,
+    40,
+    15,
+    10,
+    22,
+    48,
+    8,
+    32,
+    49,
+    11
+   ],
+   "challenger_1": [
+    22,
+    46,
+    15,
+    8,
+    39,
+    10,
+    28,
+    48,
+    30,
+    2,
+    35,
+    4
+   ],
+   "random_rival": [
+    36,
+    33,
+    8,
+    22,
+    35,
+    40,
+    29,
+    48,
+    39,
+    30,
+    41,
+    49
+   ],
+   "hot_all": [
+    15,
+    40,
+    46,
+    22,
+    49,
+    28,
+    8,
+    30,
+    48,
+    35,
+    12,
+    44
+   ],
+   "hot_last_50": [
+    39,
+    48,
+    8,
+    30,
+    27,
+    22,
+    33,
+    9,
+    43,
+    25,
+    46,
+    7
+   ],
+   "cold_last_50": [
+    10,
+    1,
+    15,
+    2,
+    28,
+    45,
+    21,
+    4,
+    20,
+    12,
+    13,
+    5
+   ],
+   "overdue": [
+    32,
+    4,
+    23,
+    10,
+    13,
+    29,
+    36,
+    31,
+    42,
+    41,
+    43,
+    37
+   ],
+   "recent_weighted": [
+    39,
+    48,
+    22,
+    8,
+    46,
+    30,
+    9,
+    43,
+    11,
+    25,
+    7,
+    49
+   ],
+   "follows_last_draw": [
+    35,
+    38,
+    42,
+    4,
+    10,
+    19,
+    48,
+    11,
+    6,
+    8,
+    44,
+    41
+   ],
+   "common_pairs": [
+    2,
+    15,
+    35,
+    12,
+    8,
+    46,
+    17,
+    30,
+    48,
+    28,
+    39,
+    43
+   ],
+   "learned_model": [
+    33,
+    26,
+    3,
+    25,
+    47,
+    39,
+    7,
+    18,
+    35,
+    16,
+    42,
+    2
+   ],
+   "combined_vote": [
+    46,
+    39,
+    10,
+    8,
+    22,
+    15,
+    28,
+    2,
+    48,
+    4,
+    30,
+    35
+   ],
+   "chinese_bazi": [
+    10,
+    40,
+    25,
+    15,
+    20,
+    5,
+    30,
+    45,
+    35,
+    13,
+    19,
+    4
+   ],
+   "chinese_iching": [
+    8,
+    20,
+    23,
+    14,
+    7,
+    6,
+    9,
+    21,
+    24,
+    15,
+    10,
+    11
+   ],
+   "western_astrology": [
+    38,
+    22,
+    39,
+    32,
+    23,
+    20,
+    2,
+    40,
+    24,
+    41,
+    33,
+    25
+   ],
+   "western_numerology": [
+    41,
+    37,
+    46,
+    32,
+    1,
+    28,
+    5,
+    23,
+    10,
+    19,
+    14,
+    39
+   ],
+   "indian_vedic": [
+    10,
+    21,
+    34,
+    25,
+    43,
+    16,
+    7,
+    29,
+    28,
+    37,
+    38,
+    20
+   ],
+   "egyptian_decans": [
+    26,
+    16,
+    9,
+    49,
+    44,
+    18,
+    27,
+    17,
+    10,
+    1,
+    45,
+    19
+   ],
+   "metaphysical_vote": [
+    20,
+    16,
+    23,
+    25,
+    10,
+    32,
+    18,
+    21,
+    22,
+    15,
+    14,
+    26
+   ],
+   "all_streams_vote": [
+    10,
+    22,
+    15,
+    8,
+    39,
+    46,
+    20,
+    23,
+    25,
+    28,
+    32,
+    16
+   ],
+   "season": [
+    35,
+    13,
+    3,
+    46,
+    12,
+    47,
+    24,
+    44,
+    1,
+    15,
+    8,
+    22
+   ],
+   "moon_phase": [
+    44,
+    31,
+    23,
+    20,
+    40,
+    15,
+    14,
+    48,
+    22,
+    19,
+    32,
+    1
+   ],
+   "moon_direction": [
+    40,
+    22,
+    20,
+    49,
+    27,
+    48,
+    44,
+    9,
+    31,
+    38,
+    19,
+    8
+   ],
+   "moon_distance": [
+    40,
+    24,
+    11,
+    38,
+    49,
+    28,
+    44,
+    26,
+    10,
+    37,
+    6,
+    17
+   ],
+   "tidal_force": [
+    17,
+    1,
+    5,
+    4,
+    11,
+    48,
+    44,
+    32,
+    39,
+    21,
+    18,
+    25
+   ],
+   "planet_pull_direction": [
+    25,
+    38,
+    33,
+    9,
+    5,
+    31,
+    6,
+    8,
+    42,
+    26,
+    47,
+    12
+   ],
+   "planet_pull_strength": [
+    9,
+    40,
+    38,
+    48,
+    32,
+    11,
+    27,
+    24,
+    13,
+    25,
+    46,
+    5
+   ],
+   "astrophysics_vote": [
+    40,
+    48,
+    11,
+    38,
+    49,
+    5,
+    9,
+    31,
+    20,
+    15,
+    46,
+    22
+   ],
+   "chinese_iching+plum_blossom": [
+    8,
+    20,
+    23,
+    14,
+    7,
+    6,
+    9,
+    21,
+    24,
+    15,
+    10,
+    11
+   ],
+   "chinese_iching+bazi_element": [
+    8,
+    20,
+    24,
+    15,
+    7,
+    9,
+    23,
+    14,
+    6,
+    21,
+    10,
+    11
+   ],
+   "chinese_bazi+plum_blossom": [
+    11,
+    40,
+    25,
+    16,
+    21,
+    6,
+    10,
+    15,
+    20,
+    5,
+    30,
+    45
+   ],
+   "chinese_bazi+bazi_element": [
+    10,
+    40,
+    25,
+    15,
+    20,
+    5,
+    30,
+    45,
+    35,
+    13,
+    19,
+    4
+   ],
+   "combined_vote+plum_blossom": [
+    46,
+    39,
+    11,
+    8,
+    22,
+    16,
+    10,
+    15,
+    28,
+    2,
+    48,
+    4
+   ],
+   "combined_vote+bazi_element": [
+    46,
+    39,
+    10,
+    8,
+    22,
+    15,
+    28,
+    2,
+    48,
+    4,
+    30,
+    35
+   ],
+   "sunspots": [
+    18,
+    46,
+    34,
+    38,
+    35,
+    12,
+    8,
+    44,
+    21,
+    43,
+    22,
+    5
+   ],
+   "solar_radio_flux": [
+    26,
+    20,
+    33,
+    11,
+    46,
+    31,
+    6,
+    48,
+    12,
+    24,
+    23,
+    14
+   ],
+   "magnetic_storms": [
+    30,
+    15,
+    37,
+    36,
+    19,
+    9,
+    48,
+    32,
+    6,
+    10,
+    4,
+    49
+   ]
+  },
+  "lists_saved": false,
+  "any_wins": {
+   "roll": {
+    "chance": 0.945,
+    "different": 34
+   },
+   "7": {
+    "chance": 0.588,
+    "different": 33
+   },
+   "8": {
+    "chance": 0.734,
+    "different": 34
+   },
+   "9": {
+    "chance": 0.838,
+    "different": 34
+   },
+   "10": {
+    "chance": 0.916,
+    "different": 33
+   },
+   "11": {
+    "chance": 0.964,
+    "different": 33
+   },
+   "12": {
+    "chance": 0.987,
+    "different": 32
+   }
+  },
   "any_win": {
    "chance": 0.412,
    "different": 32
@@ -441,6 +992,7 @@
   }
  ],
  "live": {},
+ "live_bets": {},
  "history": [],
  "replay": {
   "draws": 1048,
@@ -593,10 +1145,1293 @@
    "best_by_luck": 0.29935,
    "compared": 25
   },
+  "bets": {
+   "roll": {
+    "methods": {
+     "hot_all": {
+      "wins": 92,
+      "prizes": 10520,
+      "waiting": 0
+     },
+     "hot_last_50": {
+      "wins": 106,
+      "prizes": null,
+      "waiting": 1
+     },
+     "cold_last_50": {
+      "wins": 102,
+      "prizes": 11990,
+      "waiting": 0
+     },
+     "overdue": {
+      "wins": 114,
+      "prizes": null,
+      "waiting": 1
+     },
+     "recent_weighted": {
+      "wins": 118,
+      "prizes": null,
+      "waiting": 1
+     },
+     "follows_last_draw": {
+      "wins": 119,
+      "prizes": 10530,
+      "waiting": 0
+     },
+     "common_pairs": {
+      "wins": 104,
+      "prizes": 7790,
+      "waiting": 0
+     },
+     "learned_model": {
+      "wins": 99,
+      "prizes": null,
+      "waiting": 2
+     },
+     "combined_vote": {
+      "wins": 109,
+      "prizes": 9240,
+      "waiting": 0
+     },
+     "chinese_bazi": {
+      "wins": 106,
+      "prizes": null,
+      "waiting": 1
+     },
+     "chinese_iching": {
+      "wins": 115,
+      "prizes": 13880,
+      "waiting": 0
+     },
+     "western_astrology": {
+      "wins": 103,
+      "prizes": 10605,
+      "waiting": 0
+     },
+     "western_numerology": {
+      "wins": 100,
+      "prizes": 7865,
+      "waiting": 0
+     },
+     "indian_vedic": {
+      "wins": 113,
+      "prizes": 15135,
+      "waiting": 0
+     },
+     "egyptian_decans": {
+      "wins": 120,
+      "prizes": 11105,
+      "waiting": 0
+     },
+     "metaphysical_vote": {
+      "wins": 104,
+      "prizes": null,
+      "waiting": 1
+     },
+     "all_streams_vote": {
+      "wins": 108,
+      "prizes": null,
+      "waiting": 2
+     },
+     "chinese_iching+plum_blossom": {
+      "wins": 120,
+      "prizes": 11940,
+      "waiting": 0
+     },
+     "chinese_iching+bazi_element": {
+      "wins": 117,
+      "prizes": 9025,
+      "waiting": 0
+     },
+     "chinese_bazi+plum_blossom": {
+      "wins": 110,
+      "prizes": null,
+      "waiting": 1
+     },
+     "chinese_bazi+bazi_element": {
+      "wins": 106,
+      "prizes": null,
+      "waiting": 1
+     },
+     "combined_vote+plum_blossom": {
+      "wins": 110,
+      "prizes": 9040,
+      "waiting": 0
+     },
+     "combined_vote+bazi_element": {
+      "wins": 109,
+      "prizes": 16988,
+      "waiting": 0
+     },
+     "season": {
+      "wins": 111,
+      "prizes": null,
+      "waiting": 1
+     },
+     "moon_phase": {
+      "wins": 96,
+      "prizes": 10205,
+      "waiting": 0
+     },
+     "moon_direction": {
+      "wins": 122,
+      "prizes": null,
+      "waiting": 1
+     },
+     "moon_distance": {
+      "wins": 108,
+      "prizes": null,
+      "waiting": 1
+     },
+     "tidal_force": {
+      "wins": 98,
+      "prizes": 8025,
+      "waiting": 0
+     },
+     "planet_pull_direction": {
+      "wins": 111,
+      "prizes": null,
+      "waiting": 1
+     },
+     "planet_pull_strength": {
+      "wins": 113,
+      "prizes": null,
+      "waiting": 1
+     },
+     "astrophysics_vote": {
+      "wins": 84,
+      "prizes": 7170,
+      "waiting": 0
+     },
+     "sunspots": {
+      "wins": 100,
+      "prizes": 9295,
+      "waiting": 0
+     },
+     "solar_radio_flux": {
+      "wins": 96,
+      "prizes": null,
+      "waiting": 1
+     },
+     "magnetic_storms": {
+      "wins": 95,
+      "prizes": 9985,
+      "waiting": 0
+     },
+     "agent": {
+      "wins": 103,
+      "prizes": null,
+      "waiting": 1
+     }
+    },
+    "expected": 112.02026342451875,
+    "low": 93,
+    "high": 132,
+    "best_by_luck": 0.9986034969763861
+   },
+   "7": {
+    "methods": {
+     "hot_all": {
+      "wins": 30,
+      "prizes": 1545,
+      "waiting": 0
+     },
+     "hot_last_50": {
+      "wins": 33,
+      "prizes": 2205,
+      "waiting": 0
+     },
+     "cold_last_50": {
+      "wins": 29,
+      "prizes": 1205,
+      "waiting": 0
+     },
+     "overdue": {
+      "wins": 33,
+      "prizes": 1890,
+      "waiting": 0
+     },
+     "recent_weighted": {
+      "wins": 30,
+      "prizes": 1590,
+      "waiting": 0
+     },
+     "follows_last_draw": {
+      "wins": 30,
+      "prizes": 1590,
+      "waiting": 0
+     },
+     "common_pairs": {
+      "wins": 20,
+      "prizes": 1145,
+      "waiting": 0
+     },
+     "learned_model": {
+      "wins": 36,
+      "prizes": null,
+      "waiting": 1
+     },
+     "combined_vote": {
+      "wins": 31,
+      "prizes": 1735,
+      "waiting": 0
+     },
+     "chinese_bazi": {
+      "wins": 36,
+      "prizes": 1965,
+      "waiting": 0
+     },
+     "chinese_iching": {
+      "wins": 42,
+      "prizes": null,
+      "waiting": 1
+     },
+     "western_astrology": {
+      "wins": 27,
+      "prizes": 1575,
+      "waiting": 0
+     },
+     "western_numerology": {
+      "wins": 32,
+      "prizes": 1775,
+      "waiting": 0
+     },
+     "indian_vedic": {
+      "wins": 33,
+      "prizes": 1755,
+      "waiting": 0
+     },
+     "egyptian_decans": {
+      "wins": 31,
+      "prizes": 1570,
+      "waiting": 0
+     },
+     "metaphysical_vote": {
+      "wins": 27,
+      "prizes": 1530,
+      "waiting": 0
+     },
+     "all_streams_vote": {
+      "wins": 34,
+      "prizes": null,
+      "waiting": 1
+     },
+     "chinese_iching+plum_blossom": {
+      "wins": 39,
+      "prizes": null,
+      "waiting": 1
+     },
+     "chinese_iching+bazi_element": {
+      "wins": 32,
+      "prizes": 1625,
+      "waiting": 0
+     },
+     "chinese_bazi+plum_blossom": {
+      "wins": 34,
+      "prizes": 1840,
+      "waiting": 0
+     },
+     "chinese_bazi+bazi_element": {
+      "wins": 36,
+      "prizes": 1965,
+      "waiting": 0
+     },
+     "combined_vote+plum_blossom": {
+      "wins": 30,
+      "prizes": 1800,
+      "waiting": 0
+     },
+     "combined_vote+bazi_element": {
+      "wins": 37,
+      "prizes": 2470,
+      "waiting": 0
+     },
+     "season": {
+      "wins": 36,
+      "prizes": null,
+      "waiting": 1
+     },
+     "moon_phase": {
+      "wins": 37,
+      "prizes": null,
+      "waiting": 1
+     },
+     "moon_direction": {
+      "wins": 35,
+      "prizes": 1775,
+      "waiting": 0
+     },
+     "moon_distance": {
+      "wins": 29,
+      "prizes": null,
+      "waiting": 1
+     },
+     "tidal_force": {
+      "wins": 29,
+      "prizes": 1295,
+      "waiting": 0
+     },
+     "planet_pull_direction": {
+      "wins": 31,
+      "prizes": 1930,
+      "waiting": 0
+     },
+     "planet_pull_strength": {
+      "wins": 28,
+      "prizes": 1405,
+      "waiting": 0
+     },
+     "astrophysics_vote": {
+      "wins": 27,
+      "prizes": 1320,
+      "waiting": 0
+     },
+     "sunspots": {
+      "wins": 23,
+      "prizes": 1265,
+      "waiting": 0
+     },
+     "solar_radio_flux": {
+      "wins": 27,
+      "prizes": 1560,
+      "waiting": 0
+     },
+     "magnetic_storms": {
+      "wins": 27,
+      "prizes": 1425,
+      "waiting": 0
+     },
+     "agent": {
+      "wins": 21,
+      "prizes": 1185,
+      "waiting": 0
+     }
+    },
+    "expected": 32.43746571036118,
+    "low": 22,
+    "high": 44,
+    "best_by_luck": 0.8732958066834202
+   },
+   "8": {
+    "methods": {
+     "hot_all": {
+      "wins": 48,
+      "prizes": 7230,
+      "waiting": 0
+     },
+     "hot_last_50": {
+      "wins": 49,
+      "prizes": 8500,
+      "waiting": 0
+     },
+     "cold_last_50": {
+      "wins": 40,
+      "prizes": 5080,
+      "waiting": 0
+     },
+     "overdue": {
+      "wins": 60,
+      "prizes": null,
+      "waiting": 2
+     },
+     "recent_weighted": {
+      "wins": 50,
+      "prizes": 6890,
+      "waiting": 0
+     },
+     "follows_last_draw": {
+      "wins": 44,
+      "prizes": 6110,
+      "waiting": 0
+     },
+     "common_pairs": {
+      "wins": 33,
+      "prizes": 4830,
+      "waiting": 0
+     },
+     "learned_model": {
+      "wins": 46,
+      "prizes": null,
+      "waiting": 2
+     },
+     "combined_vote": {
+      "wins": 47,
+      "prizes": 6500,
+      "waiting": 0
+     },
+     "chinese_bazi": {
+      "wins": 55,
+      "prizes": null,
+      "waiting": 1
+     },
+     "chinese_iching": {
+      "wins": 49,
+      "prizes": null,
+      "waiting": 1
+     },
+     "western_astrology": {
+      "wins": 50,
+      "prizes": null,
+      "waiting": 1
+     },
+     "western_numerology": {
+      "wins": 51,
+      "prizes": 7530,
+      "waiting": 0
+     },
+     "indian_vedic": {
+      "wins": 48,
+      "prizes": 7770,
+      "waiting": 0
+     },
+     "egyptian_decans": {
+      "wins": 40,
+      "prizes": null,
+      "waiting": 1
+     },
+     "metaphysical_vote": {
+      "wins": 41,
+      "prizes": null,
+      "waiting": 1
+     },
+     "all_streams_vote": {
+      "wins": 47,
+      "prizes": null,
+      "waiting": 1
+     },
+     "chinese_iching+plum_blossom": {
+      "wins": 51,
+      "prizes": null,
+      "waiting": 1
+     },
+     "chinese_iching+bazi_element": {
+      "wins": 47,
+      "prizes": 6230,
+      "waiting": 0
+     },
+     "chinese_bazi+plum_blossom": {
+      "wins": 54,
+      "prizes": 7200,
+      "waiting": 0
+     },
+     "chinese_bazi+bazi_element": {
+      "wins": 55,
+      "prizes": null,
+      "waiting": 1
+     },
+     "combined_vote+plum_blossom": {
+      "wins": 48,
+      "prizes": 6960,
+      "waiting": 0
+     },
+     "combined_vote+bazi_element": {
+      "wins": 48,
+      "prizes": 8850,
+      "waiting": 0
+     },
+     "season": {
+      "wins": 57,
+      "prizes": null,
+      "waiting": 1
+     },
+     "moon_phase": {
+      "wins": 58,
+      "prizes": null,
+      "waiting": 1
+     },
+     "moon_direction": {
+      "wins": 54,
+      "prizes": null,
+      "waiting": 1
+     },
+     "moon_distance": {
+      "wins": 44,
+      "prizes": null,
+      "waiting": 1
+     },
+     "tidal_force": {
+      "wins": 45,
+      "prizes": 6300,
+      "waiting": 0
+     },
+     "planet_pull_direction": {
+      "wins": 45,
+      "prizes": null,
+      "waiting": 1
+     },
+     "planet_pull_strength": {
+      "wins": 48,
+      "prizes": 6690,
+      "waiting": 0
+     },
+     "astrophysics_vote": {
+      "wins": 37,
+      "prizes": null,
+      "waiting": 1
+     },
+     "sunspots": {
+      "wins": 33,
+      "prizes": 4470,
+      "waiting": 0
+     },
+     "solar_radio_flux": {
+      "wins": 43,
+      "prizes": 7219,
+      "waiting": 0
+     },
+     "magnetic_storms": {
+      "wins": 41,
+      "prizes": 5090,
+      "waiting": 0
+     },
+     "agent": {
+      "wins": 42,
+      "prizes": 5820,
+      "waiting": 0
+     }
+    },
+    "expected": 49.214379823075475,
+    "low": 36,
+    "high": 63,
+    "best_by_luck": 0.9204996334819472
+   },
+   "9": {
+    "methods": {
+     "hot_all": {
+      "wins": 58,
+      "prizes": null,
+      "waiting": 2
+     },
+     "hot_last_50": {
+      "wins": 77,
+      "prizes": 30310,
+      "waiting": 0
+     },
+     "cold_last_50": {
+      "wins": 63,
+      "prizes": 18700,
+      "waiting": 0
+     },
+     "overdue": {
+      "wins": 89,
+      "prizes": null,
+      "waiting": 2
+     },
+     "recent_weighted": {
+      "wins": 72,
+      "prizes": null,
+      "waiting": 1
+     },
+     "follows_last_draw": {
+      "wins": 68,
+      "prizes": 21950,
+      "waiting": 0
+     },
+     "common_pairs": {
+      "wins": 54,
+      "prizes": 15200,
+      "waiting": 0
+     },
+     "learned_model": {
+      "wins": 59,
+      "prizes": null,
+      "waiting": 2
+     },
+     "combined_vote": {
+      "wins": 63,
+      "prizes": null,
+      "waiting": 1
+     },
+     "chinese_bazi": {
+      "wins": 78,
+      "prizes": null,
+      "waiting": 2
+     },
+     "chinese_iching": {
+      "wins": 80,
+      "prizes": null,
+      "waiting": 1
+     },
+     "western_astrology": {
+      "wins": 69,
+      "prizes": null,
+      "waiting": 1
+     },
+     "western_numerology": {
+      "wins": 76,
+      "prizes": null,
+      "waiting": 1
+     },
+     "indian_vedic": {
+      "wins": 65,
+      "prizes": 19500,
+      "waiting": 0
+     },
+     "egyptian_decans": {
+      "wins": 57,
+      "prizes": null,
+      "waiting": 1
+     },
+     "metaphysical_vote": {
+      "wins": 56,
+      "prizes": null,
+      "waiting": 2
+     },
+     "all_streams_vote": {
+      "wins": 64,
+      "prizes": null,
+      "waiting": 2
+     },
+     "chinese_iching+plum_blossom": {
+      "wins": 84,
+      "prizes": null,
+      "waiting": 1
+     },
+     "chinese_iching+bazi_element": {
+      "wins": 72,
+      "prizes": 18000,
+      "waiting": 0
+     },
+     "chinese_bazi+plum_blossom": {
+      "wins": 83,
+      "prizes": 24408,
+      "waiting": 0
+     },
+     "chinese_bazi+bazi_element": {
+      "wins": 78,
+      "prizes": null,
+      "waiting": 2
+     },
+     "combined_vote+plum_blossom": {
+      "wins": 64,
+      "prizes": null,
+      "waiting": 2
+     },
+     "combined_vote+bazi_element": {
+      "wins": 70,
+      "prizes": 24050,
+      "waiting": 0
+     },
+     "season": {
+      "wins": 75,
+      "prizes": null,
+      "waiting": 1
+     },
+     "moon_phase": {
+      "wins": 83,
+      "prizes": null,
+      "waiting": 1
+     },
+     "moon_direction": {
+      "wins": 77,
+      "prizes": null,
+      "waiting": 1
+     },
+     "moon_distance": {
+      "wins": 64,
+      "prizes": null,
+      "waiting": 1
+     },
+     "tidal_force": {
+      "wins": 61,
+      "prizes": 20486,
+      "waiting": 0
+     },
+     "planet_pull_direction": {
+      "wins": 78,
+      "prizes": null,
+      "waiting": 1
+     },
+     "planet_pull_strength": {
+      "wins": 76,
+      "prizes": null,
+      "waiting": 1
+     },
+     "astrophysics_vote": {
+      "wins": 60,
+      "prizes": null,
+      "waiting": 4
+     },
+     "sunspots": {
+      "wins": 46,
+      "prizes": 12300,
+      "waiting": 0
+     },
+     "solar_radio_flux": {
+      "wins": 65,
+      "prizes": null,
+      "waiting": 1
+     },
+     "magnetic_storms": {
+      "wins": 63,
+      "prizes": 18000,
+      "waiting": 0
+     },
+     "agent": {
+      "wins": 61,
+      "prizes": null,
+      "waiting": 1
+     }
+    },
+    "expected": 69.94682653147039,
+    "low": 55,
+    "high": 86,
+    "best_by_luck": 0.3657721952586771
+   },
+   "10": {
+    "methods": {
+     "hot_all": {
+      "wins": 80,
+      "prizes": null,
+      "waiting": 4
+     },
+     "hot_last_50": {
+      "wins": 104,
+      "prizes": null,
+      "waiting": 4
+     },
+     "cold_last_50": {
+      "wins": 87,
+      "prizes": null,
+      "waiting": 1
+     },
+     "overdue": {
+      "wins": 109,
+      "prizes": null,
+      "waiting": 3
+     },
+     "recent_weighted": {
+      "wins": 99,
+      "prizes": null,
+      "waiting": 1
+     },
+     "follows_last_draw": {
+      "wins": 94,
+      "prizes": null,
+      "waiting": 2
+     },
+     "common_pairs": {
+      "wins": 73,
+      "prizes": 41085,
+      "waiting": 0
+     },
+     "learned_model": {
+      "wins": 81,
+      "prizes": null,
+      "waiting": 4
+     },
+     "combined_vote": {
+      "wins": 84,
+      "prizes": null,
+      "waiting": 1
+     },
+     "chinese_bazi": {
+      "wins": 96,
+      "prizes": null,
+      "waiting": 3
+     },
+     "chinese_iching": {
+      "wins": 103,
+      "prizes": null,
+      "waiting": 2
+     },
+     "western_astrology": {
+      "wins": 91,
+      "prizes": null,
+      "waiting": 2
+     },
+     "western_numerology": {
+      "wins": 108,
+      "prizes": null,
+      "waiting": 1
+     },
+     "indian_vedic": {
+      "wins": 86,
+      "prizes": null,
+      "waiting": 1
+     },
+     "egyptian_decans": {
+      "wins": 86,
+      "prizes": null,
+      "waiting": 1
+     },
+     "metaphysical_vote": {
+      "wins": 80,
+      "prizes": null,
+      "waiting": 4
+     },
+     "all_streams_vote": {
+      "wins": 88,
+      "prizes": null,
+      "waiting": 3
+     },
+     "chinese_iching+plum_blossom": {
+      "wins": 105,
+      "prizes": null,
+      "waiting": 2
+     },
+     "chinese_iching+bazi_element": {
+      "wins": 100,
+      "prizes": null,
+      "waiting": 2
+     },
+     "chinese_bazi+plum_blossom": {
+      "wins": 102,
+      "prizes": null,
+      "waiting": 1
+     },
+     "chinese_bazi+bazi_element": {
+      "wins": 96,
+      "prizes": null,
+      "waiting": 3
+     },
+     "combined_vote+plum_blossom": {
+      "wins": 87,
+      "prizes": null,
+      "waiting": 2
+     },
+     "combined_vote+bazi_element": {
+      "wins": 98,
+      "prizes": 54250,
+      "waiting": 0
+     },
+     "season": {
+      "wins": 97,
+      "prizes": null,
+      "waiting": 1
+     },
+     "moon_phase": {
+      "wins": 109,
+      "prizes": null,
+      "waiting": 1
+     },
+     "moon_direction": {
+      "wins": 106,
+      "prizes": null,
+      "waiting": 1
+     },
+     "moon_distance": {
+      "wins": 87,
+      "prizes": null,
+      "waiting": 1
+     },
+     "tidal_force": {
+      "wins": 76,
+      "prizes": 57360,
+      "waiting": 0
+     },
+     "planet_pull_direction": {
+      "wins": 99,
+      "prizes": null,
+      "waiting": 1
+     },
+     "planet_pull_strength": {
+      "wins": 103,
+      "prizes": null,
+      "waiting": 3
+     },
+     "astrophysics_vote": {
+      "wins": 83,
+      "prizes": null,
+      "waiting": 6
+     },
+     "sunspots": {
+      "wins": 75,
+      "prizes": null,
+      "waiting": 1
+     },
+     "solar_radio_flux": {
+      "wins": 84,
+      "prizes": null,
+      "waiting": 2
+     },
+     "magnetic_storms": {
+      "wins": 96,
+      "prizes": null,
+      "waiting": 2
+     },
+     "agent": {
+      "wins": 89,
+      "prizes": null,
+      "waiting": 1
+     }
+    },
+    "expected": 94.60362922395433,
+    "low": 77,
+    "high": 113,
+    "best_by_luck": 0.918976415458974
+   },
+   "11": {
+    "methods": {
+     "hot_all": {
+      "wins": 105,
+      "prizes": null,
+      "waiting": 4
+     },
+     "hot_last_50": {
+      "wins": 134,
+      "prizes": null,
+      "waiting": 6
+     },
+     "cold_last_50": {
+      "wins": 114,
+      "prizes": null,
+      "waiting": 3
+     },
+     "overdue": {
+      "wins": 128,
+      "prizes": null,
+      "waiting": 4
+     },
+     "recent_weighted": {
+      "wins": 135,
+      "prizes": null,
+      "waiting": 1
+     },
+     "follows_last_draw": {
+      "wins": 119,
+      "prizes": null,
+      "waiting": 2
+     },
+     "common_pairs": {
+      "wins": 104,
+      "prizes": 88807,
+      "waiting": 0
+     },
+     "learned_model": {
+      "wins": 115,
+      "prizes": null,
+      "waiting": 6
+     },
+     "combined_vote": {
+      "wins": 116,
+      "prizes": null,
+      "waiting": 2
+     },
+     "chinese_bazi": {
+      "wins": 122,
+      "prizes": null,
+      "waiting": 5
+     },
+     "chinese_iching": {
+      "wins": 138,
+      "prizes": null,
+      "waiting": 2
+     },
+     "western_astrology": {
+      "wins": 115,
+      "prizes": null,
+      "waiting": 3
+     },
+     "western_numerology": {
+      "wins": 141,
+      "prizes": null,
+      "waiting": 2
+     },
+     "indian_vedic": {
+      "wins": 120,
+      "prizes": null,
+      "waiting": 1
+     },
+     "egyptian_decans": {
+      "wins": 117,
+      "prizes": null,
+      "waiting": 1
+     },
+     "metaphysical_vote": {
+      "wins": 105,
+      "prizes": null,
+      "waiting": 8
+     },
+     "all_streams_vote": {
+      "wins": 113,
+      "prizes": null,
+      "waiting": 5
+     },
+     "chinese_iching+plum_blossom": {
+      "wins": 139,
+      "prizes": null,
+      "waiting": 2
+     },
+     "chinese_iching+bazi_element": {
+      "wins": 136,
+      "prizes": null,
+      "waiting": 3
+     },
+     "chinese_bazi+plum_blossom": {
+      "wins": 130,
+      "prizes": null,
+      "waiting": 2
+     },
+     "chinese_bazi+bazi_element": {
+      "wins": 122,
+      "prizes": null,
+      "waiting": 5
+     },
+     "combined_vote+plum_blossom": {
+      "wins": 110,
+      "prizes": null,
+      "waiting": 3
+     },
+     "combined_vote+bazi_element": {
+      "wins": 120,
+      "prizes": null,
+      "waiting": 1
+     },
+     "season": {
+      "wins": 126,
+      "prizes": null,
+      "waiting": 2
+     },
+     "moon_phase": {
+      "wins": 133,
+      "prizes": null,
+      "waiting": 1
+     },
+     "moon_direction": {
+      "wins": 135,
+      "prizes": null,
+      "waiting": 3
+     },
+     "moon_distance": {
+      "wins": 109,
+      "prizes": null,
+      "waiting": 3
+     },
+     "tidal_force": {
+      "wins": 101,
+      "prizes": 117796,
+      "waiting": 0
+     },
+     "planet_pull_direction": {
+      "wins": 136,
+      "prizes": null,
+      "waiting": 3
+     },
+     "planet_pull_strength": {
+      "wins": 128,
+      "prizes": null,
+      "waiting": 4
+     },
+     "astrophysics_vote": {
+      "wins": 108,
+      "prizes": null,
+      "waiting": 6
+     },
+     "sunspots": {
+      "wins": 101,
+      "prizes": null,
+      "waiting": 1
+     },
+     "solar_radio_flux": {
+      "wins": 103,
+      "prizes": null,
+      "waiting": 2
+     },
+     "magnetic_storms": {
+      "wins": 123,
+      "prizes": null,
+      "waiting": 2
+     },
+     "agent": {
+      "wins": 123,
+      "prizes": null,
+      "waiting": 1
+     }
+    },
+    "expected": 123.0537861768204,
+    "low": 103,
+    "high": 144,
+    "best_by_luck": 0.8283184595589902
+   },
+   "12": {
+    "methods": {
+     "hot_all": {
+      "wins": 135,
+      "prizes": null,
+      "waiting": 5
+     },
+     "hot_last_50": {
+      "wins": 160,
+      "prizes": null,
+      "waiting": 8
+     },
+     "cold_last_50": {
+      "wins": 139,
+      "prizes": null,
+      "waiting": 7
+     },
+     "overdue": {
+      "wins": 153,
+      "prizes": null,
+      "waiting": 6
+     },
+     "recent_weighted": {
+      "wins": 169,
+      "prizes": null,
+      "waiting": 5
+     },
+     "follows_last_draw": {
+      "wins": 156,
+      "prizes": null,
+      "waiting": 4
+     },
+     "common_pairs": {
+      "wins": 129,
+      "prizes": null,
+      "waiting": 1
+     },
+     "learned_model": {
+      "wins": 132,
+      "prizes": null,
+      "waiting": 9
+     },
+     "combined_vote": {
+      "wins": 143,
+      "prizes": null,
+      "waiting": 3
+     },
+     "chinese_bazi": {
+      "wins": 151,
+      "prizes": null,
+      "waiting": 7
+     },
+     "chinese_iching": {
+      "wins": 170,
+      "prizes": null,
+      "waiting": 2
+     },
+     "western_astrology": {
+      "wins": 151,
+      "prizes": null,
+      "waiting": 5
+     },
+     "western_numerology": {
+      "wins": 166,
+      "prizes": null,
+      "waiting": 2
+     },
+     "indian_vedic": {
+      "wins": 153,
+      "prizes": null,
+      "waiting": 6
+     },
+     "egyptian_decans": {
+      "wins": 150,
+      "prizes": null,
+      "waiting": 2
+     },
+     "metaphysical_vote": {
+      "wins": 133,
+      "prizes": null,
+      "waiting": 9
+     },
+     "all_streams_vote": {
+      "wins": 140,
+      "prizes": null,
+      "waiting": 5
+     },
+     "chinese_iching+plum_blossom": {
+      "wins": 171,
+      "prizes": null,
+      "waiting": 3
+     },
+     "chinese_iching+bazi_element": {
+      "wins": 172,
+      "prizes": null,
+      "waiting": 4
+     },
+     "chinese_bazi+plum_blossom": {
+      "wins": 154,
+      "prizes": null,
+      "waiting": 4
+     },
+     "chinese_bazi+bazi_element": {
+      "wins": 151,
+      "prizes": null,
+      "waiting": 7
+     },
+     "combined_vote+plum_blossom": {
+      "wins": 141,
+      "prizes": null,
+      "waiting": 5
+     },
+     "combined_vote+bazi_element": {
+      "wins": 154,
+      "prizes": null,
+      "waiting": 4
+     },
+     "season": {
+      "wins": 154,
+      "prizes": null,
+      "waiting": 8
+     },
+     "moon_phase": {
+      "wins": 164,
+      "prizes": null,
+      "waiting": 3
+     },
+     "moon_direction": {
+      "wins": 160,
+      "prizes": null,
+      "waiting": 4
+     },
+     "moon_distance": {
+      "wins": 145,
+      "prizes": null,
+      "waiting": 4
+     },
+     "tidal_force": {
+      "wins": 143,
+      "prizes": null,
+      "waiting": 1
+     },
+     "planet_pull_direction": {
+      "wins": 170,
+      "prizes": null,
+      "waiting": 6
+     },
+     "planet_pull_strength": {
+      "wins": 156,
+      "prizes": null,
+      "waiting": 6
+     },
+     "astrophysics_vote": {
+      "wins": 145,
+      "prizes": null,
+      "waiting": 7
+     },
+     "sunspots": {
+      "wins": 130,
+      "prizes": null,
+      "waiting": 1
+     },
+     "solar_radio_flux": {
+      "wins": 133,
+      "prizes": null,
+      "waiting": 3
+     },
+     "magnetic_storms": {
+      "wins": 148,
+      "prizes": null,
+      "waiting": 3
+     },
+     "agent": {
+      "wins": 152,
+      "prizes": null,
+      "waiting": 1
+     }
+    },
+    "expected": 155.08100964715211,
+    "low": 133,
+    "high": 178,
+    "best_by_luck": 0.9417782665130368
+   }
+  },
   "expected": 19.53214716211941,
   "low": 11,
   "high": 29,
-  "best_by_luck": 0.6816119833126763,
+  "best_by_luck": 0.6816119833126753,
   "checks": {
    "plum_blossom": {
     "before": 305,
