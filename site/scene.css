@@ -65,4 +65,4 @@ main>[data-view=live],main>[data-view=versions],main>[data-view=how]{background:
 main>[data-view=how]{background:#170e13d0!important}.brief{background:#140c0f!important}
 @media(max-width:900px){main>[data-view=live],main>[data-view=versions]{background:#170e13c7!important}}
 .top3 i{min-width:.8em;text-align:center}
-@media(max-width:900px){.do .btn{font-size:17px;padding-inline:8px;white-space:nowrap}}
+@media(max-width:900px){.do .btn{flex:1 1 auto;font-size:16px;padding-inline:10px;white-space:nowrap}}
