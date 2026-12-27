@@ -5,8 +5,7 @@ six-number combination of its numbers at $1 each, and each combination wins only
 
     cost(numbers)                               7 numbers -> 7
     prize(numbers, win, extra, shares)          prize money, 0 for a miss
-    score(numbers, win, extra, shares, rule)    'jerry': a miss is -cost, a win is +prize (cost not taken off)
-                                                'net':   prize - cost, win or lose
+    score(numbers, win, extra, shares)          prize - cost, win or lose (Jerry's choice, 27 Dec 2026)
     shares_from_draw(draw)                      share amounts from one draw in TOTO-SG-Data's draws-all.json
 
 shares: {1: dollars per winning share, 2: ..., 3: ..., 4: ...}. Groups 5 to 7 are fixed. When a bet lands in a
@@ -59,11 +58,8 @@ def prize(numbers, win, extra, shares=None):
     return total
 
 
-def score(numbers, win, extra, shares=None, rule='jerry'):
-    p = prize(numbers, win, extra, shares)
-    if rule == 'net': return p-cost(numbers)
-    if rule == 'jerry': return p or -cost(numbers)
-    raise ValueError(rule)
+def score(numbers, win, extra, shares=None):
+    return prize(numbers, win, extra, shares)-cost(numbers)
 
 
 def shares_from_draw(draw):

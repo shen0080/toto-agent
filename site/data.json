@@ -1,5 +1,5 @@
 {
- "updated": "2026-12-27T15:25:08+08:00",
+ "updated": "2026-12-27T17:04:13+08:00",
  "chance": 0.01863754500202234,
  "last_draw": 4246,
  "next": {
@@ -352,117 +352,150 @@
   "methods": [
    {
     "method": "agent",
-    "wins": 13
+    "wins": 13,
+    "net": -838
    },
    {
     "method": "hot_all",
-    "wins": 19
+    "wins": 19,
+    "net": -818
    },
    {
     "method": "hot_last_50",
-    "wins": 24
+    "wins": 24,
+    "net": -713
    },
    {
     "method": "cold_last_50",
-    "wins": 22
+    "wins": 22,
+    "net": -813
    },
    {
     "method": "overdue",
-    "wins": 22
+    "wins": 22,
+    "net": -743
    },
    {
     "method": "recent_weighted",
-    "wins": 13
+    "wins": 13,
+    "net": -878
    },
    {
     "method": "follows_last_draw",
-    "wins": 17
+    "wins": 17,
+    "net": -878
    },
    {
     "method": "common_pairs",
-    "wins": 9
+    "wins": 9,
+    "net": -958
    },
    {
     "method": "learned_model",
-    "wins": 19
+    "wins": 19,
+    "net": -258
    },
    {
     "method": "combined_vote",
-    "wins": 21
+    "wins": 21,
+    "net": null
    },
    {
     "method": "chinese_bazi",
-    "wins": 17
+    "wins": 17,
+    "net": -768
    },
    {
     "method": "chinese_iching",
-    "wins": 28
+    "wins": 28,
+    "net": -673
    },
    {
     "method": "western_astrology",
-    "wins": 18
+    "wins": 18,
+    "net": -813
    },
    {
     "method": "western_numerology",
-    "wins": 16
+    "wins": 16,
+    "net": -888
    },
    {
     "method": "indian_vedic",
-    "wins": 23
+    "wins": 23,
+    "net": -723
    },
    {
     "method": "egyptian_decans",
-    "wins": 18
+    "wins": 18,
+    "net": -823
    },
    {
     "method": "metaphysical_vote",
-    "wins": 19
+    "wins": 19,
+    "net": null
    },
    {
     "method": "season",
-    "wins": 18
+    "wins": 18,
+    "net": -853
    },
    {
     "method": "moon_phase",
-    "wins": 25
+    "wins": 25,
+    "net": -738
    },
    {
     "method": "moon_direction",
-    "wins": 21
+    "wins": 21,
+    "net": -738
    },
    {
     "method": "moon_distance",
-    "wins": 18
+    "wins": 18,
+    "net": 928
    },
    {
     "method": "tidal_force",
-    "wins": 13
+    "wins": 13,
+    "net": -918
    },
    {
     "method": "planet_pull_direction",
-    "wins": 21
+    "wins": 21,
+    "net": -768
    },
    {
     "method": "planet_pull_strength",
-    "wins": 16
+    "wins": 16,
+    "net": -873
    },
    {
     "method": "astrophysics_vote",
-    "wins": 17
+    "wins": 17,
+    "net": null
    },
    {
     "method": "sunspots",
-    "wins": 13
+    "wins": 13,
+    "net": -878
    },
    {
     "method": "solar_radio_flux",
-    "wins": 15
+    "wins": 15,
+    "net": -843
    },
    {
     "method": "magnetic_storms",
-    "wins": 17
+    "wins": 17,
+    "net": -838
    }
   ],
+  "money": {
+   "typical": -793.0,
+   "best_by_luck": 0.29935,
+   "compared": 25
+  },
   "expected": 19.53214716211941,
   "low": 11,
   "high": 29,

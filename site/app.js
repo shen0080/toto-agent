@@ -5,11 +5,10 @@ const name = k => { if (NAMES[k]) return NAMES[k][0]; const c = k.match(/^challe
 const day = s => { const [y, m, d] = s.split('-').map(Number); return new Intl.DateTimeFormat('en-SG', {weekday: 'long', day: 'numeric', month: 'long', year: 'numeric', timeZone: 'UTC'}).format(Date.UTC(y, m - 1, d)); };
 const time = s => new Intl.DateTimeFormat('en-SG', {day: 'numeric', month: 'short', year: 'numeric', hour: 'numeric', minute: '2-digit', timeZone: 'Asia/Singapore'}).format(new Date(s));
 const mini = (t, win = []) => `<span class="mini">${t.map(n => `<b class="${win.includes(n) ? 'hit' : ''}">${+n}</b>`).join('')}</span>`;
-const pts = (w, n) => { const s = 2 * w - n; return (s > 0 ? '+' : s < 0 ? '−' : '') + Math.abs(s).toLocaleString('en-SG'); };
 const pick = (k, t) => `<div class="pick"><span>${esc(name(k))}</span>${mini(t)}</div>`;
 
 // Top 3 members. Hidden until member accounts are switched on in config.js.
-const cash = x => (x < 0 ? '−' : x > 0 ? '+' : '') + 'S$' + Math.abs(x).toLocaleString('en-SG', {maximumFractionDigits: 2});
+const cash = x => x == null ? '–' : (x < 0 ? '−' : x > 0 ? '+' : '') + 'S$' + Math.abs(x).toLocaleString('en-SG', {maximumFractionDigits: 2});
 const bet = b => b > 6 ? `System ${+b}` : 'Ordinary bet';
 if (window.Members) {
   $('top3').hidden = false; $('join').hidden = false;
@@ -22,7 +21,7 @@ if (window.Members) {
 
 $('bagua').innerHTML = ART.bagua(); $('hetu').innerHTML = ART.hetu();
 function show(d) {
-  const n = d.next, r = d.replay, by = Object.fromEntries(r.methods.map(m => [m.method, m.wins]));
+  const n = d.next, r = d.replay, by = Object.fromEntries(r.methods.map(m => [m.method, m.wins])), net = Object.fromEntries(r.methods.map(m => [m.method, m.net]));
   if (n) {
     const past = Date.now() > new Date(n.date + 'T18:30:00+08:00');
     $('tray').innerHTML = `<h3>${past ? 'The' : "Agent's pick for the"} ${esc(day(n.date))} draw</h3><div class="balls">${n.tickets.agent.map(x => `<b>${+x}</b>`).join('')}</div>
@@ -34,10 +33,12 @@ function show(d) {
   const top = r.methods.reduce((a, b) => b.wins > a.wins ? b : a), max = 32, at = w => `${w / max * 100}%`;
   $('test-title').textContent = `On ${r.draws.toLocaleString('en-SG')} past draws, no method clearly beat random picks`;
   $('test-text').textContent = `An average random picker would win ${r.expected.toFixed(1)} times. The best method, ${name(top.method)}, won ${top.wins} times. With ${r.methods.length} methods tried, the luckiest of ${r.methods.length} random pickers does that well about ${Math.round(r.best_by_luck * 100)}% of the time, so it isn't evidence of skill.`;
-  const line = k => k in by ? `<div class="row ${k}"><div class="n">${esc(name(k))}<small>${esc(NAMES[k]?.[1] || '')}</small></div><div class="plot"><i class="zone" style="left:${at(r.low)};width:${at(r.high - r.low)}"></i><i class="mid" style="left:${at(r.expected)}"></i><i class="dot" style="left:${at(by[k])}"></i></div><div>${by[k]}</div><div>${pts(by[k], r.draws)}</div></div>` : '';
-  $('chart').innerHTML = `<div class="row head"><div>Method</div><div class="plot"></div><div>Wins</div><div>Score</div></div>` + line('agent') +
+  const paid = r.methods.filter(m => m.net != null), rich = paid.reduce((a, b) => b.net > a.net ? b : a), lost = paid.filter(m => m.net < 0).length;
+  $('money-text').textContent = `With S$1 on every draw, ${lost} of ${paid.length} methods would have lost money, and a typical random picker would have lost S$${Math.abs(Math.round(r.money.typical))}. ${name(rich.method)} did best at ${cash(rich.net)}, and the best of ${r.money.compared} random pickers does that well about ${Math.round(r.money.best_by_luck * 100)}% of the time.`;
+  const line = k => k in by ? `<div class="row ${k}"><div class="n">${esc(name(k))}<small>${esc(NAMES[k]?.[1] || '')}</small></div><div class="plot"><i class="zone" style="left:${at(r.low)};width:${at(r.high - r.low)}"></i><i class="mid" style="left:${at(r.expected)}"></i><i class="dot" style="left:${at(by[k])}"></i></div><div>${by[k]}</div><div>${cash(net[k])}</div></div>` : '';
+  $('chart').innerHTML = `<div class="row head"><div>Method</div><div class="plot"></div><div>Wins</div><div>Money</div></div>` + line('agent') +
     FAMILIES.map(([f, ks]) => `<div class="row famrow"><div class="fam">${f}</div></div>` + ks.filter(k => k in by).sort((a, b) => by[b] - by[a]).map(line).join('')).join('');
-  $('test-note').textContent = `Draws ${r.first} to ${r.last}. The agent row is version 1, which gives every method one equal vote. The next 104 draws are set aside for one final check and haven't been scored. Entering all ${r.draws.toLocaleString('en-SG')} draws with one S$1 ticket would have cost S$${r.draws.toLocaleString('en-SG')}.`;
+  $('test-note').textContent = `Draws ${r.first} to ${r.last}. The agent row is version 1, which gives every method one equal vote. The next 104 draws are set aside for one final check and haven't been scored. Money is prizes minus S$1 a draw; one big prize can decide it. A dash means it wasn't worked out for that vote. Entering all ${r.draws.toLocaleString('en-SG')} draws with one S$1 ticket would have cost S$${r.draws.toLocaleString('en-SG')}.`;
 
   const c = Object.entries(r.checks), b0 = c[0][1];
   $('div-text').textContent = `No. We checked the picks of ${r.checked_methods} methods with traditional Chinese readings and changed any pick the reading rejected. The checked picks won slightly less often than the originals, and none did better than chance.`;
@@ -45,8 +46,8 @@ function show(d) {
   $('div-bars').innerHTML = bars.map(([l, v, ref]) => `<div class="bar ${ref ? 'ref' : ''}"><span>${esc(l)}</span><i style="width:${v / 330 * 100}%"></i><span>${v}</span></div>`).join('') + `<p class="small">Total wins for the ${r.checked_methods} methods over ${r.draws.toLocaleString('en-SG')} draws.</p>`;
 
   const a = d.live.agent, rr = d.live.random_rival;
-  $('live-body').innerHTML = a ? `<div class="stats"><div><b>${a.draws}</b>draws scored</div><div><b>${a.wins}</b>agent wins</div><div><b>${pts(a.wins, a.draws)}</b>agent score</div><div><b>${rr ? pts(rr.wins, rr.draws) : '–'}</b>random rival score</div><div><b>${(a.draws * (2 * d.chance - 1)).toFixed(1).replace('-', '−')}</b>average by chance</div></div>` +
-    d.history.map(h => `<div class="draw"><h3>${esc(day(h.date))}, draw ${+h.draw}</h3><div class="pair"><div><small>Winning numbers, additional ${+h.additional}</small>${mini(h.win)}</div>${h.agent ? `<div><small>Agent's pick, version ${esc(h.version)}</small>${mini(h.agent, h.win)}</div>` : ''}</div>
+  $('live-body').innerHTML = a ? `<div class="stats"><div><b>${a.draws}</b>draws scored</div><div><b>${a.wins}</b>agent wins</div><div><b>${cash(a.net)}</b>agent, prizes minus bets</div><div><b>${rr ? cash(rr.net) : '–'}</b>random rival, prizes minus bets</div></div>${a.waiting ? `<p class="small">${a.waiting} ${a.waiting === 1 ? 'result is' : 'results are'} waiting for the published prize amount.</p>` : ''}` +
+    d.history.map(h => `<div class="draw"><h3>${esc(day(h.date))}, draw ${+h.draw}</h3><div class="pair"><div><small>Winning numbers, additional ${+h.additional}</small>${mini(h.win)}</div>${h.agent ? `<div><small>Agent's pick, version ${esc(h.version)}${h.net == null ? '' : `, ${cash(h.net)}`}</small>${mini(h.agent, h.win)}</div>` : ''}</div>
       ${h.counted ? `<p>${h.winners.length ? `${h.winners.length} of ${h.tickets} picks matched 3 or more: ${esc(h.winners.map(name).join(', '))}.` : `None of the ${h.tickets} picks matched 3 or more.`}</p>` : ''}<p class="small">${esc(h.notes.join(' '))} ${h.sources > 1 ? 'Result confirmed by two sources.' : 'Result from one source so far.'}</p></div>`).join('')
     : `<p>No draws scored yet.${n ? ` The first is draw ${+n.draw} on ${esc(day(n.date))}, and the result should appear here by the next morning.` : ''} Every draw stays on this list, win or lose.</p>`;
 

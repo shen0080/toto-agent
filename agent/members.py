@@ -5,9 +5,9 @@ are read here, never names or email addresses, and nothing about members is writ
 """
 import datetime as dt, json, os, sys, urllib.request
 from methods import method_ticket, replay_wins
-from money_score import NotPublished, cost, prize, shares_from_draw
+from money_score import NotPublished, cost, prize
 from recipes import ROOT, rows
-from update import SGT, SOURCES, draw_time, get
+from update import SGT, draw_time, prize_shares
 
 PAGE = 1000
 
@@ -28,15 +28,6 @@ def every(path):
     while True:
         page = api(f'{path}&limit={PAGE}&offset={len(out)}'); out += page
         if len(page) < PAGE: return out
-
-
-def prize_shares():
-    """{draw: {group: S$ for each winning share}}. toto/prize_shares.json wins, for draws where the source is wrong."""
-    try: out = {d['drawNumber']: shares_from_draw(d) for d in json.loads(get(SOURCES['a']))['draws']}
-    except Exception as e: out = {}; print(f'no prize amounts this time: {e!r}')
-    with open(os.path.join(ROOT, 'toto', 'prize_shares.json')) as f:
-        for d, s in json.load(f).items(): out.setdefault(int(d), {}).update({int(g): x for g, x in s.items()})
-    return out
 
 
 def settle(tickets, r, shares):

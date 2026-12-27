@@ -9,7 +9,7 @@ An automatic agent that picks Singapore TOTO numbers before every draw, scores i
 `.github/workflows/update.yml` runs `agent/update.py` each night and morning, Singapore time. When there is a new result it:
 
 1. fetches the result from two public sources, and stops if they disagree
-2. scores every saved pick: +1 for 3 or more matches, otherwise -1 (2 plus the additional number is -1)
+2. scores every saved pick: prize money minus the S$1 bet, with 3 or more matches counted as a win (2 plus the additional number is -1)
 3. updates what it has learned, tries 20 new recipes and may add a challenger
 4. saves the picks for the next draw, before it happens
 5. updates the website

@@ -65,6 +65,13 @@ class Update(unittest.TestCase):
         s = self.u.score
         self.assertEqual([s([1, 2, 3, 40, 41, 42], [1, 2, 3, 4, 5, 6]), s([1, 2, 7, 40, 41, 42], [1, 2, 3, 4, 5, 6])], [1, -1])   # 7 = additional
 
+    def test_4b_money(self):
+        u = self.u; w = [1, 2, 3, 4, 5, 6]; u.save(u.p('picks', '1.json'), dict(tickets=dict(a=[1, 2, 3, 20, 21, 22], b=[20, 21, 22, 23, 24, 25], c=w)))
+        s = dict(results=[dict(draw=1, counted=True, win=w, additional=7, scores=dict(a=1, b=-1, c=1))])
+        u.add_money(s, dict); self.assertEqual(s['results'][0]['money'], dict(a=9, b=-1))          # first prize waits for its amount
+        u.add_money(s, lambda: {1: {1: 1000000}}); self.assertEqual(s['results'][0]['money'], dict(a=9, b=-1, c=999999))
+        os.remove(u.p('picks', '1.json'))
+
     def test_5_promotion_must_be_earned(self):
         u = self.u; rec = u.record(self.load('state.json'), u.read_known())
         c = dict(id=1, recipe=u.R.ideas(1)[0], from_draw=1, replay_wins=0, replay_draws=1, draws=60, wins=6, champion_wins=1, evidence=u.bar(dict(id=1))-1)

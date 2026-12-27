@@ -1,0 +1,239 @@
+{
+ "draws": 1048,
+ "first": 3095,
+ "last": 4142,
+ "stake": 1048,
+ "typical_share": {
+  "1": 1965174.0,
+  "2": 126469.0,
+  "3": 1776.0,
+  "4": 379.0
+ },
+ "methods": {
+  "hot_all": {
+   "wins": 19,
+   "prize_money": 230,
+   "biggest_win": 50,
+   "net_money": -818,
+   "random_pickers_at_least_as_good": 0.64164
+  },
+  "hot_last_50": {
+   "wins": 24,
+   "prize_money": 335,
+   "biggest_win": 50,
+   "net_money": -713,
+   "random_pickers_at_least_as_good": 0.18508
+  },
+  "cold_last_50": {
+   "wins": 22,
+   "prize_money": 235,
+   "biggest_win": 25,
+   "net_money": -813,
+   "random_pickers_at_least_as_good": 0.61384
+  },
+  "overdue": {
+   "wins": 22,
+   "prize_money": 305,
+   "biggest_win": 50,
+   "net_money": -743,
+   "random_pickers_at_least_as_good": 0.27594
+  },
+  "recent_weighted": {
+   "wins": 13,
+   "prize_money": 170,
+   "biggest_win": 50,
+   "net_money": -878,
+   "random_pickers_at_least_as_good": 0.906
+  },
+  "follows_last_draw": {
+   "wins": 17,
+   "prize_money": 170,
+   "biggest_win": 10,
+   "net_money": -878,
+   "random_pickers_at_least_as_good": 0.906
+  },
+  "common_pairs": {
+   "wins": 9,
+   "prize_money": 90,
+   "biggest_win": 10,
+   "net_money": -958,
+   "random_pickers_at_least_as_good": 0.99844
+  },
+  "learned_model": {
+   "wins": 19,
+   "prize_money": 790,
+   "biggest_win": 530,
+   "net_money": -258,
+   "random_pickers_at_least_as_good": 0.02192
+  },
+  "chinese_bazi": {
+   "wins": 17,
+   "prize_money": 280,
+   "biggest_win": 50,
+   "net_money": -768,
+   "random_pickers_at_least_as_good": 0.38006
+  },
+  "chinese_iching": {
+   "wins": 28,
+   "prize_money": 375,
+   "biggest_win": 50,
+   "net_money": -673,
+   "random_pickers_at_least_as_good": 0.11536
+  },
+  "western_astrology": {
+   "wins": 18,
+   "prize_money": 235,
+   "biggest_win": 50,
+   "net_money": -813,
+   "random_pickers_at_least_as_good": 0.61384
+  },
+  "western_numerology": {
+   "wins": 16,
+   "prize_money": 160,
+   "biggest_win": 10,
+   "net_money": -888,
+   "random_pickers_at_least_as_good": 0.93312
+  },
+  "indian_vedic": {
+   "wins": 23,
+   "prize_money": 325,
+   "biggest_win": 50,
+   "net_money": -723,
+   "random_pickers_at_least_as_good": 0.21112
+  },
+  "egyptian_decans": {
+   "wins": 18,
+   "prize_money": 225,
+   "biggest_win": 25,
+   "net_money": -823,
+   "random_pickers_at_least_as_good": 0.66614
+  },
+  "season": {
+   "wins": 18,
+   "prize_money": 195,
+   "biggest_win": 25,
+   "net_money": -853,
+   "random_pickers_at_least_as_good": 0.8119
+  },
+  "moon_phase": {
+   "wins": 25,
+   "prize_money": 310,
+   "biggest_win": 25,
+   "net_money": -738,
+   "random_pickers_at_least_as_good": 0.25784
+  },
+  "moon_direction": {
+   "wins": 21,
+   "prize_money": 310,
+   "biggest_win": 50,
+   "net_money": -738,
+   "random_pickers_at_least_as_good": 0.25784
+  },
+  "moon_distance": {
+   "wins": 18,
+   "prize_money": 1976,
+   "biggest_win": 1776,
+   "net_money": 928,
+   "random_pickers_at_least_as_good": 0.0141
+  },
+  "tidal_force": {
+   "wins": 13,
+   "prize_money": 130,
+   "biggest_win": 10,
+   "net_money": -918,
+   "random_pickers_at_least_as_good": 0.98124
+  },
+  "planet_pull_direction": {
+   "wins": 21,
+   "prize_money": 280,
+   "biggest_win": 50,
+   "net_money": -768,
+   "random_pickers_at_least_as_good": 0.38006
+  },
+  "planet_pull_strength": {
+   "wins": 16,
+   "prize_money": 175,
+   "biggest_win": 25,
+   "net_money": -873,
+   "random_pickers_at_least_as_good": 0.88732
+  },
+  "sunspots": {
+   "wins": 13,
+   "prize_money": 170,
+   "biggest_win": 50,
+   "net_money": -878,
+   "random_pickers_at_least_as_good": 0.906
+  },
+  "solar_radio_flux": {
+   "wins": 15,
+   "prize_money": 205,
+   "biggest_win": 50,
+   "net_money": -843,
+   "random_pickers_at_least_as_good": 0.76668
+  },
+  "magnetic_storms": {
+   "wins": 17,
+   "prize_money": 210,
+   "biggest_win": 50,
+   "net_money": -838,
+   "random_pickers_at_least_as_good": 0.74466
+  },
+  "agent": {
+   "wins": 13,
+   "prize_money": 210,
+   "biggest_win": 50,
+   "net_money": -838,
+   "random_pickers_at_least_as_good": 0.74466
+  }
+ },
+ "random_net_low_mid_high": [
+  -918.0,
+  -793.0,
+  -318.97499999999854
+ ],
+ "random_best_of_this_many_as_good": 0.29935,
+ "bet_sizes": {
+  "6": {
+   "cost": 1,
+   "chance_of_a_win": 0.01863754500202234,
+   "average_net": -0.5149707347407889,
+   "net_per_dollar": -0.5149707347407889
+  },
+  "7": {
+   "cost": 7,
+   "chance_of_a_win": 0.030951780257978224,
+   "average_net": -3.6047951431855223,
+   "net_per_dollar": -0.5149707347407889
+  },
+  "8": {
+   "cost": 28,
+   "chance_of_a_win": 0.04696028609072088,
+   "average_net": -14.419180572742091,
+   "net_per_dollar": -0.514970734740789
+  },
+  "9": {
+   "cost": 84,
+   "chance_of_a_win": 0.06674315508728089,
+   "average_net": -43.25754171822628,
+   "net_per_dollar": -0.514970734740789
+  },
+  "10": {
+   "cost": 210,
+   "chance_of_a_win": 0.0902706385724755,
+   "average_net": -108.14385429556566,
+   "net_per_dollar": -0.5149707347407888
+  },
+  "11": {
+   "cost": 462,
+   "chance_of_a_win": 0.11741773490154618,
+   "average_net": -237.91647945024448,
+   "net_per_dollar": -0.5149707347407889
+  },
+  "12": {
+   "cost": 924,
+   "chance_of_a_win": 0.14797806264041233,
+   "average_net": -475.8329589004889,
+   "net_per_dollar": -0.5149707347407888
+  }
+ }
+}

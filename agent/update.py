@@ -1,7 +1,7 @@
 """The after-draw update. Safe to run as often as you like; it only acts when there is something new.
 
 1. Fetch new results from two public sources and stop if they disagree.
-2. Score every ticket saved before the draw: +1 for 3 or more matches, otherwise -1.
+2. Score every ticket saved before the draw: a win is 3 or more matches, and the score in S$ is the prize minus the S$1 bet.
 3. Learn: update the methods' weights, try new recipes, promote one only if it has earned it.
 4. Save the tickets for the next draw, before it happens.
 5. Write site/data.json for the website.
@@ -12,6 +12,7 @@ Usage: python3 agent/update.py            (needs network)
 import csv, datetime as dt, glob, json, math, os, subprocess, sys, tempfile, urllib.request
 import numpy as np
 import recipes as R
+from money_score import NotPublished, score as money, shares_from_draw
 from recipes import META, METHODS, P_WIN, ROOT, SKY, STAT, Record, rows
 from checks import cast
 from streams import TRIGRAMS, hexagram
@@ -62,6 +63,14 @@ def fetch():
     return found
 
 
+def prize_shares():
+    """{draw: {group: S$ for each winning share}}. toto/prize_shares.json wins, for draws where the source is wrong."""
+    try: out = {d['drawNumber']: shares_from_draw(d) for d in json.loads(get(SOURCES['a']))['draws']}
+    except Exception as e: out = {}; print(f'no prize amounts this time: {e!r}')
+    for d, s in load(p('toto', 'prize_shares.json')).items(): out.setdefault(int(d), {}).update({int(g): x for g, x in s.items()})
+    return out
+
+
 def new_results(found, known):
     """Consecutive new draws. Stops with an error if the sources disagree with each other or with a saved result."""
     last = max(known)
@@ -109,6 +118,18 @@ def score_draw(state, saved, n, date, win, extra, sources):
             c['evidence'] *= 2 if w else (1-2*P_WIN)/(1-P_WIN)
     state['results'].append(res)
     return res
+
+
+def add_money(state, shares):
+    """Net S$ for each scored ticket. One that needs a prize amount that isn't published yet is tried again next run."""
+    all_shares = None
+    for r in state['results']:
+        if not r['counted'] or len(r.get('money', {})) == len(r['scores']): continue
+        if all_shares is None: all_shares = shares()
+        m = r.setdefault('money', {})
+        for k, t in load(p('picks', f"{r['draw']}.json"))['tickets'].items():
+            try: m[k] = money(t, r['win'], r['additional'], all_shares.get(r['draw']))
+            except NotPublished as e: print(f"draw {r['draw']}, {k}: {e}")
 
 
 # ---------- 3. learning ----------
@@ -205,7 +226,9 @@ def site_data(state, known, now):
     replayed = {**f('replay_scores.json')['predictors'], **f('metaphysical', 'metaphysical_scores.json')['streams'],
                 **f('astrophysics', 'astrophysics_scores.json')['streams'], **f('astrophysics', 'solar_scores.json')['streams']}
     div = f('divination', 'divination_scores.json')
+    cash = f('money_scores.json')
     replay = [dict(method='agent', wins=state['agent_replay_wins'])]+[dict(method=k, wins=v['wins']) for k, v in replayed.items()]
+    for x in replay: x['net'] = cash['methods'].get(x['method'], {}).get('net_money')
     picks = [load(x) for x in glob.glob(p('picks', '*.json'))]
     nxt = max(picks, key=lambda x: x['draw']) if picks else None
     if nxt and nxt['draw'] <= max(known): nxt = None
@@ -213,16 +236,18 @@ def site_data(state, known, now):
     live = {}
     for r in state['results']:
         for k, s in r['scores'].items():
-            a = live.setdefault(k, dict(draws=0, wins=0)); a['draws'] += 1; a['wins'] += s == 1
+            a = live.setdefault(k, dict(draws=0, wins=0, net=0, waiting=0)); a['draws'] += 1; a['wins'] += s == 1
+            v = r.get('money', {}).get(k); a['net'] += v or 0; a['waiting'] += v is None
     by = {x['draw']: x for x in picks}
     history = [dict(draw=r['draw'], date=r['date'], win=r['win'], additional=r['additional'], sources=r['sources'], counted=r['counted'], version=r.get('version'),
                     agent=by[r['draw']]['tickets']['agent'] if r['counted'] else None, winners=[k for k, s in r['scores'].items() if s == 1],
-                    tickets=len(r['scores']), notes=r.get('notes', [])) for r in reversed(state['results'])]
+                    net=r.get('money', {}).get('agent'), tickets=len(r['scores']), notes=r.get('notes', [])) for r in reversed(state['results'])]
+    money_test = dict(typical=cash['random_net_low_mid_high'][1], best_by_luck=cash['random_best_of_this_many_as_good'], compared=len(cash['methods']))
     return dict(updated=now.isoformat(timespec='seconds'), chance=P_WIN, last_draw=max(known), next=nxt,
                 champion=dict(version=f"{state['champion']['version']}.{state['learned']}", recipe=R.describe(state['champion']['recipe'])),
                 challengers=[dict(id=c['id'], recipe=R.describe(c['recipe']), from_draw=c['from_draw'], replay_wins=c['replay_wins'], replay_draws=c['replay_draws'], draws=c['draws'], wins=c['wins'],
                                   champion_wins=c['champion_wins'], evidence=c['evidence'], needed=bar(c)) for c in state['challengers']],
-                live=live, history=history, replay=dict(draws=1048, first=3095, last=4142, methods=replay, expected=1048*P_WIN, **luck(max(x['wins'] for x in replay), 1048, len(replay)),
+                live=live, history=history, replay=dict(draws=1048, first=3095, last=4142, methods=replay, money=money_test, expected=1048*P_WIN, **luck(max(x['wins'] for x in replay), 1048, len(replay)),
                 checks={k: dict(before=v['wins_without'], after=v['wins_with'], chance=v['chance_wins']) for k, v in div['checks'].items()}, checked_methods=div['generators']))
 
 
@@ -237,8 +262,8 @@ def read_known():
     return {int(r['draw_number']): (r['date'], [int(r[f'n{k}']) for k in range(1, 7)], int(r['additional'])) for r in csv.DictReader(open(CSV))}
 
 
-def update(found, now):
-    """found: list of {draw: (date, numbers, additional)}, one per source."""
+def update(found, now, shares=dict):
+    """found: list of {draw: (date, numbers, additional)}, one per source. shares: function giving the prize amounts."""
     path = p('state.json'); known = read_known()
     if os.path.exists(path): state = load(path)
     else:
@@ -255,6 +280,7 @@ def update(found, now):
             state['learned'] += 1; res['notes'] = learn(state, record(state, known), n)
         else: res['notes'] = ['No ticket was saved before this draw, so it was not scored.']
         print(f"draw {n}: agent {'scored' if res['counted'] else 'not scored'} {res['scores'].get('agent')}")
+    add_money(state, shares)
     last = max(known); n, day = next_draw(last, dt.date.fromisoformat(known[last][0]), load(p('schedule.json')))
     if not os.path.exists(p('picks', f'{n}.json')) and now < draw_time(day):
         x = lock(state, record(state, known), n, day, now); print(f"saved tickets for draw {n} on {day}: agent {x['tickets']['agent']}")
@@ -265,4 +291,4 @@ def update(found, now):
 
 
 if __name__ == '__main__':
-    update([] if '--offline' in sys.argv else fetch(), dt.datetime.now(SGT))
+    update([] if '--offline' in sys.argv else fetch(), dt.datetime.now(SGT), dict if '--offline' in sys.argv else prize_shares)

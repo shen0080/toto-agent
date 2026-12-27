@@ -1,4 +1,4 @@
-"""python3 tests/test_money_score.py"""
+"""python3 test_money_score.py"""
 import os, random, sys
 from itertools import combinations
 sys.path.insert(0, os.path.join(os.path.dirname(os.path.dirname(os.path.abspath(__file__))), 'agent'))
@@ -24,10 +24,10 @@ for n in range(6, 13):
             g = group(len(set(x) & set(W)), A in x)
             if g: c[g] = c.get(g, 0)+1
         assert winning_shares(t, W, A) == dict(sorted(c.items()))
-# Jerry's examples
+# Jerry's examples, with the cost taken off wins too
 miss6, miss7, hit = o[:6], o[:7], [1, 2, 3]+o[:3]
-assert score(miss6, W, A) == -1 and score(miss7, W, A) == -7 and score(hit, W, A) == 10 and score(W, W, A, S) == 1000000
-assert score(hit, W, A, rule='net') == 9 and score([1, 2, A]+o[:3], W, A) == -1
+assert score(miss6, W, A) == -1 and score(miss7, W, A) == -7 and score(hit, W, A) == 9 and score(W, W, A, S) == 999999
+assert score([1, 2, 3]+o[:4], W, A) == 33 and score([1, 2, 3]+o, W, A) == -84 and score([1, 2, A]+o[:3], W, A) == -1
 try: prize([1, 2, 3, 4, 5, 20], W, A); assert 0
 except NotPublished: pass
 d = dict(jackpotAmount=5000000, prizes=[dict(group=g, numberOfWinners=n, shareAmount=s) for g, n, s in ((1, 0, 0), (2, 0, 0), (3, 100, 2200), (4, 300, 400))])
