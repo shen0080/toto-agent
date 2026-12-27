@@ -25,8 +25,11 @@ document.addEventListener('click', e => { if (!nav.contains(e.target) || e.targe
 const account = document.getElementById('account'), guest = account.innerHTML, stored = k => { try { return localStorage.getItem(k) || ''; } catch { return ''; } };
 const safe = s => String(s).replace(/[&<>"']/g, c => `&#${c.charCodeAt()};`), bring = src => new Promise((ok, no) => { const s = document.createElement('script'); s.src = src; s.onload = ok; s.onerror = no; document.body.append(s); });
 const unfold = on => { account.firstElementChild.classList.toggle('open', on); account.querySelector('.gold').setAttribute('aria-expanded', on); };
+let drawn;
 function who() {
-  const name = stored('toto-member'); if (!name) return void (account.innerHTML = guest);
+  const name = stored('toto-member'), now = name + stored('toto-member-info'), open = !!account.querySelector('.open');
+  if (now === drawn) return; drawn = now;                              // nothing new, so a list that is open stays as it is
+  if (!name) return void (account.innerHTML = guest);
   let info = null; try { info = JSON.parse(stored('toto-member-info')); } catch {}
   const net = info && (info.net < 0 ? '−' : info.net > 0 ? '+' : '') + 'S$' + Math.abs(info.net).toLocaleString('en-SG', {maximumFractionDigits: 2}), item = (hash, title, note) => `<a href="methods.html${hash}"><b>${title}</b><small>${note}</small></a>`;
   account.innerHTML = `<div class="group"><a class="gold" href="methods.html" aria-expanded="false" aria-controls="drop-me">${safe(name)}</a><div class="drop" id="drop-me">
@@ -34,6 +37,7 @@ function who() {
     ${item('', L('Your methods', '我的方法'), L('Your picks and scores', '您的选号与得分'))}${item('#settings', L('Your account', '我的账户'), L('Change your name or delete the account', '更改名称或删除账户'))}
     <button type="button">${L('Log out', '退出登录')}</button><p role="status"></p></div></div>`;
   const g = account.firstElementChild, link = g.firstElementChild, out = g.querySelector('button'); let timer;
+  if (open) unfold(true);
   g.addEventListener('pointerenter', e => { if (e.pointerType === 'mouse') { clearTimeout(timer); drop(); unfold(true); } });
   g.addEventListener('pointerleave', e => { if (e.pointerType === 'mouse') timer = setTimeout(unfold, 180, false); });
   // A mouse click opens the methods page. With touch or keyboard the first press opens the list and the second goes there.
