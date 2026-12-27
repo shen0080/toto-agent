@@ -39,7 +39,7 @@ Members can name and save methods without the chat.
 
 ## 5. Speech on the dream page
 The `transcribe` function sends a recording to Cloudflare's `whisper-large-v3-turbo`, which works out by itself whether it hears English or Mandarin. Nothing is saved.
-1. [Cloudflare, API tokens](https://dash.cloudflare.com/profile/api-tokens): Create Token, use the Workers AI template, choose only your own account, create. Stay on the free Workers plan, so it can never charge.
+1. [Cloudflare, Workers AI](https://dash.cloudflare.com/?to=/:account/ai/workers-ai): Use REST API, then Create a Workers AI API Token. The same page shows the Account ID. Stay on the free Workers plan, so it can never charge.
 2. [Supabase, Edge Functions > Secrets](https://supabase.com/dashboard/project/jhmzlsohbsyhvolkijru/functions/secrets): save the token as `CLOUDFLARE_AI_TOKEN` and the account ID as `CLOUDFLARE_ACCOUNT_ID`.
 3. Set `speech: true` in `site/config.js`. Checks: `deno run -A tests/transcribe_test.ts`.
 
