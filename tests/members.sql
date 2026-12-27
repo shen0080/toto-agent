@@ -10,7 +10,7 @@ grant usage on schema public to anon, authenticated, service_role;
 alter default privileges in schema public grant all on tables to anon, authenticated, service_role;      -- as Supabase does
 alter default privileges in schema public grant all on functions to anon, authenticated, service_role;
 \ir ../supabase/migrations/20261227083926_members.sql
-\ir ../supabase/migrations/20261227160000_bazi.sql
+\ir ../supabase/migrations/20261227162631_bazi.sql
 
 create function public.t(label text, ok boolean) returns void language plpgsql as $$ begin if ok is not true then raise exception 'FAILED: %', label; end if; raise notice 'ok: %', label; end $$;
 create function public.fails(label text, q text, want text) returns void language plpgsql as $$
