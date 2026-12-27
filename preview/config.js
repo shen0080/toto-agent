@@ -2,11 +2,12 @@
 {
   const note = document.createElement('p');
   note.style.cssText = 'position:fixed;z-index:20;left:0;right:0;bottom:0;margin:0;max-width:none;padding:6px 12px;background:#fff;color:#221310;font:700 13px/1.4 system-ui,sans-serif;text-align:center';
-  note.textContent = 'Preview with sample members. These people, methods and scores are made up.';
+  note.textContent = 'Preview with made-up members and scores. To try logging in, use any email and the code 123456. No email is sent.';
   document.body.prepend(note);
   const wait = x => new Promise(r => setTimeout(r, 250, x)), base = {own: [], avoid: [], bet: 6, mix: 'any', check: 'none'};
   const past = (id, bet, wins, n) => Array.from({length: n}, (_, i) => ({method_id: id, draw: 4246 - i, date: 'sample draw', numbers: [3, 8, 14, 18, 27, 33, 41].slice(0, bet), cost: bet > 6 ? 7 : 1, matches: i < wins ? 3 : 1, prize: i < wins ? (bet > 6 ? 40 : 10) : 0}));
-  let signed = !location.hash.includes('signin'), name = 'Sample Mei', next = 3;
+  let signed = false; try { signed = !!localStorage.getItem('toto-member'); } catch {}
+  let name = 'Sample Mei', next = 3;
   let methods = [
     {id: 1, name: 'Moon over Bedok', rules: {...base, weights: {moon_phase: 4, tidal_force: 2}, own: [8, 18], avoid: [4]}, replay_wins: 21, tickets: past(1, 6, 1, 9)},
     {id: 2, name: 'Dragon in balance', rules: {...base, weights: {chinese_iching: 5}, bet: 7, mix: 'odd_even', check: 'plum_blossom'}, replay_wins: 38, tickets: past(2, 7, 0, 5)}];

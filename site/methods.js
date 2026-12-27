@@ -17,9 +17,20 @@ const act = (msg, f) => async e => {
 
 let me = null, talk = [];
 function show(id) { for (const s of ['closed', 'signin', 'naming', 'member']) $(s).hidden = s !== id; }
+// The title bar on every page shows this name in place of its Log in and Sign up buttons.
+function remember(name) { try { name ? localStorage.setItem('toto-member', name) : localStorage.removeItem('toto-member'); } catch {} dispatchEvent(new Event('toto-member')); }
+// Signing up and logging in are the same step, because there is no password. Only the words differ.
+function words() {
+  const login = location.hash === '#login';
+  $('signin-title').textContent = login ? 'Log in' : 'Sign up';
+  $('signin-lead').textContent = login ? "Welcome back. Use the same way you joined. There's no password." : "It's free, and there's no password to remember.";
+  $('signin-swap').innerHTML = login ? 'New here? <a href="#signup">Sign up</a>' : 'Already a member? <a href="#login">Log in</a>';
+}
+const asked = () => ['#login', '#signup'].includes(location.hash);
+addEventListener('hashchange', () => { words(); if (asked() && !$('signin').hidden) $('signin').scrollIntoView(); });
 async function load() {
-  if (!await M.ready()) { me = null; return show('signin'); }
-  me = await M.me();
+  if (!await M.ready()) { me = null; remember(''); words(); const first = $('signin').hidden; show('signin'); if (first && asked()) $('signin').scrollIntoView(); return; }
+  me = await M.me(); remember(me.name || 'Your account');
   if (!me.name) return show('naming');
   const first = $('member').hidden;
   show('member'); if (first && location.hash === '#maker') $('maker').scrollIntoView();
