@@ -10,7 +10,8 @@ const SAY = {
   start: L('Speak in English or Mandarin, up to a minute.', '可说英语或华语，最长一分钟。'),
   on: L('Listening. Press Stop when you finish.', '正在聆听，说完请按“停止”。'),
   busy: L('Turning your words into text…', '正在把语音转成文字…'),
-  denied: L('The microphone is blocked. Allow it for this site in your browser, then try again.', '麦克风被阻止。请在浏览器中允许本网站使用，然后再试。'),
+  denied: L('The microphone is blocked. Allow it for this site, then try again. If you opened this page inside another app, open tiobehpio.com in Chrome or Safari instead.', '麦克风被阻止。请允许本网站使用，然后再试。如果您是在其他应用内打开本页，请改用 Chrome 或 Safari 打开 tiobehpio.com。'),
+  taken: L('Another app is using the microphone. Close it, then try again.', '麦克风正被其他应用使用。请关闭该应用后再试。'),
   none: L('We couldn\'t find a microphone. You can still type your dream.', '找不到麦克风。您仍可打字描述。'),
   quiet: L('We didn\'t hear any words. Please try again, a little closer to the microphone.', '没有听到说话声。请靠近麦克风再试一次。'),
   too_many: L('That\'s a lot of recordings. Please wait ten minutes, or type your dream.', '录音次数过多。请等十分钟，或直接打字。'),
@@ -20,7 +21,8 @@ const say = k => { note.textContent = SAY[k] || SAY.failed; };
 let rec = null, tick = 0;
 const face = (mode, label) => { box.dataset.mode = mode; mic.lastElementChild.textContent = label; mic.disabled = mode === 'busy'; };
 const clock = s => `${Math.floor(s / 60)}:${String(s % 60).padStart(2, '0')}`;
-face('idle', IDLE); say('start');
+face('idle', sample ? L('Try a sample dream', '试用示例梦境') : IDLE); say('start');
+if (sample) note.innerHTML = window.DREAM_SPEECH_NOTE;
 
 // Any browser's recording becomes the one plain kind the service takes: 16 kHz, one channel, 16-bit WAV.
 async function wav(blob) {
@@ -57,17 +59,15 @@ async function finish(blob) {
 function stop() { clearInterval(tick); if (rec) { const r = rec; rec = null; r.stop(); } }
 mic.addEventListener('click', async () => {
   if (rec) return stop();
+  if (sample) { await finish(); note.innerHTML = window.DREAM_SPEECH_NOTE; return face('idle', L('Try a sample dream', '试用示例梦境')); }
   let stream, bits = [];
-  if (sample) rec = {stop: () => finish()};
-  else {
-    mic.disabled = true;
-    try { stream = await navigator.mediaDevices.getUserMedia({audio: {channelCount: 1, noiseSuppression: true, echoCancellation: true}}); }
-    catch (e) { mic.disabled = false; return say(e.name === 'NotFoundError' ? 'none' : 'denied'); }
-    rec = new MediaRecorder(stream);
-    rec.ondataavailable = e => bits.push(e.data);
-    rec.onstop = () => { stream.getTracks().forEach(t => t.stop()); finish(new Blob(bits, {type: bits[0]?.type})); };
-    rec.start();
-  }
+  mic.disabled = true;
+  try { stream = await navigator.mediaDevices.getUserMedia({audio: {channelCount: 1, noiseSuppression: true, echoCancellation: true}}); }
+  catch (e) { mic.disabled = false; return say({NotFoundError: 'none', NotReadableError: 'taken'}[e.name] || 'denied'); }
+  rec = new MediaRecorder(stream);
+  rec.ondataavailable = e => bits.push(e.data);
+  rec.onstop = () => { stream.getTracks().forEach(t => t.stop()); finish(new Blob(bits, {type: bits[0]?.type})); };
+  rec.start();
   let s = 0; const show = () => face('on', L(`Stop ${clock(s)}`, `停止 ${clock(s)}`));
   show(); say('on'); tick = setInterval(() => { if (++s >= MOST) stop(); else show(); }, 1000);
 });
