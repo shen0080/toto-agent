@@ -108,3 +108,4 @@ body .recipe,body .draw{background:rgb(var(--veil)/.74);padding:14px 18px;margin
 [data-view=live] .small,[data-view=versions] .small{color:#f0dfcb;text-shadow:0 1px 8px #000}
 @media(min-aspect-ratio:9/10) and (max-aspect-ratio:3/2){#sky:is([data-scene=gate],[data-scene=wood],[data-scene=fire]){background-position:84% 50%}}
 #picks .tray{margin:18px 0 12px;background:rgb(var(--veil)/.72);border:1px solid #c79a5a55}#picks .odds{margin:0 0 26px;text-shadow:0 1px 10px #000}#picks .balls b{font-size:clamp(20px,3.6vw,46px)}
+body{min-height:100vh;display:flex;flex-direction:column}body>main,body>footer{width:100%}body>footer{flex:1 0 auto}
