@@ -33,25 +33,37 @@ async function load() {
   const free = 3 - me.methods.length;
   $('slots').textContent = free === 3 ? L("You don't have a method yet. Design your first one below.", '您还没有方法。请在下面设计第一个。')
     : free ? L(`You can add ${free} more.`, `您还可以加入 ${free} 个。`) : L('You have 3 methods, the most you can run at once. Retire one to add another.', '您已有 3 个方法，这是上限。停用一个后才能再加入。');
-  $('save').disabled = !free; $('mine').innerHTML = me.methods.map(card).join('');
+  $('save').disabled = !free; drawCards();
   drawBazi();
 }
 function recipe(r) {
   const w = Object.entries(r.weights).sort((a, b) => b[1] - a[1]).map(([k, v]) => `${NAMES[k]?.[0] || k} ${v}`);
   return [w.join(comma), r.own.length && L('own numbers ', '自选号码 ') + r.own.join(comma), r.avoid.length && L('avoids ', '避开 ') + r.avoid.join(comma), MIX[r.mix], CHECK[r.check]].filter(Boolean).join(L('; ', '；'));
 }
+function drawCards() { $('mine').innerHTML = me.methods.map(card).join(''); }
 function card(m) {
+  const waiting = next?.parts && m.tickets[0]?.draw !== next.draw;        // no numbers saved for the next draw yet
   const done = m.tickets.filter(t => t.prize !== null), last = m.tickets[0], sum = k => done.reduce((s, t) => s + +t[k], 0), b = m.rules.bet;
   return `<article data-id="${+m.id}"><h3>${esc(m.name)}</h3><p class="small">${L(`${betName(b)}, ${price(b)}, simulated. ${esc(recipe(m.rules))}.`, `${betName(b)}，${price(b)}（模拟）。${esc(recipe(m.rules))}。`)}</p>
     ${last ? `<p>${L(`Draw ${+last.draw}, ${esc(last.date)}${last.prize === null ? '' : `, ${+last.matches} matched`}`, `第 ${+last.draw} 期，${esc(last.date)}${last.prize === null ? '' : `，对中 ${+last.matches} 个`}`)}</p><span class="mini">${last.numbers.map(n => `<b>${+n}</b>`).join('')}</span>` : L('<p>Its first numbers are saved on the next update, before the next draw.</p>', '<p>它的第一组号码会在下次更新时、下一期开彩前保存。</p>')}
+    ${waiting ? `<div class="now" aria-live="polite"><button class="btn" data-do="now">${L('Show my numbers now', '立即显示我的号码')}</button></div>` : ''}
     <dl><div><dt>${L('Net score', '净得分')}</dt><dd>${cash(sum('prize') - sum('cost')) }</dd></div><div><dt>${L('Draws', '期数')}</dt><dd>${done.length}</dd></div><div><dt>${L('Wins', '中奖')}</dt><dd>${done.filter(t => t.prize > 0).length}</dd></div></dl>
     <p class="small">${m.replay_wins === null ? L('A test on past draws is coming with the next update.', '过往开彩的测试会在下次更新时完成。') : L(`On 1,048 past draws it would have matched 3 or more ${+m.replay_wins} times. Random picks average ${(1048 * chance(b)).toFixed(1)}. Past draws don't count for the ranking.`,
       `在 1,048 期过往开彩中，它会对中 3 个或以上 ${+m.replay_wins} 次，随机选号平均 ${(1048 * chance(b)).toFixed(1)} 次。过往开彩不计入排名。`)}</p>
     <div class="acts"><button class="btn quiet" data-do="rename">${L('Rename', '改名')}</button><button class="btn quiet" data-do="retire">${L('Retire', '停用')}</button></div><div class="ask"></div></article>`;
 }
+// The same numbers the next update will save, worked out here so the member doesn't have to wait.
+function numbersNow(m) {
+  const left = Pick.closes(next) - Date.now();
+  if (left < 0) return `<p>${L(`Draw ${+next.draw} has closed. Numbers for the next draw come after the result is in, usually by about 10:40pm.`, `第 ${+next.draw} 期已截止。下一期的号码会在开彩结果公布后产生，通常在晚上 10 时 40 分左右。`)}</p>`;
+  const t = Pick.ticket(m.rules, next, me); if (!t) return `<p>${L(`None of its ingredients has numbers for draw ${+next.draw}.`, `它所用的成分在第 ${+next.draw} 期都没有号码。`)}</p>`;
+  return `<p>${L(`Draw ${+next.draw}, ${esc(next.date)}`, `第 ${+next.draw} 期，${esc(next.date)}`)}</p><span class="mini">${t.map(n => `<b>${n}</b>`).join('')}</span>
+    <p class="small">${left < 90 * 6e4 ? L('It may be too late for this draw to count in your score. The next one will.', '这一期可能来不及计入得分，下一期会计入。') : L('The next update saves these same numbers for your score.', '下次更新会保存这组号码，用来计分。')}</p>`;
+}
 $('mine').addEventListener('click', async e => {
   const b = e.target.closest('[data-do]'); if (!b) return;
   const a = b.closest('article'), m = me.methods.find(x => x.id === +a.dataset.id), ask = a.querySelector('.ask'), go = b.dataset.do;
+  if (go === 'now') return void (b.parentElement.innerHTML = numbersNow(m));
   if (go === 'cancel') return void (ask.innerHTML = '');
   if (go === 'rename') { ask.innerHTML = `<form><label for="rn${m.id}">${L('New name', '新名称')}</label><div class="inline"><input id="rn${m.id}" value="${esc(m.name)}" required minlength="3" maxlength="40"><button class="btn">${L('Save name', '保存名称')}</button></div></form><p class="msg" role="status"></p>`; return ask.querySelector('input').focus(); }
   if (go === 'retire') { ask.innerHTML = `<p>${L("Its score leaves the ranking and can't be brought back.", '它的得分会退出排名，而且无法恢复。')}</p><div class="acts"><button class="btn" data-do="retire-yes">${L('Retire it', '确定停用')}</button><button class="btn quiet" data-do="cancel">${L('Keep it', '保留')}</button></div><p class="msg" role="status"></p>`; return; }
@@ -68,7 +80,7 @@ const PILLARS = [L('Year', '年柱'), L('Month', '月柱'), L('Day', '日柱'), 
 const el = e => ELEMENTS[e], both = p => { const c = Bazi.cell(p); return `<b lang="zh"><i class="${c.stemEl}">${c.stem}</i><i class="${c.branchEl}">${c.branch}</i></b>`; };
 const usesBazi = () => me.methods.filter(m => m.rules.weights.my_bazi);
 let next = null;                                    // the next draw, {draw, date}
-const nextDraw = fetch('data.json', {cache: 'no-cache'}).then(r => r.json()).then(d => { next = d.next; if (me?.name) drawBazi(); }).catch(() => {});
+const nextDraw = fetch('data.json', {cache: 'no-cache'}).then(r => r.json()).then(d => { next = d.next; if (me?.name) { drawCards(); drawBazi(); } }).catch(() => {});
 $('born').max = new Date(Date.now() - 18 * 365.25 * 864e5).toISOString().slice(0, 10);
 function drawBazi() {
   const x = draft || (me?.bazi && {pillars: me.bazi, luck: me.luck}), w = $('w-bazi');
@@ -153,7 +165,7 @@ $('suggest').addEventListener('click', act('build-msg', async () => {
 }));
 $('build').addEventListener('submit', act('build-msg', async () => {
   await M.add($('mname').value, read()); await load();
-  fill('', {weights: {}, own: [], avoid: [], bet: 6, mix: 'any', check: 'none'}); tell('build-msg', L('Saved. Its first numbers come with the next update.', '已保存。第一组号码会在下次更新时产生。'));
+  fill('', {weights: {}, own: [], avoid: [], bet: 6, mix: 'any', check: 'none'}); tell('build-msg', next?.parts ? L('Saved. To see its numbers for the next draw, press “Show my numbers now” on its card above.', '已保存。想看它下一期的号码，请按上方卡片中的“立即显示我的号码”。') : L('Saved. Its first numbers come with the next update.', '已保存。第一组号码会在下次更新时产生。'));
 }));
 
 // ---------- the chat ----------
