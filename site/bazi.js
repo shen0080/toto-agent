@@ -2,7 +2,7 @@
    A pillar is a number from 0 (甲子) to 59 (癸亥). The year turns at 立春 and the month at each solar term, from the Sun's
    position. The day turns at midnight; from 11pm the hour pillar takes the next day's stem. Same calendar rules as the
    agent's own BaZi method (toto/metaphysical/streams.py); tests/test_bazi.py compares the two. */
-const Bazi = (() => {
+window.Bazi = (() => {
   const STEMS = '甲乙丙丁戊己庚辛壬癸', BRANCHES = '子丑寅卯辰巳午未申酉戌亥', CYCLE = ['wood', 'fire', 'earth', 'metal', 'water'];
   const BRANCH_EL = [4, 2, 0, 0, 2, 1, 1, 2, 3, 3, 2, 4], mod = (a, n) => (a % n + n) % n, rad = Math.PI / 180;
   const DIGITS = {water: [1, 6], fire: [2, 7], wood: [3, 8], metal: [4, 9], earth: [0, 5]};         // the Hetu's number pairs

@@ -10,7 +10,7 @@ from bazi import draw_element, draw_parts, favour, running_luck
 rnd = random.Random(1); start = dt.datetime(1920, 1, 1); births = [start+dt.timedelta(minutes=rnd.randrange(106*365*1440)) for _ in range(3000)]
 births += [dt.datetime(1990, 6, 1+i//60, 23 if i % 2 else 0, i % 60) for i in range(600)]        # around midnight
 draws = [dt.date(2014, 10, 7)+dt.timedelta(days=rnd.randrange(4500)) for _ in births]
-js = open(os.path.join(ROOT, 'site', 'bazi.js')).read()+'''
+js = 'globalThis.window = globalThis;'+open(os.path.join(ROOT, 'site', 'bazi.js')).read()+'''
 ;const out = JSON.parse(require('fs').readFileSync(0)).map(([d, t, day], i) => {
   const c = Bazi.chart(d, t), luck = Bazi.luck(d, t, i % 2 === 0), p = i % 5 ? c.pillars : c.pillars.slice(0, 3), x = Bazi.draw(p, i % 7 ? luck : null, day);
   return [c.pillars, c.unsure, luck, x.theirs, x.era && x.era.pillar, x.lucky, Bazi.read(p).lucky, x.events.length]; });

@@ -25,3 +25,5 @@ select{font:500 18px var(--text);background:var(--bg);color:var(--ink);border:1.
 .dream .speak button{display:inline-flex;align-items:center;gap:10px;background:#0e1220d9;color:#fff;border:1.5px solid var(--el)}.speak svg{width:22px;height:22px;fill:currentColor}
 .dream .speak[data-mode=on] button{background:#a8152b;border-color:#fff;animation:hear 1.4s ease-in-out infinite}.speak[data-mode=busy] button{opacity:.75;cursor:wait}
 @keyframes hear{50%{box-shadow:0 0 0 9px #ff5a6e40}}@media(prefers-reduced-motion:reduce){.dream .speak[data-mode=on] button{animation:none}}
+.mix{display:flex;flex-wrap:wrap;margin:14px 0 0}.dream .mix button{background:transparent;color:#ead9c4;border:1.5px solid var(--gold)}.mix button+button{margin-left:-1.5px}.dream .mix [aria-pressed=true]{background:var(--gold);color:#221310}
+.tray .fit{margin:0 0 14px}.tray .offer{margin-top:16px}.why em{display:block;font-style:normal;color:var(--gold);font-size:16px}

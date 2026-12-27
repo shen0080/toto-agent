@@ -29,3 +29,18 @@ for (const s of D.SYMBOLS) {                                   // every symbol a
 }
 for (let n = 1; n <= 9999; n++) { const t = D.read(String(n)).ticket; assert(t.length === 6, String(n)); }
 console.log('all passed;', D.SYMBOLS.length, 'symbols,', D.SYMBOLS.reduce((a, s) => a + s.words.length + s.zhWords.length, 0), 'words');
+
+// With a member's 八字: numbers seen stay first, then the dream's own numbers of the favoured element, and gaps use that element.
+for (const favour of Object.keys(D.HETU)) {
+  const fits = n => D.HETU[favour].includes(n % 10);
+  for (const s of D.SYMBOLS) for (const t of ['', '1592']) {
+    const r = D.read(t, { add: [s.id, 'tiger', 'fish'], favour }), plain = D.read(t, { add: [s.id, 'tiger', 'fish'] });
+    assert(r.ticket.length === 6 && new Set(r.ticket).size === 6 && r.reasons.every(x => x.fits === fits(x.n)), s.id);
+    eq(r.reasons.filter(x => x.kind === 'seen').map(x => x.n), plain.reasons.filter(x => x.kind === 'seen').map(x => x.n));
+    const own = new Set(['tiger', 'fish', s.id].flatMap(i => D.SYMBOLS.find(x => x.id === i).numbers.map(x => x.n)).filter(fits));
+    assert(r.ticket.length - r.reasons.filter(x => x.kind === 'seen').length < own.size || [...own].every(n => r.ticket.includes(n)), s.id);
+    assert(r.ticket.filter(fits).length >= plain.ticket.filter(fits).length, s.id);
+  }
+}
+assert(D.read('tiger').reasons.every(r => r.fits === undefined)); eq(D.read('tiger', { favour: 'nonsense' }), D.read('tiger'));
+console.log('dream with 八字: all passed');
