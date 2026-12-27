@@ -80,7 +80,8 @@ void main(){
   else{k=pic(t1,q-look*.009,vec2(tall?.12:-.12*wide,base+.0+d*.16),vec2(2.1,.588)*(tall?.62:.92));
   k*=soft(q.x-look.x*.009,tall?.12:-.12*wide,2.1*(tall?.62:.92));over(c,tone(k,vec3(.9,.72,.6),vec3(.70,.41,.21),.52));}
   over(c,tone(bank(t3,q-look*vec2(.012,.006),base+.10+d*.2,1.7,-.003,.05,.55),vec3(1.05,.92,.78),vec3(.74,.45,.26),.18));
-  // the great hall
+  // the great hall; a smaller one gets lower clouds, so they lap at its terrace and don't cover it
+  float fit=spot.z>0.?clamp(size*.9-.12,.22,1.):1.;
   vec2 hp=hall-look*.016+vec2(0,d*.30);
   if(fire){           // smoke rolls up from the crater, lit red from below, with sparks thrown out of it
     vec2 m=(q-hp-size*vec2(.005,.19))/size;float up=max(m.y,0.);float x=(m.x-.10*up*up-.05*sin(up*9.-time*.5)*up)/(.045+.30*up);
@@ -96,7 +97,7 @@ void main(){
   // light spilling over the roofs
   c+=glow*glow*exp(-length(q-hp-vec2(size*.1,size*.12))*4.2)*.13;
   float foot=wood?(tall?.19:.10):fire?hp.y-size*.10:gate?hp.y-size*.24:hp.y-size*.13;
-  k=tone(crisp2(bank(t4,q-look*vec2(.026,.012),foot+.185+d*.14,1.9,.0042,.045,.32)),vec3(.98,.87,.76),vec3(.8,.48,.24),.03);over(c,k);lamp*=1.-k.a;
+  k=tone(crisp2(bank(t4,q-look*vec2(.026,.012),foot+.185*fit+d*.14,1.9,.0042,.045,.32)),vec3(.98,.87,.76),vec3(.8,.48,.24),.03);over(c,k);lamp*=1.-k.a;
   if(gate){           // the carp leaps the gate, then rests out of sight before the next leap
     float t=mod(time-37.6,11.)/4.8;if(t<1.){float s=size*(tall?.40:.35);vec2 at=hp+size*vec2(mix(-.62,.56,t),mix(-.42,.42,4.*t*(1.-t)));
       float g=atan(.82*4.*(1.-2.*t),1.14)*.72;vec2 v=q-at;v=mat2(cos(g),-sin(g),sin(g),cos(g))*v;float tail=clamp(.2-v.x/s,0.,1.);v.y+=sin(time*7.+v.x/s*4.)*.05*s*tail*tail;
@@ -116,7 +117,7 @@ void main(){
     vec2 f=fract(m)-.5-vec2(sin(time*.7+z*40.),cos(time*.5+z*30.))*.3;float on=step(wood?.80:.72,z);
     if(wood){float a=time*(.6+z)+z*20.;f=mat2(cos(a),-sin(a),sin(a),cos(a))*f;f.y*=1.6+sin(a*1.7);c=mix(c,vec3(1.,.72,.76)*(.7+.3*z),on*smoothstep(.10,.075,length(f))*.85);}
     else c+=(gate?vec3(.8,.9,1.):fire?vec3(1.,.45,.12):vec3(1.,.72,.32))*on*smoothstep(.045,.0,length(f))*(.35+.65*sin(time*1.6+z*60.)*.5+.3)*(fire?1.5:1.);}
-  k=tone(crisp2(bank(t5,q-look*vec2(.05,.02),foot+.06+d*1.15,2.5,.0075,.04,.7)),vec3(.90,.78,.68),dark*1.8,.04);over(c,k);lamp*=1.-k.a;
+  k=tone(crisp2(bank(t5,q-look*vec2(.05,.02),foot+.06*fit+d*1.15,2.5,.0075,.04,.7)),vec3(.90,.78,.68),dark*1.8,.04);over(c,k);lamp*=1.-k.a;
   if(d>.05){          // deeper banks, met on the way down
     over(c,tone(crisp2(bank(t4,q,foot-.42+d*1.3,2.1,-.005,.04,.2)),vec3(.62,.54,.52),dark*1.8,.10));
     over(c,tone(crisp2(bank(t5,q,foot-.86+d*1.45,2.5,.006,.04,.45)),vec3(.46,.41,.43),dark*1.8,.10));
@@ -136,14 +137,14 @@ let on = !matchMedia('(prefers-reduced-motion: reduce)').matches && !navigator.c
 let gl, U, raf = 0, last = 0, clock = 40, mx = 0, my = 0, lx = 0, ly = 0, dive = 0, ready = false, slow = 0, scale = Math.min(devicePixelRatio || 1, small ? 1.5 : 1.25);
 const cv = document.createElement('canvas');
 
-// On the home page the palace stands where the Top 3 box doesn't cover it: beside the headline, or lower down in a narrower window.
+// On the home page the palace stands where the Top 3 box doesn't cover it: beside the headline, or in the open space under both boxes in a narrower window.
 function place() {
   const left = document.querySelector('[data-view=home] .words'), right = document.getElementById('top3'), W = box.clientWidth, H = box.clientHeight;
   let spot = [0, 0, 0];
   if (wanted() === 'hall' && document.body.dataset.at === 'home' && innerWidth >= 480 && right && !right.hidden) {
     const a = left.getBoundingClientRect(), b = right.getBoundingClientRect(), from = a.left + Math.min(a.width * .5, 480), gap = b.left - from;
     if (gap > 330) { const z = gap * 1.2 / H; spot = [((from + b.left) / 2 - gap * .05 - W / 2) / H, 1 - (a.top + scrollY + a.height * .54) / H, z]; }
-    else { const z = Math.min(W * .95 / H, 1.1); spot = [0, 1 - (a.bottom + scrollY) / H - z * .02, z]; }
+    else { const low = a.bottom + scrollY + 6, z = Math.min(Math.max(innerHeight - low, 230) * 1.5 / H, W * 1.05 / H); spot = [0, 1 - low / H - z * .31, z]; }
   }
   gl.uniform3f(U.spot, ...spot);
 }
