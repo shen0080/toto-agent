@@ -1,4 +1,4 @@
-/* The Heavenly Palace scene: the opening screen and the descent through the clouds. */
+/* The Heavenly Palace scene: the opening screen and the pages over it. */
 body{background:#130c10}
 main>.band,#member>.band{background:#170e13f2}main>.tint,#member>.tint{background:#1d1217c7}
 .scenic{background:linear-gradient(90deg,#170e13 30%,#170e13b0 62%,#170e1340),linear-gradient(#170e13,#170e1300 22% 78%,#170e13),url(img/still-gate.webp) 70% 40%/cover!important}
@@ -24,8 +24,6 @@ main,footer{position:relative}
 .do{display:flex;flex-wrap:wrap;gap:12px;margin:0}.do .line{background:#1c1012b3;color:#fff3da;border:1.5px solid var(--gold)}
 .opening .top3{display:grid;grid-template-columns:auto 1fr;gap:6px 36px;align-items:center;padding:16px 24px;background:#170d10d9;color:#fff3da}
 .opening .top3[hidden]{display:none}.opening .top3 h2{white-space:nowrap}.opening .top3 ol{margin:0}.opening .top3 .small{grid-column:1/-1;margin:0}
-.descent{padding:clamp(90px,16vh,180px) max(20px,5vw,calc((100vw - 1240px)/2)) 70px;color:#fff3da;scroll-margin-top:0}
-.descent .tray{background:#170d10e0;margin-top:0}.descent .odds{text-shadow:0 1px 12px #000}
 
 .inner{min-height:78svh}.short{min-height:52svh}.inner h1{max-width:13ch}
 .dream.opening{grid-template-columns:minmax(0,640px);grid-template-rows:auto;min-height:100svh}.dream .ask{align-self:center}.dream .tray{background:#0e1220e6}.dream .privacy{text-shadow:0 1px 10px #000}
@@ -50,8 +48,8 @@ main>[data-view=test],main>[data-view=picks]{background:linear-gradient(#170e13b
 [data-view] h2{outline:0}main>[data-view]+[data-view=reading]{min-height:0;padding-top:24px}
 main>[data-view=reading]{background:#170e13d9!important}main>[data-view=live],main>[data-view=versions]{align-content:start}
 h2.sub{font-size:clamp(26px,2.6vw,35px)}.brief{padding-block:28px}.brief p{font-size:16px;margin-bottom:6px;max-width:90ch}
-/* The headline and the Top 3 card are two boxes of the same height, with the next pick straight after them. */
-.opening[data-view=home]{min-height:0;padding-bottom:0}.descent{padding-top:24px}
+/* The headline and the Top 3 card are two boxes of the same height. */
+.opening[data-view=home]{min-height:calc(100svh - 150px);align-content:start;padding-bottom:28px}
 @media(min-width:480px){
   .opening[data-view=home]{grid-template:auto/minmax(0,1fr) 330px;gap:0 20px;padding-top:calc(61px + clamp(24px,7vh,72px));padding-inline:max(20px,5vw,calc((100vw - 1240px)/2))}
   .opening[data-view=home] .words{align-self:stretch;max-width:none;display:flex;flex-direction:column;padding:26px 30px;border:1px solid #c79a5a55;background:linear-gradient(90deg,#170d10e0 45%,#170d1040)}
@@ -67,7 +65,7 @@ main>[data-view=how]{background:#170e13d0!important}.brief{background:#140c0f!im
 @media(max-width:900px){main>[data-view=live],main>[data-view=versions]{background:#170e13c7!important}}
 .top3 i{min-width:.8em;text-align:center}
 @media(max-width:900px){.do .btn{flex:1 1 auto;font-size:20px;padding-inline:10px;white-space:nowrap}}
-#pick:focus,#top3:focus{outline:0}
+#top3:focus{outline:0}
 @media(max-width:1399px){.opening{padding-top:124px}main>[data-view]{padding-top:132px}}
 @media(min-width:480px) and (max-width:1399px){.opening[data-view=home]{padding-top:124px}}
 @media(min-width:480px) and (max-width:980px){
@@ -75,7 +73,6 @@ main>[data-view=how]{background:#170e13d0!important}.brief{background:#140c0f!im
   .opening[data-view=home] .words{padding:18px 20px}.opening .top3{padding:12px 14px}
 }
 @media(min-width:480px) and (max-width:600px){.opening[data-view=home] h1{font-size:34px}.opening[data-view=home] .words{padding:16px}}
-@media(min-width:981px){.descent .tray{border:1px solid #c79a5a55;}}
 @media(max-width:479px){.do{margin-top:min(52vw,24svh)}}
 @media(min-width:480px) and (max-width:700px){.opening .top3 h2{font-size:20px}.opening .top3 li small{display:none}.opening .top3 li{gap:8px}.opening .top3 i{font-size:20px}.opening .top3 .small{font-size:14px}}
 /* The language button: a flag on a small slot machine reel beside Log in. Then the Chinese pages. */
@@ -110,3 +107,4 @@ body .recipe,body .draw{background:rgb(var(--veil)/.74);padding:14px 18px;margin
 @media(max-width:600px){body main>:is([data-view=live],[data-view=versions]){background:linear-gradient(rgb(var(--veil)/.74) 380px,rgb(var(--veil)/.14) 560px)!important}}
 [data-view=live] .small,[data-view=versions] .small{color:#f0dfcb;text-shadow:0 1px 8px #000}
 @media(min-aspect-ratio:9/10) and (max-aspect-ratio:3/2){#sky:is([data-scene=gate],[data-scene=wood],[data-scene=fire]){background-position:84% 50%}}
+#picks .tray{margin:18px 0 12px;background:rgb(var(--veil)/.72);border:1px solid #c79a5a55}#picks .odds{margin:0 0 26px;text-shadow:0 1px 10px #000}#picks .balls b{font-size:clamp(20px,3.6vw,46px)}

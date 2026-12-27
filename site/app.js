@@ -75,7 +75,7 @@ function show(d) {
     const list = (t, ks) => `<div><h3>${t}</h3>${ks.filter(k => k in T).map(k => pick(k, T[k])).join('')}</div>`, rest = Object.keys(T).filter(k => !used.has(k));
     const group = (f, ks) => [f, `<div class="picks">${ks.filter(k => n.tickets[k]).map(k => pick(k, n.tickets[k])).join('')}</div>`];
     tabs($('families'), [...FAMILIES.map(([f, ks]) => group(f, ks)), group(L('Divination checked', '占卜检验'), rest.filter(k => k.includes('+'))), group(L('Challengers', '挑战者'), rest.filter(k => !k.includes('+')))]);
-  } else $('picks').hidden = true;
+  } else $('picks-text').hidden = $('families').hidden = true;
 
   $('recipes').innerHTML = `<div class="recipe"><h3>${L('Current version: ', '现有版本：')}${esc(d.champion.version)}</h3><p>${esc(Lang.tr(d.champion.recipe))}${end}</p></div>` + d.challengers.map(c => `<div class="recipe"><h3>${name('challenger_' + +c.id)}</h3><p>${esc(Lang.tr(c.recipe))}${end} ${L(`${c.replay_wins} wins on ${c.replay_draws.toLocaleString('en-SG')} past draws, but it was picked because of those, so they don't count.`, `它在过往 ${c.replay_draws.toLocaleString('en-SG')} 期中赢了 ${c.replay_wins} 次，但它正是因此被选中，所以不算数。`)}
     ${c.draws ? L(`Since draw ${+c.from_draw}: ${c.wins} wins in ${c.draws} draws, against ${c.champion_wins} for the current version. Evidence ${c.evidence.toFixed(1)} of the ${+c.needed} it needs.`, `自第 ${+c.from_draw} 期起：${c.draws} 期中赢 ${c.wins} 次，现有版本赢 ${c.champion_wins} 次。证据值 ${c.evidence.toFixed(1)}，需达到 ${+c.needed}。`) : L(`Its real test starts with draw ${+c.from_draw}.`, `真正的考验从第 ${+c.from_draw} 期开始。`)}</p></div>`).join('') +

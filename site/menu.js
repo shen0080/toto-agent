@@ -41,7 +41,7 @@ if (sky.dataset.scene && !document.querySelector('[data-view]')) element(sky.dat
 const views = [...document.querySelectorAll('[data-view]')], base = document.title;
 if (!views.length) return;
 function show(moved) {
-  const id = location.hash.slice(1), name = views.some(v => v.dataset.view === id) ? id : 'home';
+  const id = location.hash.slice(1).replace(/^pick$/, 'picks'), name = views.some(v => v.dataset.view === id) ? id : 'home';
   views.forEach(v => v.classList.toggle('off', v.dataset.view !== name));
   document.body.dataset.at = name;
   element(SCENE[name] || 'hall', document.querySelector(`[data-view=${name}] :is(h1, h2)`));
@@ -50,7 +50,7 @@ function show(moved) {
   mark(home, name === 'home');
   groups.forEach(g => g.firstElementChild.classList.toggle('here', g.contains(link || null)));
   document.title = link ? link.firstElementChild.textContent + L(', ', '，') + base : base;
-  if (id === 'pick' || id === 'top3') { const part = document.getElementById(id); part.scrollIntoView({block: id === 'pick' ? 'start' : 'center'}); part.tabIndex = -1; part.focus({preventScroll: true}); }
+  if (id === 'top3') { const part = document.getElementById(id); part.scrollIntoView({block: 'center'}); part.tabIndex = -1; part.focus({preventScroll: true}); }
   else if (moved || name !== 'home') scrollTo({top: 0, behavior: 'instant'});
   if (moved && link) { const h = document.querySelector(`[data-view=${name}] h2`); h.tabIndex = -1; h.focus({preventScroll: true}); }
 }
