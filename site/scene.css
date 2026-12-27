@@ -1,6 +1,19 @@
 /* The Heavenly Palace scene: the opening screen and the descent through the clouds. */
 body{background:#130c10}
+main>.band,#member>.band{background:#170e13f2}main>.tint,#member>.tint{background:#1d1217c7}
+.scenic{background:linear-gradient(90deg,#170e13 30%,#170e13b0 62%,#170e1340),linear-gradient(#170e13,#170e1300 22% 78%,#170e13),url(img/still-gate.webp) 70% 40%/cover!important}
+.scenic{min-height:min(78vh,720px);align-content:center}
+.hallway{background:linear-gradient(90deg,#170e13 34%,#170e13b8 60%,#170e1330),linear-gradient(#170e13,#170e1300 22% 78%,#170d10),url(img/still-wide.webp) 72% 40%/cover!important}
+.scenic .recipe{max-width:68ch}
+#reading,#picks,#dream-reading,#maker{background:linear-gradient(#170e13e8,#1d1217d9 60%,#170e13b8 88%,#170e13),url(img/cloud-near.webp) 50% 100%/max(1500px,120%) auto no-repeat #170e13}
+#dream-reading{background:linear-gradient(#0f1220f0,#101526cc 75%,#170e13),url(img/still-night.webp) 50% 100%/cover}
+.foot{background:linear-gradient(#170d10,#170d10a6 40%,#170d10cc),url(img/still-night.webp) 60% 45%/cover!important}
+.split{display:grid;grid-template-columns:minmax(0,5fr) minmax(0,8fr);gap:32px 64px;align-items:start}.split .side{position:sticky;top:92px}
+.link,.odd,.even{stroke:var(--gold)}.odd{fill:#170e13}.even{fill:var(--gold)}.luoshu,.luoshu div{border-color:#c79a5a}.luoshu .on{background:var(--sun)}
+.balls b{background:radial-gradient(circle at 50% 50%,#fffaf0 0 42%,transparent 43%),radial-gradient(circle at 32% 20%,#fff 0 3%,transparent 11%),radial-gradient(circle at 34% 24%,#ff8d7e,#d81f35 42%,#6f0719);box-shadow:0 10px 26px #000a,inset 0 -6px 14px #0006}
 #sky{position:fixed;inset:0;height:100lvh;z-index:-1;background:#2a1712 url(img/still-wide.webp) 60% 50%/cover no-repeat}
+#sky[data-scene=gate]{background-image:url(img/still-gate.webp)}#sky[data-scene=night]{background-image:url(img/still-night.webp)}
+.quiet-sky{opacity:.75}
 #sky canvas{display:block;width:100%;height:100%;opacity:0}#sky canvas.in{opacity:1;transition:opacity .8s}
 main,footer{position:relative}
 .site{position:fixed;inset:0 0 auto;background:#140c0ff2;border-bottom:1px solid #ffc83d55}
@@ -18,11 +31,20 @@ main,footer{position:relative}
 .descent{padding:clamp(90px,16vh,180px) max(20px,5vw,calc((100vw - 1240px)/2)) 70px;color:#fff3da;scroll-margin-top:0}
 .descent .tray{background:#170d10e0;margin-top:0}.descent .odds{text-shadow:0 1px 12px #000}
 .descent .jump a{background:#1c1012b3;border-color:#c79a5a}.descent .jump a:hover{background:var(--gold);color:#221310}
-@media(max-aspect-ratio:9/10){#sky{background-image:url(img/still-tall.webp);background-position:50% 50%}}
+.inner{min-height:78svh}.short{min-height:52svh}.inner h1{max-width:13ch}
+.dream.opening{grid-template-columns:minmax(0,640px);grid-template-rows:auto;min-height:100svh}.dream .ask{align-self:center}.dream .tray{background:#0e1220e6}.dream .privacy{text-shadow:0 1px 10px #000}
+@media(max-width:900px){.split{grid-template-columns:minmax(0,1fr)}.split .side{position:static}}
+@media(max-aspect-ratio:9/10){#sky{background-image:url(img/still-tall.webp);background-position:50% 50%}#sky[data-scene=gate]{background-image:url(img/still-gate-tall.webp)}#sky[data-scene=night]{background-image:url(img/still-night-tall.webp)}}
 @media(max-width:760px){
   .opening{padding:76px 18px 18px;grid-template-rows:auto 1fr auto;gap:0}
   .words{align-self:start}.words .zh{display:none}.opening h1{font-size:clamp(30px,8.6vw,40px)}
   .opening .lead{font-size:16px;margin:12px 0 0}.do{position:relative;margin-top:min(78vw,40svh)}.do .btn{flex:1 1 150px;text-align:center;padding-inline:12px}
   .opening .top3{display:block;margin-top:14px;padding:14px 16px}.opening .top3 ol{margin:8px 0}
-  #motion{position:static;justify-self:end;margin-top:12px}
+  .inner{min-height:86svh;padding-bottom:28px}.short{min-height:44svh}
+  .dream .ask{padding:32svh 0 16px}.dream .privacy{color:#fff}
+  .scenic{background:linear-gradient(#170e13d9,#170e13d9),url(img/still-gate.webp) 72% 40%/cover!important;min-height:0}
+  .hallway{background:linear-gradient(#170e13d9,#170e13d9),url(img/still-wide.webp) 72% 40%/cover!important}
+  #motion{position:static;justify-self:end;align-self:end;margin-top:12px}
 }
+main.band{background:#170e13f2}main.band h2{font-size:clamp(21px,2vw,26px);margin-top:34px}main.band h2:first-child{margin-top:0}
+.dream .balls b{font-size:clamp(18px,2.7vw,34px)}
