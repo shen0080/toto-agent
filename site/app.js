@@ -11,7 +11,7 @@ const pick = (k, t) => `<div class="pick"><span>${esc(name(k))}</span>${mini(t)}
 const cash = x => x == null ? '–' : (x < 0 ? '−' : x > 0 ? '+' : '') + 'S$' + Math.abs(x).toLocaleString('en-SG', {maximumFractionDigits: 2});
 const bet = b => b > 6 ? `System ${+b}` : 'Ordinary bet';
 if (window.Members) {
-  $('top3').hidden = false; $('join').hidden = false;
+  $('top3').hidden = false;
   Members.top().then(rows => {
     $('top3-list').innerHTML = [0, 1, 2].map(i => { const r = rows[i]; return r
       ? `<li><i>${i + 1}</i><div><b>${esc(r.display_name)}</b><span>${esc(r.method)}</span><small>${bet(r.bet)}, ${+r.wins} ${r.wins == 1 ? 'win' : 'wins'} in ${+r.draws} draws</small></div><strong>${cash(+r.net)}</strong></li>`
