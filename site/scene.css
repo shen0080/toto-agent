@@ -26,8 +26,6 @@ main,footer{position:relative}
 .do{display:flex;flex-wrap:wrap;gap:12px;margin:0}.do .line{background:#1c1012b3;color:#fff3da;border:1.5px solid var(--gold)}
 .opening .top3{display:grid;grid-template-columns:auto 1fr;gap:6px 36px;align-items:center;padding:16px 24px;border-radius:18px;background:#170d10d9;color:#fff3da}
 .opening .top3[hidden]{display:none}.opening .top3 h2{white-space:nowrap}.opening .top3 ol{margin:0}.opening .top3 .small{grid-column:1/-1;margin:0}
-#motion{position:absolute;right:max(20px,5vw,calc((100vw - 1360px)/2));top:80px;min-height:44px;padding:0 16px;border:1.5px solid #c79a5a;border-radius:99px;background:#1c1012b3;color:#fff3da;font:500 14px 'Noto Sans SC',sans-serif;cursor:pointer}
-#motion:focus-visible{outline:3px solid #fff;outline-offset:3px}
 .descent{padding:clamp(90px,16vh,180px) max(20px,5vw,calc((100vw - 1240px)/2)) 70px;color:#fff3da;scroll-margin-top:0}
 .descent .tray{background:#170d10e0;margin-top:0}.descent .odds{text-shadow:0 1px 12px #000}
 
@@ -44,7 +42,6 @@ main,footer{position:relative}
   .dream .ask{padding:32svh 0 16px}.dream .privacy{color:#fff}
   .scenic{background:linear-gradient(#170e13d9,#170e13d9),url(img/still-gate.webp) 72% 40%/cover!important;min-height:0}
   .hallway{background:linear-gradient(#170e13d9,#170e13d9),url(img/still-wide.webp) 72% 40%/cover!important}
-  #motion{position:static;justify-self:end;align-self:end;margin-top:12px}
 }
 main.band{background:#170e13f2}main.band h2{font-size:clamp(21px,2vw,26px);margin-top:34px}main.band h2:first-child{margin-top:0}
 .dream .balls b{font-size:clamp(18px,2.7vw,34px)}

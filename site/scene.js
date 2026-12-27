@@ -2,7 +2,7 @@
    the view has depth. The still picture in style.css shows first, and stays for people who ask for less motion,
    save data, or have no WebGL. */
 (() => {
-const box = document.getElementById('sky'), btn = document.getElementById('motion');
+const box = document.getElementById('sky');
 if (!box) return;
 const small = Math.min(innerWidth, innerHeight) < 700, dir = 'img/' + (small ? 's-' : '');
 const kind = box.dataset.scene || 'hall', LAYERS = [kind === 'gate' ? 'gate' : 'main', 'far', 'ring', 'cloud-far', 'cloud-mid', 'cloud-near'];
@@ -89,12 +89,9 @@ void main(){
   c=mix(c,vec3(.075,.045,.05),smoothstep(.5,1.5,d)*.5);
   c*=1.-.28*dot((q-vec2(0,.5))/vec2(A,1.),(q-vec2(0,.5))/vec2(A,1.))*2.;
   o=vec4(c+(h(gl_FragCoord.xy+fract(time))-.5)*.018,1);}`;
-const calm = matchMedia('(prefers-reduced-motion: reduce)'), key = 'toto-motion';
-let saved = null; try { saved = localStorage.getItem(key); } catch {}
-let on = saved ? saved === 'on' : !calm.matches && !navigator.connection?.saveData;
+let on = !matchMedia('(prefers-reduced-motion: reduce)').matches && !navigator.connection?.saveData;
 let gl, U, raf = 0, last = 0, clock = 40, mx = 0, my = 0, lx = 0, ly = 0, dive = 0, ready = false, slow = 0, scale = Math.min(devicePixelRatio || 1, small ? 1.5 : 1.25);
 const cv = document.createElement('canvas');
-const label = () => { if (btn) { btn.textContent = on ? 'Pause motion' : 'Play motion'; btn.hidden = false; } };
 
 function size() { cv.width = Math.round(box.clientWidth * scale); cv.height = Math.round(box.clientHeight * scale); }
 function draw(now = 0) {
@@ -137,17 +134,11 @@ async function start() {
   addEventListener('resize', () => { size(); if (!on) draw(); });
   addEventListener('scroll', () => { if (!on && scrollY < innerHeight * 1.6) draw(); }, {passive: true});
   if (matchMedia('(hover:hover)').matches) addEventListener('pointermove', e => { mx = e.clientX / innerWidth * 2 - 1; my = 1 - e.clientY / innerHeight * 2; }, {passive: true});
-  cv.addEventListener('webglcontextlost', () => { cancelAnimationFrame(raf); cv.remove(); if (btn) btn.hidden = true; });
+  cv.addEventListener('webglcontextlost', () => { cancelAnimationFrame(raf); cv.remove(); });
   if (window.SCENE_TEST) { on = false; window.SCENE_TEST = (t, d = 0) => { clock = t; const g = d; dive = g; gl.viewport(0, 0, cv.width, cv.height); gl.uniform2f(U.res, cv.width, cv.height); gl.uniform2f(U.look, 0, 0); gl.uniform1f(U.time, t); gl.uniform1f(U.dive, g); gl.drawArrays(gl.TRIANGLES, 0, 3); return cv.toDataURL('image/jpeg', .92); }; }
   else draw(performance.now());
   requestAnimationFrame(() => cv.classList.add('in'));
 }
-const go = () => start().catch(e => { console.warn('The still picture stays:', e.message); if (btn) btn.hidden = true; });
-btn?.addEventListener('click', () => {
-  on = !on; try { localStorage.setItem(key, on ? 'on' : 'off'); } catch {}
-  label(); cancelAnimationFrame(raf); last = 0;
-  if (on) ready ? raf = requestAnimationFrame(draw) : go();
-});
-label();
+const go = () => start().catch(e => { console.warn('The still picture stays:', e.message); });
 if (on || window.SCENE_TEST) document.readyState === 'complete' ? go() : addEventListener('load', go);
 })();
