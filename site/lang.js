@@ -1,0 +1,128 @@
+/* English and Chinese. The pages are written in English. In Chinese, page() swaps every piece of text listed in PAGE,
+   scripts call L(english, chinese), and tr() translates sentences that come from data.json or the member database.
+   The choice stays in this browser. Loaded in the head, before every other script. */
+const LANG = (() => {
+  const asked = new URLSearchParams(location.search).get('lang');
+  let kept = ''; try { if (asked) localStorage.setItem('toto-lang', asked); kept = localStorage.getItem('toto-lang'); } catch {}
+  return [asked, kept].find(x => x === 'en' || x === 'zh') || (/^zh/i.test(navigator.language) ? 'zh' : 'en');
+})();
+const L = (en, zh) => LANG === 'zh' ? zh : en;
+document.documentElement.lang = L('en', 'zh-Hans');
+// Hidden until page() has run, so Chinese readers don't see a flash of English.
+if (LANG === 'zh') document.documentElement.classList.add('turning');
+
+const Lang = (() => {
+  const HELPLINE = 'https://www.msf.gov.sg/ncpg/services/national-problem-gambling-helpline-and-webchat';
+  const helpEn = `If gambling is causing worry, the <a href="${HELPLINE}">National Problem Gambling Helpline</a> is open daily, 8am to 11pm.`;
+  const helpZh = `如果赌博让您困扰，可联系<a href="${HELPLINE}">全国嗜赌援助热线（National Problem Gambling Helpline）</a>，每天早上8点至晚上11点开放。`;
+  const PAGE = {
+    // titles, menu and footer
+    'TOTO Prediction': 'TOTO 预测', 'Test your own TOTO method': '测试您自己的 TOTO 选号方法', 'Dream to TOTO numbers': '解梦得 TOTO 号码', 'Privacy at TOTO Prediction': 'TOTO 预测的隐私说明',
+    '<span class="toto">TOTO</span> Prediction': '<span class="toto">TOTO</span> 预测', 'TOTO Prediction, home': 'TOTO 预测，首页', 'Main menu': '主菜单',
+    'Home': '首页', 'Picks': '选号', 'Results': '成绩', 'Members': '会员', 'About': '关于', '<span>Dream<span class="long"> numbers</span><span class="slim">s</span></span>': '解梦',
+    'Sign up': '注册', 'Log in': '登录', 'Privacy': '隐私',
+    'Next pick': '下期选号', "The agent's six numbers for the coming draw": '智能体为下一期选的六个号码', 'All picks': '全部选号', 'The numbers from every method': '每种方法选出的号码',
+    'Reading': '卦象解读', 'Hetu, Luoshu and I Ching behind the pick': '选号背后的河图、洛书与易经', 'Test results': '测试成绩', 'Every method against random picks': '每种方法与随机选号的比较',
+    'Live record': '实战记录', 'Real draws, win or lose': '真实开彩，输赢都记录', 'Versions': '版本', 'What changed in the agent and when': '智能体何时有了什么改变',
+    'Top 3 members': '前三名会员', 'The current ranking': '目前的排名', 'Your methods': '我的方法', 'Your picks and scores': '您的选号与得分', 'Design a method': '设计方法', 'Up to 3 of your own': '每人最多 3 种',
+    'Decipher a dream': '解一个梦', 'Turn a dream into six numbers': '把梦境化为六个号码', 'Do they win?': '会中奖吗？', 'What we checked': '我们查证过什么', 'Where they come from': '号码的来源', 'The old books and number lists': '古书与旧号码表',
+    'How it works': '运作方式', 'Scoring, data and playing safe': '计分、数据与理性投注', 'What we store and how to delete it': '我们保存什么、如何删除',
+    [`This is an experiment with simulated money. It isn't betting advice and isn't connected to Singapore Pools. ${helpEn}`]: `这是一项使用模拟金额的实验，不是投注建议，也与新加坡博彩公司（Singapore Pools）无关。${helpZh}`,
+    // home
+    'Can an agent predict <span class="toto">TOTO?</span> We test it in public.': '<span class="phrase">智能体能预测</span> <span class="phrase"><span class="toto">TOTO</span> 吗？</span><span class="phrase">我们公开测试。</span>',
+    'It saves its picks before each draw, then gets scored against random picks. <strong>So far, no method has shown it can beat chance.</strong>': '它在每期开彩前保存选号，开彩后与随机选号比较得分。<strong>至今没有任何方法证明能胜过运气。</strong>',
+    'See the next pick': '看下期选号', 'Test your own method': '测试我的方法', '<span lang="zh">榜</span> Top 3 members': '前三名会员',
+    'Simulated money, ranked by return per dollar. With few draws, a high place is mostly luck.': '金额为模拟，按每元回报排名。期数少时，名次高多半靠运气。',
+    'Loading the latest picks…': '正在载入最新选号…', "These numbers don't improve your odds. Any ticket has about a 1 in 54 chance of matching 3 or more.": '这些号码不会提高您的中奖机会。任何一注对中 3 个或以上号码的机会都约为 54 分之 1。',
+    'The reading behind the pick': '选号背后的卦象', "Six of the agent's methods come from old traditions, two of them, BaZi and the I Ching, built on these Chinese diagrams. The diagrams are traditional. Turning them into lottery numbers is our own rule.": '智能体有六种方法源自古老传统，其中八字与易经两种以下列中国图式为基础。图式是传统的，把它们化为彩票号码则是我们自订的规则。',
+    '<span lang="zh">河图</span> Hetu': '河图', 'The River Map pairs the numbers 1 to 10 with the five elements: 1 and 6 water, 2 and 7 fire, 3 and 8 wood, 4 and 9 metal, 5 and 10 earth. The BaZi method picks balls whose last digit belongs to the draw day\'s lucky element.': '河图把 1 至 10 配以五行：一六为水，二七为火，三八为木，四九为金，五十为土。八字法选取尾数属于开彩日喜用五行的号码。',
+    '<span lang="zh">洛书</span> Luoshu': '洛书', "Every row, column and diagonal of this nine-palace square adds up to 15. The BaZi method ranks its balls by the Flying Stars that move through it. The red palaces hold the agent's current numbers, counted in nines.": '九宫格的每一行、每一列和对角线相加都是 15。八字法按飞入九宫的飞星为号码排序。红色的宫位是智能体本期号码所在，以九为一轮推算。',
+    '<span lang="zh">梅花易数</span> Plum Blossom I Ching': '梅花易数', 'Does checking picks with Chinese divination help?': '用中国占卜检验选号有帮助吗？',
+    'How every method did on past draws': '每种方法在过往开彩中的表现', '<i class="dot"></i>wins with 3 or more matches': '<i class="dot"></i>对中 3 个或以上的次数', '<i class="mid"></i>average random picker': '<i class="mid"></i>随机选号的平均', '<i class="zone"></i>where 95% of random pickers land': '<i class="zone"></i>95% 的随机选号落在此范围',
+    'Every pick for the next draw': '下一期的全部选号', 'How the agent improves itself': '智能体如何自我改进',
+    'After each draw the agent scores itself, updates what it has learned and tries 20 new recipes for combining the methods. The best one becomes a challenger. A challenger takes over only when it wins more than the current version on draws neither has seen, by more than luck explains. That could take years, or never happen.': '每期开彩后，智能体会为自己评分、更新所学，并尝试 20 种组合各方法的新配方。最好的一种成为挑战者。只有在双方都没见过的开彩中，挑战者赢得比现有版本多，而且差距超出运气所能解释，才会取而代之。这可能要很多年，也可能永远不会发生。',
+    'Scoring': '计分', 'Each pick is a simulated S$1 bet, and its score is the prize minus the bet. Three matching numbers pay S$10, so they score +S$9. A miss scores −S$1, including 2 numbers plus the additional number. The top four prizes use each draw\'s published amount. On average, a bet loses about half its money.': '每次选号当作一注 S$1 的模拟投注，得分为奖金减去投注额。对中 3 个号码得 S$10，即 +S$9。不中为 −S$1，对中 2 个号码加附加号码也算不中。前四个奖项按每期公布的奖金计算。平均而言，每注会亏掉约一半的钱。',
+    'No hindsight': '不作事后聪明', "Every pick is saved before the draw and never changed. A pick saved late doesn't count. In the past-draw test, each method saw only the draws before the one it was picking for.": '每次选号都在开彩前保存，之后不再更改，迟存的不算。在过往开彩的测试中，每种方法只能看到所选那一期之前的开彩结果。',
+    'Data': '数据', 'Results: <a href="https://github.com/TheEverestLab/TOTO-SG-Data">TOTO-SG-Data</a> and <a href="https://github.com/playingmeow/SingaporePools">SingaporePools dataset</a>, checked against each other. Solar data: <a href="https://kp.gfz.de/">GFZ Potsdam</a> (CC BY 4.0), sunspot numbers from WDC-SILSO (CC BY-NC 4.0).': '开彩结果：<a href="https://github.com/TheEverestLab/TOTO-SG-Data">TOTO-SG-Data</a> 与 <a href="https://github.com/playingmeow/SingaporePools">SingaporePools dataset</a>，两者互相核对。太阳数据：<a href="https://kp.gfz.de/">GFZ Potsdam</a>（CC BY 4.0），太阳黑子数来自 WDC-SILSO（CC BY-NC 4.0）。',
+    'Play safe': '理性投注', [`This is an experiment, not betting advice, and it isn't connected to Singapore Pools. Always check results with the official source. ${helpEn}`]: `这是一项实验，不是投注建议，也与新加坡博彩公司（Singapore Pools）无关。开彩结果请以官方公布为准。${helpZh}`,
+    // methods
+    'Put your own method to the test': '让您的方法接受考验', 'Design up to 3 ways of picking numbers. The agent uses them before every draw and scores them with simulated money. <strong>No method has shown it can beat chance.</strong>': '您可以设计最多 3 种选号方法。智能体会在每期开彩前用它们选号，并以模拟金额计分。<strong>至今没有任何方法证明能胜过运气。</strong>',
+    "Member accounts aren't open yet": '会员账户尚未开放', "You'll be able to sign in here and add your own methods. Until then, see how the agent's methods are doing.": '日后您可以在这里登录并加入自己的方法。在那之前，可以先看看智能体各种方法的表现。', "See the agent's results": '看智能体的成绩',
+    'Email address': '电邮地址', 'Email me a code': '把验证码发给我', 'Code from the email': '电邮中的验证码', 'Continue': '继续', 'For people aged 18 and over. We never show your email to other members. <a href="privacy.html">What we store</a>': '仅限 18 岁及以上人士。我们绝不会向其他会员显示您的电邮。<a href="privacy.html">我们保存什么</a>',
+    'Choose your display name': '选一个显示名称', "This is the name others see if you reach the top 3. Don't use your full real name unless you want it public.": '如果您进入前三名，其他人会看到这个名称。除非您愿意公开，请不要使用真实全名。', 'Display name': '显示名称', 'Save name': '保存名称', "I'm 18 or older": '我已年满 18 岁',
+    'Tell the agent your idea and it fills in the settings, or set them yourself. Nothing is saved until you press Save.': '把想法告诉智能体，由它填写设定，或自己设定。按下保存之前，什么都不会保存。',
+    'Ask the agent': '问问智能体', 'Your idea': '您的想法', 'For example: trust the Moon, include 8 and 18, avoid 4': '例如：相信月亮，要有 8 和 18，避开 4', 'Send': '发送', "Your messages go to Claude, an AI by Anthropic, to write the reply. We don't keep them. Please leave out personal details.": '您的信息会传给 Anthropic 的人工智能 Claude 来撰写回复。我们不会保留，请勿填写个人资料。',
+    'Settings': '设定', 'Method name': '方法名称', 'Suggest a name': '建议名称', 'Bet type': '投注类型', 'Balance': '平衡', 'Any mix': '不限', 'Half odd, half even': '单双各半', 'Half 1–24, half 25–49': '1–24 与 25–49 各半',
+    'Divination check': '占卜检验', 'None': '不用', 'Plum Blossom I Ching': '梅花易数', 'BaZi lucky element': '八字喜用五行', 'Your numbers, up to 6': '您的号码，最多 6 个', 'Numbers to avoid, up to 18': '避开的号码，最多 18 个', 'Ingredients and their strength': '成分与强度',
+    'Save this method': '保存这个方法', "Saved settings can't be changed, so the score stays honest. You can retire a method and start a new one from zero.": '设定保存后不能更改，这样得分才真实。您可以停用一个方法，再从零开始新的方法。',
+    'Your account': '我的账户', 'Change display name': '更改显示名称', 'Log out': '退出登录', 'Delete my account': '删除我的账户', 'This deletes your name, methods and scores for good.': '这会永久删除您的名称、方法和得分。', 'Delete everything': '全部删除', 'Keep my account': '保留账户',
+    // dreams
+    '<span lang="zh">解梦</span> What did you dream?': '解梦：您梦见了什么？', 'Describe it in English or Chinese. You get its symbols, what the old dream books say, and six TOTO numbers.': '用中文或英文描述梦境，就能看到其中的意象、古代解梦书的说法，以及六个 TOTO 号码。', 'Your dream': '您的梦',
+    'I was flying over the sea when a big snake chased me. Then my late grandmother gave me a red packet with 38 inside.': '我在大海上飞，一条大蛇追着我。后来，过世的外婆给了我一个红包，里面有 38 元。',
+    'Decipher my dream': '为我解梦', 'Clear': '清除', '<span id="dream-sample">This is an example. Type your own dream over it. </span>Your dream stays on this page. It isn\'t sent or saved.': '<span id="dream-sample">这是示例，请改成您自己的梦。</span>您的梦只留在这个页面，不会被传送或保存。',
+    "Dream numbers don't improve your odds. Any ticket has about a 1 in 54 chance of matching 3 or more.": '梦境号码不会提高您的中奖机会。任何一注对中 3 个或以上号码的机会都约为 54 分之 1。',
+    'The symbols in your dream': '您梦中的意象', "Remove anything that wasn't in your dream, or add what we missed. The numbers change with it.": '梦里没有的可以移除，遗漏的可以补上，号码会随之改变。', 'Add a symbol': '加入意象', 'Do dream numbers win?': '梦境号码会中奖吗？',
+    'Some people have won with them. In 2022 a man won the Sports Toto 4D jackpot in Malaysia, about RM22.8 million, with <a href="https://mustsharenews.com/?p=379860">two numbers he saw in a nightmare</a>. But winners make the news, and the many dream tickets that lost don\'t. Winners\' stories alone can\'t show whether dreams help.': '确实有人中过。2022 年，马来西亚一名男子凭<a href="https://mustsharenews.com/?p=379860">噩梦中看到的两组号码</a>赢得 Sports Toto 4D 积宝约 2280 万令吉。但中奖的人会上新闻，许多没中的梦境彩票却没人报道。单凭中奖者的故事，看不出梦是否有帮助。',
+    'We have no record of dreams saved before each draw, so past results can\'t test this either. We did check our rules with 209,600 made-up dreams on 1,048 past draws: about 18.9 wins per 1,048 tickets, against 19.5 expected by chance. Only real dreams saved before their draws can be a fair test.': '我们没有开彩前保存的梦境记录，所以过往结果也无法验证。我们用 209,600 个虚构的梦，在 1,048 期过往开彩中检验了这套规则：每 1,048 注约中 18.9 次，而单凭运气预计为 19.5 次。只有在开彩前保存的真实梦境，才算公平的测试。',
+    'Where the numbers come from': '号码的来源', 'Numbers you saw': '您看到的数字', 'These come first. Long ones are cut into pairs, and a pair above 49 becomes its two digits, so 1592 gives 15, 9 and 2.': '优先采用。较长的数字每两位一组，大于 49 的拆成两个单数，例如 1592 得出 15、9 和 2。',
+    '<span lang="zh">花会</span> Hua Hoey': '花会', 'A 36-number lottery played in the Straits Settlements. An <a href="https://archive.org/details/biostor-283387">1880s article</a> recorded which dreams called for which number, and which numbers to play together.': '海峡殖民地时期流行的 36 号彩票。一篇 <a href="https://archive.org/details/biostor-283387">1880 年代的文章</a>记载了什么梦对应什么号码，以及哪些号码该一起买。',
+    'Other dream numbers': '其他梦境号码', 'Next come the animal numbers of the <a href="https://www.sanook.com/campus/1395397/">Lao lottery</a> and the <a href="https://www.napolike.it/il-significato-dei-numeri-della-smorfia-napoletana-dall1-al-50">Neapolitan Smorfia</a>. We use only their numbers up to 49.': '其次是<a href="https://www.sanook.com/campus/1395397/">老挝彩票</a>的动物号码和<a href="https://www.napolike.it/il-significato-dei-numeri-della-smorfia-napoletana-dall1-al-50">那不勒斯解梦书 Smorfia</a>。我们只用其中 49 以内的号码。',
+    '<span lang="zh">周公解梦</span> Meanings': '周公解梦', 'Lines from the <a href="https://www.secretchina.com/news/b5/2009/08/17/306039.html">classical Zhou Gong dream book</a>, with our own translation. It gives omens, not numbers.': '取自<a href="https://www.secretchina.com/news/b5/2009/08/17/306039.html">古本《周公解梦》</a>的原句。书中只有吉凶，没有号码。',
+    'Our own rules': '我们自订的规则', 'Turning symbols into one ticket is our choice, not tradition. Each symbol gives one number, then a second. Hua Hoey partners and Hetu element numbers fill any gaps. People with similar dreams can get the same ticket, and would share a prize.': '把意象化为一注号码是我们的做法，并非传统。每个意象先给一个号码，再给第二个，不足时以花会的搭配号码和河图五行数补上。做相似梦的人可能得到同一注号码，中奖时便要平分奖金。',
+    [`This is for fun, not betting advice, and it isn't connected to Singapore Pools. ${helpEn}`]: `仅供娱乐，不是投注建议，也与新加坡博彩公司（Singapore Pools）无关。${helpZh}`,
+    // privacy
+    "You only need an account to add methods. Reading the site and using the dream page don't need one.": '只有加入自己的方法才需要账户，浏览网站和使用解梦页面都不需要。', 'What we store': '我们保存什么',
+    'Your email address, how you signed in, and, if you use Google or Facebook, the basic profile they share, such as your name and picture. We also store your display name, your methods with their numbers and scores, and how many chat messages you sent each day.': '您的电邮地址、登录方式；如果您使用 Google 或 Facebook 登录，还包括它们提供的基本资料，例如姓名和头像。我们也保存您的显示名称、您的方法及其号码和得分，以及您每天发送的聊天信息数量。',
+    'While you are logged in, your browser keeps your login and display name. Logging out removes them. It also remembers the language you choose.': '登录期间，您的浏览器会保留登录状态和显示名称，退出登录后便会移除。浏览器也会记住您选择的语言。',
+    'What others can see': '其他人能看到什么', "If you reach the top 3, everyone sees your display name, the method's name and its score. Nobody else sees your email address or your method's settings.": '如果您进入前三名，所有人都会看到您的显示名称、方法名称和得分。其他人看不到您的电邮地址或方法设定。',
+    'What happens to chat messages': '聊天信息如何处理', "The agent chat isn't open yet. When it opens, messages will go to Anthropic, whose Claude model writes the reply, under its commercial terms. We won't save them. Please don't include personal details.": '智能体聊天尚未开放。开放后，信息会按 Anthropic 的商业条款传给该公司，由其 Claude 模型撰写回复。我们不会保存，请勿填写个人资料。',
+    'Who handles the data': '谁处理这些数据', "Supabase stores accounts and scores. Resend delivers sign-in emails. GitHub hosts the pages, and Google supplies the fonts. We use your data only to run this site. We don't sell it or show adverts.": 'Supabase 保存账户和得分，Resend 发送登录电邮，GitHub 托管网页，Google 提供字体。我们只为运营本网站使用您的数据，不会出售，也不展示广告。',
+    'Deleting your data': '删除您的数据', 'Press Delete my account on the methods page. That removes your account, methods, scores and message counts from our database straight away. Backups and email delivery logs at the companies above can take longer to clear.': '在“我的方法”页面按“删除我的账户”，您的账户、方法、得分和信息数量会立即从我们的数据库删除。上述公司的备份和电邮发送记录可能需要更长时间才能清除。',
+    'Questions about your data': '关于您的数据', 'To ask a question, or to get a copy or a correction of your data, write to <a href="mailto:support@tiobehpio.com">support@tiobehpio.com</a>.': '如有疑问，或想索取、更正您的数据，请电邮至 <a href="mailto:support@tiobehpio.com">support@tiobehpio.com</a>。'
+  };
+  // Sentences written by the agent (agent/recipes.py, agent/update.py) and by the member database.
+  const SAID = [
+    [/All methods weighted equally/, '所有方法权重相同'], [/Favours methods that win more often, memory of about ([\d.]+) draws, strength ([\d.]+)/, '偏重较常中奖的方法，记忆约 $1 期，强度 $2'],
+    [/Favours methods that match more numbers, memory of about ([\d.]+) draws, strength ([\d.]+)/, '偏重对中较多号码的方法，记忆约 $1 期，强度 $2'], [/; family weights: statistics ([\d.]+), metaphysics ([\d.]+), sky ([\d.]+)/, '；各类权重：统计 $1，玄学 $2，天象 $3'],
+    [/; Plum Blossom check/, '；梅花易数检验'], [/; BaZi check/, '；八字检验'],
+    [/Challenger (\d+) became version (\d+): (\d+) wins in (\d+) unseen draws against (\d+)\./, '挑战者 $1 成为第 $2 版：在 $4 期未见过的开彩中赢 $3 次，对手赢 $5 次。'], [/Challenger (\d+) was dropped: (\d+) wins in (\d+) unseen draws\./, '挑战者 $1 被淘汰：在 $3 期未见过的开彩中赢 $2 次。'],
+    [/Tried 20 new recipes\. The best became challenger (\d+) and now has to prove itself on future draws\./, '尝试了 20 种新配方，最好的成为挑战者 $1，还须在今后的开彩中证明自己。'], [/Tried 20 new recipes\. None beat the current challengers on past draws\./, '尝试了 20 种新配方，在过往开彩中都没有胜过现有的挑战者。'],
+    [/^Use (\d+) to (\d+) characters\.$/, '请使用 $1 至 $2 个字符。'], [/^Names can't contain links.*$/, '名称不能包含链接、电邮地址或特殊符号。'], [/^Please sign in\.$/, '请先登录。'], [/^You must be 18 or older\.$/, '您必须年满 18 岁。'], [/^That name is taken\.$/, '这个名称已有人使用。'],
+    [/^Please choose a display name first\.$/, '请先选一个显示名称。'], [/^This method has a setting we don't recognise\.$/, '这个方法有我们无法识别的设定。'], [/^You already have 3 methods\. Retire one first\.$/, '您已有 3 个方法，请先停用一个。'], [/^That's 10 new methods this week.*$/, '您本周已新增 10 个方法，请稍后再试。'], [/^Method not found\.$/, '找不到这个方法。'],
+    [/^Please keep each message under 1,000 characters\.$/, '每条信息请少于 1,000 个字符。'], [/^The agent can't answer right now\..*$/, '智能体暂时无法回答，您仍可用表格设计方法。'], [/^That's all the messages for today.*$/, '今天的信息数量已用完，您仍可用表格设计方法。'],
+    [/^Token has expired or is invalid$/, '验证码错误或已过期。'], [/^For security purposes, you can only request this after (\d+) seconds?\.?$/, '为安全起见，请在 $1 秒后再试。'], [/^email rate limit exceeded$/i, '发送的电邮过多，请稍后再试。']];
+  const tr = s => LANG === 'zh' ? SAID.reduce((t, [a, b]) => t.replace(a, b), String(s)) : s;
+
+  const attributes = el => { for (const a of ['aria-label', 'placeholder']) { const v = el.getAttribute(a); if (PAGE[v]) el.setAttribute(a, PAGE[v]); } };
+  function turn(el) {
+    if (el.matches('script,svg')) return;
+    attributes(el);
+    const whole = PAGE[el.innerHTML.trim()];
+    if (whole) return void (el.innerHTML = whole);
+    for (const n of el.childNodes) if (n.nodeType === 1) turn(n); else if (n.nodeType === 3 && PAGE[n.data.trim()]) n.data = n.data.replace(n.data.trim(), PAGE[n.data.trim()]);
+  }
+
+  // Drawn flags, because Windows shows flag emojis as two letters.
+  const star = (x, y, r, a = 0) => `<path fill="#ffde00" transform="translate(${x} ${y}) rotate(${a}) scale(${r})" d="M0-1 .225-.309.951-.309.363.118.588.809 0 .382-.588.809-.363.118-.951-.309-.225-.309Z"/>`;
+  const FLAG = {
+    en: '<svg class="flag" viewBox="0 0 30 20" aria-hidden="true"><path fill="#012169" d="M0 0h30v20H0z"/><path stroke="#fff" stroke-width="4" d="m0 0 30 20M30 0 0 20"/><path stroke="#c8102e" stroke-width="1.6" d="m0 0 30 20M30 0 0 20"/><path stroke="#fff" stroke-width="6.6" d="M15 0v20M0 10h30"/><path stroke="#c8102e" stroke-width="4" d="M15 0v20M0 10h30"/></svg>',
+    zh: `<svg class="flag" viewBox="0 0 30 20" aria-hidden="true"><path fill="#ee1c25" d="M0 0h30v20H0z"/>${star(5, 5, 3)}${star(10, 2, 1, 23)}${star(12, 4, 1, 46)}${star(12, 7, 1, 70)}${star(10, 9, 1, 21)}</svg>`};
+  function button() {
+    const box = document.createElement('div'), option = (id, name, note) => `<a href="?lang=${id}" lang="${id}" data-lang="${id}"${id === LANG ? ' aria-current="true"' : ''}><b>${FLAG[id]}${name}</b><small>${note}</small></a>`;
+    box.className = 'group tongue';
+    box.innerHTML = `<button type="button" class="top" aria-expanded="false" aria-controls="tongues" aria-label="${L('Language: English', '语言：中文')}">${FLAG[LANG]}</button><div class="drop" id="tongues">${option('en', 'English', 'Read the site in English')}${option('zh', '中文', '以中文浏览网站')}</div>`;
+    box.addEventListener('click', e => {
+      const a = e.target.closest('a'); if (!a) return;
+      e.preventDefault();
+      let kept = false; try { localStorage.setItem('toto-lang', a.dataset.lang); kept = localStorage.getItem('toto-lang') === a.dataset.lang; } catch {}
+      if (kept && !location.search) location.reload(); else location.href = location.pathname + (kept ? '' : a.search) + location.hash;
+    });
+    document.querySelector('.site').append(box);
+  }
+  // Runs at the end of each page, before the page's own scripts.
+  function page() {
+    try { if (LANG === 'zh') { document.title = PAGE[document.title] || document.title; turn(document.body); } button(); }
+    finally { document.documentElement.classList.remove('turning'); }
+  }
+  return {page, tr};
+})();

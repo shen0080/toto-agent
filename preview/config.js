@@ -2,7 +2,7 @@
 {
   const note = document.createElement('p');
   note.style.cssText = 'position:fixed;z-index:20;left:0;right:0;bottom:0;margin:0;max-width:none;padding:6px 12px;background:#fff;color:#221310;font:700 13px/1.4 system-ui,sans-serif;text-align:center';
-  note.textContent = 'Preview with made-up members and scores. To try logging in, use any email and the code 123456. No email is sent.';
+  note.textContent = L('Preview with made-up members and scores. To try logging in, use any email and the code 123456. No email is sent.', '预览版，会员与得分均为虚构。想试登录，可用任何电邮和验证码 123456，不会发送电邮。');
   document.body.prepend(note);
   const wait = x => new Promise(r => setTimeout(r, 250, x)), base = {own: [], avoid: [], bet: 6, mix: 'any', check: 'none'};
   const past = (id, bet, wins, n) => Array.from({length: n}, (_, i) => ({method_id: id, draw: 4246 - i, date: 'sample draw', numbers: [3, 8, 14, 18, 27, 33, 41].slice(0, bet), cost: bet > 6 ? 7 : 1, matches: i < wins ? 3 : 1, prize: i < wins ? (bet > 6 ? 40 : 10) : 0}));
@@ -16,7 +16,7 @@
     providers: ['google', 'facebook', 'email'],
     top: () => wait([{display_name: 'Sample Wei', method: 'Overdue and patient', bet: 6, draws: 7, wins: 1, net: 3}, {display_name: 'Sample Mei', method: 'Moon over Bedok', bet: 6, draws: 9, wins: 1, net: 1}, {display_name: 'Sample Ravi', method: 'Lunar mansions System 7', bet: 7, draws: 12, wins: 1, net: -44}]),
     ready: () => wait(signed), signOut: async () => { signed = false; }, deleteMe: async () => { signed = false; },
-    withProvider: async () => { throw Error('Sign-in is switched off in this preview.'); }, sendCode: () => wait(), checkCode: async () => { signed = true; },
+    withProvider: async () => { throw Error(L('Sign-in is switched off in this preview.', '预览版不能使用此登录方式。')); }, sendCode: () => wait(), checkCode: async () => { signed = true; },
     me: () => wait({name, methods: [...methods]}), setName: async n => { name = n; },
     add: async (n, rules) => { methods.push({id: next++, name: n, rules, replay_wins: null, tickets: []}); },
     rename: async (id, n) => { methods.find(m => m.id === id).name = n; }, retire: async id => { methods = methods.filter(m => m.id !== id); },

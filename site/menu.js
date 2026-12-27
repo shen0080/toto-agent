@@ -1,7 +1,7 @@
 /* The main menu. On the home page each menu item shows its own view, so nobody has to scroll through everything. */
 (() => {
 const nav = document.querySelector('.site'), box = document.getElementById('links');
-const home = box.querySelector('a'), links = [...box.querySelectorAll('.drop a')], groups = [...box.querySelectorAll('.group')];
+const home = box.querySelector('a'), links = [...box.querySelectorAll('.drop a')], groups = [...nav.querySelectorAll('.group')];
 const drop = one => groups.forEach(g => { g.classList.toggle('open', g === one); g.firstElementChild.setAttribute('aria-expanded', g === one); });
 let timer;
 groups.forEach(g => {
@@ -23,7 +23,7 @@ const account = document.getElementById('account'), guest = account.innerHTML;
 function who() {
   let name = ''; try { name = localStorage.getItem('toto-member') || ''; } catch {}
   account.innerHTML = name ? '<a class="gold" href="methods.html"></a>' : guest;
-  if (name) { account.firstChild.textContent = name; account.firstChild.setAttribute('aria-label', `${name}, your methods and account`); }
+  if (name) { account.firstChild.textContent = name; account.firstChild.setAttribute('aria-label', name + L(', your methods and account', '，我的方法与账户')); }
 }
 who(); addEventListener('toto-member', who);
 const views = [...document.querySelectorAll('[data-view]')], base = document.title;
@@ -36,7 +36,7 @@ function show(moved) {
   links.forEach(a => mark(a, a === link));
   mark(home, name === 'home');
   groups.forEach(g => g.firstElementChild.classList.toggle('here', g.contains(link || null)));
-  document.title = link ? `${link.firstElementChild.textContent}, ${base}` : base;
+  document.title = link ? link.firstElementChild.textContent + L(', ', '，') + base : base;
   if (id === 'pick' || id === 'top3') { const part = document.getElementById(id); part.scrollIntoView({block: id === 'pick' ? 'start' : 'center'}); part.tabIndex = -1; part.focus({preventScroll: true}); }
   else if (moved || name !== 'home') scrollTo({top: 0, behavior: 'instant'});
   if (moved && link) { const h = document.querySelector(`[data-view=${name}] h2`); h.tabIndex = -1; h.focus({preventScroll: true}); }
