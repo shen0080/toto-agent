@@ -1,4 +1,4 @@
--- Unique usernames, and a forum for members.
+-- Unique usernames, and a forum that anyone can read and members can post in.
 -- display_name now holds the username. It was already unique whatever its capital letters (index profiles_name).
 -- Names chosen before this keep working until their owner changes them.
 
@@ -84,7 +84,7 @@ begin
   return t;
 end $$;
 
--- The signed-in member, or an error. Everything below starts with it, so visitors can't read the forum.
+-- The signed-in member, or an error. Everything that writes starts with it.
 create function public.forum_me() returns public.profiles
 language plpgsql stable security definer set search_path = '' as $$
 declare me public.profiles;
@@ -92,6 +92,16 @@ begin
   if auth.uid() is null then raise exception 'Please sign in.'; end if;
   select * into me from public.profiles where id = auth.uid();
   if not found then raise exception 'Please choose a username first.'; end if;
+  return me;
+end $$;
+
+-- Anyone may read. A visitor, or somebody without a username yet, is a reader with no id and no rights.
+create function public.forum_reader() returns public.profiles
+language plpgsql stable security definer set search_path = '' as $$
+declare me public.profiles;
+begin
+  select * into me from public.profiles where id = auth.uid();
+  if not found then me.moderator := false; me.hidden := false; end if;
   return me;
 end $$;
 
@@ -108,7 +118,7 @@ $$;
 
 create function public.forum_topics(p_category text default null, p_before timestamptz default null) returns jsonb
 language plpgsql stable security definer set search_path = '' as $$
-declare me public.profiles := public.forum_me();
+declare me public.profiles := public.forum_reader();
 begin
   return jsonb_build_object('moderator', me.moderator, 'banned', public.forum_ban_of(me),
     'reported', case when me.moderator then (select count(*) from public.forum_posts p where public.forum_todo(p)) end,
@@ -125,7 +135,7 @@ end $$;
 -- A topic and up to 50 replies after p_after. Hidden words, and all words of a member whose profile is set to hidden, reach moderators only.
 create function public.forum_read(p_topic bigint, p_after bigint default 0) returns jsonb
 language plpgsql stable security definer set search_path = '' as $$
-declare me public.profiles := public.forum_me(); t public.forum_posts;
+declare me public.profiles := public.forum_reader(); t public.forum_posts;
 begin
   select * into t from public.forum_posts where id = p_topic and topic_id is null;
   if not found or ((t.hidden or exists (select 1 from public.profiles where id = t.user_id and hidden)) and not me.moderator) then raise exception 'This topic isn''t here any more.'; end if;
@@ -293,8 +303,9 @@ revoke all on public.forum_posts, public.forum_reports from public, anon, authen
 grant all on public.forum_posts, public.forum_reports to service_role;
 revoke execute on function public.clean_username(text), public.username_free(text), public.forum_text(text, int, int), public.forum_me(), public.forum_topics(text, timestamptz),
   public.forum_read(bigint, bigint), public.forum_post(bigint, text, text, text), public.forum_delete(bigint), public.forum_report(bigint), public.forum_reported(),
-  public.forum_moderate(bigint, text), public.forum_leave(), public.forum_ban_of(public.profiles), public.forum_todo(public.forum_posts), public.forum_ban(uuid, text),
+  public.forum_moderate(bigint, text), public.forum_leave(), public.forum_reader(), public.forum_ban_of(public.profiles), public.forum_todo(public.forum_posts), public.forum_ban(uuid, text),
   public.forum_bot_next(int), public.forum_bot_says(bigint, text), public.forum_wake(), public.forum_posted() from public, anon, authenticated;
 grant execute on function public.username_free(text), public.forum_topics(text, timestamptz), public.forum_read(bigint, bigint), public.forum_post(bigint, text, text, text),
   public.forum_delete(bigint), public.forum_report(bigint), public.forum_reported(), public.forum_moderate(bigint, text) to authenticated;
 grant execute on function public.forum_bot_next(int), public.forum_bot_says(bigint, text) to service_role;
+grant execute on function public.forum_topics(text, timestamptz), public.forum_read(bigint, bigint) to anon;

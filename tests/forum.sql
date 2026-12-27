@@ -9,12 +9,16 @@ grant execute on function later() to authenticated;
 \set as 'set "test.user" = \'00000000-0000-0000-0000-00000000000'
 
 set role anon;
-select fails('visitor cannot list', 'select forum_topics()', 'permission denied');
-select fails('visitor cannot read', 'select forum_read(1)', 'permission denied');
+select t('visitor can list', forum_topics()->'topics' = '[]' and forum_topics()->>'moderator' = 'false');
+select fails('visitor cannot see reports', 'select forum_reported()', 'permission denied');
+select fails('visitor cannot report', 'select forum_report(1)', 'permission denied');
+select fails('visitor cannot moderate', $$select forum_moderate(1, 'hide')$$, 'permission denied');
+select fails('visitor cannot read the table', 'select * from forum_posts', 'permission denied');
 select fails('visitor cannot post', $$select forum_post(null, 'general', 'Hello', 'Hi there')$$, 'permission denied');
 select fails('visitor cannot test names', $$select username_free('abc')$$, 'permission denied');
 set role authenticated; set "test.user" = '00000000-0000-0000-0000-000000000007';
-select fails('needs a username', 'select forum_topics()', 'username first');
+select fails('needs a username to post', $$select forum_post(null, 'general', 'Hello', 'Hi there')$$, 'username first');
+select t('but not to read', forum_topics()->'topics' = '[]');
 set "test.user" = '00000000-0000-0000-0000-000000000001';
 select fails('no direct reading', 'select * from forum_posts', 'permission denied');
 select fails('no direct writing', $$insert into forum_posts (body) values ('x')$$, 'permission denied');
@@ -54,7 +58,9 @@ set "test.user" = '00000000-0000-0000-0000-000000000003'; select forum_report(:r
 select t('two members'' reports do not hide', (forum_read(:topic)#>>'{posts,1,body}') = 'my own reply');
 set "test.user" = '00000000-0000-0000-0000-000000000004'; select forum_report(:r1) \g /dev/null
 select t('the third does', (forum_read(:topic)#>>'{posts,1,body}') = '' and (forum_read(:topic)#>>'{posts,1,hidden}') = 'true' and (forum_read(:topic)#>>'{posts,1,author}') is null);
-set "test.user" = '00000000-0000-0000-0000-000000000006';
+set role anon; set "test.user" = '';
+select t('a visitor reads the topic but not hidden words, flags or reports', (select x#>>'{posts,0,body}' <> '' and x#>>'{posts,1,body}' = '' and x#>>'{posts,1,author}' is null and x#>>'{posts,1,reports}' is null and x#>>'{posts,1,bot}' is null and x#>>'{posts,0,mine}' is null from forum_read(:topic) x));
+set role authenticated; set "test.user" = '00000000-0000-0000-0000-000000000006';
 select t('moderator sees it', (forum_reported()#>>'{0,body}') = 'my own reply' and (forum_reported()#>>'{0,bot}') is null and (forum_reported()#>>'{0,reports}') = '3' and forum_topics()->>'reported' = '1');
 select forum_moderate(:r1, 'show') \g /dev/null
 select t('restored', forum_reported() = '[]' and (forum_read(:topic)#>>'{posts,1,hidden}') = 'false');
@@ -68,6 +74,10 @@ set "test.user" = '00000000-0000-0000-0000-000000000006'; select forum_moderate(
 set "test.user" = '00000000-0000-0000-0000-000000000003';
 select t('hidden topic leaves the list', jsonb_array_length(forum_topics()->'topics') = 0);
 select fails('hidden topic cannot be opened', format('select forum_read(%s)', :topic), 'any more');
+set role anon; set "test.user" = '';
+select fails('nor by a visitor', format('select forum_read(%s)', :topic), 'any more');
+select t('nor listed for one', forum_topics()->'topics' = '[]');
+set role authenticated; set "test.user" = '00000000-0000-0000-0000-000000000003';
 select fails('hidden topic takes no replies', format('select forum_post(%s, null, null, %L)', :topic, 'hello'), 'closed');
 set "test.user" = '00000000-0000-0000-0000-000000000006'; select forum_moderate(:topic, 'show') \g /dev/null
 

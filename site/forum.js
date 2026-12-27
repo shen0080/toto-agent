@@ -1,4 +1,4 @@
-/* The members' forum. The address says what shows: nothing for the list, #new, #t12 for topic 12, #rules, #reported for moderators.
+/* The forum: anyone can read it, members can post. The address says what shows: nothing for the list, #new, #t12 for topic 12, #rules, #reported for moderators.
    The database decides who may read, post, remove and moderate; this page only shows the buttons. */
 {
 const $ = i => document.getElementById(i), M = window.Members, F = M?.forum, esc = s => String(s ?? '').replace(/[&<>"']/g, c => `&#${c.charCodeAt()};`);
@@ -15,7 +15,7 @@ const CARE = /\b(suicid\w*|kill(ed|ing)? my ?self|end(ed|ing)? my life|hang(ed|i
 const banned = b => !b ? '' : (b.until === 'infinity' ? L("You can't post here any more.", '您已不能在此发帖。') : L(`You can't post until ${time(b.until)}, Singapore time.`, `您在新加坡时间 ${time(b.until)}之前不能发帖。`)) + L(` Reason: ${WHY[b.why] || WHY.moderator}. If this is a mistake, write to support@tiobehpio.com.`, `原因：${WHY[b.why] || WHY.moderator}。如有误判，请电邮至 support@tiobehpio.com。`);
 const count = n => L(`${n} ${n === 1 ? 'reply' : 'replies'}`, `${n} 则回复`);
 
-let section = '', oldest = null, topic = 0, last = 0, turn = 0;         // turn: drops an answer that arrives after the reader has moved on
+let member = false, section = '', oldest = null, topic = 0, last = 0, turn = 0;         // turn: drops an answer that arrives after the reader has moved on
 function show(id) { for (const s of ['closed', 'guest', 'list', 'write', 'topic', 'reported', 'rules']) $(s).hidden = s !== id; }
 // Runs a button or form once at a time and shows what went wrong next to it.
 const act = (msg, f) => async e => {
@@ -49,7 +49,7 @@ function post(p, mod) {
   const acts = [];
   if (!p.gone) {
     if (p.mine) acts.push(button('remove', L('Remove', '移除')));
-    else if (!p.hidden) acts.push(p.reported ? `<span>${L('Reported', '已举报')}</span>` : button('report', L('Report', '举报')));
+    else if (member && !p.hidden) acts.push(p.reported ? `<span>${L('Reported', '已举报')}</span>` : button('report', L('Report', '举报')));
     if (mod) { acts.push(...(p.hidden ? [button('show', L('Show again', '恢复显示')), ...(p.todo ? [button('hide', L('Keep hidden', '保持隐藏'))] : [])] : [...(p.todo ? [button('show', L('Keep it', '保留'))] : []), button('hide', L('Hide', '隐藏'))]));
       if (!p.mine && p.author) acts.push(...(p.author_banned ? [button('unban', L('Lift ban', '解除禁言'))] : [button('ban', L('Ban', '禁言'))]), button('forever', L('Ban for good', '永久禁言'))); }
   }
@@ -58,13 +58,13 @@ function post(p, mod) {
 }
 async function read(more) {
   const mine = ++turn, id = topic; tell('reply-msg', '');
-  if (!more) { last = 0; $('posts').innerHTML = `<p>${L('Loading…', '正在载入…')}</p>`; $('topic-title').textContent = $('topic-meta').textContent = ''; $('reply-form').hidden = $('more-replies').hidden = true; }
+  if (!more) { last = 0; $('posts').innerHTML = `<p>${L('Loading…', '正在载入…')}</p>`; $('topic-title').textContent = $('topic-meta').textContent = ''; $('reply-form').hidden = $('join').hidden = $('more-replies').hidden = true; }
   try {
     const d = await F.read(id, last); if (mine !== turn) return;
     const all = d.posts || [], some = all.slice(0, 50), first = some[0];
     if (!more) {
       $('posts').replaceChildren(); $('topic-title').textContent = first.gone ? L('Removed topic', '已移除的话题') : first.title; $('topic-meta').textContent = SECTIONS[first.category];
-      $('reply-form').hidden = first.gone || first.hidden || !!d.banned; if (d.banned) tell('reply-msg', '');
+      const shut = first.gone || first.hidden; $('reply-form').hidden = shut || !member || !!d.banned; $('join').hidden = shut || member; if (d.banned) tell('reply-msg', '');
       $('ban-note').textContent = banned(d.banned);
     }
     $('posts').insertAdjacentHTML('beforeend', some.map(p => post(p, d.moderator)).join('')); last = some.at(-1)?.id || last; $('more-replies').hidden = all.length < 51;
@@ -105,17 +105,18 @@ async function reports() {
 }
 
 function go(moved) {
-  const h = location.hash.slice(1), t = h.match(/^t(\d+)$/), id = t ? 'topic' : h === 'new' ? 'write' : ['reported', 'rules'].includes(h) ? h : 'list';
-  show(id);
-  if (t) { topic = +t[1]; $('reply').value = ''; read(); } else if (id === 'list') list(); else if (id === 'reported') reports(); else if (id === 'rules') turn++; else { tell('write-msg', ''); if (section) $('section').value = section; }
+  const h = location.hash.slice(1), t = h.match(/^t(\d+)$/), id = t ? 'topic' : h === 'new' ? (member ? 'write' : 'guest') : ['reported', 'rules'].includes(h) ? h : 'list';
+  show(id); const at = ['new', 'rules'].includes(h) ? '#' + h : '';
+  document.querySelectorAll('.drop a[href^="forum.html"]').forEach(a => a.hash === at ? a.setAttribute('aria-current', 'page') : a.removeAttribute('aria-current'));
+  if (t) { topic = +t[1]; $('reply').value = ''; read(); } else if (id === 'list') list(); else if (id === 'reported') reports(); else if (id === 'rules' || id === 'guest') turn++; else { tell('write-msg', ''); if (section) $('section').value = section; }
   if (moved || id !== 'list') { $(id).scrollIntoView({behavior: 'instant'}); const f = $(id).querySelector('h2'); f.tabIndex = -1; f.focus({preventScroll: true}); }
 }
-$('enter').addEventListener('click', () => { try { sessionStorage.setItem('toto-back', 'forum'); } catch {} });     // methods.js brings them back
+document.querySelectorAll('.enter').forEach(a => a.addEventListener('click', () => { try { sessionStorage.setItem('toto-back', 'forum' + location.hash); } catch {} }));     // methods.js brings them back
 let open = false;
 async function start() {
   try {
-    if (!await M.ready() || !(await M.me()).name) { open = false; turn++; return show('guest'); }
-    if (!open) { open = true; go(false); }
+    const was = member; member = await M.ready() && !!(await M.me()).name;
+    if (!open || was !== member) { open = true; go(false); }
   } catch (x) { console.error(x); show('list'); tell('list-msg', L("The forum didn't load. Please refresh the page.", '论坛未能载入，请刷新页面。'), true); }
 }
 if (!F) show('closed'); else { addEventListener('hashchange', () => { if (open) go(true); }); M.onChange?.(start); start(); }

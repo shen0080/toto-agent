@@ -26,7 +26,7 @@ async function load() {
   me = await M.me(); remember(me.name || L('Your account', '我的账户'));
   if (!me.name) return show('naming');
   let back = ''; try { back = sessionStorage.getItem('toto-back'); sessionStorage.removeItem('toto-back'); } catch {}
-  if (back === 'forum') return location.replace('forum.html');            // they came here from the forum to log in
+  if (/^forum(#\w+)?$/.test(back)) return location.replace(back.replace('forum', 'forum.html'));            // they came here from the forum to log in
   const first = $('member').hidden;
   show('member'); if (first && ['#maker', '#bazi'].includes(location.hash)) $(location.hash.slice(1)).scrollIntoView();
   $('hello').textContent = me.name + L("'s methods", ' 的方法');
