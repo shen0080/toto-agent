@@ -28,12 +28,12 @@ select fails('visitor cannot read profiles', 'select * from profiles', 'permissi
 select fails('visitor cannot read methods', 'select * from methods', 'permission denied');
 select fails('visitor cannot read tickets', 'select * from tickets', 'permission denied');
 select fails('visitor cannot score', $$select score_draw(1, '[]')$$, 'permission denied');
-select fails('visitor cannot save pillars', $$select set_bazi('{1,2,3}')$$, 'permission denied');
+select fails('visitor cannot save pillars', $$select set_bazi('{1,2,3}', null)$$, 'permission denied');
 select fails('visitor cannot add a method', $$select add_method('abc', '{}')$$, 'permission denied');
 select t('visitor can read the empty ranking', (select count(*) = 0 from top_members()));
 
 set role authenticated; set "test.user" = '00000000-0000-0000-0000-000000000001';
-select fails('pillars need a name first', $$select set_bazi('{1,2,3}')$$, 'display name first');
+select fails('pillars need a name first', $$select set_bazi('{1,2,3}', null)$$, 'display name first');
 select fails('needs a name first', $$select add_method('Moon', '{}')$$, 'display name first');
 select fails('must be 18', $$select set_profile('Ann', false)$$, '18');
 select fails('no email as a name', $$select set_profile('ann@mail.com', true)$$, 'links');
@@ -44,15 +44,18 @@ select set_profile('  Ann   Tan ', true);
 select t('name tidied', (select display_name = 'Ann Tan' from profiles));
 select set_profile('陈美玲', true); select set_profile('Ann Tan', true);
 select add_method('Moon', :r), add_method('Moon 2', :r), add_method('Moon 3', :r) \g /dev/null
-select set_bazi('{6,17,59,0}');
+select set_bazi('{6,17,59,0}', '{-1,199304}');
 select t('own pillars saved', (select bazi = '{6,17,59,0}' from profiles));
 select set_profile('Ann Tan', true);
 select t('a new name keeps the pillars', (select bazi = '{6,17,59,0}' from profiles));
-select fails('pillar out of range', $$select set_bazi('{6,17,60}')$$, 'valid');
-select fails('too few pillars', $$select set_bazi('{6,17}')$$, 'valid');
-select fails('empty pillars', $$select set_bazi('{}')$$, 'valid');
-select fails('nested pillars', $$select set_bazi('{{1,2},{3,4}}')$$, 'valid');
-select fails('missing pillar', $$select set_bazi('{6,null,17}')$$, 'valid');
+select fails('bad 大运 direction', $$select set_bazi('{6,17,59}', '{0,199304}')$$, 'valid');
+select fails('bad 大运 month', $$select set_bazi('{6,17,59}', '{1,199313}')$$, 'valid');
+select fails('大运 without pillars', $$select set_bazi(null, '{1,199312}')$$, 'valid');
+select fails('pillar out of range', $$select set_bazi('{6,17,60}', null)$$, 'valid');
+select fails('too few pillars', $$select set_bazi('{6,17}', null)$$, 'valid');
+select fails('empty pillars', $$select set_bazi('{}', null)$$, 'valid');
+select fails('nested pillars', $$select set_bazi('{{1,2},{3,4}}', null)$$, 'valid');
+select fails('missing pillar', $$select set_bazi('{6,null,17}', null)$$, 'valid');
 select fails('cannot write pillars directly', $$update profiles set bazi = null$$, 'permission denied');
 select fails('only 3 methods', format('select add_method(%L, %L)', 'Four', :r), 'already have 3');
 select fails('unknown setting', $$select add_method('Bad', '{"weights":{"evil":3},"own":[],"avoid":[],"bet":6,"mix":"any","check":"none"}')$$, 'recognise');
@@ -75,12 +78,20 @@ set "test.user" = '00000000-0000-0000-0000-000000000002';
 select fails('names are unique', $$select set_profile('ann tan', true)$$, 'taken');
 select set_profile('Ben', true);
 select t('cannot see another member''s pillars', (select count(*) = 0 from profiles where bazi is not null));
-select set_bazi('{1,2,3}'); select set_bazi(null);
+select fails('needs pillars for a 八字 method', $$select add_method('Mine', '{"weights":{"my_bazi":3},"own":[],"avoid":[],"bet":6,"mix":"any","check":"none"}')$$, 'save your 八字');
+select set_bazi('{1,2,3}', '{1,199304}');
+select add_method('Ben 八字', '{"weights":{"my_bazi":3},"own":[],"avoid":[],"bet":6,"mix":"any","check":"none"}'), add_method('Ben two', :r) \g /dev/null
+select set_bazi('{1,2,3}', '{1,199304}');
+select t('saving the same pillars retires nothing', (select count(*) = 2 from methods where retired_at is null));
+select set_bazi(null, null);
+select t('removing the pillars retires only the methods that use them', (select array_agg(name) = '{Ben two}' from methods where retired_at is null));
+select retire_method(id) from methods where name = 'Ben two' \g /dev/null
+
 select t('pillars removed', (select bazi is null from profiles));
-select t('cannot see another member', (select count(*) = 1 from profiles) and (select count(*) = 0 from methods));
+select t('cannot see another member', (select count(*) = 1 from profiles) and (select count(*) = 0 from methods where name like 'Moon%'));
 select fails('cannot rename another''s', $$select rename_method(1, 'Mine now')$$, 'not found');
 select fails('cannot retire another''s', $$select retire_method(1)$$, 'not found');
-select add_method('Ben one', '{"weights":{"moon_phase":3,"my_fire":2},"own":[8],"avoid":[4],"bet":6,"mix":"any","check":"none"}') \g /dev/null
+select add_method('Ben one', '{"weights":{"moon_phase":3},"own":[8],"avoid":[4],"bet":6,"mix":"any","check":"none"}') \g /dev/null
 set "test.user" = '00000000-0000-0000-0000-000000000003'; select set_profile('Cat', true); select add_method('Cat one', :r) \g /dev/null
 set "test.user" = '00000000-0000-0000-0000-000000000004'; select set_profile('Dan', true); select add_method('Dan one', :r) \g /dev/null
 set "test.user" = '00000000-0000-0000-0000-000000000005'; select set_profile('Eve', true); select add_method('Eve one', :r) \g /dev/null

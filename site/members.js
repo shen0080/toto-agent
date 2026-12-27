@@ -17,15 +17,15 @@ if (window.TOTO_ACCOUNTS) {
       checkCode: async (email, token) => got(await db.auth.verifyOtp({email, token, type: 'email'})),
       signOut: async () => got({data: null, ...await db.auth.signOut()}),
       me: async () => {
-        const [profile, methods, tickets] = await Promise.all([db.from('profiles').select('display_name,bazi').maybeSingle(), db.from('methods').select('id,name,rules,replay_wins').is('retired_at', null).order('id'),
+        const [profile, methods, tickets] = await Promise.all([db.from('profiles').select('display_name,bazi,luck').maybeSingle(), db.from('methods').select('id,name,rules,replay_wins').is('retired_at', null).order('id'),
           db.from('tickets').select('method_id,draw,date,numbers,cost,matches,prize').order('draw', {ascending: false}).limit(1000)]).then(r => r.map(got));
-        return {name: profile?.display_name, bazi: profile?.bazi, methods: methods.map(m => ({...m, tickets: tickets.filter(t => t.method_id === m.id)}))};
+        return {name: profile?.display_name, bazi: profile?.bazi, luck: profile?.luck, methods: methods.map(m => ({...m, tickets: tickets.filter(t => t.method_id === m.id)}))};
       },
       setName: async (name, adult) => got(await db.rpc('set_profile', {p_name: name, p_adult: adult})),
       add: async (name, rules) => got(await db.rpc('add_method', {p_name: name, p_rules: rules})),
       rename: async (id, name) => got(await db.rpc('rename_method', {p_id: id, p_name: name})),
       retire: async id => got(await db.rpc('retire_method', {p_id: id})),
-      setBazi: async pillars => got(await db.rpc('set_bazi', {p_pillars: pillars})),
+      setBazi: async (pillars, luck) => got(await db.rpc('set_bazi', {p_pillars: pillars, p_luck: luck})),
       deleteMe: async () => { got(await db.rpc('delete_me')); await db.auth.signOut({scope: 'local'}); },
       chat: chat && (async messages => {
         const {data, error} = await db.functions.invoke('agent-chat', {body: {messages}});

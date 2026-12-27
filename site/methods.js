@@ -32,7 +32,7 @@ async function load() {
   $('slots').textContent = free === 3 ? L("You don't have a method yet. Design your first one below.", '您还没有方法。请在下面设计第一个。')
     : free ? L(`You can add ${free} more.`, `您还可以加入 ${free} 个。`) : L('You have 3 methods, the most you can run at once. Retire one to add another.', '您已有 3 个方法，这是上限。停用一个后才能再加入。');
   $('save').disabled = !free; $('mine').innerHTML = me.methods.map(card).join('');
-  draft = null; drawBazi();
+  drawBazi();
 }
 function recipe(r) {
   const w = Object.entries(r.weights).sort((a, b) => b[1] - a[1]).map(([k, v]) => `${NAMES[k]?.[0] || k} ${v}`);
@@ -62,40 +62,69 @@ $('mine').addEventListener('submit', async e => {
 });
 
 // ---------- 八字 ----------
-const PILLARS = [L('Year', '年柱'), L('Month', '月柱'), L('Day', '日柱'), L('Hour', '时柱')];
+const PILLARS = [L('Year', '年柱'), L('Month', '月柱'), L('Day', '日柱'), L('Hour', '时柱')], WHERE = [L('year', '年'), L('month', '月'), L('day', '日'), L('hour', '时')];
+const el = e => ELEMENTS[e], both = p => { const c = Bazi.cell(p); return `<b lang="zh"><i class="${c.stemEl}">${c.stem}</i><i class="${c.branchEl}">${c.branch}</i></b>`; };
+const usesBazi = () => me.methods.filter(m => m.rules.weights.my_bazi);
+let next = null;                                    // the next draw, {draw, date}
+const nextDraw = fetch('data.json', {cache: 'no-cache'}).then(r => r.json()).then(d => { next = d.next; if (me?.name) drawBazi(); }).catch(() => {});
 $('born').max = new Date(Date.now() - 18 * 365.25 * 864e5).toISOString().slice(0, 10);
 function drawBazi() {
-  const p = draft?.pillars || me?.bazi, own = me?.bazi && Bazi.read(me.bazi).lucky, w = $('w-bazi');
-  // The slider follows the saved pillars. A method keeps the lucky element it was saved with.
-  w.disabled = !own; w.dataset.k = own ? 'my_' + own : ''; if (!own) w.value = 0; mark(w);
-  $('own-bazi-note').textContent = own ? L(`lucky element ${ELEMENTS[own]}`, `喜用五行：${ELEMENTS[own]}`) : L('save your 八字 above to use this', '请先在上方保存您的八字');
-  if (!p) return void ($('chart').innerHTML = `<p class="empty">${L('Your four pillars will appear here.', '您的四柱会显示在这里。')}</p>`);
-  const b = Bazi.read(p), el = e => ELEMENTS[e], [x, y] = Bazi.DIGITS[b.lucky], side = (c, e) => `<b class="${e}" lang="zh">${c}</b><small>${el(e)}</small>`;
+  const x = draft || (me?.bazi && {pillars: me.bazi, luck: me.luck}), w = $('w-bazi');
+  w.disabled = !me?.bazi; if (w.disabled) w.value = 0; mark(w);                    // a method can only use pillars that are saved
+  $('own-bazi-note').textContent = me?.bazi ? NAMES.my_bazi[1] : L('save your 八字 above to use this', '请先在上方保存您的八字');
+  $('fortune').innerHTML = x ? fortune(x) : '';
+  if (!x) return void ($('chart').innerHTML = `<p class="empty">${L('Your four pillars will appear here.', '您的四柱会显示在这里。')}</p>`);
+  const b = Bazi.read(x.pillars), side = (c, e) => `<b class="${e}" lang="zh">${c}</b><small>${el(e)}</small>`;
   $('chart').innerHTML = `<div class="pillars">${PILLARS.map((n, i) => { const c = b.cells[i]; return `<div><span>${n}</span>${c ? side(c.stem, c.stemEl) + side(c.branch, c.branchEl) : `<i>${L('Not known', '不详')}</i>`}</div>`; }).join('')}</div>
     <p class="count">${Bazi.CYCLE.map(e => `<span class="${e}">${el(e)} <b>${b.count[e]}</b></span>`).join('')}</p>
-    <p>${L(`Your day master is ${el(b.master)}, and it is ${b.strong ? 'strong' : 'weak'} in this chart. Your lucky element is <strong>${el(b.lucky)}</strong>, ${b.strong ? 'which the day master feeds' : 'which feeds the day master'}. In the Hetu it owns the numbers ending in ${x} and ${y}.`,
-      `您的日主属${el(b.master)}，在这个命局中偏${b.strong ? '强' : '弱'}。喜用五行为<strong>${el(b.lucky)}</strong>（${b.strong ? '日主所生' : '生助日主'}），河图中对应尾数 ${x} 和 ${y}。`)}</p>
-    ${draft?.unsure ? `<p><strong>${L('The solar month changed around the time you were born, so please check the month and year pillars with an almanac.', '您出生前后正逢节气交接，请用万年历核对月柱和年柱。')}</strong></p>` : ''}
-    <p class="small">${L("This is one simple way to choose a lucky element. A 八字 master may choose another. It hasn't been shown to improve anyone's chances.", '这只是选取喜用五行的一种简单方法，命理师可能有不同判断，也没有证据显示它能提高中奖机会。')}</p>
+    <p>${L(`Your day master is ${el(b.master)}, and it is ${b.strong ? 'strong' : 'weak'} in this chart. On its own, the chart favours <strong>${el(b.lucky)}</strong>.`, `您的日主属${el(b.master)}，在命局中偏${b.strong ? '强' : '弱'}。单看命局，喜用五行为<strong>${el(b.lucky)}</strong>。`)}</p>
+    ${x.unsure ? `<p><strong>${L('The solar month changed around the time you were born, so please check the month and year pillars with an almanac.', '您出生前后正逢节气交接，请用万年历核对月柱和年柱。')}</strong></p>` : ''}
     <div class="inline">${draft ? `<button class="btn" data-bazi="save">${L('Save to my account', '保存到我的账户')}</button><button class="btn quiet" data-bazi="drop">${L("Don't save", '不保存')}</button>`
-      : `<button class="btn" data-bazi="use">${L('Use it in a method', '用于选号方法')}</button><button class="btn quiet" data-bazi="remove">${L('Remove my 八字', '移除我的八字')}</button>`}</div>`;
+      : `<button class="btn" data-bazi="use">${L('Use it in a method', '用于选号方法')}</button><button class="btn quiet" data-bazi="remove">${L('Remove my 八字', '移除我的八字')}</button>`}</div><div class="ask" id="bazi-ask"></div>`;
+}
+// 大运, 流年 and what they do with the next draw's own 八字.
+function fortune({pillars, luck}) {
+  const date = next?.date || new Date().toISOString().slice(0, 10), year = +date.slice(0, 4), d = Bazi.draw(pillars, luck, date), [p, q] = Bazi.DIGITS[d.lucky];
+  const strip = cells => `<div class="strip">${cells.map(([y, x, now]) => `<div${now ? ' class="now" aria-current="true"' : ''}><span>${y}</span>${both(x)}</div>`).join('')}</div>`;
+  const eras = luck && Array.from({length: 8}, (_, n) => { const ym = luck[1] + n * 1000; return [Math.floor(ym / 100), Bazi.era(pillars, luck, ym).pillar, d.era?.n === n]; });
+  const flow = (d.theirs[0] - year + 4) % 60 ? year - 1 : year;                      // before 立春 the old year still runs
+  const names = [...(d.era ? [L('your 大运', '大运')] : []), L('the 流年', '流年'), L("the draw's month", '开彩月柱'), L("the draw's day", '开彩日柱'), L("the draw's hour", '开彩时柱')], others = [...(d.era ? [d.era.pillar] : []), ...d.theirs];
+  const line = e => { const a = Bazi.cell(pillars[e.i])[e.part], b = Bazi.cell(others[e.j])[e.part];
+    return e.kind === 'clash' ? L(`${a} in your ${WHERE[e.i]} pillar clashes with ${b} in ${names[e.j]}, so it isn't counted.`, `您${WHERE[e.i]}柱的${a}与${names[e.j]}的${b}相冲，因此不计算。`)
+      : L(`${a} in your ${WHERE[e.i]} pillar combines with ${b} in ${names[e.j]} and counts as ${el(e.el)}.`, `您${WHERE[e.i]}柱的${a}与${names[e.j]}的${b}相合，计为${el(e.el)}。`); };
+  return `<div><h3>${L('大运, your ten-year periods', '大运')}</h3>
+    ${eras ? strip(eras) + `<p class="small">${d.era ? L('The year each period starts. The one running now is marked.', '每步大运的起始年份，目前的大运已标出。') : L("Your first period hasn't started yet, so it isn't counted.", '您尚未起运，因此不计算大运。')}</p>` : `<p class="small">${L('Left out.', '未加入。')}</p>`}
+    <h3>${L('流年, the pillar of each year', '流年')}</h3>${strip(Array.from({length: 8}, (_, n) => [flow + n, ((flow + n - 4) % 60 + 60) % 60, !n]))}<p class="small">${L('Each year starts at 立春, around 4 February.', '每年从立春（约 2 月 4 日）开始。')}</p></div>
+  <div class="versus"><h3>${next ? L(`Against draw ${+next.draw}`, `对照第 ${+next.draw} 期`) : L('Against today', '对照今日')}</h3>
+    <p>${L(`${esc(date)}, 6.30pm: `, `${esc(date)} 傍晚 6 时 30 分：`)}<span class="theirs">${d.theirs.map(both).join(' ')}</span></p>
+    ${d.events.length ? `<ul>${d.events.map(e => `<li>${line(e)}</li>`).join('')}</ul>` : `<p>${L('None of your characters clash or combine with this draw.', '您的八字与这一期没有相冲或相合。')}</p>`}
+    <p>${L(`Counting everything together, your day master is ${d.strong ? 'strong' : 'weak'}, so this draw favours <strong class="${d.lucky}">${el(d.lucky)}</strong>. In the Hetu it owns the numbers ending in ${p} and ${q}.`, `合并计算后，您的日主偏${d.strong ? '强' : '弱'}，这一期的喜用五行为<strong class="${d.lucky}">${el(d.lucky)}</strong>，河图中对应尾数 ${p} 和 ${q}。`)}</p>
+    <p class="small">${L("This is our own simple version of the tradition, and a 八字 master may read it differently. It hasn't been shown to improve anyone's chances.", '这是我们对传统方法的简化，命理师可能有不同判断，也没有证据显示它能提高中奖机会。')}</p></div>`;
 }
 $('no-hour').addEventListener('change', e => { $('hour').disabled = e.target.checked; if (e.target.checked) $('hour').value = ''; });
-$('bazi-form').addEventListener('submit', act('bazi-msg', async () => { draft = Bazi.chart($('born').value, $('hour').value); drawBazi(); $('chart').scrollIntoView({block: 'nearest'}); }));
+const clearBirth = () => { draft = null; $('bazi-form').reset(); $('hour').disabled = false; };
+$('bazi-form').addEventListener('submit', act('bazi-msg', async () => {
+  const b = $('born').value, h = $('hour').value, s = $('sex').value;
+  draft = {...Bazi.chart(b, h), luck: s === 'none' ? null : Bazi.luck(b, h, s === 'm')}; drawBazi(); $('chart').scrollIntoView({block: 'nearest'});
+}));
 $('chart').addEventListener('click', e => {
   const go = e.target.dataset.bazi; if (!go) return;
-  if (go === 'drop') { draft = null; $('bazi-form').reset(); $('hour').disabled = false; return drawBazi(); }
+  if (go === 'cancel') return void ($('bazi-ask').innerHTML = '');
+  if (go === 'drop') { clearBirth(); return drawBazi(); }
   if (go === 'use') { const w = $('w-bazi'); if (!+w.value) w.value = 3; mark(w); $('maker').scrollIntoView(); return w.focus({preventScroll: true}); }
+  const yes = go.endsWith('-yes'), save = go.startsWith('save'), used = usesBazi();
+  if (used.length && !yes) return void ($('bazi-ask').innerHTML = `<p>${L(`This also retires ${used.map(m => esc(m.name)).join(comma)}, because it uses your saved 八字. A retired method's score can't be brought back.`, `这也会停用使用八字的方法：${used.map(m => esc(m.name)).join(comma)}。停用后得分无法恢复。`)}</p>
+    <div class="inline"><button class="btn" data-bazi="${go}-yes">${save ? L('Save and retire', '保存并停用') : L('Remove and retire', '移除并停用')}</button><button class="btn quiet" data-bazi="cancel">${L('Cancel', '取消')}</button></div>`);
   act('bazi-msg', async () => {
-    const p = go === 'save' ? draft.pillars : null; await M.setBazi(p); me.bazi = p; draft = null; $('bazi-form').reset(); $('hour').disabled = false; drawBazi();
-    tell('bazi-msg', p ? L('Saved. Only you can see it.', '已保存，只有您能看到。') : L('Removed. Methods you already saved keep running with the element they had.', '已移除。您已保存的方法会继续使用原来的五行。'));
+    await M.setBazi(save ? draft.pillars : null, save ? draft.luck : null); clearBirth(); await load();
+    tell('bazi-msg', save ? L("Saved. Other members can't see it.", '已保存，其他会员看不到。') : L('Removed.', '已移除。'));
   })({preventDefault() {}, submitter: e.target});
 });
 
 // ---------- the settings form ----------
 $('bet').innerHTML = [6, 7, 8, 9, 10, 11, 12].map(b => `<option value="${b}">${betName(b)}${L(', ', '，')}S$${C(b, 6)}</option>`).join('');
 $('ingredients').insertAdjacentHTML('beforeend', GROUPS.map(([f, ks], i) => `<details ${i ? '' : 'open'}><summary>${f}</summary>${ks.map(k => `<div class="ing"><label for="w-${k}">${esc(NAMES[k][0])}<small>${esc(NAMES[k][1])}</small></label><input type="range" id="w-${k}" data-k="${k}" min="0" max="5" value="0"><output for="w-${k}">${L('off', '关')}</output></div>`).join('')}</details>`).join(''));
-const sliders = [...document.querySelectorAll('[data-k]'), $('w-bazi')], mark = s => { s.nextElementSibling.value = +s.value || L('off', '关'); };
+const sliders = [...document.querySelectorAll('[data-k]')], mark = s => { s.nextElementSibling.value = +s.value || L('off', '关'); };
 sliders.forEach(s => s.addEventListener('input', () => mark(s)));
 function numbers(id, most, what) {
   const t = $(id).value.trim(); if (!t) return [];
@@ -104,7 +133,7 @@ function numbers(id, most, what) {
   const u = [...new Set(n)]; if (u.length > most) throw Error(what + L(`: use ${most} at most.`, `：最多 ${most} 个。`)); return u;
 }
 function read() {
-  const r = {weights: Object.fromEntries(sliders.filter(s => +s.value && s.dataset.k).map(s => [s.dataset.k, +s.value])), own: numbers('own', 6, L('Your numbers', '您的号码')), avoid: numbers('avoid', 18, L('Numbers to avoid', '避开的号码')), bet: +$('bet').value, mix: $('mix').value, check: $('check').value};
+  const r = {weights: Object.fromEntries(sliders.filter(s => +s.value).map(s => [s.dataset.k, +s.value])), own: numbers('own', 6, L('Your numbers', '您的号码')), avoid: numbers('avoid', 18, L('Numbers to avoid', '避开的号码')), bet: +$('bet').value, mix: $('mix').value, check: $('check').value};
   const both = r.own.filter(n => r.avoid.includes(n));
   if (both.length) throw Error(both.join(comma) + L(" can't be both your number and one to avoid.", ' 不能既是您的号码，又是要避开的号码。'));
   if (!r.own.length && !Object.keys(r.weights).length) throw Error(L('Add at least one ingredient or one number of your own.', '请至少加入一种成分或一个自选号码。'));
@@ -151,7 +180,7 @@ else {
   $('code-form').addEventListener('submit', act('signin-msg', async () => { await M.checkCode(email, $('code').value.trim()); await load(); }));
   $('name-form').addEventListener('submit', act('name-msg', async () => { await M.setName($('display').value, $('adult').checked); await load(); }));
   $('rename-me').addEventListener('click', () => { $('display').value = me.name; show('naming'); $('display').focus(); });
-  $('signout').addEventListener('click', act('account-msg', async () => { await M.signOut(); talk = []; draft = null; $('bazi-form').reset(); $('hour').disabled = false; $('log').replaceChildren(); await load(); }));
+  $('signout').addEventListener('click', act('account-msg', async () => { await M.signOut(); talk = []; clearBirth(); $('log').replaceChildren(); await load(); }));
   $('delete').addEventListener('click', () => { $('delete-ask').hidden = false; }); $('delete-no').addEventListener('click', () => { $('delete-ask').hidden = true; });
   $('delete-yes').addEventListener('click', act('account-msg', async () => { await M.deleteMe(); await load(); tell('signin-msg', L('Your account and everything in it has been deleted.', '您的账户及其中所有内容已删除。')); }));
   const start = () => load().catch(e => { console.error(e); show('signin'); tell('signin-msg', L("Your account didn't load. Please refresh the page.", '您的账户未能载入，请刷新页面。'), true); });

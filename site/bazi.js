@@ -30,12 +30,52 @@ const Bazi = (() => {
     const unsure = time ? a.edge < 0.03 : yearMonth(y, m, d, 0, 0).month !== yearMonth(y, m, d, 23, 59).month;
     return {pillars, unsure};
   }
-  // What the pillars say: the element of each character, the day master, and the lucky element by the agent's own rule.
-  function read(pillars) {
-    const cells = pillars.map(p => ({stem: STEMS[p % 10], branch: BRANCHES[p % 12], stemEl: CYCLE[p % 10 >> 1], branchEl: CYCLE[BRANCH_EL[p % 12]]}));
-    const els = cells.flatMap(c => [c.stemEl, c.branchEl]), me = CYCLE.indexOf(cells[2].stemEl), mother = CYCLE[mod(me - 1, 5)];
-    const support = els.filter(e => e === CYCLE[me] || e === mother).length, strong = support >= els.length / 2;
-    return {cells, count: Object.fromEntries(CYCLE.map(e => [e, els.filter(x => x === e).length])), master: CYCLE[me], strong, lucky: strong ? CYCLE[(me + 1) % 5] : mother};
+  // 大运: ten-year pillars that step forwards or backwards from the month pillar. Every 3 days from the birth to the next
+  // solar term (or back to the last one) is one year of life before the first begins. Returns [1 or -1, first month as YYYYMM].
+  function luck(date, time, male) {
+    const [y, m, d] = date.split('-').map(Number), [h, i] = time ? time.split(':').map(Number) : [12, 0], t = instant(y, m, d, h, i);
+    const way = (yearMonth(y, m, d, h, i).year % 2 === 0) === male ? 1 : -1, past = mod(sun(t) - 315, 30);
+    let gap = way > 0 ? 30 - past : past, term = t + way * gap * 1.0146 * 864e5;
+    const target = mod(sun(t) + way * gap, 360);
+    for (let k = 0; k < 4; k++) term += (mod(target - sun(term) + 180, 360) - 180) * 1.0146 * 864e5;
+    const start = new Date(Date.UTC(y, m - 1, d, h, i) + Math.abs(term - t) * 365.25 / 3);
+    return [way, start.getUTCFullYear() * 100 + start.getUTCMonth() + 1];
   }
-  return {chart, read, DIGITS, CYCLE};
+  const months = ym => Math.floor(ym / 100) * 12 + ym % 100;
+  // The 大运 running in month ym: its pillar, its number from 0 and its first month. Null before the first one.
+  function era(pillars, luck, ym) {
+    const n = luck ? Math.floor((months(ym) - months(luck[1])) / 120) : -1; if (n < 0) return null;
+    return {n, pillar: mod(pillars[1] + luck[0] * (n + 1), 60), from: luck[1] + n * 1000};
+  }
+  // ---------- which element to favour; the same rule runs in agent/bazi.py ----------
+  // Count the elements of the member's characters, the running 大运 and the draw's own 八字, whose year pillar is the 流年.
+  // A branch of the member's that clashes (六冲) with one of the others is left out. If it combines instead (六合, or 五合 for
+  // stems other than the day master), it counts as the element the pair makes. If the day master and the element that feeds it
+  // make up half or more, it is strong, and the scarcest of the three elements that drain it is favoured. If not, the scarcer
+  // of the two that support it. Our own simple version of the tradition, fixed before it was tried on any draw.
+  const HE = [2, 2, 0, 1, 3, 4, 2, 2, 4, 3, 1, 0];
+  function favour(pillars, others = []) {
+    const count = [0, 0, 0, 0, 0], events = [], me = pillars[2] % 10 >> 1;
+    pillars.forEach((p, i) => {
+      const s = p % 10, b = p % 12, meet = f => others.findIndex(f);
+      let j = i === 2 ? -1 : meet(o => Math.abs(o % 10 - s) === 5);
+      if (j >= 0) events.push({kind: 'combine', part: 'stem', i, j, el: CYCLE[(s % 5 + 2) % 5]});
+      count[j >= 0 ? (s % 5 + 2) % 5 : s >> 1]++;
+      if ((j = meet(o => (o + b) % 12 === (2 * b + 6) % 12)) >= 0) return void events.push({kind: 'clash', part: 'branch', i, j});
+      if ((j = meet(o => (o + b) % 12 === 1)) >= 0) events.push({kind: 'combine', part: 'branch', i, j, el: CYCLE[HE[b]]});
+      count[j >= 0 ? HE[b] : BRANCH_EL[b]]++;
+    });
+    for (const o of others) { count[o % 10 >> 1]++; count[BRANCH_EL[o % 12]]++; }
+    const strong = 2 * (count[me] + count[(me + 4) % 5]) >= count.reduce((a, b) => a + b);
+    const pick = (strong ? [1, 2, 3] : [4, 0]).map(k => (me + k) % 5).reduce((a, b) => count[b] < count[a] ? b : a);
+    return {lucky: CYCLE[pick], strong, events, count: Object.fromEntries(CYCLE.map((e, i) => [e, count[i]]))};
+  }
+  const cell = p => ({stem: STEMS[p % 10], branch: BRANCHES[p % 12], stemEl: CYCLE[p % 10 >> 1], branchEl: CYCLE[BRANCH_EL[p % 12]]});
+  // The member's chart on its own, and against a draw (they start at 6.30pm).
+  const read = pillars => ({cells: pillars.map(cell), master: CYCLE[pillars[2] % 10 >> 1], ...favour(pillars)});
+  function draw(pillars, luck, date) {
+    const theirs = chart(date, '18:30').pillars, now = era(pillars, luck, +date.slice(0, 7).replace('-', ''));
+    return {era: now, theirs, ...favour(pillars, now ? [now.pillar, ...theirs] : theirs)};
+  }
+  return {chart, luck, era, favour, read, draw, cell, DIGITS, CYCLE};
 })();

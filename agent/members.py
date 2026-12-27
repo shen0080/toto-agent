@@ -1,7 +1,7 @@
 """Scores members' tickets and saves new ones before each draw. Runs after update.py.
 
 Needs SUPABASE_URL and SUPABASE_SECRET_KEY; does nothing without them. Only method settings and numbers
-are read here, never names or email addresses, and nothing about members is written to the repository.
+are read here, and the 八字 of members whose methods use it, never names or email addresses. Nothing about members is written to the repository.
 """
 import datetime as dt, json, os, sys, urllib.request
 from methods import method_ticket, replay_wins
@@ -47,7 +47,10 @@ def sync(now):
         if shares is None: shares = prize_shares()
         done = settle(waiting, results[d], shares.get(d))
         if done: print(f"draw {d}: scored {api('rpc/score_draw', dict(p_draw=d, p_results=done))} member tickets")
-    methods = every('methods?select=id,rules,replay_wins&retired_at=is.null&order=id')
+    methods = every('methods?select=id,user_id,rules,replay_wins&retired_at=is.null&order=id')
+    born = {}
+    if any('my_bazi' in m['rules']['weights'] for m in methods):
+        born = {p['id']: (tuple(p['bazi']), p['luck'] and tuple(p['luck'])) for p in every('profiles?select=id,bazi,luck&bazi=not.is.null&order=id')}
     n = max(results)+1; path = os.path.join(ROOT, 'picks', f'{n}.json')
     if os.path.exists(path):
         with open(path) as f: x = json.load(f)
@@ -55,13 +58,13 @@ def sync(now):
         if now < draw_time(day):
             have = {t['method_id'] for t in every(f'tickets?select=method_id&draw=eq.{n}&order=method_id')}
             new = [dict(method_id=m['id'], draw=n, date=str(day), numbers=t, cost=cost(t)) for m in methods if m['id'] not in have
-                   for t in [method_ticket(m['rules'], x['tickets'], n, day)] if t]
+                   for t in [method_ticket(m['rules'], x['tickets'], n, day, born.get(m['user_id']))] if t]
             for i in range(0, len(new), PAGE): api('tickets', new[i:i+PAGE], prefer='resolution=ignore-duplicates')
             print(f'draw {n}: saved {len(new)} member tickets')
     todo = [m for m in methods if m['replay_wins'] is None][:200]
     if todo:
         with open(os.path.join(ROOT, 'agent', 'history_tickets.json')) as f: h = {int(k): v for k, v in json.load(f).items()}
-        for m in todo: api(f"methods?id=eq.{m['id']}", dict(replay_wins=replay_wins(m['rules'], h, results)), 'PATCH')
+        for m in todo: api(f"methods?id=eq.{m['id']}", dict(replay_wins=replay_wins(m['rules'], h, results, born.get(m['user_id']))), 'PATCH')
         print(f'tested {len(todo)} new methods on past draws')
 
 
