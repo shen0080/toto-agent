@@ -51,10 +51,13 @@ main>[data-view=test],main>[data-view=picks]{background:linear-gradient(#170e13b
 [data-view] h2{outline:0}main>[data-view]+[data-view=reading]{min-height:0;padding-top:24px}
 main>[data-view=reading]{background:#170e13d9!important}main>[data-view=live],main>[data-view=versions]{align-content:start}
 h2.sub{font-size:clamp(22px,2.2vw,30px)}.brief{padding-block:28px}.brief p{font-size:16px;margin-bottom:6px;max-width:90ch}
-/* Top 3: a small card beside the headline. */
+/* The headline and the Top 3 card are two boxes of the same height, with the next pick straight after them. */
+.opening[data-view=home]{min-height:0;padding-bottom:0}.descent{padding-top:24px}
 @media(min-width:480px){
-  .opening[data-view=home]{grid-template:1fr/minmax(0,590px) 300px;gap:0 36px;align-items:center}
-  .opening .top3{display:block;align-self:end;margin:0 0 max(28px,9vh)}
+  .opening[data-view=home]{grid-template:auto/minmax(0,1fr) 330px;gap:0 20px;padding-top:calc(61px + clamp(24px,7vh,72px));padding-inline:max(20px,5vw,calc((100vw - 1240px)/2))}
+  .opening[data-view=home] .words{align-self:stretch;max-width:none;display:flex;flex-direction:column;padding:26px 30px;border-radius:16px;border:1px solid #c79a5a55;background:linear-gradient(90deg,#170d10e0 45%,#170d1040)}
+  .opening[data-view=home] .lead{margin-bottom:22px}.opening[data-view=home] .do{margin-top:auto}
+  .opening .top3{display:flex;flex-direction:column;align-items:stretch;margin:0;border:1px solid #c79a5a55}.opening .top3 .small{margin-top:auto}
 }
 .opening .top3{padding:14px 18px;border-radius:16px;background:#170d10d9}.opening .top3 h2{font-size:18px}
 .opening .top3 ol{grid-template-columns:minmax(0,1fr);margin:6px 0}.opening .top3 li{padding:7px 0;gap:12px;border-top:1px solid #6b5145}
@@ -67,9 +70,12 @@ main>[data-view=how]{background:#170e13d0!important}.brief{background:#140c0f!im
 @media(max-width:900px){.do .btn{flex:1 1 auto;font-size:16px;padding-inline:10px;white-space:nowrap}}
 #pick:focus,#top3:focus{outline:0}
 @media(max-width:1180px){.opening{padding-top:124px}main>[data-view]{padding-top:132px}}
+@media(min-width:480px) and (max-width:1180px){.opening[data-view=home]{padding-top:124px}}
 @media(min-width:480px) and (max-width:980px){
-  .opening[data-view=home]{grid-template-columns:minmax(0,1fr) clamp(196px,33vw,290px);gap:0 clamp(16px,3vw,32px);align-content:start;grid-template-rows:auto}
-  .opening[data-view=home] .words{align-self:start}.opening .top3{align-self:start;margin:0;padding:12px 14px}
-  .opening[data-view=home] .do{margin-top:22px}
+  .opening[data-view=home]{grid-template-columns:minmax(0,1fr) clamp(196px,33vw,290px);gap:0 14px}
+  .opening[data-view=home] .words{padding:18px 20px}.opening .top3{padding:12px 14px}
 }
+@media(min-width:480px) and (max-width:600px){.opening[data-view=home] h1{font-size:30px}.opening[data-view=home] .words{padding:16px}}
+@media(min-width:981px){.descent .tray{border:1px solid #c79a5a55;border-radius:16px}}
+@media(max-width:479px){.do{margin-top:min(52vw,24svh)}}
 @media(min-width:480px) and (max-width:700px){.opening .top3 h2{font-size:16px}.opening .top3 li small{display:none}.opening .top3 li{gap:8px}.opening .top3 i{font-size:20px}.opening .top3 .small{font-size:14px}}
