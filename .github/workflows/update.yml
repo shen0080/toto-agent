@@ -1,0 +1,56 @@
+name: After-draw update
+# Runs every night and morning, Singapore time. It does nothing unless there is a new result to score
+# or picks to save, so special draws on other days are covered too.
+on:
+  schedule:
+    - cron: '37 14 * * *'   # 10:37pm
+    - cron: '37 1 * * *'    # 9:37am
+  workflow_dispatch:
+  push:
+    branches: [main]
+concurrency: {group: update}
+permissions:
+  contents: write
+  pages: write
+  id-token: write
+jobs:
+  update:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    outputs:
+      pages: ${{ steps.pages.outputs.on }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with: {python-version: '3.13', cache: pip}
+      - run: pip install -r requirements.txt
+      - name: Test after a code change
+        if: github.event_name == 'push'
+        run: python tests/test_update.py
+      - name: Score, learn and save the next picks
+        run: python agent/update.py
+      - name: Save to the repository
+        run: |
+          git add -A
+          git diff --cached --quiet && exit 0
+          git config user.name 'github-actions[bot]'
+          git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
+          git commit -m "Update after draw $(python -c "import json; d=json.load(open('site/data.json')); print(d['last_draw'], '- version', d['champion']['version'])")"
+          git push
+      - name: Is the website switched on?
+        id: pages
+        env: {GH_TOKEN: '${{ github.token }}'}
+        run: echo "on=$(gh api repos/$GITHUB_REPOSITORY --jq .has_pages)" >> "$GITHUB_OUTPUT"
+      - if: steps.pages.outputs.on == 'true'
+        uses: actions/upload-pages-artifact@v3
+        with: {path: site}
+  publish:
+    needs: update
+    if: needs.update.outputs.pages == 'true'
+    runs-on: ubuntu-latest
+    environment:
+      name: github-pages
+      url: ${{ steps.go.outputs.page_url }}
+    steps:
+      - id: go
+        uses: actions/deploy-pages@v4

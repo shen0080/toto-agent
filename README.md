@@ -1,0 +1,45 @@
+# TOTO agent
+
+An automatic agent that picks Singapore TOTO numbers before every draw, scores itself afterwards and publishes the full record on a website.
+
+**It does not improve anyone's odds.** On 1,048 past draws no method clearly beat random picks. Any ticket has about a 1 in 54 chance of matching 3 or more numbers.
+
+## After every draw
+
+`.github/workflows/update.yml` runs `agent/update.py` each night and morning, Singapore time. When there is a new result it:
+
+1. fetches the result from two public sources, and stops if they disagree
+2. scores every saved pick: +1 for 3 or more matches, otherwise -1 (2 plus the additional number is -1)
+3. updates what it has learned, tries 20 new recipes and may add a challenger
+4. saves the picks for the next draw, before it happens
+5. updates the website
+
+A challenger replaces the current version only if it wins more on draws neither has seen, and its evidence passes a bar set so that all challengers together have at most a 5% chance of a lucky promotion.
+
+## Where things are
+
+| Path | What it holds |
+|---|---|
+| `agent/` | the update, the recipes and past tickets used for learning |
+| `toto/` | the prediction methods, their test scores and all past results |
+| `picks/` | saved picks, one file per draw; never edited |
+| `state.json` | versions, challengers and live scores |
+| `site/` | the website: `index.html` (content), `style.css` (all styling), `app.js` (fills in `data.json`) |
+| `schedule.json` | dates of special draws that aren't on a Monday or Thursday, such as `{"4260": "2027-02-12"}` |
+
+## Rules worth keeping
+
+- Don't change a method's rules. A changed rule is a new method and has to be judged on draws it hasn't seen.
+- Draws 4143 to 4246 are set aside for one final check. Nothing here scores them.
+
+## Run it yourself
+
+```
+pip install -r requirements.txt
+python tests/test_update.py
+python agent/update.py
+```
+
+## Sources
+
+Results: [TOTO-SG-Data](https://github.com/TheEverestLab/TOTO-SG-Data) and [SingaporePools](https://github.com/playingmeow/SingaporePools). Solar data: [GFZ Potsdam](https://kp.gfz.de/) (CC BY 4.0); sunspot numbers WDC-SILSO (CC BY-NC 4.0). Not connected to Singapore Pools.

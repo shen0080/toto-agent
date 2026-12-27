@@ -1,0 +1,181 @@
+{
+ "draws": 1048,
+ "first": 3095,
+ "last": 4142,
+ "generators": 16,
+ "expected_wins_per_ticket": 19.53214716211941,
+ "with_and_without": {
+  "hot_all": {
+   "none": 19,
+   "plum_blossom": 16,
+   "bazi_element": 21,
+   "moon_blocks": 17
+  },
+  "hot_last_50": {
+   "none": 24,
+   "plum_blossom": 21,
+   "bazi_element": 19,
+   "moon_blocks": 19
+  },
+  "cold_last_50": {
+   "none": 22,
+   "plum_blossom": 17,
+   "bazi_element": 18,
+   "moon_blocks": 18
+  },
+  "overdue": {
+   "none": 22,
+   "plum_blossom": 24,
+   "bazi_element": 14,
+   "moon_blocks": 26
+  },
+  "recent_weighted": {
+   "none": 13,
+   "plum_blossom": 17,
+   "bazi_element": 17,
+   "moon_blocks": 16
+  },
+  "follows_last_draw": {
+   "none": 17,
+   "plum_blossom": 16,
+   "bazi_element": 20,
+   "moon_blocks": 17
+  },
+  "common_pairs": {
+   "none": 9,
+   "plum_blossom": 9,
+   "bazi_element": 16,
+   "moon_blocks": 11
+  },
+  "learned_model": {
+   "none": 19,
+   "plum_blossom": 20,
+   "bazi_element": 21,
+   "moon_blocks": 21
+  },
+  "combined_vote": {
+   "none": 21,
+   "plum_blossom": 18,
+   "bazi_element": 24,
+   "moon_blocks": 17
+  },
+  "chinese_bazi": {
+   "none": 17,
+   "plum_blossom": 20,
+   "bazi_element": 17,
+   "moon_blocks": 15
+  },
+  "chinese_iching": {
+   "none": 28,
+   "plum_blossom": 22,
+   "bazi_element": 18,
+   "moon_blocks": 22
+  },
+  "western_astrology": {
+   "none": 18,
+   "plum_blossom": 21,
+   "bazi_element": 16,
+   "moon_blocks": 19
+  },
+  "western_numerology": {
+   "none": 16,
+   "plum_blossom": 17,
+   "bazi_element": 13,
+   "moon_blocks": 20
+  },
+  "indian_vedic": {
+   "none": 23,
+   "plum_blossom": 24,
+   "bazi_element": 20,
+   "moon_blocks": 19
+  },
+  "egyptian_decans": {
+   "none": 18,
+   "plum_blossom": 15,
+   "bazi_element": 22,
+   "moon_blocks": 19
+  },
+  "metaphysical_vote": {
+   "none": 19,
+   "plum_blossom": 19,
+   "bazi_element": 17,
+   "moon_blocks": 21
+  }
+ },
+ "checks": {
+  "plum_blossom": {
+   "accepted_first_time": 0.6239861641221374,
+   "avg_redraws": 0.7405176526717557,
+   "never_accepted": 0,
+   "wins_without": 305,
+   "wins_with": 296,
+   "chance_wins": 312.5143545939106,
+   "gain": -9,
+   "chance_of_gain_this_big": 0.78575,
+   "accepted_win_rate": 0.018350377520787536,
+   "rejected_win_rate": 0.017922283901665344,
+   "chance_of_gap_this_big": 0.433
+  },
+  "bazi_element": {
+   "accepted_first_time": 0.3970062022900763,
+   "avg_redraws": 3.935889790076336,
+   "never_accepted": 0,
+   "wins_without": 305,
+   "wins_with": 293,
+   "chance_wins": 312.5143545939106,
+   "gain": -12,
+   "chance_of_gain_this_big": 0.74325,
+   "accepted_win_rate": 0.01892744479495268,
+   "rejected_win_rate": 0.01770349124715656,
+   "chance_of_gap_this_big": 0.29675
+  },
+  "moon_blocks": {
+   "accepted_first_time": 0.501550572519084,
+   "avg_redraws": 1.0115100190839694,
+   "never_accepted": 0,
+   "wins_without": 305,
+   "wins_with": 297,
+   "chance_wins": 312.5143545939106,
+   "gain": -8,
+   "chance_of_gain_this_big": 0.73425,
+   "accepted_win_rate": 0.018430439952437573,
+   "rejected_win_rate": 0.017946877243359655,
+   "chance_of_gap_this_big": 0.41475
+  }
+ },
+ "best_checked": {
+  "stream": [
+   "overdue",
+   "moon_blocks"
+  ],
+  "wins": 26,
+  "methods": 48,
+  "chance_best_is_this_good": 0.9695
+ },
+ "random_combinations": {
+  "plum_blossom": {
+   "combinations": 524000,
+   "accepted": 319317,
+   "accepted_win_rate": 0.018404907975460124,
+   "rejected_win_rate": 0.01854086563124441,
+   "avg_gap": -0.000152486883255659,
+   "standard_error": 0.00038329471613678166
+  },
+  "bazi_element": {
+   "combinations": 524000,
+   "accepted": 177168,
+   "accepted_win_rate": 0.018265149462656914,
+   "rejected_win_rate": 0.018556534575817688,
+   "avg_gap": -0.0003316391484920467,
+   "standard_error": 0.0005983414995979327
+  },
+  "moon_blocks": {
+   "combinations": 524000,
+   "accepted": 261567,
+   "accepted_win_rate": 0.01874854243845745,
+   "rejected_win_rate": 0.0181684468035651,
+   "avg_gap": 0.0005535504756037708,
+   "standard_error": 0.00037265928746878306
+  }
+ }
+}

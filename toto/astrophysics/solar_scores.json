@@ -1,0 +1,79 @@
+{
+ "link_test_draws": 1148,
+ "links": {
+  "sunspots_2_days_before": {
+   "p": 0.4741051789642072,
+   "p_allowing_for_all_factors": 0.9982003599280144
+  },
+  "solar_radio_flux_2_days_before": {
+   "p": 0.23655268946210758,
+   "p_allowing_for_all_factors": 0.9230153969206158
+  },
+  "magnetic_storms_2_days_before": {
+   "p": 0.3893221355728854,
+   "p_allowing_for_all_factors": 0.9904019196160768
+  },
+  "sunspots_draw_day": {
+   "p": 0.34853029394121177,
+   "p_allowing_for_all_factors": 0.9812037592481504
+  },
+  "solar_radio_flux_draw_day": {
+   "p": 0.21035792841431714,
+   "p_allowing_for_all_factors": 0.8920215956808638
+  },
+  "magnetic_storms_draw_time": {
+   "p": 0.06798640271945611,
+   "p_allowing_for_all_factors": 0.5106978604279144
+  },
+  "season": {
+   "p": 0.14117176564687062,
+   "p_allowing_for_all_factors": 0.788242351529694
+  },
+  "moon_phase": {
+   "p": 0.23135372925414918,
+   "p_allowing_for_all_factors": 0.9206158768246351
+  },
+  "moon_direction": {
+   "p": 0.2709458108378324,
+   "p_allowing_for_all_factors": 0.9472105578884223
+  },
+  "moon_distance": {
+   "p": 0.8150369926014797,
+   "p_allowing_for_all_factors": 1.0
+  },
+  "tidal_force": {
+   "p": 0.15296940611877624,
+   "p_allowing_for_all_factors": 0.8028394321135773
+  },
+  "planet_pull_direction": {
+   "p": 0.1205758848230354,
+   "p_allowing_for_all_factors": 0.714257148570286
+  },
+  "planet_pull_strength": {
+   "p": 0.02439512097580484,
+   "p_allowing_for_all_factors": 0.22415516896620677
+  }
+ },
+ "draws": 1048,
+ "first": 3095,
+ "last": 4142,
+ "expected_wins": 19.53214716211941,
+ "random_best_as_good": 0.98386,
+ "streams": {
+  "sunspots": {
+   "wins": 13,
+   "score": -1022,
+   "random_pickers_at_least_as_good": 0.95435
+  },
+  "solar_radio_flux": {
+   "wins": 15,
+   "score": -1018,
+   "random_pickers_at_least_as_good": 0.879075
+  },
+  "magnetic_storms": {
+   "wins": 17,
+   "score": -1014,
+   "random_pickers_at_least_as_good": 0.750375
+  }
+ }
+}

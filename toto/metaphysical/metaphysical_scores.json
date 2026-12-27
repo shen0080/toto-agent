@@ -1,0 +1,58 @@
+{
+ "draws": 1048,
+ "first": 3095,
+ "last": 4142,
+ "expected_wins": 19.53214716211941,
+ "random_best_as_good": 0.24786,
+ "streams": {
+  "chinese_bazi": {
+   "wins": 17,
+   "score": -1014,
+   "random_pickers_at_least_as_good": 0.75026,
+   "avg_matches": 0.7166030534351145,
+   "different_tickets": 390
+  },
+  "chinese_iching": {
+   "wins": 28,
+   "score": -992,
+   "random_pickers_at_least_as_good": 0.0395,
+   "avg_matches": 0.7356870229007634,
+   "different_tickets": 24
+  },
+  "western_astrology": {
+   "wins": 18,
+   "score": -1012,
+   "random_pickers_at_least_as_good": 0.668705,
+   "avg_matches": 0.7118320610687023,
+   "different_tickets": 1048
+  },
+  "western_numerology": {
+   "wins": 16,
+   "score": -1016,
+   "random_pickers_at_least_as_good": 0.821365,
+   "avg_matches": 0.7270992366412213,
+   "different_tickets": 237
+  },
+  "indian_vedic": {
+   "wins": 23,
+   "score": -1002,
+   "random_pickers_at_least_as_good": 0.24273,
+   "avg_matches": 0.7213740458015268,
+   "different_tickets": 601
+  },
+  "egyptian_decans": {
+   "wins": 18,
+   "score": -1012,
+   "random_pickers_at_least_as_good": 0.668705,
+   "avg_matches": 0.7519083969465649,
+   "different_tickets": 365
+  },
+  "metaphysical_vote": {
+   "wins": 19,
+   "score": -1010,
+   "random_pickers_at_least_as_good": 0.579785,
+   "avg_matches": 0.708969465648855,
+   "different_tickets": 1046
+  }
+ }
+}

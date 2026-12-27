@@ -1,0 +1,489 @@
+{
+ "updated": "2026-12-27T15:25:08+08:00",
+ "chance": 0.01863754500202234,
+ "last_draw": 4246,
+ "next": {
+  "draw": 4247,
+  "date": "2026-12-28",
+  "locked_at": "2026-12-27T15:23:49+08:00",
+  "version": "1.0",
+  "tickets": {
+   "agent": [
+    10,
+    15,
+    20,
+    38,
+    40,
+    46
+   ],
+   "challenger_1": [
+    8,
+    10,
+    15,
+    22,
+    39,
+    46
+   ],
+   "random_rival": [
+    8,
+    22,
+    33,
+    35,
+    36,
+    40
+   ],
+   "hot_all": [
+    15,
+    22,
+    28,
+    40,
+    46,
+    49
+   ],
+   "hot_last_50": [
+    8,
+    22,
+    27,
+    30,
+    39,
+    48
+   ],
+   "cold_last_50": [
+    1,
+    2,
+    10,
+    15,
+    28,
+    45
+   ],
+   "overdue": [
+    4,
+    10,
+    13,
+    23,
+    29,
+    32
+   ],
+   "recent_weighted": [
+    8,
+    22,
+    30,
+    39,
+    46,
+    48
+   ],
+   "follows_last_draw": [
+    4,
+    10,
+    19,
+    35,
+    38,
+    42
+   ],
+   "common_pairs": [
+    2,
+    8,
+    12,
+    15,
+    35,
+    46
+   ],
+   "learned_model": [
+    3,
+    25,
+    26,
+    33,
+    39,
+    47
+   ],
+   "combined_vote": [
+    8,
+    10,
+    15,
+    22,
+    39,
+    46
+   ],
+   "chinese_bazi": [
+    5,
+    10,
+    15,
+    20,
+    25,
+    40
+   ],
+   "chinese_iching": [
+    6,
+    7,
+    8,
+    14,
+    20,
+    23
+   ],
+   "western_astrology": [
+    20,
+    22,
+    23,
+    32,
+    38,
+    39
+   ],
+   "western_numerology": [
+    1,
+    28,
+    32,
+    37,
+    41,
+    46
+   ],
+   "indian_vedic": [
+    10,
+    16,
+    21,
+    25,
+    34,
+    43
+   ],
+   "egyptian_decans": [
+    9,
+    16,
+    18,
+    26,
+    44,
+    49
+   ],
+   "metaphysical_vote": [
+    10,
+    16,
+    20,
+    23,
+    25,
+    32
+   ],
+   "all_streams_vote": [
+    8,
+    10,
+    15,
+    22,
+    39,
+    46
+   ],
+   "season": [
+    3,
+    12,
+    13,
+    35,
+    46,
+    47
+   ],
+   "moon_phase": [
+    15,
+    20,
+    23,
+    31,
+    40,
+    44
+   ],
+   "moon_direction": [
+    20,
+    22,
+    27,
+    40,
+    48,
+    49
+   ],
+   "moon_distance": [
+    11,
+    24,
+    28,
+    38,
+    40,
+    49
+   ],
+   "tidal_force": [
+    1,
+    4,
+    5,
+    11,
+    17,
+    48
+   ],
+   "planet_pull_direction": [
+    5,
+    9,
+    25,
+    31,
+    33,
+    38
+   ],
+   "planet_pull_strength": [
+    9,
+    11,
+    32,
+    38,
+    40,
+    48
+   ],
+   "astrophysics_vote": [
+    5,
+    11,
+    38,
+    40,
+    48,
+    49
+   ],
+   "chinese_iching+plum_blossom": [
+    6,
+    7,
+    8,
+    14,
+    20,
+    23
+   ],
+   "chinese_iching+bazi_element": [
+    7,
+    8,
+    9,
+    15,
+    20,
+    24
+   ],
+   "chinese_bazi+plum_blossom": [
+    6,
+    11,
+    16,
+    21,
+    25,
+    40
+   ],
+   "chinese_bazi+bazi_element": [
+    5,
+    10,
+    15,
+    20,
+    25,
+    40
+   ],
+   "combined_vote+plum_blossom": [
+    8,
+    11,
+    16,
+    22,
+    39,
+    46
+   ],
+   "combined_vote+bazi_element": [
+    8,
+    10,
+    15,
+    22,
+    39,
+    46
+   ],
+   "sunspots": [
+    12,
+    18,
+    34,
+    35,
+    38,
+    46
+   ],
+   "solar_radio_flux": [
+    11,
+    20,
+    26,
+    31,
+    33,
+    46
+   ],
+   "magnetic_storms": [
+    9,
+    15,
+    19,
+    30,
+    36,
+    37
+   ]
+  },
+  "reading": {
+   "lines": [
+    1,
+    0,
+    0,
+    0,
+    1,
+    1
+   ],
+   "hexagram": 42,
+   "changed": 20,
+   "moving_line": 1,
+   "plum_blossom": true,
+   "bazi": true
+  },
+  "any_win": {
+   "chance": 0.412,
+   "different": 32
+  }
+ },
+ "champion": {
+  "version": "1.0",
+  "recipe": "All methods weighted equally"
+ },
+ "challengers": [
+  {
+   "id": 1,
+   "recipe": "Favours methods that win more often, memory of about 100 draws, strength 0.25; family weights: statistics 2, metaphysics 0, sky 0",
+   "from_draw": 4247,
+   "replay_wins": 26,
+   "replay_draws": 1048,
+   "draws": 0,
+   "wins": 0,
+   "champion_wins": 0,
+   "evidence": 1.0,
+   "needed": 40
+  }
+ ],
+ "live": {},
+ "history": [],
+ "replay": {
+  "draws": 1048,
+  "first": 3095,
+  "last": 4142,
+  "methods": [
+   {
+    "method": "agent",
+    "wins": 13
+   },
+   {
+    "method": "hot_all",
+    "wins": 19
+   },
+   {
+    "method": "hot_last_50",
+    "wins": 24
+   },
+   {
+    "method": "cold_last_50",
+    "wins": 22
+   },
+   {
+    "method": "overdue",
+    "wins": 22
+   },
+   {
+    "method": "recent_weighted",
+    "wins": 13
+   },
+   {
+    "method": "follows_last_draw",
+    "wins": 17
+   },
+   {
+    "method": "common_pairs",
+    "wins": 9
+   },
+   {
+    "method": "learned_model",
+    "wins": 19
+   },
+   {
+    "method": "combined_vote",
+    "wins": 21
+   },
+   {
+    "method": "chinese_bazi",
+    "wins": 17
+   },
+   {
+    "method": "chinese_iching",
+    "wins": 28
+   },
+   {
+    "method": "western_astrology",
+    "wins": 18
+   },
+   {
+    "method": "western_numerology",
+    "wins": 16
+   },
+   {
+    "method": "indian_vedic",
+    "wins": 23
+   },
+   {
+    "method": "egyptian_decans",
+    "wins": 18
+   },
+   {
+    "method": "metaphysical_vote",
+    "wins": 19
+   },
+   {
+    "method": "season",
+    "wins": 18
+   },
+   {
+    "method": "moon_phase",
+    "wins": 25
+   },
+   {
+    "method": "moon_direction",
+    "wins": 21
+   },
+   {
+    "method": "moon_distance",
+    "wins": 18
+   },
+   {
+    "method": "tidal_force",
+    "wins": 13
+   },
+   {
+    "method": "planet_pull_direction",
+    "wins": 21
+   },
+   {
+    "method": "planet_pull_strength",
+    "wins": 16
+   },
+   {
+    "method": "astrophysics_vote",
+    "wins": 17
+   },
+   {
+    "method": "sunspots",
+    "wins": 13
+   },
+   {
+    "method": "solar_radio_flux",
+    "wins": 15
+   },
+   {
+    "method": "magnetic_storms",
+    "wins": 17
+   }
+  ],
+  "expected": 19.53214716211941,
+  "low": 11,
+  "high": 29,
+  "best_by_luck": 0.6816119833126763,
+  "checks": {
+   "plum_blossom": {
+    "before": 305,
+    "after": 296,
+    "chance": 312.5143545939106
+   },
+   "bazi_element": {
+    "before": 305,
+    "after": 293,
+    "chance": 312.5143545939106
+   },
+   "moon_blocks": {
+    "before": 305,
+    "after": 297,
+    "chance": 312.5143545939106
+   }
+  },
+  "checked_methods": 16
+ }
+}

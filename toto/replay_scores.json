@@ -1,0 +1,91 @@
+{
+ "draws": 1048,
+ "first": 3095,
+ "last": 4142,
+ "expected_wins": 19.53214716211941,
+ "expected_score": -1008.9357056757611,
+ "random_best_as_good": 0.8432,
+ "predictors": {
+  "hot_all": {
+   "wins": 19,
+   "score": -1010,
+   "average": -0.9637404580152672,
+   "wins_first_half": 5,
+   "wins_second_half": 14,
+   "random_pickers_at_least_as_good": 0.5727,
+   "avg_matches": 0.7166030534351145
+  },
+  "hot_last_50": {
+   "wins": 24,
+   "score": -1000,
+   "average": -0.9541984732824428,
+   "wins_first_half": 11,
+   "wins_second_half": 13,
+   "random_pickers_at_least_as_good": 0.1847,
+   "avg_matches": 0.7490458015267175
+  },
+  "cold_last_50": {
+   "wins": 22,
+   "score": -1004,
+   "average": -0.9580152671755725,
+   "wins_first_half": 10,
+   "wins_second_half": 12,
+   "random_pickers_at_least_as_good": 0.3164,
+   "avg_matches": 0.6860687022900763
+  },
+  "overdue": {
+   "wins": 22,
+   "score": -1004,
+   "average": -0.9580152671755725,
+   "wins_first_half": 14,
+   "wins_second_half": 8,
+   "random_pickers_at_least_as_good": 0.3164,
+   "avg_matches": 0.7146946564885496
+  },
+  "recent_weighted": {
+   "wins": 13,
+   "score": -1022,
+   "average": -0.9751908396946565,
+   "wins_first_half": 4,
+   "wins_second_half": 9,
+   "random_pickers_at_least_as_good": 0.9508,
+   "avg_matches": 0.7385496183206107
+  },
+  "follows_last_draw": {
+   "wins": 17,
+   "score": -1014,
+   "average": -0.9675572519083969,
+   "wins_first_half": 11,
+   "wins_second_half": 6,
+   "random_pickers_at_least_as_good": 0.743,
+   "avg_matches": 0.7347328244274809
+  },
+  "common_pairs": {
+   "wins": 9,
+   "score": -1030,
+   "average": -0.982824427480916,
+   "wins_first_half": 2,
+   "wins_second_half": 7,
+   "random_pickers_at_least_as_good": 0.997,
+   "avg_matches": 0.7099236641221374
+  },
+  "learned_model": {
+   "wins": 19,
+   "score": -1010,
+   "average": -0.9637404580152672,
+   "wins_first_half": 10,
+   "wins_second_half": 9,
+   "random_pickers_at_least_as_good": 0.5727,
+   "avg_matches": 0.7395038167938931
+  },
+  "combined_vote": {
+   "wins": 21,
+   "score": -1006,
+   "average": -0.9599236641221374,
+   "wins_first_half": 9,
+   "wins_second_half": 12,
+   "random_pickers_at_least_as_good": 0.3952,
+   "avg_matches": 0.7290076335877863
+  }
+ }
+}

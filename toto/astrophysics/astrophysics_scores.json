@@ -1,0 +1,88 @@
+{
+ "link_test_draws": 1148,
+ "links": {
+  "season": {
+   "p": 0.14117176564687062,
+   "p_allowing_for_all_factors": 0.6412717456508699
+  },
+  "moon_phase": {
+   "p": 0.23135372925414918,
+   "p_allowing_for_all_factors": 0.8194361127774445
+  },
+  "moon_direction": {
+   "p": 0.2709458108378324,
+   "p_allowing_for_all_factors": 0.8664267146570686
+  },
+  "moon_distance": {
+   "p": 0.8150369926014797,
+   "p_allowing_for_all_factors": 1.0
+  },
+  "tidal_force": {
+   "p": 0.15296940611877624,
+   "p_allowing_for_all_factors": 0.6624675064987002
+  },
+  "planet_pull_direction": {
+   "p": 0.1205758848230354,
+   "p_allowing_for_all_factors": 0.5558888222355529
+  },
+  "planet_pull_strength": {
+   "p": 0.02439512097580484,
+   "p_allowing_for_all_factors": 0.14377124575084982
+  }
+ },
+ "draws": 1048,
+ "first": 3095,
+ "last": 4142,
+ "expected_wins": 19.53214716211941,
+ "random_best_as_good": 0.67202,
+ "streams": {
+  "season": {
+   "wins": 18,
+   "score": -1012,
+   "random_pickers_at_least_as_good": 0.669125,
+   "avg_matches": 0.726145038167939
+  },
+  "moon_phase": {
+   "wins": 25,
+   "score": -998,
+   "random_pickers_at_least_as_good": 0.12982,
+   "avg_matches": 0.7366412213740458
+  },
+  "moon_direction": {
+   "wins": 21,
+   "score": -1006,
+   "random_pickers_at_least_as_good": 0.399495,
+   "avg_matches": 0.7633587786259542
+  },
+  "moon_distance": {
+   "wins": 18,
+   "score": -1012,
+   "random_pickers_at_least_as_good": 0.669125,
+   "avg_matches": 0.7442748091603053
+  },
+  "tidal_force": {
+   "wins": 13,
+   "score": -1022,
+   "random_pickers_at_least_as_good": 0.95435,
+   "avg_matches": 0.7041984732824428
+  },
+  "planet_pull_direction": {
+   "wins": 21,
+   "score": -1006,
+   "random_pickers_at_least_as_good": 0.399495,
+   "avg_matches": 0.7452290076335878
+  },
+  "planet_pull_strength": {
+   "wins": 16,
+   "score": -1016,
+   "random_pickers_at_least_as_good": 0.82097,
+   "avg_matches": 0.7519083969465649
+  },
+  "astrophysics_vote": {
+   "wins": 17,
+   "score": -1014,
+   "random_pickers_at_least_as_good": 0.750375,
+   "avg_matches": 0.7223282442748091
+  }
+ }
+}
