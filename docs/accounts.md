@@ -1,6 +1,6 @@
 # Switching on member accounts
 
-Everything is built and off. It stays off while `site/config.js` holds `null`. Do these steps in order.
+Accounts opened on 27 December 2026 with Google and email. The chat and Facebook are still off. Setting `window.TOTO_ACCOUNTS` to `null` in `site/config.js` switches everything off again.
 
 **Where keys go:** each secret key goes straight into the settings page named below. Never put one in chat, in an issue, or in a file in this repository, which is public. The only key that belongs in a file here is the Supabase *publishable* key, which is made to be public.
 
@@ -37,7 +37,7 @@ Members can name and save methods without the chat.
 3. Limits: 20 messages a day for each member and 500 a day in total, changed with `CHAT_PER_MEMBER` and `CHAT_PER_DAY`.
 
 ## 5. Switch on
-Fill in `site/config.js`: URL, publishable key, `providers: ['google']` (add `'email'` once Resend works). Test with one real account, including Delete my account, before telling friends.
+`site/config.js` holds the project's address, its publishable key, the ways to sign in and whether the chat is on.
 
 ## Running it
 - Hide someone from the ranking: in `profiles`, set `hidden` to true.
