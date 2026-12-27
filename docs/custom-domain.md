@@ -22,16 +22,23 @@ The domain was bought on 27 December 2026. Do this once the site works on its fr
 
 Don't add a wildcard website record (`*`). The `*._domainkey` record below is different and safe. No CNAME file is needed, because a GitHub workflow publishes the site.
 
-## Stop others sending email as tiobehpio.com
+## Email: support@tiobehpio.com, and stopping fakes
 
-These TXT records say that the domain sends no email, so mail servers that check them reject fakes. They don't depend on the website and can be added at any time. Keep only one SPF and one DMARC record.
+Mail to `support@tiobehpio.com` is forwarded by Cloudflare Email Routing. Replies and sign-in emails go out through Resend. Every other sender using tiobehpio.com is rejected by mail servers that check DMARC.
 
-| Type | Name | Value |
-|---|---|---|
-| TXT | @ | `v=spf1 -all` |
-| TXT | _dmarc | `v=DMARC1; p=reject; sp=reject; adkim=s; aspf=s` |
-| TXT | *._domainkey | `v=DKIM1; p=` |
+| Type | Name | Value | For |
+|---|---|---|---|
+| MX | @ | the records Cloudflare Email Routing adds | receiving |
+| TXT | @ | `v=spf1 include:_spf.mx.cloudflare.net ~all` | receiving; replaces `v=spf1 -all` |
+| TXT | resend._domainkey | the key Resend shows for `tiobehpio.com` | replying as support@ |
+| MX, TXT | send | what Resend shows for `tiobehpio.com` | bounces of those replies |
+| MX, TXT | mail names | what Resend shows for `mail.tiobehpio.com` | sign-in emails, see accounts.md |
+| TXT | _dmarc | `v=DMARC1; p=reject; sp=reject; adkim=s; aspf=s` | unchanged |
+| TXT | *._domainkey | `v=DKIM1; p=` | unchanged; says every other key is invalid |
 
-If the domain ever needs to send email, such as sign-in messages, change these records first or that email will be rejected.
+- Keep exactly one SPF record on `@` and one DMARC record.
+- Real mail passes DMARC because Resend signs it with a key for the same domain as the From address. That is why the Resend key must be in place before the first reply is sent.
+- The exact `resend._domainkey` record takes priority over the `*._domainkey` one.
+- To reply from another mailbox, add `support@tiobehpio.com` there as a "send as" address: server `smtp.resend.com`, port 465, user `resend`, password = a Resend API key. Never put that key in this repository.
 
 Source: https://docs.github.com/en/pages/configuring-a-custom-domain-for-your-github-pages-site/managing-a-custom-domain-for-your-github-pages-site

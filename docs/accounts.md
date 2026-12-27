@@ -25,7 +25,7 @@ Project `toto-agent` in Singapore, free plan, set up 27 December 2026. The datab
 
 ## 3. Resend
 1. [Domains](https://resend.com/domains): add `mail.tiobehpio.com`, not `tiobehpio.com`. Add the DNS records Resend shows, in Cloudflare, as DNS only.
-2. Don't change the existing SPF, DMARC and DKIM records on `tiobehpio.com`. They stay as "nobody may send as this domain". The new records only cover the `mail.` part.
+2. These records only cover the `mail.` part. The records on `tiobehpio.com` itself are in [custom-domain.md](custom-domain.md); leave its DMARC record as it is.
 3. [Supabase SMTP](https://supabase.com/dashboard/project/jhmzlsohbsyhvolkijru/auth/smtp): sender `no-reply@mail.tiobehpio.com`, host `smtp.resend.com`, port 465, user `resend`, password = a Resend API key with sending access only.
 4. [Email templates](https://supabase.com/dashboard/project/jhmzlsohbsyhvolkijru/auth/templates), "Magic Link" and "Confirm signup": include `{{ .Token }}` so the email shows the code.
 5. Before opening, switch on CAPTCHA protection or keep the hourly email limit low, so nobody can use the form to send emails to strangers.
@@ -37,7 +37,7 @@ Members can name and save methods without the chat.
 3. Limits: 20 messages a day for each member and 500 a day in total, changed with `CHAT_PER_MEMBER` and `CHAT_PER_DAY`.
 
 ## 5. Switch on
-Fill in `site/config.js`: URL, publishable key, `providers: ['google']` (add `'email'` once Resend works), and a contact address for privacy questions. Test with one real account, including Delete my account, before telling friends.
+Fill in `site/config.js`: URL, publishable key, `providers: ['google']` (add `'email'` once Resend works), and `contact: 'support@tiobehpio.com'`, once a test email to that address has arrived. Test with one real account, including Delete my account, before telling friends.
 
 ## Running it
 - Hide someone from the ranking: in `profiles`, set `hidden` to true.
