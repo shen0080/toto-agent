@@ -37,7 +37,7 @@ Members can name and save methods without the chat.
 3. Limits: 20 messages a day for each member and 500 a day in total, changed with `CHAT_PER_MEMBER` and `CHAT_PER_DAY`.
 
 ## 5. Switch on
-Fill in `site/config.js`: URL, publishable key, `providers: ['google']` (add `'email'` once Resend works), and `contact: 'support@tiobehpio.com'`, once a test email to that address has arrived. Test with one real account, including Delete my account, before telling friends.
+Fill in `site/config.js`: URL, publishable key, `providers: ['google']` (add `'email'` once Resend works). Test with one real account, including Delete my account, before telling friends.
 
 ## Running it
 - Hide someone from the ranking: in `profiles`, set `hidden` to true.
