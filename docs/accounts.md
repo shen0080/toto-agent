@@ -31,11 +31,14 @@ Project `toto-agent` in Singapore, free plan, set up 27 December 2026. The datab
 4. [Email templates](https://supabase.com/dashboard/project/jhmzlsohbsyhvolkijru/auth/templates), "Magic Link" and "Confirm signup": include `{{ .Token }}` so the email shows the code.
 5. Before opening, switch on CAPTCHA protection or keep the hourly email limit low, so nobody can use the form to send emails to strangers.
 
-## 4. Claude (optional, can come later)
-Members can name and save methods without the chat.
-1. Claude Console: buy a small prepaid credit, leave auto-reload off, and set a monthly spend limit.
-2. Create a key for this site only and save it in [Supabase, Edge Functions > Secrets](https://supabase.com/dashboard/project/jhmzlsohbsyhvolkijru/functions/secrets) as `ANTHROPIC_API_KEY`. Then set `chat: true` in `site/config.js`.
-3. Limits: 20 messages a day for each member and 500 a day in total, changed with `CHAT_PER_MEMBER` and `CHAT_PER_DAY`.
+## 4. Agent chat (optional)
+Members can name and save methods without the chat. It runs on free models on OpenRouter, or on Claude if no OpenRouter key is saved.
+1. [OpenRouter keys](https://openrouter.ai/settings/keys): create a key for this site only, with a credit limit of $0 or the lowest it allows. Never paste it in a chat or in this repository.
+2. [Supabase, Edge Functions > Secrets](https://supabase.com/dashboard/project/jhmzlsohbsyhvolkijru/functions/secrets): save it as `OPENROUTER_API_KEY`. Then set `chat: true` in `site/config.js`.
+3. Free models allow 20 messages a minute and 50 a day for the whole site, or 1,000 a day once the account has bought $10 of credit. So the chat stops at 10 a day for each member and 45 in total. Change these with `CHAT_PER_MEMBER` and `CHAT_PER_DAY`.
+4. `CHAT_MODELS` changes the models, separated by commas. Only names ending in `:free` are used. If a new model's host has different privacy terms, change the privacy page and the note under the chat too.
+5. Claude instead: save `ANTHROPIC_API_KEY` and remove the OpenRouter key. It needs prepaid credit. Limits are then 20 and 500.
+Checks: `deno run -A tests/chat_test.ts`.
 
 ## 5. Speech on the dream page
 The `transcribe` function sends a recording to Cloudflare's `whisper-large-v3-turbo`, which works out by itself whether it hears English or Mandarin. Nothing is saved.

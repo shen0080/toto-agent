@@ -68,7 +68,7 @@
   <div class="make">
     <div class="chat"><h3>Ask the agent</h3><div class="log" id="log" aria-live="polite"></div>
       <form id="chat-form"><label for="say">Your idea</label><textarea id="say" rows="3" maxlength="1000" required placeholder="For example: trust the Moon, include 8 and 18, avoid 4"></textarea><button class="btn">Send</button></form>
-      <p class="small">Your messages go to Claude, an AI by Anthropic, to write the reply. We don't keep them. Please leave out personal details.</p></div>
+      <p class="small">Your messages go through OpenRouter to Gemma, an AI model run by Google, to write the reply. We don't keep them, but those companies may for a while. Please leave out personal details.</p></div>
     <form id="build"><h3>Settings</h3>
       <label for="mname">Method name</label><div class="inline"><input id="mname" required minlength="3" maxlength="40"><button type="button" class="btn quiet" id="suggest">Suggest a name</button></div>
       <div class="grid2"><div><label for="bet">Bet type</label><select id="bet"></select></div><div><label for="mix">Balance</label><select id="mix"><option value="any">Any mix</option><option value="odd_even">Half odd, half even</option><option value="low_high">Half 1–24, half 25–49</option></select></div>
