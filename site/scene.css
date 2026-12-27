@@ -52,7 +52,7 @@ h2.sub{font-size:clamp(26px,2.6vw,35px)}.brief{padding-block:28px}.brief p{font-
 .opening[data-view=home]{min-height:calc(100svh - 150px);align-content:start;padding-bottom:28px}
 @media(min-width:480px){
   .opening[data-view=home]{grid-template:auto/minmax(0,1fr) 330px;gap:0 20px;padding-top:calc(61px + clamp(24px,7vh,72px));padding-inline:max(20px,5vw,calc((100vw - 1240px)/2))}
-  .opening[data-view=home] .words{align-self:stretch;max-width:none;display:flex;flex-direction:column;padding:26px 30px;border:1px solid #c79a5a55;background:linear-gradient(90deg,#170d10e0 45%,#170d1040)}
+  .opening[data-view=home] .words{align-self:stretch;max-width:none;display:flex;flex-direction:column;padding:26px 30px;border:1px solid #c79a5a55;background:linear-gradient(90deg,#170d10e0 45%,#170d1026 80%)}
   .opening[data-view=home] .lead{margin-bottom:22px}.opening[data-view=home] .do{margin-top:auto}
   .opening .top3{display:flex;flex-direction:column;align-items:stretch;margin:0;border:1px solid #c79a5a55}.opening .top3 .small{margin-top:auto}
 }
@@ -109,8 +109,4 @@ body .recipe,body .draw{background:rgb(var(--veil)/.74);padding:14px 18px;margin
 @media(min-aspect-ratio:9/10) and (max-aspect-ratio:3/2){#sky:is([data-scene=gate],[data-scene=wood],[data-scene=fire]){background-position:84% 50%}}
 #picks .tray{margin:18px 0 12px;background:rgb(var(--veil)/.72);border:1px solid #c79a5a55}#picks .odds{margin:0 0 26px;text-shadow:0 1px 10px #000}#picks .balls b{font-size:clamp(20px,3.6vw,46px)}
 body{min-height:100vh;display:flex;flex-direction:column}body>main,body>footer{width:100%}body>footer{flex:1 0 auto}
-@media(min-width:1100px){.opening[data-view=home] .words{background:linear-gradient(90deg,#170d10e6 38%,#170d1014 68%)}.opening[data-view=home] .lead{max-width:19em}}
-@media(min-width:480px) and (max-width:1099px){.opening[data-view=home]{padding-top:116px}
-  .opening[data-view=home] .words{padding:14px 20px 16px}.opening[data-view=home] .wish{margin-bottom:6px}.opening[data-view=home] h1{font-size:clamp(30px,5vw,46px)}.opening[data-view=home] .lead{font-size:18px;margin:10px 0 14px}}
-@media(min-width:480px) and (max-width:1099px){.opening[data-view=home] .words{background:linear-gradient(168deg,#170d10e0 50%,#170d1026 74%)}}
-@media(min-width:480px){.opening[data-view=home]{min-height:min(calc(100svh - 142px),780px);align-content:stretch;padding-bottom:36px}}
+@media(min-width:480px) and (max-width:1099px){.opening[data-view=home] .words{background:linear-gradient(90deg,#170d10e6 45%,#170d1070)}}
