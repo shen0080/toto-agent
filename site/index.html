@@ -4,21 +4,31 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>TOTO agent on trial</title>
-<meta name="claude:search" content="A public scorecard for an automatic agent that picks Singapore TOTO numbers. It shows the saved picks for the next draw, how every method did on 1,048 past draws beside random picks, the live record and the agent's version history. Bold yellow page with lottery balls and a dot chart. Also known as a TOTO predictor or lottery tracker.">
+<meta name="claude:search" content="A public scorecard for an automatic agent that picks Singapore TOTO numbers. It shows the saved picks for the next draw, how every method did on 1,048 past draws beside random picks, the live record and the agent's version history. Cinnabar red and yellow almanac style with a bagua, Hetu and Luoshu diagrams. Also known as a TOTO predictor or lottery tracker.">
 <meta name="description" content="An automatic agent picks TOTO numbers before every draw and is scored in public against random picks.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Rubik:wght@400;500;700;800&display=swap">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Noto+Sans+SC:wght@400;500;700&family=Noto+Serif+SC:wght@700;900&display=swap">
 <link rel="stylesheet" href="style.css">
 </head>
 <body>
 <header class="band hero">
-  <h1>Can an agent predict TOTO? We test it in public.</h1>
-  <p class="lead">It saves its picks before each draw, then gets scored against random picks. <strong>So far, no method has shown it can beat chance.</strong></p>
+  <div class="top"><div><h1>Can an agent predict TOTO? We test it in public.</h1>
+  <p class="lead">It saves its picks before each draw, then gets scored against random picks. <strong>So far, no method has shown it can beat chance.</strong></p></div>
+  <div class="bagua" id="bagua"></div></div>
   <div class="tray" id="tray" aria-live="polite"><p>Loading the latest picks…</p></div>
   <p class="odds">These numbers don't improve your odds. Any ticket has about a 1 in 54 chance of matching 3 or more.</p>
-  <nav class="scroll"><a href="#test">Test results</a><a href="#live">Live record</a><a href="#picks">All picks</a><a href="#versions">Versions</a><a href="#how">How it works</a></nav>
+  <nav class="scroll"><a href="#reading">Reading</a><a href="#test">Test results</a><a href="#live">Live record</a><a href="#picks">All picks</a><a href="#versions">Versions</a><a href="#how">How it works</a></nav>
 </header>
 <main>
+<section class="band tint" id="reading">
+  <h2>The reading behind the pick</h2>
+  <p>Six of the agent's methods come from old traditions, two of them, BaZi and the I Ching, built on these Chinese diagrams. The diagrams are traditional. Turning them into lottery numbers is our own rule.</p>
+  <div class="diagrams">
+    <article><div class="pic" id="hetu"></div><h3><span lang="zh">河图</span> Hetu</h3><p>The River Map pairs the numbers 1 to 10 with the five elements: 1 and 6 water, 2 and 7 fire, 3 and 8 wood, 4 and 9 metal, 5 and 10 earth. The BaZi method picks balls whose last digit belongs to the draw day's lucky element.</p></article>
+    <article><div class="pic" id="luoshu"></div><h3><span lang="zh">洛书</span> Luoshu</h3><p>Every row, column and diagonal of this nine-palace square adds up to 15. The BaZi method ranks its balls by the Flying Stars that move through it. The red palaces hold the agent's current numbers, counted in nines.</p></article>
+    <article><div class="pic hexpic" id="hex"></div><h3><span lang="zh">梅花易数</span> Plum Blossom I Ching</h3><p id="hex-text"></p></article>
+  </div>
+</section>
 <section class="band" id="test">
   <h2 id="test-title">How every method did on past draws</h2>
   <p id="test-text"></p>
@@ -56,6 +66,7 @@
   </div>
   <p class="small" id="updated"></p>
 </footer>
+<script src="art.js"></script>
 <script src="app.js"></script>
 </body>
 </html>

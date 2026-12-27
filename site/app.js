@@ -23,13 +23,16 @@ const mini = (t, win = []) => `<span class="mini">${t.map(n => `<b class="${win.
 const pts = (w, n) => { const s = 2 * w - n; return (s > 0 ? '+' : s < 0 ? '−' : '') + Math.abs(s).toLocaleString('en-SG'); };
 const pick = (k, t) => `<div class="pick"><span>${esc(name(k))}</span>${mini(t)}</div>`;
 
+$('bagua').innerHTML = ART.bagua(); $('hetu').innerHTML = ART.hetu();
 function show(d) {
   const n = d.next, r = d.replay, by = Object.fromEntries(r.methods.map(m => [m.method, m.wins]));
   if (n) {
     const past = Date.now() > new Date(n.date + 'T18:30:00+08:00');
     $('tray').innerHTML = `<h3>${past ? 'The' : "Agent's pick for the"} ${esc(day(n.date))} draw</h3><div class="balls">${n.tickets.agent.map(x => `<b>${+x}</b>`).join('')}</div>
       <p>Draw ${+n.draw}. Version ${esc(n.version)}. Saved ${esc(time(n.locked_at))}, Singapore time.${past ? ' The result is scored here once it is published.' : ''}</p>`;
-  } else $('tray').innerHTML = '<h3>The next picks are on their way</h3><p>They appear here after the latest result is scored.</p>';
+    const g = n.reading; $('luoshu').innerHTML = ART.luoshu(n.tickets.agent); $('hex').innerHTML = ART.hexagram(g.lines, g.moving_line);
+    $('hex-text').textContent = `The agent's pick casts hexagram ${g.hexagram}, changing to ${g.changed} through line ${g.moving_line}, shown in red. The Plum Blossom reading is ${g.plum_blossom ? 'favourable' : 'unfavourable'} and the BaZi reading is ${g.bazi ? 'favourable' : 'unfavourable'}. In our test, favourable picks won no more often.`;
+  } else $('reading').hidden = true, $('tray').innerHTML = '<h3>The next picks are on their way</h3><p>They appear here after the latest result is scored.</p>';
 
   const top = r.methods.reduce((a, b) => b.wins > a.wins ? b : a), max = 32, at = w => `${w / max * 100}%`;
   $('test-title').textContent = `On ${r.draws.toLocaleString('en-SG')} past draws, no method clearly beat random picks`;
@@ -51,13 +54,11 @@ function show(d) {
     : `<p>No draws scored yet.${n ? ` The first is draw ${+n.draw} on ${esc(day(n.date))}, and the result should appear here by the next morning.` : ''} Every draw stays on this list, win or lose.</p>`;
 
   if (n) {
-    const T = n.tickets, used = new Set(['agent', ...FAMILIES.flatMap(f => f[1])]), g = n.reading;
+    const T = n.tickets, used = new Set(['agent', ...FAMILIES.flatMap(f => f[1])]);
     $('picks-title').textContent = `Every pick for draw ${n.draw}`;
     $('picks-text').textContent = `There are ${n.any_win.different} different picks here, so there is about a ${Math.round(n.any_win.chance * 100)}% chance that at least one matches 3 or more by luck alone. One winner on this list is not proof that a method works.`;
     const list = (t, ks) => `<div><h3>${t}</h3>${ks.filter(k => k in T).map(k => pick(k, T[k])).join('')}</div>`, rest = Object.keys(T).filter(k => !used.has(k));
-    $('families').innerHTML = FAMILIES.map(([f, ks]) => list(f, ks)).join('') + list('After a divination check', rest.filter(k => k.includes('+'))) + `<div>${list('Challengers and random rival', rest.filter(k => !k.includes('+')))}
-      <h3 style="margin-top:28px">Reading of the agent's pick</h3><div class="reading"><div class="hex" role="img" aria-label="Hexagram ${+g.hexagram}">${g.lines.map((x, i) => `<i class="${x ? '' : 'yin'} ${i + 1 === g.moving_line ? 'move' : ''}"></i>`).reverse().join('')}</div>
-      <p>Hexagram ${+g.hexagram}, changing to ${+g.changed} through line ${+g.moving_line}, shown in red. Plum Blossom: ${g.plum_blossom ? 'favourable' : 'unfavourable'}. BaZi: ${g.bazi ? 'favourable' : 'unfavourable'}.</p></div></div>`;
+    $('families').innerHTML = FAMILIES.map(([f, ks]) => list(f, ks)).join('') + list('After a divination check', rest.filter(k => k.includes('+'))) + `<div>${list('Challengers and random rival', rest.filter(k => !k.includes('+')))}</div>`;
   } else $('picks').hidden = true;
 
   $('recipes').innerHTML = `<div class="recipe"><h3>Current version: ${esc(d.champion.version)}</h3><p>${esc(d.champion.recipe)}.</p></div>` + d.challengers.map(c => `<div class="recipe"><h3>Challenger ${+c.id}</h3><p>${esc(c.recipe)}. ${c.replay_wins} wins on ${c.replay_draws.toLocaleString('en-SG')} past draws, but it was picked because of those, so they don't count.
