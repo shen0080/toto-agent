@@ -95,5 +95,5 @@ button[aria-expanded=true].top::after{transform:rotate(-135deg);margin-top:4px}
 .group .drop,.group:nth-last-child(-n+2) .drop{top:100%;left:0;right:0;width:auto;max-height:calc(100dvh - 104px);overflow:auto;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));padding:8px max(8px,3vw) 12px;border-width:1px 0;border-radius:0}}
 @media(max-width:640px){.long{display:none}.slim{display:inline}}
 @media(max-width:520px){.top{flex-direction:column;justify-content:center;gap:3px;padding:0 6px;font-size:16px;border-radius:12px}button.top::after{width:5px;height:5px;margin:-3px 0 0}button[aria-expanded=true].top::after{margin-top:1px}#links{gap:0}}
-@media(max-width:350px){.top{padding:0 3px;font-size:15px}}
+@media(max-width:400px){.top{padding:0 5px;font-size:15px}}@media(max-width:350px){.top{padding:0 3px;font-size:14px}}
 .off{display:none!important}
