@@ -3,9 +3,9 @@
 .dream .tray,.dream .odds{grid-column:1/-1;position:relative}
 .dream h1 span{display:block;font-size:.72em;color:var(--gold);margin-bottom:6px}
 .dream form{margin-top:20px}.dream label{font-weight:700;display:block;margin-bottom:6px}
-.dream textarea{width:100%;font:19px/1.5 var(--text);padding:14px 16px;border:0;border-radius:14px;background:#fffdf6;color:#221310;resize:vertical}
+.dream textarea{border-radius:0;width:100%;font:19px/1.5 var(--text);padding:14px 16px;border:0;background:#fffdf6;color:#221310;resize:vertical}
 .go{display:flex;flex-wrap:wrap;gap:10px;margin:12px 0}
-.dream button,.symbols button,select{font:700 18px var(--text);min-height:46px;border-radius:12px;padding:0 20px;cursor:pointer}
+.dream button,.symbols button,select{border-radius:0;font:700 18px var(--text);min-height:46px;padding:0 20px;cursor:pointer}
 .dream button{border:0;background:var(--gold);color:#221310}.dream .quiet{background:transparent;color:var(--on-sun);border:1.5px solid currentColor}
 .dream button:hover{filter:brightness(1.06)}
 button:focus-visible,textarea:focus-visible,select:focus-visible{outline:3px solid var(--hot);outline-offset:3px}.dream :focus-visible{outline-color:#fff}
