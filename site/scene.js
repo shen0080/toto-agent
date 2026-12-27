@@ -15,7 +15,7 @@ const VERT = `#version 300 es
 in vec2 p;void main(){gl_Position=vec4(p,0,1);}`;
 const FRAG = `#version 300 es
 precision highp float;
-uniform sampler2D t0,t1,t2,t3,t4,t5,t6;uniform vec2 res,look;uniform float time,dive,kind;out vec4 o;
+uniform sampler2D t0,t1,t2,t3,t4,t5,t6;uniform vec2 res,look;uniform float time,dive,kind;uniform vec3 spot;out vec4 o;
 float h(vec2 p){p=fract(p*vec2(123.34,456.21));p+=dot(p,p+45.32);return fract(p.x*p.y);}
 float n(vec2 p){vec2 i=floor(p),f=fract(p);f=f*f*(3.-2.*f);return mix(mix(h(i),h(i+vec2(1,0)),f.x),mix(h(i+vec2(0,1)),h(i+1.),f.x),f.y);}
 float fbm(vec2 p){return n(p)*.5+n(p*2.03+7.)*.27+n(p*4.1+3.)*.14;}
@@ -40,6 +40,7 @@ void main(){
   float wide=clamp(A,.4,2.2);
   vec2 hall=tall?vec2(.02,.345):vec2(.235*wide,.555);
   float size=tall?A*1.62:min(1.42,wide*.86);
+  if(spot.z>0.){hall=spot.xy;size=spot.z;}
   bool gate=kind>.5&&kind<1.5,night=kind>1.5&&kind<2.5,wood=kind>2.5&&kind<3.5,fire=kind>3.5;
   vec3 low=vec3(.62,.33,.15),high=vec3(.075,.05,.075),glow=vec3(1.,.72,.38),dark=vec3(.055,.032,.04);
   if(gate){low=vec3(.50,.56,.64);high=vec3(.12,.15,.20);glow=vec3(.82,.92,1.);dark=vec3(.04,.047,.062);tint=vec3(1.12,1.20,1.32);dye=.93;}
@@ -126,6 +127,7 @@ void main(){
     float y=dot(c,vec3(.3,.59,.11));
     c=mix(y*y*vec3(.20,.24,.24)+y*vec3(.50,.62,.86)+vec3(.008,.012,.035),vec3(1.,.66,.30)*1.05,lamp*.85);}
   float veil=tall?(night?smoothstep(.66,.50,q.y)*.82:smoothstep(gate?.50:fire?.66:.47,gate?.63:fire?.80:.60,q.y)*.80):smoothstep(.02,-.62*wide*.6,q.x)*(.62+.14*smoothstep(.5,.2,q.y));
+  if(spot.z>0.)veil*=.4;
   c=mix(c,dark,veil);
   c=mix(c,dark*1.35,smoothstep(.5,1.5,d)*.5);
   c*=1.-.28*dot((q-vec2(0,.5))/vec2(A,1.),(q-vec2(0,.5))/vec2(A,1.))*2.;
@@ -134,7 +136,18 @@ let on = !matchMedia('(prefers-reduced-motion: reduce)').matches && !navigator.c
 let gl, U, raf = 0, last = 0, clock = 40, mx = 0, my = 0, lx = 0, ly = 0, dive = 0, ready = false, slow = 0, scale = Math.min(devicePixelRatio || 1, small ? 1.5 : 1.25);
 const cv = document.createElement('canvas');
 
-function size() { cv.width = Math.round(box.clientWidth * scale); cv.height = Math.round(box.clientHeight * scale); }
+// On the home page the palace stands where the Top 3 box doesn't cover it: beside the headline, or lower down in a narrower window.
+function place() {
+  const left = document.querySelector('[data-view=home] .words'), right = document.getElementById('top3'), W = box.clientWidth, H = box.clientHeight;
+  let spot = [0, 0, 0];
+  if (wanted() === 'hall' && document.body.dataset.at === 'home' && innerWidth >= 480 && right && !right.hidden) {
+    const a = left.getBoundingClientRect(), b = right.getBoundingClientRect(), from = a.left + Math.min(a.width * .5, 480), gap = b.left - from;
+    if (gap > 330) { const z = gap * 1.2 / H; spot = [((from + b.left) / 2 - gap * .05 - W / 2) / H, 1 - (a.top + scrollY + a.height * .54) / H, z]; }
+    else { const z = Math.min(W * .95 / H, 1.1); spot = [0, 1 - (a.bottom + scrollY) / H - z * .02, z]; }
+  }
+  gl.uniform3f(U.spot, ...spot);
+}
+function size() { cv.width = Math.round(box.clientWidth * scale); cv.height = Math.round(box.clientHeight * scale); place(); }
 function draw(now = 0) {
   const gone = Math.min(scrollY / innerHeight, 1.15);   // below that the clouds hold still, to save power
   if (on) raf = requestAnimationFrame(draw);
@@ -166,7 +179,7 @@ async function scene() {
   const kind = wanted(), all = await Promise.all(LAYERS[kind].map((n, i) => layer(n, i > 2 && i < 6)));
   if (kind !== wanted()) return false;
   all.forEach((t, i) => { gl.activeTexture(gl.TEXTURE0 + i); gl.bindTexture(gl.TEXTURE_2D, t); });
-  gl.uniform1f(U.kind, KINDS.indexOf(kind)); clock = 40; return true;
+  gl.uniform1f(U.kind, KINDS.indexOf(kind)); clock = 40; place(); return true;
 }
 async function start() {
   if (ready) return;
@@ -183,13 +196,14 @@ async function start() {
   const at = gl.getAttribLocation(pr, 'p'); gl.enableVertexAttribArray(at); gl.vertexAttribPointer(at, 2, gl.FLOAT, false, 0, 0);
   gl.pixelStorei(gl.UNPACK_PREMULTIPLY_ALPHA_WEBGL, true);
   for (let i = 0; i < 7; i++) gl.uniform1i(gl.getUniformLocation(pr, 't' + i), i);
-  U = Object.fromEntries(['res', 'look', 'time', 'dive', 'kind'].map(k => [k, gl.getUniformLocation(pr, k)]));
+  U = Object.fromEntries(['res', 'look', 'time', 'dive', 'kind', 'spot'].map(k => [k, gl.getUniformLocation(pr, k)]));
   await scene(); ready = true; size(); box.append(cv);
   // Another menu item, another scene: its still picture shows at once, then the moving one fades in over it.
   new MutationObserver(async () => {
     cv.style.transition = 'none'; cv.classList.remove('in');
     try { if (await scene()) { if (!on) draw(); requestAnimationFrame(() => { cv.style.transition = ''; cv.classList.add('in'); }); } } catch (e) { console.warn('The still picture stays:', e.message); }
   }).observe(box, {attributes: true, attributeFilter: ['data-scene']});
+  const boxes = document.querySelector('[data-view=home]'); if (boxes) new ResizeObserver(() => { place(); if (!on) draw(); }).observe(boxes);
   addEventListener('resize', () => { size(); if (!on) draw(); });
   addEventListener('scroll', () => { if (!on && scrollY < innerHeight * 1.6) draw(); }, {passive: true});
   if (matchMedia('(hover:hover)').matches) addEventListener('pointermove', e => { mx = e.clientX / innerWidth * 2 - 1; my = 1 - e.clientY / innerHeight * 2; }, {passive: true});
