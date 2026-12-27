@@ -1,5 +1,5 @@
 /* All of the site's styling lives here, so another template can replace it. */
-:root{color-scheme:dark;--head:Metamorphous,'Ma Shan Zheng','Songti SC',serif;--text:Alegreya,'Noto Serif SC','Songti SC',serif;--bg:#170e13;--tint:#21141a;--ink:#f8ecd8;--soft:#cdb8a1;--line:#4d3733;--sun:#a8131b;--on-sun:#fff4d8;--gold:#ffc83d;--hot:#ff6b52;--zone:#5b3a1f;--night:#170d10}
+:root{color-scheme:dark;--head:Federant,'ZCOOL QingKe HuangYou','Songti SC',serif;--text:Alegreya,'Noto Serif SC','Songti SC',serif;--bg:#170e13;--tint:#21141a;--ink:#f8ecd8;--soft:#cdb8a1;--line:#4d3733;--sun:#a8131b;--on-sun:#fff4d8;--gold:#ffc83d;--hot:#ff6b52;--zone:#5b3a1f;--night:#170d10}
 *{box-sizing:border-box;min-width:0}
 html{scroll-behavior:smooth;scroll-padding-top:72px}
 @media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}}
