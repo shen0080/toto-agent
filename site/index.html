@@ -9,22 +9,27 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Noto+Sans+SC:wght@400;500;700&family=Noto+Serif+SC:wght@700;900&display=swap">
 <link rel="stylesheet" href="style.css">
+<link rel="stylesheet" href="scene.css">
 </head>
 <body>
 <nav class="site" aria-label="Main menu"><a class="brand" href="index.html" aria-label="TOTO agent, home"><svg viewBox="-50 -50 100 100" aria-hidden="true"><circle r="48" fill="#fffdf6"/><path d="M0-48A48 48 0 0 1 0 48A24 24 0 0 1 0 0A24 24 0 0 0 0-48Z" fill="#221310"/><circle cy="-24" r="7" fill="#221310"/><circle cy="24" r="7" fill="#fffdf6"/><circle r="48" fill="none" stroke="#ffc83d" stroke-width="4"/></svg><b>TOTO agent</b></a><div><a href="index.html" aria-current="page">Home</a><a href="methods.html">Your methods</a><a href="dream.html">Dream numbers</a></div></nav>
-<section class="band top3" id="top3" aria-labelledby="top3-title" hidden>
-  <div class="top3-head"><h2 id="top3-title"><span lang="zh">榜</span> Top 3 members</h2><a class="btn" href="methods.html">Test your own method</a></div>
-  <ol id="top3-list"></ol>
-  <p class="small">Simulated money: prizes minus the cost of the bets, for each member's best method, ranked by return per dollar. Nobody has staked real money here. With few draws, a high place is mostly luck.</p>
-</section>
-<header class="band hero">
-  <div class="top"><div><h1>Can an agent predict TOTO? We test it in public.</h1>
-  <p class="lead">It saves its picks before each draw, then gets scored against random picks. <strong>So far, no method has shown it can beat chance.</strong></p></div>
-  <div class="bagua" id="bagua"></div></div>
+<div id="sky" aria-hidden="true"></div>
+<header class="opening">
+  <div class="words"><p class="zh" lang="zh">天宫</p><h1>Can an agent predict TOTO? We test it in public.</h1>
+  <p class="lead">It saves its picks before each draw, then gets scored against random picks. <strong>So far, no method has shown it can beat chance.</strong></p>
+  <p class="do"><a class="btn" href="#pick">See the next pick</a><a class="btn line" href="methods.html">Test your own method</a></p></div>
+  <section class="top3" id="top3" aria-labelledby="top3-title" hidden>
+    <h2 id="top3-title"><span lang="zh">榜</span> Top 3 members</h2>
+    <ol id="top3-list"></ol>
+    <p class="small">Simulated money, ranked by return per dollar. No real money is staked, and with few draws a high place is mostly luck.</p>
+  </section>
+  <button id="motion" type="button" hidden>Pause motion</button>
+</header>
+<section class="descent" id="pick">
   <div class="tray" id="tray" aria-live="polite"><p>Loading the latest picks…</p></div>
   <p class="odds">These numbers don't improve your odds. Any ticket has about a 1 in 54 chance of matching 3 or more.</p>
   <nav class="jump" aria-label="On this page"><span>On this page</span><a href="#reading">Reading</a><a href="#test">Test results</a><a href="#live">Live record</a><a href="#picks">All picks</a><a href="#versions">Versions</a><a href="#how">How it works</a></nav>
-</header>
+</section>
 <main>
 <section class="band tint" id="reading">
   <h2>The reading behind the pick</h2>
@@ -78,5 +83,6 @@
 <script src="config.js"></script>
 <script src="members.js"></script>
 <script src="app.js"></script>
+<script src="scene.js" defer></script>
 </body>
 </html>

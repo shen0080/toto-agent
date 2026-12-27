@@ -19,7 +19,7 @@ if (window.Members) {
   }).catch(e => { console.error(e); $('top3-list').innerHTML = "<li class=\"open\"><div><small>The ranking didn't load. Please refresh the page.</small></div></li>"; });
 }
 
-$('bagua').innerHTML = ART.bagua(); $('hetu').innerHTML = ART.hetu();
+$('hetu').innerHTML = ART.hetu();
 function show(d) {
   const n = d.next, r = d.replay, by = Object.fromEntries(r.methods.map(m => [m.method, m.wins])), net = Object.fromEntries(r.methods.map(m => [m.method, m.net]));
   if (n) {

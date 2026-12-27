@@ -1,0 +1,28 @@
+/* The Heavenly Palace scene: the opening screen and the descent through the clouds. */
+body{background:#130c10}body>p:first-child{position:relative;z-index:11}body>p:first-child+.site{position:sticky}
+#sky{position:fixed;inset:0;height:100lvh;z-index:-1;background:#2a1712 url(img/still-wide.webp) 60% 50%/cover no-repeat}
+#sky canvas{display:block;width:100%;height:100%;opacity:0}#sky canvas.in{opacity:1;transition:opacity .8s}
+main,footer{position:relative}
+.site{position:fixed;inset:0 0 auto;background:#140c0ff2;border-bottom:1px solid #ffc83d55}
+.site div a{background:#1c1012b3;border-color:#c79a5a}
+.opening{position:relative;min-height:100svh;display:grid;grid-template-rows:1fr auto;gap:28px;padding:96px max(20px,5vw,calc((100vw - 1360px)/2)) 28px;color:#fff3da}
+.words{align-self:center;max-width:590px}
+.words .zh{font:900 clamp(26px,2.6vw,38px)/1 'Noto Serif SC','Songti SC',serif;color:var(--gold);margin:0 0 18px}
+.opening h1{font-size:clamp(38px,min(4.7vw,8.2vh),72px);line-height:1.04;text-shadow:0 2px 30px #1a0d0ab0}
+.opening .lead{font-size:clamp(17px,1.4vw,20px);max-width:34em;margin:20px 0 26px;text-shadow:0 1px 14px #1a0d0a}
+.do{display:flex;flex-wrap:wrap;gap:12px;margin:0}.do .line{background:#1c1012b3;color:#fff3da;border:1.5px solid var(--gold)}
+.opening .top3{display:grid;grid-template-columns:auto 1fr;gap:6px 36px;align-items:center;padding:16px 24px;border-radius:18px;background:#170d10d9;color:#fff3da}
+.opening .top3[hidden]{display:none}.opening .top3 h2{white-space:nowrap}.opening .top3 ol{margin:0}.opening .top3 .small{grid-column:1/-1;margin:0}
+#motion{position:absolute;right:max(20px,5vw,calc((100vw - 1360px)/2));top:80px;min-height:44px;padding:0 16px;border:1.5px solid #c79a5a;border-radius:99px;background:#1c1012b3;color:#fff3da;font:500 14px 'Noto Sans SC',sans-serif;cursor:pointer}
+#motion:focus-visible{outline:3px solid #fff;outline-offset:3px}
+.descent{padding:clamp(90px,16vh,180px) max(20px,5vw,calc((100vw - 1240px)/2)) 70px;color:#fff3da;scroll-margin-top:0}
+.descent .tray{background:#170d10e0;margin-top:0}.descent .odds{text-shadow:0 1px 12px #000}
+.descent .jump a{background:#1c1012b3;border-color:#c79a5a}.descent .jump a:hover{background:var(--gold);color:#221310}
+@media(max-aspect-ratio:9/10){#sky{background-image:url(img/still-tall.webp);background-position:50% 50%}}
+@media(max-width:760px){
+  .opening{padding:76px 18px 18px;grid-template-rows:auto 1fr auto;gap:0}
+  .words{align-self:start}.words .zh{display:none}.opening h1{font-size:clamp(30px,8.6vw,40px)}
+  .opening .lead{font-size:16px;margin:12px 0 0}.do{position:relative;margin-top:min(78vw,40svh)}.do .btn{flex:1 1 150px;text-align:center;padding-inline:12px}
+  .opening .top3{display:block;margin-top:14px;padding:14px 16px}.opening .top3 ol{margin:8px 0}
+  #motion{position:static;justify-self:end;margin-top:12px}
+}
