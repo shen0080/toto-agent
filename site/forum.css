@@ -10,3 +10,4 @@
 .post .acts{display:flex;flex-wrap:wrap;gap:0 20px;color:var(--soft);font-size:16px;align-items:center}.post .acts button{min-height:44px;padding:0;border:0;background:none;color:inherit;font:inherit;text-decoration:underline;text-underline-offset:3px;cursor:pointer}.post .acts button:hover{color:var(--ink)}
 .ask>p:first-child{margin:6px 0 10px}
 @media(max-width:560px){.entry{grid-template-columns:minmax(0,1fr)}.entry span{grid-row:3;grid-column:1;text-align:left;font-size:16px}.entry span small{display:inline;margin-left:12px}}
+.pinned{background:#3a211966;border-top:2px solid var(--gold)}.pinned b{color:var(--gold)}#list .pinned span{color:var(--gold);font-weight:600}#rules li{margin:0 0 12px;max-width:68ch}#rules ol{padding-left:24px}.post .small{margin:4px 0}.post .small:last-child{color:var(--ink)}

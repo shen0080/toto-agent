@@ -38,9 +38,9 @@ select later() \g /dev/null
 select fails('no repeats', format('select forum_post(%s, null, null, %L)', :topic, 'my own reply'), 'already posted');
 set "test.user" = '00000000-0000-0000-0000-000000000002';
 select forum_post(:topic, null, null, 'nice <b>idea</b>') as r2 \gset
-select t('list', (forum_topics()#>>'{topics,0,replies}') = '2' and (forum_topics()#>>'{topics,0,author}') = 'user1' and forum_topics()->>'reported' is null);
+select t('list', (forum_topics()#>>'{topics,0,replies}') = '2' and (forum_topics()#>>'{topics,0,author}') = 'user1' and forum_topics()->>'banned' is null and forum_topics()->>'reported' is null);
 select t('section filter', jsonb_array_length(forum_topics('dreams')->'topics') = 0 and jsonb_array_length(forum_topics('ideas')->'topics') = 1);
-select t('no ids or flags leak', not (forum_read(:topic)#>'{posts,0}' ? 'user_id') and (forum_read(:topic)#>>'{posts,0,author_blocked}') is null);
+select t('no ids or flags leak', not (forum_read(:topic)#>'{posts,0}' ? 'user_id') and (forum_read(:topic)#>>'{posts,0,author_banned}') is null);
 select t('mine', (forum_read(:topic)#>>'{posts,0,mine}') = 'false' and (forum_read(:topic)#>>'{posts,2,mine}') = 'true');
 select fails('cannot remove another''s post', format('select forum_delete(%s)', :topic), 'not found');
 select fails('cannot report oneself', format('select forum_report(%s)', :r2), 'not found');
@@ -55,13 +55,14 @@ select t('two members'' reports do not hide', (forum_read(:topic)#>>'{posts,1,bo
 set "test.user" = '00000000-0000-0000-0000-000000000004'; select forum_report(:r1) \g /dev/null
 select t('the third does', (forum_read(:topic)#>>'{posts,1,body}') = '' and (forum_read(:topic)#>>'{posts,1,hidden}') = 'true' and (forum_read(:topic)#>>'{posts,1,author}') is null);
 set "test.user" = '00000000-0000-0000-0000-000000000006';
-select t('moderator sees it', (forum_reported()#>>'{0,body}') = 'my own reply' and (forum_reported()#>>'{0,reports}') = '3' and forum_topics()->>'reported' = '1');
+select t('moderator sees it', (forum_reported()#>>'{0,body}') = 'my own reply' and (forum_reported()#>>'{0,bot}') is null and (forum_reported()#>>'{0,reports}') = '3' and forum_topics()->>'reported' = '1');
 select forum_moderate(:r1, 'show') \g /dev/null
 select t('restored', forum_reported() = '[]' and (forum_read(:topic)#>>'{posts,1,hidden}') = 'false');
-select fails('moderators cannot block themselves', format('select forum_moderate(%s, %L)', forum_post(:topic, null, null, 'from the moderator'), 'block'), 'can.t be blocked');
-select forum_moderate(:r2, 'block') \g /dev/null
+select fails('moderators cannot block themselves', format('select forum_moderate(%s, %L)', forum_post(:topic, null, null, 'from the moderator'), 'ban'), 'can.t be banned');
+select forum_moderate(:r2, 'ban') \g /dev/null
 set "test.user" = '00000000-0000-0000-0000-000000000002';
-select fails('blocked member', format('select forum_post(%s, null, null, %L)', :topic, 'again'), 'stopped');
+select fails('banned member', format('select forum_post(%s, null, null, %L)', :topic, 'again'), 'can.t post');
+select t('told until when', (forum_topics()#>>'{banned,until}')::timestamptz between now() + interval '23 hours' and now() + interval '25 hours');
 select t('blocked member can still read', jsonb_array_length(forum_topics()->'topics') = 1);
 set "test.user" = '00000000-0000-0000-0000-000000000006'; select forum_moderate(:topic, 'hide') \g /dev/null
 set "test.user" = '00000000-0000-0000-0000-000000000003';
@@ -74,7 +75,7 @@ set "test.user" = '00000000-0000-0000-0000-000000000006'; select forum_moderate(
 reset role; update profiles set hidden = true where display_name = 'user1'; set role authenticated; set "test.user" = '00000000-0000-0000-0000-000000000003';
 select t('a hidden member''s topic is off the list', jsonb_array_length(forum_topics()->'topics') = 0);
 select fails('and cannot be opened', format('select forum_read(%s)', :topic), 'any more');
-set "test.user" = '00000000-0000-0000-0000-000000000001'; select fails('nor can they post', $$select forum_post(null, 'general', 'Hello', 'Hi there')$$, 'stopped');
+set "test.user" = '00000000-0000-0000-0000-000000000001'; select fails('nor can they post', $$select forum_post(null, 'general', 'Hello', 'Hi there')$$, 'can.t post');
 reset role; update profiles set hidden = false; set role authenticated;
 
 -- limits, and removing one's own posts doesn't reset them
@@ -85,6 +86,46 @@ select fails('5 topics a day', $$select forum_post(null, 'general', 'Topic 6', '
 do $$ begin for i in 1..35 loop perform public.forum_post((select min((x->>'id')::bigint) from jsonb_array_elements(public.forum_topics()->'topics') x), null, null, 'reply '||i); perform public.later(); end loop; end $$;
 select fails('40 posts a day', format('select forum_post(%s, null, null, %L)', :topic, 'one more'), '40 posts');
 reset role; select t('removed words are wiped', (select count(*) = 5 from forum_posts where gone and body = '' and title = '')); set role authenticated;
+
+-- the bot and its bans. user4 posts; moderators' posts skip the bot
+select fails('members cannot run the bot', 'select forum_bot_next(9)', 'permission denied');
+select fails('nor give its verdict', $$select forum_bot_says(1, 'ok')$$, 'permission denied');
+select fails('nor ban', $$select forum_ban('00000000-0000-0000-0000-000000000001', 'x')$$, 'permission denied');
+reset role; update forum_posts set bot = 'ok' where bot is null; set role authenticated;
+set "test.user" = '00000000-0000-0000-0000-000000000004'; select later() \g /dev/null
+select forum_post(:topic, null, null, 'cheap handbags') as b1 \gset
+select later() \g /dev/null
+select forum_post(:topic, null, null, 'more handbags') as b2 \gset
+set role service_role;
+select t('bot gets waiting posts, with the topic and no names', (select jsonb_array_length(x) = 2 and x#>>'{0,body}' = 'cheap handbags' and x#>>'{0,title}' = 'My numbers' and x#>>'{0,reply}' = 'true' and x::text !~ 'user[0-9]' from forum_bot_next(1000) x));
+select t('not twice at once', forum_bot_next(1000) = '[]');
+select forum_bot_says(:b1, 'advertising'), forum_bot_says(:b2, 'advertising') \g /dev/null
+select t('one ban for posts made before it', (select strikes = 1 and banned_until < now() + interval '25 hours' and ban_reason = 'advertising' from profiles where display_name = 'user4') and (select array_agg(struck order by id) = '{t,f}' from forum_posts where id in (:b1, :b2)));
+set role authenticated;
+select fails('banned by the bot', format('select forum_post(%s, null, null, %L)', :topic, 'again'), 'can.t post');
+select t('the reason shows, the words do not', (select x->>'why' = 'advertising' and x->>'body' = '' from jsonb_array_elements(forum_read(:topic)->'posts') x where x->>'id' = :'b1'));
+set "test.user" = '00000000-0000-0000-0000-000000000006';
+select t('moderator can check the bot', (select count(*) = 2 from jsonb_array_elements(forum_reported()) x where x->>'bot' = 'advertising'));
+select forum_moderate(:b1, 'show'), forum_moderate(:b2, 'hide') \g /dev/null
+select t('undoing takes the ban back, and the list is clear', forum_reported() = '[]' and (select x->>'author_banned' is null and x->>'bot' = 'ok' from jsonb_array_elements(forum_read(:topic)->'posts') x where x->>'id' = :'b1'));
+reset role; select t('and the strike', (select strikes = 0 and banned_until is null from profiles where display_name = 'user4'));
+select forum_bot_says(:b1, 'off_topic') \g /dev/null
+select t('the bot cannot overrule a moderator', (select bot = 'ok' and not hidden from forum_posts where id = :b1));
+do $$ declare u uuid := '00000000-0000-0000-0000-000000000004'; begin
+  perform public.forum_ban(u, 'off_topic'); perform public.t('1 day', (select banned_until = now() + interval '1 day' from public.profiles where id = u));
+  update public.profiles set banned_until = now() where id = u; perform public.forum_ban(u, 'off_topic'); perform public.t('then 7 days', (select banned_until = now() + interval '7 days' from public.profiles where id = u));
+  update public.profiles set banned_until = now() where id = u; perform public.forum_ban(u, 'off_topic'); perform public.t('then 30 days', (select banned_until = now() + interval '30 days' from public.profiles where id = u));
+  perform public.t('moderators are never banned', not public.forum_ban('00000000-0000-0000-0000-000000000006', 'x'));
+end $$;
+set role authenticated; set "test.user" = '00000000-0000-0000-0000-000000000006'; select forum_moderate(:b1, 'unban'), forum_moderate(:b1, 'forever') \g /dev/null
+set "test.user" = '00000000-0000-0000-0000-000000000004'; select t('banned for good', forum_topics()#>>'{banned,until}' = 'infinity');
+set "test.user" = '00000000-0000-0000-0000-000000000003'; select later() \g /dev/null
+select forum_post(:topic, null, null, 'a post the bot cannot read') as b3 \gset
+reset role;
+do $$ begin for i in 1..8 loop perform public.forum_bot_next(1000); update public.forum_posts set bot_at = now() - interval '1 hour' where bot is null; end loop; end $$;
+select t('6 tries, then a moderator', (select bot_tries = 6 from forum_posts where id = :b3) and (select forum_todo(p) from forum_posts p where id = :b3));
+select t('daily limit', forum_bot_next(1) = '[]');
+set role authenticated;
 
 -- deleting an account
 set "test.user" = '00000000-0000-0000-0000-000000000001'; select later() \g /dev/null

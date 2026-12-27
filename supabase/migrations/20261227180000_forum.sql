@@ -34,8 +34,10 @@ end $$;
 
 -- ---------- the forum ----------
 alter table public.profiles
-  add column moderator boolean not null default false,          -- set to true in the dashboard; can remove posts and block members
-  add column blocked boolean not null default false;            -- can read the forum but not post
+  add column moderator boolean not null default false,          -- set to true in the dashboard; can remove posts and ban members; the bot leaves their posts alone
+  add column banned_until timestamptz,                          -- can read the forum but not post until then; 'infinity' is for good
+  add column ban_reason text,
+  add column strikes int not null default 0;                    -- how many bans so far: 1 day, then 7 days, then 30 days each time
 
 create table public.forum_posts (
   id bigint generated always as identity primary key,
@@ -46,12 +48,18 @@ create table public.forum_posts (
   body text not null,
   created_at timestamptz not null default now(),
   last_at timestamptz not null default now(),                   -- topics only: the latest reply
-  hidden boolean not null default false,                        -- by a moderator, or by 3 reports until a moderator looks
+  hidden boolean not null default false,                        -- by the bot, a moderator, or 3 reports
+  bot text check (bot in ('ok', 'advertising', 'off_topic', 'abusive', 'unsure', 'care')),       -- what the bot decided; null while it waits
+  bot_tries int not null default 0,
+  bot_at timestamptz,
+  struck boolean not null default false,                        -- this post led to a ban
+  seen boolean not null default false,                          -- a moderator has dealt with it
   gone boolean not null default false,                          -- removed by its author; the words are wiped, the row still counts for the limits
   check ((topic_id is null) = (title is not null and category is not null))
 );
 create index forum_topics on public.forum_posts (last_at desc, id desc) where topic_id is null;
 create index forum_replies on public.forum_posts (topic_id, id);
+create index forum_waiting on public.forum_posts (id) where bot is null and not gone;
 create index forum_authors on public.forum_posts (user_id, created_at);
 
 create table public.forum_reports (
@@ -87,12 +95,23 @@ begin
   return me;
 end $$;
 
+create function public.forum_ban_of(p public.profiles) returns jsonb
+language sql stable set search_path = '' as $$
+  select case when p.hidden then jsonb_build_object('until', 'infinity', 'why', 'moderator') when p.banned_until > now() then jsonb_build_object('until', p.banned_until, 'why', p.ban_reason) end
+$$;
+
+-- What a moderator still has to look at: reports, and whatever the bot hid, wasn't sure about or couldn't check.
+create function public.forum_todo(p public.forum_posts) returns boolean
+language sql stable set search_path = '' as $$
+  select not p.gone and (exists (select 1 from public.forum_reports r where r.post_id = p.id) or (not p.seen and (p.bot <> 'ok' or (p.bot is null and p.bot_tries >= 6))))
+$$;
+
 create function public.forum_topics(p_category text default null, p_before timestamptz default null) returns jsonb
 language plpgsql stable security definer set search_path = '' as $$
 declare me public.profiles := public.forum_me();
 begin
-  return jsonb_build_object('moderator', me.moderator, 'blocked', me.blocked or me.hidden,
-    'reported', case when me.moderator then (select count(distinct r.post_id) from public.forum_reports r join public.forum_posts p on p.id = r.post_id where not p.gone) end,
+  return jsonb_build_object('moderator', me.moderator, 'banned', public.forum_ban_of(me),
+    'reported', case when me.moderator then (select count(*) from public.forum_posts p where public.forum_todo(p)) end,
     'topics', coalesce((select jsonb_agg(to_jsonb(x) order by x.last_at desc, x.id desc) from (
       select p.id, p.category, p.title, p.gone, p.hidden, p.created_at, p.last_at, f.display_name as author,
         (select count(*) from public.forum_posts r where r.topic_id = p.id and not r.gone and not r.hidden) as replies
@@ -110,14 +129,15 @@ declare me public.profiles := public.forum_me(); t public.forum_posts;
 begin
   select * into t from public.forum_posts where id = p_topic and topic_id is null;
   if not found or ((t.hidden or exists (select 1 from public.profiles where id = t.user_id and hidden)) and not me.moderator) then raise exception 'This topic isn''t here any more.'; end if;
-  return jsonb_build_object('moderator', me.moderator, 'blocked', me.blocked or me.hidden, 'posts', (
+  return jsonb_build_object('moderator', me.moderator, 'banned', public.forum_ban_of(me), 'posts', (
     select jsonb_agg(to_jsonb(x) order by x.id) from (
       select p.id, p.topic_id, p.category, p.title, p.created_at, p.gone, p.hidden or coalesce(f.hidden, false) as hidden, p.user_id = me.id as mine,
         case when (p.hidden or f.hidden) and not me.moderator then null else f.display_name end as author,
         case when (p.hidden or f.hidden) and not me.moderator then '' else p.body end as body,
         exists (select 1 from public.forum_reports r where r.post_id = p.id and r.user_id = me.id) as reported,
         case when me.moderator then (select count(*) from public.forum_reports r where r.post_id = p.id) end as reports,
-        case when me.moderator then f.blocked end as author_blocked
+        p.bot = 'care' as care, case when p.hidden and p.bot in ('advertising', 'off_topic', 'abusive') then p.bot end as why,
+        case when me.moderator then p.bot end as bot, case when me.moderator then f.banned_until > now() end as author_banned, case when me.moderator then public.forum_todo(p) end as todo
       from public.forum_posts p left join public.profiles f on f.id = p.user_id
       where (p.id = p_topic and p_after = 0) or (p.topic_id = p_topic and p.id > p_after)
       order by p.id limit 51) x));
@@ -129,7 +149,7 @@ language plpgsql security definer set search_path = '' as $$
 declare me public.profiles := public.forum_me(); t text; b text; i bigint;
 begin
   perform 1 from public.profiles where id = me.id for update;           -- one at a time, so the limits can't be raced
-  if me.blocked or me.hidden then raise exception 'A moderator has stopped this account from posting.'; end if;
+  if public.forum_ban_of(me) is not null then raise exception 'This account can''t post at the moment.'; end if;
   b := public.forum_text(p_body, 2, 2000);
   if exists (select 1 from public.forum_posts where user_id = me.id and created_at > now() - interval '10 seconds') then raise exception 'Please wait a few seconds between posts.'; end if;
   if (select count(*) from public.forum_posts where user_id = me.id and created_at > now() - interval '1 day') >= 40 then raise exception 'That''s 40 posts in a day. Please try again later.'; end if;
@@ -138,11 +158,11 @@ begin
     if p_category is null or p_category not in ('ideas', 'methods', 'dreams', 'metaphysics', 'general') then raise exception 'Please choose a section.'; end if;
     t := regexp_replace(public.forum_text(p_title, 4, 80), '\s+', ' ', 'g');
     if (select count(*) from public.forum_posts where user_id = me.id and topic_id is null and created_at > now() - interval '1 day') >= 5 then raise exception 'That''s 5 new topics in a day. Please try again later.'; end if;
-    insert into public.forum_posts (user_id, category, title, body) values (me.id, p_category, t, b) returning id into i;
+    insert into public.forum_posts (user_id, category, title, body, bot) values (me.id, p_category, t, b, case when me.moderator then 'ok' end) returning id into i;
   else
     update public.forum_posts set last_at = now() where id = p_topic and topic_id is null and not hidden and not gone;
     if not found then raise exception 'This topic is closed to replies.'; end if;
-    insert into public.forum_posts (topic_id, user_id, body) values (p_topic, me.id, b) returning id into i;
+    insert into public.forum_posts (topic_id, user_id, body, bot) values (p_topic, me.id, b, case when me.moderator then 'ok' end) returning id into i;
   end if;
   return i;
 end $$;
@@ -162,7 +182,7 @@ declare me public.profiles := public.forum_me();
 begin
   perform 1 from public.forum_posts where id = p_id and not gone and not hidden and user_id <> me.id for update;
   if not found then raise exception 'Post not found.'; end if;
-  if me.blocked or (select count(*) from public.forum_reports where user_id = me.id and created_at > now() - interval '1 day') >= 20 then raise exception 'You can''t report more posts today.'; end if;
+  if public.forum_ban_of(me) is not null or (select count(*) from public.forum_reports where user_id = me.id and created_at > now() - interval '1 day') >= 20 then raise exception 'You can''t report more posts today.'; end if;
   insert into public.forum_reports (post_id, user_id) values (p_id, me.id) on conflict do nothing;
   if (select count(*) from public.forum_reports where post_id = p_id) >= 3 then update public.forum_posts set hidden = true where id = p_id; end if;
 end $$;
@@ -174,26 +194,64 @@ declare me public.profiles := public.forum_me();
 begin
   if not me.moderator then raise exception 'Only a moderator can do this.'; end if;
   return coalesce((select jsonb_agg(to_jsonb(x)) from (
-    select p.id, coalesce(p.topic_id, p.id) as topic, p.body, p.hidden, f.display_name as author, count(*) as reports
-    from public.forum_reports r join public.forum_posts p on p.id = r.post_id left join public.profiles f on f.id = p.user_id
-    where not p.gone group by p.id, f.display_name order by count(*) desc, p.id limit 100) x), '[]');
+    select p.id, coalesce(p.topic_id, p.id) as topic, p.title, p.body, p.hidden, p.bot, f.display_name as author, (select count(*) from public.forum_reports r where r.post_id = p.id) as reports
+    from public.forum_posts p left join public.profiles f on f.id = p.user_id
+    where public.forum_todo(p) order by p.id desc limit 100) x), '[]');
 end $$;
 
--- p_do: hide, show (also clears the reports), block or unblock (the post's author).
+-- A ban lasts 1 day, then 7 days, then 30 days each time. A ban that is still running isn't made longer, and moderators can't be banned.
+create function public.forum_ban(p_user uuid, p_why text) returns boolean
+language plpgsql security definer set search_path = '' as $$
+begin
+  update public.profiles set strikes = strikes + 1, ban_reason = p_why, banned_until = now() + case strikes when 0 then interval '1 day' when 1 then interval '7 days' else interval '30 days' end
+  where id = p_user and not moderator and (banned_until is null or banned_until <= now());
+  return found;
+end $$;
+
+-- p_do: hide a post; show it again, which also takes back a ban it led to; ban its author for the next step, or for good; unban, which takes the strike back.
 create function public.forum_moderate(p_id bigint, p_do text) returns void
 language plpgsql security definer set search_path = '' as $$
-declare me public.profiles := public.forum_me(); who uuid;
+declare me public.profiles := public.forum_me(); p public.forum_posts;
 begin
   if not me.moderator then raise exception 'Only a moderator can do this.'; end if;
-  select user_id into who from public.forum_posts where id = p_id;
+  select * into p from public.forum_posts where id = p_id for update;
   if not found then raise exception 'Post not found.'; end if;
-  if p_do = 'hide' then update public.forum_posts set hidden = true where id = p_id;
-  elsif p_do = 'show' then update public.forum_posts set hidden = false where id = p_id;
-  elsif p_do in ('block', 'unblock') then
-    update public.profiles set blocked = (p_do = 'block') where id = who and not moderator;
-    if not found then raise exception 'This account can''t be blocked.'; end if;
+  if p_do in ('hide', 'show') then
+    if p_do = 'show' and p.struck then update public.profiles set strikes = greatest(strikes - 1, 0), banned_until = null, ban_reason = null where id = p.user_id; end if;
+    update public.forum_posts set hidden = (p_do = 'hide'), seen = true, bot = case when p_do = 'show' and bot is distinct from 'care' then 'ok' else bot end, struck = struck and p_do = 'hide' where id = p_id;
+    delete from public.forum_reports where post_id = p_id;
+  elsif p_do = 'ban' then
+    if not public.forum_ban(p.user_id, 'moderator') then raise exception 'This account can''t be banned.'; end if;
+  elsif p_do = 'forever' then
+    update public.profiles set banned_until = 'infinity', ban_reason = 'moderator', strikes = strikes + 1 where id = p.user_id and not moderator;
+    if not found then raise exception 'This account can''t be banned.'; end if;
+  elsif p_do = 'unban' then
+    update public.profiles set banned_until = null, ban_reason = null, strikes = greatest(strikes - 1, 0) where id = p.user_id and banned_until > now();
+    update public.forum_posts set struck = false where user_id = p.user_id and struck;
   else raise exception 'Post not found.'; end if;
-  if p_do in ('hide', 'show') then delete from public.forum_reports where post_id = p_id; end if;
+end $$;
+
+-- ---------- the bot (supabase/functions/forum-bot), with the secret key ----------
+-- Hands over up to 5 posts nobody has judged yet, without names. A post that couldn't be checked comes back later, 6 times at most, then goes to the moderators.
+create function public.forum_bot_next(p_all int) returns jsonb
+language plpgsql security definer set search_path = '' as $$
+declare ids bigint[];
+begin
+  perform pg_advisory_xact_lock(4248);
+  if (select count(*) from public.forum_posts where bot_at > now() - interval '1 day') >= p_all then return '[]'; end if;
+  select array_agg(id) into ids from (select id from public.forum_posts where bot is null and not gone and bot_tries < 6 and (bot_at is null or bot_at < now() - bot_tries * interval '4 minutes') order by id limit 5) x;
+  update public.forum_posts set bot_tries = bot_tries + 1, bot_at = now() where id = any(ids);
+  return coalesce((select jsonb_agg(jsonb_build_object('id', p.id, 'title', coalesce(t.title, p.title), 'start', left(t.body, 600), 'reply', p.topic_id is not null, 'body', p.body) order by p.id)
+    from public.forum_posts p left join public.forum_posts t on t.id = p.topic_id where p.id = any(ids)), '[]');
+end $$;
+
+create function public.forum_bot_says(p_id bigint, p_verdict text) returns void
+language plpgsql security definer set search_path = '' as $$
+declare p public.forum_posts; bad boolean := p_verdict in ('advertising', 'off_topic', 'abusive');
+begin
+  select * into p from public.forum_posts where id = p_id and bot is null and not seen for update;       -- a moderator's decision stands
+  if not found then return; end if;
+  update public.forum_posts set bot = p_verdict, hidden = hidden or bad, struck = bad and public.forum_ban(p.user_id, p_verdict) where id = p_id;
 end $$;
 
 -- Deleting an account removes its replies and topics. A topic others have replied to stays, without the author's words or name.
@@ -207,6 +265,27 @@ begin
 end $$;
 create trigger forum_leave before delete on public.profiles for each row execute function public.forum_leave();
 
+-- Wakes the bot straight after each post, and every 5 minutes for anything it missed. The call carries no words and no key:
+-- the function only works through the waiting posts, so it does no harm if somebody else calls it.
+create function public.forum_wake() returns void
+language plpgsql security definer set search_path = '' as $$
+begin
+  if exists (select 1 from public.forum_posts where bot is null and not gone and bot_tries < 6) then
+    execute $q$ select net.http_post(url := 'https://jhmzlsohbsyhvolkijru.supabase.co/functions/v1/forum-bot', body := '{}'::jsonb, timeout_milliseconds := 5000) $q$;
+  end if;
+exception when others then raise warning 'forum bot not called: %', sqlerrm;              -- a post never fails because of the bot
+end $$;
+create function public.forum_posted() returns trigger
+language plpgsql security definer set search_path = '' as $$ begin perform public.forum_wake(); return null; end $$;
+do $$ begin
+  if exists (select 1 from pg_available_extensions where name = 'pg_net') then                -- not on a local test database
+    create extension if not exists pg_net;
+    create extension if not exists pg_cron;
+    create trigger forum_posted after insert on public.forum_posts for each statement execute function public.forum_posted();
+    perform cron.schedule('forum-bot', '*/5 * * * *', 'select public.forum_wake()');
+  end if;
+end $$;
+
 -- ---------- permissions ----------
 alter table public.forum_posts enable row level security;
 alter table public.forum_reports enable row level security;             -- no policies: only the functions above reach these tables
@@ -214,6 +293,8 @@ revoke all on public.forum_posts, public.forum_reports from public, anon, authen
 grant all on public.forum_posts, public.forum_reports to service_role;
 revoke execute on function public.clean_username(text), public.username_free(text), public.forum_text(text, int, int), public.forum_me(), public.forum_topics(text, timestamptz),
   public.forum_read(bigint, bigint), public.forum_post(bigint, text, text, text), public.forum_delete(bigint), public.forum_report(bigint), public.forum_reported(),
-  public.forum_moderate(bigint, text), public.forum_leave() from public, anon, authenticated;
+  public.forum_moderate(bigint, text), public.forum_leave(), public.forum_ban_of(public.profiles), public.forum_todo(public.forum_posts), public.forum_ban(uuid, text),
+  public.forum_bot_next(int), public.forum_bot_says(bigint, text), public.forum_wake(), public.forum_posted() from public, anon, authenticated;
 grant execute on function public.username_free(text), public.forum_topics(text, timestamptz), public.forum_read(bigint, bigint), public.forum_post(bigint, text, text, text),
   public.forum_delete(bigint), public.forum_report(bigint), public.forum_reported(), public.forum_moderate(bigint, text) to authenticated;
+grant execute on function public.forum_bot_next(int), public.forum_bot_says(bigint, text) to service_role;

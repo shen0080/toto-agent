@@ -1,16 +1,22 @@
-/* The members' forum. The address says what shows: nothing for the list, #new, #t12 for topic 12, #reported for moderators.
+/* The members' forum. The address says what shows: nothing for the list, #new, #t12 for topic 12, #rules, #reported for moderators.
    The database decides who may read, post, remove and moderate; this page only shows the buttons. */
 {
 const $ = i => document.getElementById(i), M = window.Members, F = M?.forum, esc = s => String(s ?? '').replace(/[&<>"']/g, c => `&#${c.charCodeAt()};`);
 const tell = (id, text, bad) => { $(id).textContent = text; $(id).classList.toggle('bad', !!bad); };
 const wrong = x => Lang.tr(x.message) || L('Something went wrong. Please try again.', '出了点问题，请再试一次。');
-const SECTIONS = {ideas: L('Ideas for the agent', '给智能体的建议'), methods: L('Methods', '选号方法'), dreams: L('Dreams', '解梦'), metaphysics: L('八字 and metaphysics', '八字与玄学'), general: L('General', '综合')};
+const SECTIONS = {ideas: L('Ideas for the agent', '给智能体的建议'), methods: L('Methods', '选号方法'), dreams: L('Dreams', '解梦'), metaphysics: L('八字 and metaphysics', '八字与玄学'), general: L('TOTO and this site', 'TOTO 与本站')};
 const LOCALE = L('en-SG', 'zh-CN'), time = s => new Intl.DateTimeFormat(LOCALE, {day: 'numeric', month: 'short', year: 'numeric', hour: 'numeric', minute: '2-digit', timeZone: 'Asia/Singapore'}).format(new Date(s));
-const GONE = L('Removed by its author.', '作者已移除。'), HIDDEN = L('Hidden, for a moderator to check.', '已隐藏，等版主查看。'), nobody = L('Former member', '已离开的会员');
+const GONE = L('Removed by its author.', '作者已移除。'), HIDDEN = L('Hidden by a moderator, or waiting for one to check.', '已由版主隐藏，或等待版主查看。'), nobody = L('Former member', '已离开的会员');
+const WHY = {advertising: L('advertising', '广告'), off_topic: L('off-topic', '离题'), abusive: L('abusive', '辱骂或骚扰'), moderator: L("a moderator's decision", '版主的决定')};
+const BOT = {...WHY, unsure: L('not sure', '不确定'), care: L('may need help', '可能需要帮助')};
+const HELP = L('If you or someone you know is struggling, please talk to someone now. In Singapore, call the Samaritans of Singapore on 1767 or the national mindline on 1771, any time of day. In danger, call 995 or 999.', '如果您或身边的人正感到难受，请现在就找人谈谈。新加坡援人协会 1767，全国心理热线 1771，全天开放。如有危险，请拨 995 或 999。');
+const CARE = /\b(suicid\w*|kill(ed|ing)? my ?self|end(ed|ing)? my life|hang(ed|ing)? my ?self|want(ed)? to die|hurt(ing)? my ?self)\b|自杀|自殺|轻生|輕生|不想活|想死/i;     // the same list as in supabase/functions
+// b is null, or until when and why this member can't post.
+const banned = b => !b ? '' : (b.until === 'infinity' ? L("You can't post here any more.", '您已不能在此发帖。') : L(`You can't post until ${time(b.until)}, Singapore time.`, `您在新加坡时间 ${time(b.until)}之前不能发帖。`)) + L(` Reason: ${WHY[b.why] || WHY.moderator}. If this is a mistake, write to support@tiobehpio.com.`, `原因：${WHY[b.why] || WHY.moderator}。如有误判，请电邮至 support@tiobehpio.com。`);
 const count = n => L(`${n} ${n === 1 ? 'reply' : 'replies'}`, `${n} 则回复`);
 
 let section = '', oldest = null, topic = 0, last = 0, turn = 0;         // turn: drops an answer that arrives after the reader has moved on
-function show(id) { for (const s of ['closed', 'guest', 'list', 'write', 'topic', 'reported']) $(s).hidden = s !== id; $('rules').hidden = !['list', 'write'].includes(id); }
+function show(id) { for (const s of ['closed', 'guest', 'list', 'write', 'topic', 'reported', 'rules']) $(s).hidden = s !== id; }
 // Runs a button or form once at a time and shows what went wrong next to it.
 const act = (msg, f) => async e => {
   e.preventDefault(); const b = e.submitter || e.target; if (b.disabled) return; b.disabled = true; tell(msg, '');
@@ -32,8 +38,8 @@ async function list(more) {
   try {
     const d = await F.topics(section, oldest); if (mine !== turn) return;
     $('topics').insertAdjacentHTML('beforeend', d.topics.map(row).join('')); oldest = d.topics.at(-1)?.last_at; $('more').hidden = d.topics.length < 20;
-    $('reported-link').hidden = !d.moderator; $('reported-link').textContent = L('Reported posts', '被举报的帖子') + (d.reported ? ` (${+d.reported})` : ''); $('start').hidden = d.blocked;
-    tell('list-msg', d.blocked ? Lang.tr('A moderator has stopped this account from posting.') : $('topics').children.length ? '' : L('No topics here yet. Start the first one.', '这里还没有话题，来发起第一个吧。'));
+    $('reported-link').hidden = !d.moderator; $('reported-link').textContent = L('To check', '待查看') + (d.reported ? ` (${+d.reported})` : ''); $('start').hidden = !!d.banned;
+    tell('list-msg', d.banned ? banned(d.banned) : $('topics').children.length ? '' : L('No topics here yet. Start the first one.', '这里还没有话题，来发起第一个吧。'));
   } catch (x) { if (mine === turn) tell('list-msg', wrong(x), true); }
 }
 $('more').addEventListener('click', () => list(true));
@@ -44,11 +50,11 @@ function post(p, mod) {
   if (!p.gone) {
     if (p.mine) acts.push(button('remove', L('Remove', '移除')));
     else if (!p.hidden) acts.push(p.reported ? `<span>${L('Reported', '已举报')}</span>` : button('report', L('Report', '举报')));
-    if (mod) { acts.push(p.hidden ? button('show', L('Show again', '恢复显示')) : button('hide', L('Hide', '隐藏')));
-      if (!p.mine && p.author) acts.push(p.author_blocked ? button('unblock', L('Let them post', '允许发帖')) : button('block', L('Block member', '停止其发帖'))); }
+    if (mod) { acts.push(...(p.hidden ? [button('show', L('Show again', '恢复显示')), ...(p.todo ? [button('hide', L('Keep hidden', '保持隐藏'))] : [])] : [...(p.todo ? [button('show', L('Keep it', '保留'))] : []), button('hide', L('Hide', '隐藏'))]));
+      if (!p.mine && p.author) acts.push(...(p.author_banned ? [button('unban', L('Lift ban', '解除禁言'))] : [button('ban', L('Ban', '禁言'))]), button('forever', L('Ban for good', '永久禁言'))); }
   }
-  const text = p.gone ? `<p class="lost">${GONE}</p>` : (p.hidden ? `<p class="lost">${HIDDEN}</p>` : '') + (p.body ? `<p class="said">${esc(p.body)}</p>` : '');
-  return `<article class="post" data-id="${+p.id}"><p class="meta"><b>${esc(p.author || (p.hidden ? L('Hidden', '已隐藏') : nobody))}</b> <span>${esc(time(p.created_at))}</span>${mod && +p.reports ? ` <span>${L(`Reports: ${+p.reports}`, `举报：${+p.reports}`)}</span>` : ''}</p>${text}${acts.length ? `<div class="acts">${acts.join('')}</div>` : ''}<div class="ask"></div></article>`;
+  const text = p.gone ? `<p class="lost">${GONE}</p>` : (p.hidden ? `<p class="lost">${p.why ? L(`Hidden: ${WHY[p.why]}.`, `已隐藏：${WHY[p.why]}。`) : HIDDEN}</p>` : '') + (p.body ? `<p class="said">${esc(p.body)}</p>` : '') + (!p.hidden && (p.care || CARE.test(p.body)) ? `<p class="small">${HELP}</p>` : '');
+  return `<article class="post" data-id="${+p.id}"><p class="meta"><b>${esc(p.author || (p.hidden ? L('Hidden', '已隐藏') : nobody))}</b> <span>${esc(time(p.created_at))}</span>${mod && +p.reports ? ` <span>${L(`Reports: ${+p.reports}`, `举报：${+p.reports}`)}</span>` : ''}</p>${mod && BOT[p.bot] ? `<p class="small">${L('Bot', '机器人')}: ${BOT[p.bot]}</p>` : ''}${text}${acts.length ? `<div class="acts">${acts.join('')}</div>` : ''}<div class="ask"></div></article>`;
 }
 async function read(more) {
   const mine = ++turn, id = topic; tell('reply-msg', '');
@@ -58,7 +64,8 @@ async function read(more) {
     const all = d.posts || [], some = all.slice(0, 50), first = some[0];
     if (!more) {
       $('posts').replaceChildren(); $('topic-title').textContent = first.gone ? L('Removed topic', '已移除的话题') : first.title; $('topic-meta').textContent = SECTIONS[first.category];
-      $('reply-form').hidden = first.gone || first.hidden || d.blocked;
+      $('reply-form').hidden = first.gone || first.hidden || !!d.banned; if (d.banned) tell('reply-msg', '');
+      $('ban-note').textContent = banned(d.banned);
     }
     $('posts').insertAdjacentHTML('beforeend', some.map(p => post(p, d.moderator)).join('')); last = some.at(-1)?.id || last; $('more-replies').hidden = all.length < 51;
   } catch (x) { if (mine === turn) { if (more) tell('reply-msg', wrong(x), true); else $('posts').innerHTML = `<p>${esc(wrong(x))}</p>`; } }
@@ -67,7 +74,8 @@ $('more-replies').addEventListener('click', () => read(true));
 
 const SURE = {
   remove: [L("Remove this post? It can't be brought back.", '确定移除？移除后无法恢复。'), L('Remove it', '确定移除')], report: [L('Report this post to the moderators?', '向版主举报这则帖子？'), L('Report it', '确定举报')],
-  hide: [L('Hide this post from members?', '对会员隐藏这则帖子？'), L('Hide it', '确定隐藏')], block: [L('Stop this member from posting? They can still read.', '停止这位会员发帖？对方仍可阅读。'), L('Block them', '确定停止')]};
+  hide: [L('Hide this post from members?', '对会员隐藏这则帖子？'), L('Hide it', '确定隐藏')], ban: [L('Ban this member from posting? The first ban lasts 1 day, the second 7 days, later ones 30 days.', '禁止这位会员发帖？首次 1 天，第二次 7 天，之后每次 30 天。'), L('Ban them', '确定禁言')],
+  forever: [L('Ban this member from posting for good? You can lift it later.', '永久禁止这位会员发帖？日后可以解除。'), L('Ban for good', '永久禁言')]};
 $('posts').addEventListener('click', async e => {
   const b = e.target.closest('[data-do]'); if (!b) return;
   const a = b.closest('article'), ask = a.querySelector('.ask'), id = +a.dataset.id, go = b.dataset.do;
@@ -91,15 +99,15 @@ async function reports() {
   const mine = ++turn; $('reports').replaceChildren(); tell('reported-msg', L('Loading…', '正在载入…'));
   try {
     const d = await F.reported(); if (mine !== turn) return;
-    $('reports').innerHTML = d.map(p => `<a class="entry" href="#t${+p.topic}"><b>${esc(p.body.slice(0, 140))}</b><small>${esc(p.author || nobody)}${p.hidden ? ` (${L('hidden', '已隐藏')})` : ''}</small><span>${L(`Reports: ${+p.reports}`, `举报：${+p.reports}`)}</span></a>`).join('');
-    tell('reported-msg', d.length ? '' : L('No reported posts.', '没有被举报的帖子。'));
+    $('reports').innerHTML = d.map(p => `<a class="entry" href="#t${+p.topic}"><b>${esc((p.title ? p.title + ': ' : '') + p.body.slice(0, 140))}</b><small>${esc(p.author || nobody)}${p.hidden ? ` (${L('hidden', '已隐藏')})` : ''}</small><span>${BOT[p.bot] ? L('Bot: ', '机器人：') + BOT[p.bot] : p.bot ? '' : L('Not checked by the bot', '机器人未检查')}<small>${L(`Reports: ${+p.reports}`, `举报：${+p.reports}`)}</small></span></a>`).join('');
+    tell('reported-msg', d.length ? L('Open a post, then choose Show again or Keep it if it is fine, or Hide or Keep hidden if not. That takes it off this list. Showing a post again also lifts the ban it led to.', '打开帖子后，若没有问题请选“恢复显示”或“保留”，否则选“隐藏”或“保持隐藏”，它便会从此列表移除。恢复显示也会解除因它而起的禁言。') : L('Nothing to check.', '没有待查看的帖子。'));
   } catch (x) { if (mine === turn) tell('reported-msg', wrong(x), true); }
 }
 
 function go(moved) {
-  const h = location.hash.slice(1), t = h.match(/^t(\d+)$/), id = t ? 'topic' : h === 'new' ? 'write' : h === 'reported' ? 'reported' : 'list';
+  const h = location.hash.slice(1), t = h.match(/^t(\d+)$/), id = t ? 'topic' : h === 'new' ? 'write' : ['reported', 'rules'].includes(h) ? h : 'list';
   show(id);
-  if (t) { topic = +t[1]; $('reply').value = ''; read(); } else if (id === 'list') list(); else if (id === 'reported') reports(); else { tell('write-msg', ''); if (section) $('section').value = section; }
+  if (t) { topic = +t[1]; $('reply').value = ''; read(); } else if (id === 'list') list(); else if (id === 'reported') reports(); else if (id === 'rules') turn++; else { tell('write-msg', ''); if (section) $('section').value = section; }
   if (moved || id !== 'list') { $(id).scrollIntoView({behavior: 'instant'}); const f = $(id).querySelector('h2'); f.tabIndex = -1; f.focus({preventScroll: true}); }
 }
 $('enter').addEventListener('click', () => { try { sessionStorage.setItem('toto-back', 'forum'); } catch {} });     // methods.js brings them back

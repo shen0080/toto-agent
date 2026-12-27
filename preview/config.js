@@ -18,23 +18,26 @@
     {id: 2, name: 'Dragon in balance', rules: {...base, weights: {chinese_iching: 5}, bet: 7, mix: 'odd_even', check: 'plum_blossom'}, replay_wins: 38, tickets: past(2, 7, 0, 5)}];
   const taken = n => ['samplewei', 'sampleravi', 'sampleaishah'].includes(n.toLowerCase());
   const username = n => { if (!/^[A-Za-z0-9_\u3400-\u9fff]+$/.test(n)) throw Error('Use only letters, numbers, underscores or Chinese characters, with no spaces.'); if (n.length > 20 || n.length < (/[\u3400-\u9fff]/.test(n) ? 2 : 3)) throw Error('Use 3 to 20 characters, or at least 2 if the name has Chinese characters.'); return true; };
-  // The sample forum. You see it as a moderator, so its extra buttons show. New posts last until you leave the page.
-  const ago = m => new Date(Date.now() - m * 6e4).toISOString(), made = (id, topic, author, m, body, more = {}) => ({id, topic_id: topic, author, created_at: ago(m), body, title: null, category: null, gone: false, hidden: false, reported: false, reports: 0, author_blocked: false, ...more});
+  // The sample forum. You see it as a moderator, so its extra buttons show. A stand-in for the bot bans you if you post an obvious advert; the real one never bans moderators.
+  let ban = null; const bot = t => /\b(loans?|casino|for sale|discount|promo\w*|telegram|whatsapp)\b|贷款|优惠|加微信|出售/i.test(t) ? 'advertising' : /\b(iphone|football|movies?|politics)\b|手机|足球|电影/i.test(t) ? 'off_topic' : 'ok';
+  // New posts last until you leave the page.
+  const ago = m => new Date(Date.now() - m * 6e4).toISOString(), made = (id, topic, author, m, body, more = {}) => ({id, topic_id: topic, author, created_at: ago(m), body, title: null, category: null, gone: false, hidden: false, reported: false, reports: 0, author_banned: false, bot: 'ok', why: null, care: false, todo: false, ...more});
   let posts = [
     made(1, null, 'SampleWei', 3000, 'Could the agent try a method based on the lunar calendar date of each draw? My grandmother always picked numbers that way.\n\nI would like to see it tested against random picks like the others.', {title: 'Idea: numbers from the lunar date', category: 'ideas'}),
     made(2, 1, 'SampleRavi', 2900, 'Nice one. How would you turn the 初八 of a month into six numbers?'), made(3, 1, 'SampleWei', 2700, 'Start with 8, 18, 28, 38 and 48, then use the month for the last one.'),
     made(4, null, 'SampleAishah', 900, '昨晚梦见一条大鱼跳上岸，解梦页面给了我 3、8、13、18、27 和 33。有人也梦过鱼吗？', {title: '梦见大鱼，大家怎么看？', category: 'dreams'}),
     made(5, 4, 'SampleRavi', 400, 'I dreamt of a fish pond last week and got 8 and 33 too.'),
-    made(6, 4, 'SampleLoans', 60, 'Need cash fast? Message me for easy money today.', {reports: 2}),
+    made(6, 4, 'SampleLoans', 60, 'Need cash fast? Message me for easy money today.', {hidden: true, bot: 'advertising', why: 'advertising', author_banned: true, todo: true}),
+    made(8, 1, 'SampleTan', 50, 'I know a good master for this, ask me if you want.', {bot: 'unsure', todo: true}),
     made(7, null, 'SampleRavi', 5000, 'I run two System 7 methods and both are losing so far. Curious how everyone else is doing.', {title: 'How are your methods doing?', category: 'methods'})];
   const mark = p => ({...p, mine: p.author === name}), live = id => posts.filter(r => r.topic_id === id && !r.gone && !r.hidden), one = id => posts.find(p => p.id === id), last = p => [p, ...live(p.id)].map(x => x.created_at).sort().pop();
   const forum = {
-    topics: c => wait({moderator: true, blocked: false, reported: posts.filter(p => p.reports && !p.gone).length, topics: posts.filter(p => !p.topic_id && (!c || p.category === c) && (!p.gone || live(p.id).length)).map(p => ({...p, last_at: last(p), replies: live(p.id).length})).sort((a, b) => b.last_at.localeCompare(a.last_at))}),
-    read: async id => { if (!one(id)) throw Error("This topic isn't here any more."); return wait({moderator: true, blocked: false, posts: posts.filter(p => p.id === id || p.topic_id === id).map(mark)}); },
-    post: async (topic, category, title, body) => { if (/https?:|www\.|\.com\b/i.test(title + body)) throw Error("Links and email addresses aren't allowed here."); const id = posts.length + 1; posts.push(made(id, topic, name, 0, body.trim(), {title, category})); return wait(id); },
+    topics: c => wait({moderator: true, banned: ban, reported: posts.filter(p => (p.reports || p.todo) && !p.gone).length, topics: posts.filter(p => !p.topic_id && (!c || p.category === c) && (!p.gone || live(p.id).length)).map(p => ({...p, last_at: last(p), replies: live(p.id).length})).sort((a, b) => b.last_at.localeCompare(a.last_at))}),
+    read: async id => { if (!one(id)) throw Error("This topic isn't here any more."); return wait({moderator: true, banned: ban, posts: posts.filter(p => p.id === id || p.topic_id === id).map(mark)}); },
+    post: async (topic, category, title, body) => { if (/https?:|www\.|\.com\b/i.test(title + body)) throw Error("Links and email addresses aren't allowed here."); const id = posts.length + 1; const v = bot((title || '') + ' ' + body), bad = v !== 'ok'; if (bad) ban = {until: new Date(Date.now() + 864e5).toISOString(), why: v}; posts.push(made(id, topic, name, 0, body.trim(), {title, category, hidden: bad, bot: v, why: bad ? v : null, todo: bad})); return wait(id); },
     remove: async id => { Object.assign(one(id), {gone: true, body: ''}, one(id).topic_id ? {} : {title: ''}); }, report: async id => { const p = one(id); p.reported = true; p.reports++; },
-    reported: () => wait(posts.filter(p => p.reports && !p.gone).map(p => ({...p, topic: p.topic_id || p.id}))),
-    moderate: async (id, what) => { const p = one(id); if (what === 'hide' || what === 'show') { p.hidden = what === 'hide'; p.reports = 0; } else posts.filter(x => x.author === p.author).forEach(x => { x.author_blocked = what === 'block'; }); }
+    reported: () => wait(posts.filter(p => (p.reports || p.todo) && !p.gone).map(p => ({...p, topic: p.topic_id || p.id}))),
+    moderate: async (id, what) => { const p = one(id); const all = on => posts.filter(x => x.author === p.author).forEach(x => { x.author_banned = on; }); if (what === 'hide' || what === 'show') { p.hidden = what === 'hide'; p.reports = 0; p.todo = false; if (what === 'show') { if (p.bot !== 'ok') { all(false); if (p.author === name) ban = null; } p.bot = 'ok'; p.why = null; } } else all(what !== 'unban'); }
   };
   window.TOTO_ACCOUNTS = null;
   window.Members = {

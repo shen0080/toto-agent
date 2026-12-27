@@ -32,13 +32,14 @@
 <section class="band" id="closed" hidden><h2>The forum isn't open yet</h2></section>
 <section class="band" id="guest" hidden><h2>The forum is for members</h2><p>Log in or join to read and post. It's free, and other members see only your username.</p><a class="btn" id="enter" href="methods.html#login">Log in or join to enter</a></section>
 <section class="band" id="list" hidden>
-  <div class="listhead"><h2>Topics</h2><div class="inline"><a class="btn quiet" id="reported-link" href="#reported" hidden>Reported posts</a><a class="btn" id="start" href="#new">Start a topic</a></div></div>
+  <div class="listhead"><h2>Topics</h2><div class="inline"><a class="btn quiet" id="reported-link" href="#reported" hidden>To check</a><a class="btn" id="start" href="#new">Start a topic</a></div></div>
   <div class="tabs" id="sections" role="group"></div>
+  <a class="entry pinned" href="#rules"><b>Forum rules</b><small>No advertising and nothing off-topic. Breaking a rule means a ban.</small><span>Pinned</span></a>
   <div id="topics"></div><button class="btn quiet" id="more" hidden>Show more topics</button>
   <p class="msg" id="list-msg" role="status"></p>
 </section>
 <section class="band" id="write" hidden>
-  <a class="back" href="#">All topics</a><h2>Start a topic</h2>
+  <a class="back" href="#">All topics</a><h2>Start a topic</h2><p>No advertising and nothing off-topic. <a href="#rules">Read the rules</a></p>
   <form id="topic-form"><div><label for="section">Section</label><select id="section" required></select></div><div><label for="title">Title</label><input id="title" required minlength="4" maxlength="80"></div>
     <div><label for="body">Your post</label><textarea id="body" rows="7" required minlength="2" maxlength="2000"></textarea></div>
     <p class="msg" id="write-msg" role="status"></p><div class="inline"><button class="btn">Post topic</button><a class="btn quiet" href="#">Cancel</a></div></form>
@@ -46,10 +47,13 @@
 <section class="band" id="topic" hidden>
   <a class="back" href="#">All topics</a><p class="meta" id="topic-meta"></p><h2 id="topic-title"></h2>
   <div id="posts"></div><button class="btn quiet" id="more-replies" hidden>Show more replies</button>
+  <p class="msg" id="ban-note"></p>
   <form id="reply-form"><label for="reply">Your reply</label><textarea id="reply" rows="4" required minlength="2" maxlength="2000"></textarea><p class="msg" id="reply-msg" role="status"></p><button class="btn">Post reply</button></form>
 </section>
-<section class="band" id="reported" hidden><a class="back" href="#">All topics</a><h2>Reported posts</h2><div id="reports"></div><p class="msg" id="reported-msg" role="status"></p></section>
-<section class="band tint" id="rules" hidden><h2>House rules</h2><p>Be kind. No links, phone numbers or email addresses, no selling, and no loans or betting services. Don't share personal details. Three reports hide a post until a moderator checks it.</p></section>
+<section class="band" id="reported" hidden><a class="back" href="#">All topics</a><h2>Posts to check</h2><div id="reports"></div><p class="msg" id="reported-msg" role="status"></p></section>
+<section class="band" id="rules" hidden><a class="back" href="#">All topics</a><h2>Forum rules</h2>
+  <ol><li><strong>No advertising.</strong> No selling, promotions, loans, betting services, paid tips or invitations to other groups.</li><li><strong>Stay on topic.</strong> Talk about TOTO, ways of picking numbers, dreams, 八字 and other traditions, or this website.</li><li><strong>Be kind.</strong> No insults, threats or hateful posts.</li><li><strong>Protect privacy.</strong> No links, phone numbers, email addresses or personal details.</li></ol>
+  <p>A bot reads every post. If a post breaks a rule, it is hidden and its author can't post for 1 day. The second time it's 7 days, and after that 30 days each time. If it isn't sure, a moderator decides.</p><p>Think the bot got it wrong? Write to <a href="mailto:support@tiobehpio.com">support@tiobehpio.com</a>.</p></section>
 </main>
 <footer class="band foot"><p>This is an experiment with simulated money. It isn't betting advice and isn't connected to Singapore Pools. If gambling is causing worry, the <a href="https://www.msf.gov.sg/ncpg/services/national-problem-gambling-helpline-and-webchat">National Problem Gambling Helpline</a> is open daily, 8am to 11pm.</p><p><a href="privacy.html">Privacy</a></p></footer>
 <script>Lang.page()</script>
