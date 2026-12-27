@@ -1,7 +1,7 @@
 /* PREVIEW ONLY. Made-up members and scores, to look at the design. Never copied into site/. */
 {
   const note = document.createElement('p');
-  note.style.cssText = 'margin:0;max-width:none;padding:10px 16px;background:#fff;color:#221310;font:700 15px/1.4 system-ui,sans-serif;text-align:center';
+  note.style.cssText = 'position:fixed;z-index:20;left:0;right:0;bottom:0;margin:0;max-width:none;padding:6px 12px;background:#fff;color:#221310;font:700 13px/1.4 system-ui,sans-serif;text-align:center';
   note.textContent = 'Preview with sample members. These people, methods and scores are made up.';
   document.body.prepend(note);
   const wait = x => new Promise(r => setTimeout(r, 250, x)), base = {own: [], avoid: [], bet: 6, mix: 'any', check: 'none'};
