@@ -140,7 +140,7 @@ const Lang = (() => {
     const other = L('zh', 'en'), b = document.createElement('button'), still = matchMedia('(prefers-reduced-motion: reduce)').matches;
     b.type = 'button'; b.className = 'tongue'; b.lang = other;
     b.title = L('切换到中文', 'Switch to English'); b.setAttribute('aria-label', b.title);
-    b.innerHTML = `<span class="reel"><span class="strip">${[LANG, other, LANG, other, LANG, other].map(id => FLAG[id]).join('')}</span></span>`;
+    b.innerHTML = `<span class="reel"><span class="flags">${[LANG, other, LANG, other, LANG, other].map(id => FLAG[id]).join('')}</span></span>`;
     const go = () => {
       let kept = false; try { localStorage.setItem('toto-lang', other); kept = localStorage.getItem('toto-lang') === other; } catch {}
       if (kept && !location.search) location.reload(); else location.href = location.pathname + (kept ? '' : '?lang=' + other) + location.hash;
