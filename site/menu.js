@@ -18,7 +18,7 @@ addEventListener('keydown', e => {
   drop(); if (inside) g.firstElementChild.focus();
 });
 document.addEventListener('click', e => { if (!nav.contains(e.target) || e.target.closest('#links a')) drop(); });
-// A logged-in member sees their name in place of Log in and Sign up. The methods page keeps it up to date.
+// A logged-in member sees their name in place of Log in. The methods page keeps it up to date.
 const account = document.getElementById('account'), guest = account.innerHTML;
 function who() {
   let name = ''; try { name = localStorage.getItem('toto-member') || ''; } catch {}

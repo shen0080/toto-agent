@@ -20,7 +20,7 @@ const Lang = (() => {
     'TOTO Prediction': 'TOTO 预测', 'Test your own TOTO method': '测试您自己的 TOTO 选号方法', 'Dream to TOTO numbers': '解梦得 TOTO 号码', 'Privacy at TOTO Prediction': 'TOTO 预测的隐私说明',
     '<span class="toto">TOTO</span> Prediction': '<span class="toto">TOTO</span> 预测', 'TOTO Prediction, home': 'TOTO 预测，首页', 'Main menu': '主菜单',
     'Home': '首页', 'Picks': '选号', 'Results': '成绩', 'Members': '会员', 'About': '关于', '<span>Dream<span class="long"> numbers</span><span class="slim">s</span></span>': '解梦',
-    'Sign up': '注册', 'Log in': '登录', 'Privacy': '隐私',
+    'Log in': '登录', 'Privacy': '隐私',
     'Next pick': '下期选号', "The agent's six numbers for the coming draw": '智能体为下一期选的六个号码', 'All picks': '全部选号', 'The numbers from every method': '每种方法选出的号码',
     'Reading': '卦象解读', 'Hetu, Luoshu and I Ching behind the pick': '选号背后的河图、洛书与易经', 'Test results': '测试成绩', 'Every method against random picks': '每种方法与随机选号的比较',
     'Live record': '实战记录', 'Real draws, win or lose': '真实开彩，输赢都记录', 'Versions': '版本', 'What changed in the agent and when': '智能体何时有了什么改变',
@@ -48,6 +48,7 @@ const Lang = (() => {
     // methods
     'Put your own method to the test': '让您的方法接受考验', 'Design up to 3 ways of picking numbers. The agent uses them before every draw and scores them with simulated money. <strong>No method has shown it can beat chance.</strong>': '您可以设计最多 3 种选号方法。智能体会在每期开彩前用它们选号，并以模拟金额计分。<strong>至今没有任何方法证明能胜过运气。</strong>',
     "Member accounts aren't open yet": '会员账户尚未开放', "You'll be able to sign in here and add your own methods. Until then, see how the agent's methods are doing.": '日后您可以在这里登录并加入自己的方法。在那之前，可以先看看智能体各种方法的表现。', "See the agent's results": '看智能体的成绩',
+    'Log in or join': '登录或加入', "New here? The same steps create your account. It's free, and there's no password.": '第一次来？按同样步骤即可建立账户，完全免费，也无需密码。',
     'Email address': '电邮地址', 'Email me a code': '把验证码发给我', 'Code from the email': '电邮中的验证码', 'Continue': '继续', 'For people aged 18 and over. We never show your email to other members. <a href="privacy.html">What we store</a>': '仅限 18 岁及以上人士。我们绝不会向其他会员显示您的电邮。<a href="privacy.html">我们保存什么</a>',
     'Choose your display name': '选一个显示名称', "This is the name others see if you reach the top 3. Don't use your full real name unless you want it public.": '如果您进入前三名，其他人会看到这个名称。除非您愿意公开，请不要使用真实全名。', 'Display name': '显示名称', 'Save name': '保存名称', "I'm 18 or older": '我已年满 18 岁',
     'Tell the agent your idea and it fills in the settings, or set them yourself. Nothing is saved until you press Save.': '把想法告诉智能体，由它填写设定，或自己设定。按下保存之前，什么都不会保存。',

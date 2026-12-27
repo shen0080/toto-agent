@@ -17,19 +17,12 @@ const act = (msg, f) => async e => {
 
 let me = null, talk = [];
 function show(id) { for (const s of ['closed', 'signin', 'naming', 'member']) $(s).hidden = s !== id; }
-// The title bar on every page shows this name in place of its Log in and Sign up buttons.
+// The title bar on every page shows this name in place of its Log in button.
 function remember(name) { try { name ? localStorage.setItem('toto-member', name) : localStorage.removeItem('toto-member'); } catch {} dispatchEvent(new Event('toto-member')); }
-// Signing up and logging in are the same step, because there is no password. Only the words differ.
-function words() {
-  const login = location.hash === '#login';
-  $('signin-title').textContent = login ? L('Log in', '登录') : L('Sign up', '注册');
-  $('signin-lead').textContent = login ? L("Welcome back. Use the same way you joined. There's no password.", '欢迎回来。请使用您注册时的方式登录，无需密码。') : L("It's free, and there's no password to remember.", '完全免费，也无需记住密码。');
-  $('signin-swap').innerHTML = login ? L('New here? <a href="#signup">Sign up</a>', '还不是会员？<a href="#signup">注册</a>') : L('Already a member? <a href="#login">Log in</a>', '已是会员？<a href="#login">登录</a>');
-}
-const asked = () => ['#login', '#signup'].includes(location.hash);
-addEventListener('hashchange', () => { words(); if (asked() && !$('signin').hidden) $('signin').scrollIntoView(); });
+const asked = () => location.hash === '#login';
+addEventListener('hashchange', () => { if (asked() && !$('signin').hidden) $('signin').scrollIntoView(); });
 async function load() {
-  if (!await M.ready()) { me = null; remember(''); words(); const first = $('signin').hidden; show('signin'); if (first && asked()) $('signin').scrollIntoView(); return; }
+  if (!await M.ready()) { me = null; remember(''); const first = $('signin').hidden; show('signin'); if (first && asked()) $('signin').scrollIntoView(); return; }
   me = await M.me(); remember(me.name || L('Your account', '我的账户'));
   if (!me.name) return show('naming');
   const first = $('member').hidden;
