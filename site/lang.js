@@ -24,7 +24,7 @@ const Lang = (() => {
     'All picks': '全部选号', "The agent's six numbers, then every method's": '智能体的六个号码，以及每种方法的选号',
     'Reading': '卦象解读', 'Hetu, Luoshu and I Ching behind the pick': '选号背后的河图、洛书与易经', 'Test results': '测试成绩', 'Every method against random picks': '每种方法与随机选号的比较',
     'Live record': '实战记录', 'Real draws, win or lose': '真实开彩，输赢都记录', 'Versions': '版本', 'What changed in the agent and when': '智能体何时有了什么改变',
-    'Top 3 members': '前三名会员', 'The current ranking': '目前的排名', 'Your methods': '我的方法', 'Your picks and scores': '您的选号与得分', 'Design a method': '设计方法', 'Up to 3 of your own': '每人最多 3 种',
+    'Your methods': '我的方法', 'Your picks and scores': '您的选号与得分', 'Design a method': '设计方法', 'Up to 3 of your own': '每人最多 3 种',
     'Decipher a dream': '解一个梦', 'Turn a dream into six numbers': '把梦境化为六个号码', 'Do they win?': '会中奖吗？', 'What we checked': '我们查证过什么', 'Where they come from': '号码的来源', 'The old books and number lists': '古书与旧号码表',
     'How it works': '运作方式', 'Scoring, data and playing safe': '计分、数据与理性投注', 'What we store and how to delete it': '我们保存什么、如何删除',
     [`This is an experiment with simulated money. It isn't betting advice and isn't connected to Singapore Pools. ${helpEn}`]: `这是一项使用模拟金额的实验，不是投注建议，也与新加坡博彩公司（Singapore Pools）无关。${helpZh}`,
