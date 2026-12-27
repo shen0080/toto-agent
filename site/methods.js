@@ -102,7 +102,9 @@ $('chat-form').addEventListener('submit', async e => {
 // ---------- account ----------
 if (!M) show('closed');
 else {
-  $('providers').innerHTML = (M.providers || []).filter(p => PROVIDERS[p]).map(p => `<button class="btn quiet" data-p="${p}">Continue with ${PROVIDERS[p]}</button>`).join('');
+  if (!M.chat) { document.querySelector('.chat').hidden = true; document.querySelector('.make').classList.add('solo'); $('maker-lead').textContent = 'Choose the settings and a name. Nothing is saved until you press Save.'; }
+  $('email-form').hidden = !M.providers.includes('email');
+  $('providers').innerHTML = M.providers.filter(p => PROVIDERS[p]).map(p => `<button class="btn quiet" data-p="${p}">Continue with ${PROVIDERS[p]}</button>`).join('');
   $('providers').addEventListener('click', e => { const p = e.target.dataset.p; if (p) act('signin-msg', () => M.withProvider(p))({preventDefault() {}, submitter: e.target}); });
   let email = '';
   $('email-form').addEventListener('submit', act('signin-msg', async () => { email = $('email').value.trim(); await M.sendCode(email); $('code-form').hidden = false; $('code').focus(); tell('signin-msg', `We've sent a code to ${email}. It can take a minute.`); }));

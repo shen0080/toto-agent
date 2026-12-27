@@ -9,7 +9,7 @@ create function auth.uid() returns uuid language sql stable as $$ select nullif(
 grant usage on schema public to anon, authenticated, service_role;
 alter default privileges in schema public grant all on tables to anon, authenticated, service_role;      -- as Supabase does
 alter default privileges in schema public grant all on functions to anon, authenticated, service_role;
-\ir ../supabase/migrations/20261227000000_members.sql
+\ir ../supabase/migrations/20261227083926_members.sql
 
 create function public.t(label text, ok boolean) returns void language plpgsql as $$ begin if ok is not true then raise exception 'FAILED: %', label; end if; raise notice 'ok: %', label; end $$;
 create function public.fails(label text, q text, want text) returns void language plpgsql as $$

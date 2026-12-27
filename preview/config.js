@@ -12,7 +12,7 @@
     {id: 2, name: 'Dragon in balance', rules: {...base, weights: {chinese_iching: 5}, bet: 7, mix: 'odd_even', check: 'plum_blossom'}, replay_wins: 38, tickets: past(2, 7, 0, 5)}];
   window.TOTO_ACCOUNTS = null;
   window.Members = {
-    providers: ['google', 'facebook'],
+    providers: ['google', 'facebook', 'email'],
     top: () => wait([{display_name: 'Sample Wei', method: 'Overdue and patient', bet: 6, draws: 7, wins: 1, net: 3}, {display_name: 'Sample Mei', method: 'Moon over Bedok', bet: 6, draws: 9, wins: 1, net: 1}, {display_name: 'Sample Ravi', method: 'Lunar mansions System 7', bet: 7, draws: 12, wins: 1, net: -44}]),
     ready: () => wait(signed), signOut: async () => { signed = false; }, deleteMe: async () => { signed = false; },
     withProvider: async () => { throw Error('Sign-in is switched off in this preview.'); }, sendCode: () => wait(), checkCode: async () => { signed = true; },

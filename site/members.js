@@ -1,6 +1,6 @@
 /* Talks to the member database. window.Members stays undefined while accounts are switched off. */
 if (window.TOTO_ACCOUNTS) {
-  const {url, key, providers} = window.TOTO_ACCOUNTS;
+  const {url, key, providers, chat} = window.TOTO_ACCOUNTS;
   // The home page only needs the public ranking, so it doesn't load the sign-in library.
   window.Members = {
     providers,
@@ -26,11 +26,11 @@ if (window.TOTO_ACCOUNTS) {
       rename: async (id, name) => got(await db.rpc('rename_method', {p_id: id, p_name: name})),
       retire: async id => got(await db.rpc('retire_method', {p_id: id})),
       deleteMe: async () => { got(await db.rpc('delete_me')); await db.auth.signOut({scope: 'local'}); },
-      chat: async messages => {
+      chat: chat && (async messages => {
         const {data, error} = await db.functions.invoke('agent-chat', {body: {messages}});
         if (error) throw Error((await error.context?.json?.().catch(() => null))?.error || "The agent can't answer right now.");
         return data;
-      }
+      })
     });
   }
 }

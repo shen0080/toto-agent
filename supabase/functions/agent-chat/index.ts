@@ -8,7 +8,7 @@ const EACH = Number(Deno.env.get("CHAT_PER_MEMBER") ?? 20); // messages a day fo
 const ALL = Number(Deno.env.get("CHAT_PER_DAY") ?? 500); // messages a day for everyone together
 const ORIGINS = ["https://tiobehpio.com", "https://www.tiobehpio.com"];
 const env = (k: string) => Deno.env.get(k) ?? "";
-const secret = () => env("SUPABASE_SECRET_KEYS") ? JSON.parse(env("SUPABASE_SECRET_KEYS")).default : env("SUPABASE_SERVICE_ROLE_KEY");
+const secret = () => env("SUPABASE_SERVICE_ROLE_KEY") || Object.values<string>(JSON.parse(env("SUPABASE_SECRET_KEYS")))[0];
 
 type Turn = { role: "user" | "assistant"; content: string };
 /** The last few turns, starting and ending with the member; null if the request isn't what the page sends. */

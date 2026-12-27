@@ -155,7 +155,7 @@ language sql stable security definer set search_path = '' as $$
 $$;
 
 -- ---------- only for the after-draw job and the chat, with the secret key ----------
--- p_results is [{"method_id": 1, "matches": 3, "prize": 10}, ...], worked out by agent/money.py.
+-- p_results is [{"method_id": 1, "matches": 3, "prize": 10}, ...], worked out by agent/money_score.py.
 create function public.score_draw(p_draw int, p_results jsonb) returns int
 language plpgsql security definer set search_path = '' as $$
 declare n int;

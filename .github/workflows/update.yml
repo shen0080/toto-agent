@@ -45,7 +45,7 @@ jobs:
       - if: steps.pages.outputs.on == 'true'
         uses: actions/upload-pages-artifact@v3
         with: {path: site}
-  members:                    # needs the secrets in docs/accounts.md; does nothing without them
+  members:                    # needs the secret in docs/accounts.md; does nothing without it
     needs: update
     runs-on: ubuntu-latest
     timeout-minutes: 15
@@ -58,7 +58,7 @@ jobs:
       - run: pip install -r requirements.txt
       - run: python agent/members.py
         env:
-          SUPABASE_URL: ${{ secrets.SUPABASE_URL }}
+          SUPABASE_URL: https://jhmzlsohbsyhvolkijru.supabase.co
           SUPABASE_SECRET_KEY: ${{ secrets.SUPABASE_SECRET_KEY }}
   publish:
     needs: update

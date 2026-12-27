@@ -13,30 +13,31 @@ Everything is built and off. It stays off while `site/config.js` holds `null`. D
 | 5 | Meta for Developers: Facebook, later | Free, may need Meta's review | App secret | Supabase, Authentication > Sign In / Providers > Facebook |
 
 ## 1. Supabase
-1. Create a project in the Singapore region. Save the database password in a password manager; the site doesn't need it.
-2. SQL Editor: run `supabase/migrations/20261227000000_members.sql`.
-3. Authentication > URL Configuration: Site URL `https://tiobehpio.com/methods.html`, and add `https://tiobehpio.com/methods.html` as a redirect URL.
-4. GitHub Actions secrets: `SUPABASE_URL` (the project's URL) and `SUPABASE_SECRET_KEY` (starts with `sb_secret_`).
+Project `toto-agent` in Singapore, free plan, set up 27 December 2026. The database and the `agent-chat` function are in place.
+1. [URL Configuration](https://supabase.com/dashboard/project/jhmzlsohbsyhvolkijru/auth/url-configuration): Site URL `https://tiobehpio.com/methods.html`, and the same address as a redirect URL.
+2. [API keys](https://supabase.com/dashboard/project/jhmzlsohbsyhvolkijru/settings/api-keys): copy the secret key (`sb_secret_...`) into a [GitHub Actions secret](https://github.com/shen0080/toto-agent/settings/secrets/actions) named `SUPABASE_SECRET_KEY`. The after-draw job needs it to save and score members' numbers.
 
 ## 2. Google
-1. Google Auth Platform: app name, support email, home page `https://tiobehpio.com`, privacy page `https://tiobehpio.com/privacy.html`, authorised domain `tiobehpio.com`. Only the basic name and email permissions are needed.
-2. Create a Web application client. Redirect address: `https://PROJECT.supabase.co/auth/v1/callback`.
-3. Put the client ID and secret in Supabase, then publish the Google app so people other than test users can sign in.
+1. [Google Auth Platform](https://console.cloud.google.com/auth/branding): app name, support email, home page `https://tiobehpio.com`, privacy page `https://tiobehpio.com/privacy.html`, authorised domains `tiobehpio.com` and `jhmzlsohbsyhvolkijru.supabase.co`. Only the basic name and email permissions are needed.
+2. [Clients](https://console.cloud.google.com/auth/clients): create a Web application client with the redirect address `https://jhmzlsohbsyhvolkijru.supabase.co/auth/v1/callback`.
+3. [Supabase, Google](https://supabase.com/dashboard/project/jhmzlsohbsyhvolkijru/auth/providers): switch it on, paste the client ID and secret, save.
+4. [Audience](https://console.cloud.google.com/auth/audience): publish the app, so people other than test users can sign in.
 
 ## 3. Resend
-1. Add the domain `mail.tiobehpio.com`, not `tiobehpio.com`. Add the DNS records Resend shows, in Cloudflare, as DNS only.
+1. [Domains](https://resend.com/domains): add `mail.tiobehpio.com`, not `tiobehpio.com`. Add the DNS records Resend shows, in Cloudflare, as DNS only.
 2. Don't change the existing SPF, DMARC and DKIM records on `tiobehpio.com`. They stay as "nobody may send as this domain". The new records only cover the `mail.` part.
-3. Supabase SMTP: sender `no-reply@mail.tiobehpio.com`, host `smtp.resend.com`, port 465, user `resend`, password = the API key (sending access only).
-4. Email templates, "Magic Link" and "Confirm signup": include `{{ .Token }}` so the email shows the code.
+3. [Supabase SMTP](https://supabase.com/dashboard/project/jhmzlsohbsyhvolkijru/auth/smtp): sender `no-reply@mail.tiobehpio.com`, host `smtp.resend.com`, port 465, user `resend`, password = a Resend API key with sending access only.
+4. [Email templates](https://supabase.com/dashboard/project/jhmzlsohbsyhvolkijru/auth/templates), "Magic Link" and "Confirm signup": include `{{ .Token }}` so the email shows the code.
 5. Before opening, switch on CAPTCHA protection or keep the hourly email limit low, so nobody can use the form to send emails to strangers.
 
-## 4. Claude
+## 4. Claude (optional, can come later)
+Members can name and save methods without the chat.
 1. Claude Console: buy a small prepaid credit, leave auto-reload off, and set a monthly spend limit.
-2. Create a key for this site only and save it in Supabase as `ANTHROPIC_API_KEY`.
-3. Deploy `supabase/functions/agent-chat`. It checks the sign-in itself. Limits: 20 messages a day for each member and 500 a day in total, changed with `CHAT_PER_MEMBER` and `CHAT_PER_DAY`.
+2. Create a key for this site only and save it in [Supabase, Edge Functions > Secrets](https://supabase.com/dashboard/project/jhmzlsohbsyhvolkijru/functions/secrets) as `ANTHROPIC_API_KEY`. Then set `chat: true` in `site/config.js`.
+3. Limits: 20 messages a day for each member and 500 a day in total, changed with `CHAT_PER_MEMBER` and `CHAT_PER_DAY`.
 
 ## 5. Switch on
-Fill in `site/config.js`: URL, publishable key, `providers: ['google']`, and a contact address for privacy questions. Test with one real account, including Delete my account, before telling friends.
+Fill in `site/config.js`: URL, publishable key, `providers: ['google']` (add `'email'` once Resend works), and a contact address for privacy questions. Test with one real account, including Delete my account, before telling friends.
 
 ## Running it
 - Hide someone from the ranking: in `profiles`, set `hidden` to true.
