@@ -80,9 +80,9 @@ main>[data-view=how]{background:#170e13d0!important}.brief{background:#140c0f!im
 .tongue:hover{background:#3a2119;border-color:var(--gold)}
 .reel{position:relative;display:block;width:calc(var(--h)*1.5);height:var(--h);overflow:hidden;outline:1px solid #0008}
 .reel::after{content:'';position:absolute;inset:0;background:linear-gradient(#0007,#0000 28% 72%,#0007);opacity:0}.spin .reel::after{opacity:1}
-.strip,.flag{display:block}.flag{width:calc(var(--h)*1.5);height:var(--h)}
-.spin .strip{transform:translateY(calc(var(--h)*-5))}
-@media(prefers-reduced-motion:no-preference){.spin .strip{transition:transform .7s cubic-bezier(.2,.75,.25,1.08)}}
+.flags,.flag{display:block}.flag{width:calc(var(--h)*1.5);height:var(--h)}
+.spin .flags{transform:translateY(calc(var(--h)*-5))}
+@media(prefers-reduced-motion:no-preference){.spin .flags{transition:transform .7s cubic-bezier(.2,.75,.25,1.08)}}
 :root:lang(zh-Hans){--text:'Noto Serif SC','Songti SC',Grenze,serif}
 .turning body{visibility:hidden}
 :lang(zh-Hans) h1{max-width:12em;line-height:1.2}.phrase{display:inline-block}.site .account{flex:none}
