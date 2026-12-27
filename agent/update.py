@@ -26,6 +26,7 @@ SOURCES = dict(a='https://raw.githubusercontent.com/TheEverestLab/TOTO-SG-Data/H
                solar='https://kp.gfz.de/app/files/Kp_ap_Ap_SN_F107_since_1932.txt')
 CSV = p('toto', 'toto_results_clean.csv')
 MAX_CHALLENGERS = 5
+FORMULA_TRIAL = 26                  # draws, about three months, before a formula that is behind can be replaced
 score = lambda t, win: 1 if len(set(t) & set(win)) >= 3 else -1
 
 
@@ -170,17 +171,37 @@ def learn(state, rec, draw):
     known += [c['recipe'] for c in state['retired']]
     best = max((r for r in R.ideas(draw) if r not in known), key=lambda r: R.replay(r, rec))
     w, m = R.replay(best, rec)
-    mark = max([R.replay(c['recipe'], rec) for c in state['challengers']], default=R.replay(state['champion']['recipe'], rec))
+    current = [c for c in state['challengers'] if 'formula' not in c['recipe']]
+    mark = max([R.replay(c['recipe'], rec) for c in current], default=(0, 0) if 'formula' in state['champion']['recipe'] else R.replay(state['champion']['recipe'], rec))
     if (w, m) > mark:
         i = state['next_challenger']; state['next_challenger'] += 1
-        if len(state['challengers']) >= MAX_CHALLENGERS:
-            out = min(state['challengers'], key=lambda c: c['evidence']); state['challengers'].remove(out)
+        if len(current) >= MAX_CHALLENGERS:
+            out = min(current, key=lambda c: c['evidence']); state['challengers'].remove(out)
             state['retired'].append(dict(kind='challenger', **out, after_draw=draw))
             notes.append(f"Challenger {out['id']} was dropped: {out['wins']} wins in {out['draws']} unseen draws.")
         state['challengers'].append(dict(id=i, recipe=best, from_draw=draw+1, replay_wins=w, replay_draws=len(rec.draws), draws=0, wins=0, champion_wins=0, evidence=1.0))
         notes.append(f'Tried 20 new recipes. The best became challenger {i} and now has to prove itself on future draws.')
     else: notes.append("Tried 20 new recipes. None beat the current challengers on past draws.")
     return notes
+
+
+def learn_formulas(state, draw):
+    """One more round of the agent's own formula search. Its best formula gets the one formula place among the challengers
+    when that is empty, or when the formula there is behind chance after FORMULA_TRIAL draws. Until then it keeps its place,
+    because a formula that is swapped too often never gets tested."""
+    try: x = R.formulas('search', draw, memory=state.get('formulas'))
+    except Exception as e: print(f'no formula search this time: {e}'); return []
+    state['formulas'] = x['memory']; b = x['found']; recipe = dict(formula=b['formula'])
+    now = next((c for c in state['challengers'] if 'formula' in c['recipe']), None)
+    if now and (now['draws'] < FORMULA_TRIAL or now['evidence'] >= 1): return [f"Tested more formulas of its own. Challenger {now['id']} is still on trial."]
+    if recipe in [state['champion']['recipe']]+[c['recipe'] for c in state['challengers']+state['retired']]: return ['Tested more formulas of its own. None was new enough to try.']
+    notes = []
+    if now:
+        state['challengers'].remove(now); state['retired'].append(dict(kind='challenger', **now, after_draw=draw))
+        notes.append(f"Challenger {now['id']} was dropped: {now['wins']} wins in {now['draws']} unseen draws.")
+    i = state['next_challenger']; state['next_challenger'] += 1
+    state['challengers'].append(dict(id=i, recipe=recipe, from_draw=draw+1, replay_wins=b['wins'], replay_draws=b['draws'], draws=0, wins=0, champion_wins=0, evidence=1.0))
+    return notes+[f'Tested more formulas of its own. The best became challenger {i} and now has to prove itself on future draws.']
 
 
 # ---------- 4. next tickets ----------
@@ -213,8 +234,12 @@ def recipes_of(state): return {'agent': state['champion']['recipe'], **{f"challe
 
 
 def lock(state, rec, n, day, now):
-    methods = make_tickets(n, day); recipes = recipes_of(state)
-    t = {k: sorted(R.next_ranked(r, rec, methods, n, day)[:6]) for k, r in recipes.items()}
+    methods = make_tickets(n, day); recipes = recipes_of(state); t = {}
+    for k, r in list(recipes.items()):
+        try: t[k] = sorted(R.next_ranked(r, rec, methods, n, day)[:6])
+        except RuntimeError as e:                              # a challenger's formula that fails must not stop the other picks
+            if k == 'agent': raise
+            print(f'no ticket for {k}: {e}'); del recipes[k]
     t['random_rival'] = sorted(rival(n)[:6])
     version = f"{state['champion']['version']}.{state['learned']}"
     up, low, move = cast(t['agent'], day)
@@ -317,7 +342,7 @@ def update(found, now, shares=dict):
         known[n] = (d, w, x); s = p('picks', f'{n}.json')
         res = score_draw(state, load(s) if os.path.exists(s) else None, n, dt.date.fromisoformat(d), w, x, k)
         if res['counted']:
-            state['learned'] += 1; res['notes'] = learn(state, record(state, known), n)
+            state['learned'] += 1; res['notes'] = learn(state, record(state, known), n)+learn_formulas(state, n)
         else: res['notes'] = ['No ticket was saved before this draw, so it was not scored.']
         print(f"draw {n}: agent {'scored' if res['counted'] else 'not scored'} {res['scores'].get('agent')}")
     add_money(state, shares); add_prizes(state, shares)

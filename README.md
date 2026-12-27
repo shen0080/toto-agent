@@ -10,7 +10,7 @@ An automatic agent that picks Singapore TOTO numbers before every draw, scores i
 
 1. fetches the result from two public sources, and stops if they disagree
 2. scores every saved pick: prize money minus the S$1 bet, with 3 or more matches counted as a win (2 plus the additional number is -1)
-3. updates what it has learned, tries 20 new recipes and may add a challenger
+3. updates what it has learned, tries 20 new recipes and 5,000 new formulas of its own, and may add a challenger
 4. saves the picks for the next draw, before it happens
 5. updates the website
 
@@ -21,6 +21,7 @@ The site calls this recursive self-improvement training, and version 1.x "revisi
 | Path | What it holds |
 |---|---|
 | `agent/` | the update, the recipes and past tickets used for learning |
+| `agent/formulas.py`, `toto/rsi/` | the agent's search for its own formulas, and the first experiment with it |
 | `toto/` | the prediction methods, their test scores and all past results |
 | `picks/` | saved picks, one file per draw; never edited |
 | `state.json` | versions, challengers and live scores |

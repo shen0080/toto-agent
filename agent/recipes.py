@@ -9,8 +9,10 @@ recipe stays the same.
   signal     learn from 'matches' (how many numbers hit) or 'wins' (3 or more)
   groups     extra weight for each family of methods
   check      Chinese divination check on the finished ticket, or null
+
+A recipe can also be {'formula': ...}: a formula of the agent's own, found by agent/formulas.py. It ignores the methods.
 """
-import csv, datetime as dt, os, sys
+import csv, datetime as dt, json, os, subprocess, sys, tempfile
 import numpy as np
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 sys.path[:0] = [os.path.join(ROOT, 'toto', p) for p in ('divination', 'metaphysical', '')]
@@ -83,7 +85,20 @@ def replay(recipe, rec):
     return wins, total
 
 
+def formulas(*args, **files):
+    """Run agent/formulas.py. files are written as JSON and passed after args."""
+    with tempfile.TemporaryDirectory() as t:
+        paths = [os.path.join(t, k) for k in files]
+        for q, x in zip(paths, files.values()):
+            with open(q, 'w') as f: json.dump(x, f)
+        out = os.path.join(t, 'out.json')
+        r = subprocess.run([sys.executable, os.path.join(ROOT, 'agent', 'formulas.py'), *map(str, args), *paths, out], capture_output=True, text=True)
+        if r.returncode: raise RuntimeError(f'formulas.py {args[0]} failed:\n{r.stderr}')
+        with open(out) as f: return json.load(f)
+
+
 def next_ranked(recipe, rec, tickets, draw, date):
+    if 'formula' in recipe: return formulas('ticket', draw, date, formula=recipe['formula'])
     return make_ranked(recipe, weights(recipe, rec.hits, rec.there)[-1], onehot(tickets), draw, date)
 
 
@@ -98,7 +113,11 @@ def ideas(draw, n=20):
     return out
 
 
+def spell(f): return f if isinstance(f, str) else f"{f[0]}({', '.join(map(spell, f[1:]))})"
+
+
 def describe(r):
+    if 'formula' in r: return 'Own formula: '+spell(r['formula'])
     learn = 'All methods weighted equally' if r['strength'] == 0 else \
         f"Favours methods that {'match more numbers' if r['signal'] == 'matches' else 'win more often'}, memory of about {r['half_life']} draws, strength {r['strength']:g}"
     g = '' if len(set(r['groups'])) == 1 else '; family weights: '+', '.join(f'{n} {x:g}' for n, x in zip(('statistics', 'metaphysics', 'sky'), r['groups']))

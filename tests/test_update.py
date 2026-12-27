@@ -33,6 +33,9 @@ class Update(unittest.TestCase):
     def test_1_weeks_of_draws(self):
         u, real = self.u, self.real
         u.update([], self.at(CUT, hour=23)); wins = 0
+        formulas_budget = os.path.join(self.root, 'agent', 'formulas.py')
+        with open(formulas_budget) as f: code = f.read()
+        with open(formulas_budget, 'w') as f: f.write(code.replace('BUDGET, SEALED = 5000', 'BUDGET, SEALED = 200'))
         for n in range(CUT+1, CUT+7):
             saved = self.load('picks', f'{n}.json')
             self.assertEqual(saved['date'], real[n][0])
@@ -41,6 +44,9 @@ class Update(unittest.TestCase):
             for t in saved['tickets'].values(): self.assertTrue(len(set(t)) == 6 and min(t) >= 1 and max(t) <= 49)
             self.assertGreaterEqual(set(saved['lists']), {'agent', 'random_rival', 'hot_all', 'combined_vote', 'all_streams_vote', 'chinese_bazi+plum_blossom', 'moon_phase', 'astrophysics_vote'})
             for k, t in saved['lists'].items(): self.assertTrue(len(set(t)) == 12 and sorted(t[:6]) == saved['tickets'][k], k)     # every list starts with the ticket
+            own = [c for c in self.load('state.json')['challengers'] if 'formula' in c['recipe']]
+            self.assertEqual(len(own), n > CUT+1)                                    # one formula on trial, from the second draw on
+            for c in own: self.assertIn(f"challenger_{c['id']}", saved['lists'])
             before = json.dumps(saved)
             u.update([{n: real[n]}], self.at(n, hour=22)); s = self.load('state.json')
             self.assertEqual(json.dumps(self.load('picks', f'{n}.json')), before)      # saved tickets never change
@@ -86,6 +92,20 @@ class Update(unittest.TestCase):
         s['challengers'][0]['evidence'] = u.bar(dict(id=1)); u.learn(s, rec, 2)
         self.assertEqual((s['champion']['version'], s['champion']['recipe']), (2, c['recipe']))
         win, lose = 2, (1-2*u.P_WIN)/(1-u.P_WIN); self.assertAlmostEqual(u.P_WIN*win+(1-u.P_WIN)*lose, 1)
+
+    def test_5b_own_formula(self):
+        u = self.u; own = dict(formula=['add', 'gap', ['mirror', 'hot_20']])
+        c = dict(id=2, recipe=own, from_draw=1, replay_wins=0, replay_draws=1, draws=60, wins=9, champion_wins=1, evidence=u.bar(dict(id=2)))
+        s = dict(champion=dict(version=1, recipe=u.R.FIRST), challengers=[c], retired=[], next_challenger=3)
+        rec = u.record(self.load('state.json'), u.read_known()); u.learn(s, rec, 1); u.learn(s, rec, 2)   # learning goes on after a formula wins
+        self.assertEqual((s['champion']['version'], s['champion']['recipe']), (2, own)); self.assertEqual(u.R.describe(own), 'Own formula: add(gap, mirror(hot_20))')
+        kept = u.R.formulas
+        try:
+            u.R.formulas = lambda *a, **k: dict(memory={}, found=dict(formula='gap', wins=1, draws=2))
+            for draws, evidence, swapped in ((25, .1, False), (26, 1.2, False), (26, .9, True)):
+                s = dict(champion=dict(version=1, recipe=u.R.FIRST), challengers=[dict(c, draws=draws, evidence=evidence)], retired=[], next_challenger=3)
+                u.learn_formulas(s, 9); self.assertEqual([x['id'] for x in s['challengers']], [3 if swapped else 2])
+        finally: u.R.formulas = kept
 
     def test_6_next_draw(self):
         d = dt.date; f = self.u.next_draw
