@@ -53,7 +53,7 @@ h1,h2,h3{font-family:var(--head);font-weight:400}
 
 .key{display:flex;flex-wrap:wrap;gap:6px 22px;font-size:16px;max-width:none}.key span{display:flex;align-items:center;gap:8px}
 .key .dot{width:12px;height:12px;border-radius:50%;background:var(--hot)}.key .mid{width:2px;height:18px;background:var(--ink)}.key .zone{width:26px;height:16px;background:var(--zone)}
-.row{display:grid;grid-template-columns:minmax(0,270px) minmax(0,1fr) 62px 84px;gap:14px;align-items:center;border-top:1px solid var(--line);font-size:17px}
+.row{display:grid;grid-template-columns:minmax(0,270px) minmax(0,1fr) 62px 106px;gap:14px;align-items:center;border-top:1px solid var(--line);font-size:17px}
 .row.head{border:0;font-size:16px;color:var(--soft)}.row>:nth-child(n+3){text-align:right;font-variant-numeric:lining-nums tabular-nums}
 .row .n{padding-block:7px;line-height:1.3}.row .n small{display:block;color:var(--soft);font-size:15px}
 .row.agent .n{font-weight:700}
@@ -78,7 +78,7 @@ h1,h2,h3{font-family:var(--head);font-weight:400}
 
 .recipe{border-top:1px solid var(--line);padding:16px 0}.recipe p{margin:0}
 .foot{background:var(--night);color:#fbeeda}.foot .small{color:#d8c3ae}.cols{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,250px),1fr));gap:22px 36px;margin-top:20px}.cols p{font-size:17px}
-@media(max-width:640px){.row{grid-template-columns:minmax(0,1fr) 34px 66px;gap:0 10px}.row .plot{grid-column:1/-1;grid-row:2;min-height:22px;margin-bottom:8px}.row.head .plot{display:none}.row .n{padding-bottom:3px}
+@media(max-width:640px){.row{grid-template-columns:minmax(0,1fr) 34px 110px;gap:0 6px}.row .plot{grid-column:1/-1;grid-row:2;min-height:22px;margin-bottom:8px}.row.head .plot{display:none}.row .n{padding-bottom:3px}
 .bar{grid-template-columns:minmax(0,1fr) 40px}.bar span:first-child{grid-column:1/-1;margin-bottom:-8px;font-size:17px}.tray{}}
 
 /* The main menu: every group always shows. In narrow windows the groups sit on a second row under the name. */
