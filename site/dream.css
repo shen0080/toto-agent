@@ -29,3 +29,10 @@ select{font:500 18px var(--text);background:var(--bg);color:var(--ink);border:1.
 .tray .fit{margin:0 0 14px}.tray .offer{margin-top:16px}.why em{display:block;font-style:normal;color:var(--gold);font-size:16px}
 .dream .bets .tabs button{padding:0 11px;font-size:18px;min-height:44px;background:#1c1012b3;color:var(--ink);border:1.5px solid #c79a5a}.dream .bets .tabs button[aria-pressed=true]{background:var(--gold);color:#221310;border-color:var(--gold)}
 .dream .bets{margin-top:14px}.dream .tray .bet-cost,.dream .tray .bet-cost~p{margin:0 0 12px}.dream .tray .why{margin-bottom:14px}
+/* The bar under the menu that keeps the numbers in view. --menu is the menu's height, set in dream-ui.js. */
+#dream-pin{position:fixed;inset:var(--menu,74px) 0 auto;z-index:9;display:flex;align-items:center;gap:6px 22px;padding:7px max(16px,5vw,calc((100vw - 1240px)/2));background:#0f1526f5;border-bottom:1px solid #ffc83d55;color:#fff4d8}
+#dream-pin[hidden]{display:none}#dream-pin p{margin:0;line-height:1.2}.pin-name{font:400 20px/1.1 var(--head);flex:none}.pin-name small{display:block;font:500 15px var(--text);color:var(--gold)}
+.pin-news{font-size:17px;min-width:0}.pin-news b{color:var(--gold)}#dream-pin .mini{flex:none}#dream-pin .mini .hit{background:var(--gold);border-color:var(--gold);color:#221310}
+.dream.opening{margin-top:52px}html:has(#dream-pin:not([hidden])){scroll-padding-top:calc(var(--menu,74px) + 66px)}
+@media(max-width:800px){#dream-pin{flex-wrap:wrap}#dream-pin .mini{flex:1 1 auto;gap:4px}.pin-news{flex:1 1 100%;font-size:16px}.dream.opening{margin-top:0}}
+@media(max-width:520px){#dream-pin{display:grid;gap:5px}.pin-name{font-size:18px}.pin-name small{display:inline;margin-left:8px}#dream-pin .mini b:not(.roll){width:24px;height:24px;font-size:14px}#dream-pin .mini{gap:3px}}

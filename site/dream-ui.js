@@ -58,12 +58,28 @@
     return L(`Hetu number for ${esc(r.element)}`, `河图中属${ZH[r.element]}的数`);
   }
 
-  function draw() {
+  // The bar that stays under the menu: the numbers now, and what the last change brought in and took out.
+  // why says what the visitor just did. Without it, the numbers shown become the new starting point.
+  let last = null, news = '';
+  function pin(res, why) {
+    const bar = $('dream-pin'); bar.hidden = res.care; if (res.care) { last = null; return; }
+    const list = Bets.numbers(res.all.map(r => r.n), bet), was = last || list, come = list.filter(n => !was.includes(n)), gone = was.filter(n => !list.includes(n));
+    if (!why) news = L('Changes show here.', '号码的变化会显示在这里。');
+    else {
+      const parts = [come.length && L(`<b>in</b> ${come.join(', ')}`, `<b>加入</b> ${come.join('、')}`), gone.length && L(`<b>out</b> ${gone.join(', ')}`, `<b>移出</b> ${gone.join('、')}`)].filter(Boolean);
+      news = `${esc(why)}${L(': ', '：')}${parts.join(L(', ', '，')) || L('same numbers', '号码不变')}`;
+    }
+    const fresh = why ? come : []; last = list;
+    bar.innerHTML = `<p class="pin-name">${L('Dream numbers', '梦境号码')}<small>${Bets.name(bet)}</small></p>
+      <div class="mini">${list.length ? list.map(n => `<b${fresh.includes(n) ? ' class="hit"' : ''}>${n}</b>`).join('') + (bet === 'roll' ? `<b class="roll">${L('Roll', '滚动')}</b>` : '') : L('No numbers yet', '还没有号码')}</div><p class="pin-news">${news}</p>`;
+  }
+
+  function draw(cause) {
     const m = methods().find(x => String(x.id) === choice()), using = choice() === 'bazi', out = $('dream-out');
     let res = D.read(state.text, { ...state, favour: using ? member.element : '' }); if (m && res.ticket.length) res = pair(m, res);
     const fit = using ? L(`For draw ${+member.next.draw} your 八字 favours ${el(member.element)}, so your dream's numbers ending in ${D.HETU[member.element].join(' or ')} come first.`, `第 ${+member.next.draw} 期，您的八字喜${el(member.element)}，因此优先选用梦中尾数为 ${D.HETU[member.element].join(' 或 ')} 的号码。`)
       : m ? L(`For draw ${+member.next.draw}, your dream gives up to 3 numbers and your method picks the rest. The method and its score stay the same.`, `第 ${+member.next.draw} 期，梦境最多提供 3 个号码，其余由您的方法选出。该方法和它的得分不变。`) : '';
-    $('dream-sample').hidden = !state.sample;
+    $('dream-sample').hidden = !state.sample; pin(res, cause);
     if (res.care) out.innerHTML = L('<h3>This sounds heavy, and it matters more than lottery numbers.</h3><p>If you are thinking about hurting yourself, please talk to someone now. In Singapore, call the Samaritans of Singapore on <a href="tel:1767">1767</a>, any time of day. In danger, call 995 or 999.</p>',
       '<h3>这听起来很沉重，比彩票号码重要得多。</h3><p>如果您想伤害自己，请现在就找人谈谈。在新加坡，可随时拨打新加坡援人协会（Samaritans of Singapore）热线 <a href="tel:1767">1767</a>。如有危险，请拨 995 或 999。</p>');
     else if (!res.ticket.length) out.innerHTML = L('<h3>We didn\'t recognise a symbol yet</h3><p>Name the animals, people, places or numbers in your dream, or pick one from the list below.</p>', '<h3>还没有认出意象</h3><p>请写出梦中的动物、人物、地点或数字，或从下面的列表中选择。</p>');
@@ -81,20 +97,26 @@
     const shown = new Set(res.symbols.map(s => s.id));
     $('dream-add').innerHTML = `<option value="">${L('Choose…', '请选择…')}</option>` + D.SYMBOLS.filter(s => !shown.has(s.id)).sort((a, b) => label(a).localeCompare(label(b), L('en', 'zh-CN'))).map(s => `<option value="${s.id}">${esc(L(`${s.en} ${s.zh}`, s.zh))}</option>`).join('');
   }
-  $('dream-out').addEventListener('change', e => { if (e.target.id === 'dream-mix') { mixed = e.target.value; draw(); $('dream-mix').focus(); } });
-  const set = change => { state = { ...state, ...change }; draw(); };
+  $('dream-out').addEventListener('change', e => { if (e.target.id === 'dream-mix') { mixed = e.target.value; draw(L('New combination', '更换结合方式')); $('dream-mix').focus(); } });
+  const set = (change, cause) => { state = { ...state, ...change }; draw(cause); };
+  const CHANGED = L('Dream changed', '梦境已更改');
 
-  $('dream-form').addEventListener('submit', e => { e.preventDefault(); set({ text: $('dream-text').value, add: [], drop: [] }); $('dream-out').scrollIntoView({ block: 'nearest' }); });
-  $('dream-text').addEventListener('input', () => { if (state.sample) { state.sample = false; $('dream-sample').hidden = true; } });
-  $('dream-clear').addEventListener('click', () => { $('dream-text').value = ''; set({ text: '', add: [], drop: [], sample: false }); $('dream-text').focus(); });
-  $('dream-add').addEventListener('change', e => { const id = e.target.value; if (id) set({ add: [...state.add, id], drop: state.drop.filter(x => x !== id) }); });
+  // The numbers follow the description a moment after the visitor stops typing. Symbols they added or removed stay that way.
+  let typing = 0;
+  $('dream-form').addEventListener('submit', e => { e.preventDefault(); clearTimeout(typing); if ($('dream-text').value !== state.text) set({ text: $('dream-text').value, add: [], drop: [] }, CHANGED); $('dream-out').scrollIntoView({ block: 'nearest' }); });
+  $('dream-text').addEventListener('input', () => { if (state.sample) { state.sample = false; $('dream-sample').hidden = true; } clearTimeout(typing); typing = setTimeout(() => { const text = $('dream-text').value; if (text !== state.text) set({ text }, CHANGED); }, 600); });
+  $('dream-clear').addEventListener('click', () => { clearTimeout(typing); $('dream-text').value = ''; set({ text: '', add: [], drop: [], sample: false }, L('Cleared', '已清空')); $('dream-text').focus(); });
+  $('dream-add').addEventListener('change', e => { const id = e.target.value; if (id) set({ add: [...state.add, id], drop: state.drop.filter(x => x !== id) }, L('Added ', '加入') + label(names[id])); });
   $('dream-symbols').addEventListener('click', e => {
     const key = e.target.closest('button')?.dataset.drop;
-    if (key) { set({ drop: [...state.drop, key], add: state.add.filter(x => x !== key) }); $('dream-add').focus(); }
+    if (key) { set({ drop: [...state.drop, key], add: state.add.filter(x => x !== key) }, L('Removed ', '移除') + (names[key] ? label(names[key]) : key.slice(1))); $('dream-add').focus({ preventScroll: true }); }
   });
   // On claude.ai a new version reloads the page; this puts the visitor's dream back. Elsewhere it does nothing.
   const hot = window.claude?.hot, start = saved => { if (saved?.text !== undefined) { state = { ...state, ...saved }; $('dream-text').value = saved.typed ?? saved.text; } draw(); };
   hot?.snapshot?.(() => ({ ...state, typed: $('dream-text').value }));
   if (hot?.ready) hot.ready(start); else start(hot?.data);
+  // The menu is one row or two, depending on the window.
+  const menu = document.querySelector('nav.site');
+  new ResizeObserver(() => document.documentElement.style.setProperty('--menu', menu.offsetHeight + 'px')).observe(menu);
   join().catch(e => { console.error(e); member = null; draw(); });       // without an account the page works as before
 }
