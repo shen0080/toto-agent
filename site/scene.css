@@ -30,7 +30,7 @@ main,footer{position:relative}
 #motion:focus-visible{outline:3px solid #fff;outline-offset:3px}
 .descent{padding:clamp(90px,16vh,180px) max(20px,5vw,calc((100vw - 1240px)/2)) 70px;color:#fff3da;scroll-margin-top:0}
 .descent .tray{background:#170d10e0;margin-top:0}.descent .odds{text-shadow:0 1px 12px #000}
-.descent .jump a{background:#1c1012b3;border-color:#c79a5a}.descent .jump a:hover{background:var(--gold);color:#221310}
+
 .inner{min-height:78svh}.short{min-height:52svh}.inner h1{max-width:13ch}
 .dream.opening{grid-template-columns:minmax(0,640px);grid-template-rows:auto;min-height:100svh}.dream .ask{align-self:center}.dream .tray{background:#0e1220e6}.dream .privacy{text-shadow:0 1px 10px #000}
 @media(max-width:900px){.split{grid-template-columns:minmax(0,1fr)}.split .side{position:static}}

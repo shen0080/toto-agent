@@ -28,7 +28,7 @@ function show(d) {
       <p>Draw ${+n.draw}. Version ${esc(n.version)}. Saved ${esc(time(n.locked_at))}, Singapore time.${past ? ' The result is scored here once it is published.' : ''}</p>`;
     const g = n.reading; $('luoshu').innerHTML = ART.luoshu(n.tickets.agent); $('hex').innerHTML = ART.hexagram(g.lines, g.moving_line);
     $('hex-text').textContent = `The agent's pick casts hexagram ${g.hexagram}, changing to ${g.changed} through line ${g.moving_line}, shown in red. The Plum Blossom reading is ${g.plum_blossom ? 'favourable' : 'unfavourable'} and the BaZi reading is ${g.bazi ? 'favourable' : 'unfavourable'}. In our test, favourable picks won no more often.`;
-  } else $('reading').hidden = true, $('tray').innerHTML = '<h3>The next picks are on their way</h3><p>They appear here after the latest result is scored.</p>';
+  } else $('reading').hidden = true, document.querySelectorAll('a[href$="#reading"]').forEach(a => a.remove()), $('tray').innerHTML = '<h3>The next picks are on their way</h3><p>They appear here after the latest result is scored.</p>';
 
   const top = r.methods.reduce((a, b) => b.wins > a.wins ? b : a), max = 32, at = w => `${w / max * 100}%`;
   $('test-title').textContent = `On ${r.draws.toLocaleString('en-SG')} past draws, no method clearly beat random picks`;
@@ -64,5 +64,5 @@ function show(d) {
     '<p class="small">The second part of the version number goes up after every draw the agent learns from. The first goes up only when a challenger earns its place.</p>';
   $('updated').textContent = `Last updated ${time(d.updated)}, Singapore time.`;
 }
-fetch('data.json', {cache: 'no-cache'}).then(r => { if (!r.ok) throw Error(r.status); return r.json(); }).then(show).catch(e => { console.error(e); $('tray').innerHTML = "<h3>The picks didn't load</h3><p>Please refresh the page.</p>"; });
+fetch('data.json', {cache: 'no-cache'}).then(r => { if (!r.ok) throw Error(r.status); return r.json(); }).then(show).then(() => { if (location.hash) document.querySelector(location.hash)?.scrollIntoView(); }).catch(e => { console.error(e); $('tray').innerHTML = "<h3>The picks didn't load</h3><p>Please refresh the page.</p>"; });
 }
