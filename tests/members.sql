@@ -1,0 +1,102 @@
+-- Run on an empty local database: psql -v ON_ERROR_STOP=1 -f tests/members.sql (from the repository's top folder)
+\set QUIET on
+do $$ begin
+  create role anon; create role authenticated; create role service_role bypassrls;
+exception when duplicate_object then null; end $$;
+create schema auth; grant usage on schema auth to anon, authenticated, service_role;
+create table auth.users (id uuid primary key);
+create function auth.uid() returns uuid language sql stable as $$ select nullif(current_setting('test.user', true), '')::uuid $$;
+grant usage on schema public to anon, authenticated, service_role;
+alter default privileges in schema public grant all on tables to anon, authenticated, service_role;      -- as Supabase does
+alter default privileges in schema public grant all on functions to anon, authenticated, service_role;
+\ir ../supabase/migrations/20261227000000_members.sql
+
+create function public.t(label text, ok boolean) returns void language plpgsql as $$ begin if ok is not true then raise exception 'FAILED: %', label; end if; raise notice 'ok: %', label; end $$;
+create function public.fails(label text, q text, want text) returns void language plpgsql as $$
+declare e text;
+begin
+  begin execute q; exception when others then e := sqlerrm; end;
+  if e is null or e !~* want then raise exception 'FAILED: % (got %)', label, coalesce(e, 'no error'); end if;
+  raise notice 'ok: %', label;
+end $$;
+insert into auth.users select ('00000000-0000-0000-0000-00000000000'||i)::uuid from generate_series(1, 6) i;
+\set r '\'{"weights":{"moon_phase":3},"own":[8],"avoid":[4],"bet":6,"mix":"any","check":"none"}\''
+
+set role anon;
+select fails('visitor cannot read profiles', 'select * from profiles', 'permission denied');
+select fails('visitor cannot read methods', 'select * from methods', 'permission denied');
+select fails('visitor cannot read tickets', 'select * from tickets', 'permission denied');
+select fails('visitor cannot score', $$select score_draw(1, '[]')$$, 'permission denied');
+select fails('visitor cannot add a method', $$select add_method('abc', '{}')$$, 'permission denied');
+select t('visitor can read the empty ranking', (select count(*) = 0 from top_members()));
+
+set role authenticated; set "test.user" = '00000000-0000-0000-0000-000000000001';
+select fails('needs a name first', $$select add_method('Moon', '{}')$$, 'display name first');
+select fails('must be 18', $$select set_profile('Ann', false)$$, '18');
+select fails('no email as a name', $$select set_profile('ann@mail.com', true)$$, 'links');
+select fails('no link as a name', $$select set_profile('win at foo.com', true)$$, 'links');
+select fails('no hidden characters', $$select set_profile(E'An\u200Bn', true)$$, 'special');
+select fails('name length', $$select set_profile('A', true)$$, 'characters');
+select set_profile('  Ann   Tan ', true);
+select t('name tidied', (select display_name = 'Ann Tan' from profiles));
+select set_profile('陈美玲', true); select set_profile('Ann Tan', true);
+select add_method('Moon', :r), add_method('Moon 2', :r), add_method('Moon 3', :r) \g /dev/null
+select fails('only 3 methods', format('select add_method(%L, %L)', 'Four', :r), 'already have 3');
+select fails('unknown setting', $$select add_method('Bad', '{"weights":{"evil":3},"own":[],"avoid":[],"bet":6,"mix":"any","check":"none"}')$$, 'recognise');
+select fails('extra key', $$select add_method('Bad', '{"weights":{"overdue":3},"own":[],"avoid":[],"bet":6,"mix":"any","check":"none","x":1}')$$, 'recognise');
+select fails('number out of range', $$select add_method('Bad', '{"weights":{},"own":[50],"avoid":[],"bet":6,"mix":"any","check":"none"}')$$, 'recognise');
+select fails('repeated number', $$select add_method('Bad', '{"weights":{},"own":[5,5],"avoid":[],"bet":6,"mix":"any","check":"none"}')$$, 'recognise');
+select fails('strength too high', $$select add_method('Bad', '{"weights":{"overdue":99},"own":[],"avoid":[],"bet":6,"mix":"any","check":"none"}')$$, 'recognise');
+select fails('bet too big', $$select add_method('Bad', '{"weights":{"overdue":1},"own":[],"avoid":[],"bet":13,"mix":"any","check":"none"}')$$, 'recognise');
+select fails('nothing chosen', $$select add_method('Bad', '{"weights":{},"own":[],"avoid":[],"bet":6,"mix":"any","check":"none"}')$$, 'recognise');
+select fails('null rules', $$select add_method('Bad', null)$$, 'recognise');
+select fails('null own', $$select add_method('Bad', '{"weights":{"overdue":1},"own":null,"avoid":[],"bet":6,"mix":"any","check":"none"}')$$, 'recognise');
+select fails('own number also avoided', $$select add_method('Bad', '{"weights":{},"own":[5],"avoid":[5],"bet":6,"mix":"any","check":"none"}')$$, 'recognise');
+select fails('cannot write tickets', $$insert into tickets values (1, 1, '2026-01-01', '{1,2,3,4,5,6}', 1)$$, 'permission denied');
+select fails('cannot edit own score', $$update tickets set prize = 6$$, 'permission denied');
+select fails('cannot unhide', $$update profiles set hidden = false$$, 'permission denied');
+select fails('cannot score', $$select score_draw(1, '[]')$$, 'permission denied');
+select fails('cannot reset chat limit', $$select use_chat('00000000-0000-0000-0000-000000000001', 9, 9)$$, 'permission denied');
+
+set "test.user" = '00000000-0000-0000-0000-000000000002';
+select fails('names are unique', $$select set_profile('ann tan', true)$$, 'taken');
+select set_profile('Ben', true);
+select t('cannot see another member', (select count(*) = 1 from profiles) and (select count(*) = 0 from methods));
+select fails('cannot rename another''s', $$select rename_method(1, 'Mine now')$$, 'not found');
+select fails('cannot retire another''s', $$select retire_method(1)$$, 'not found');
+select add_method('Ben one', :r) \g /dev/null
+set "test.user" = '00000000-0000-0000-0000-000000000003'; select set_profile('Cat', true); select add_method('Cat one', :r) \g /dev/null
+set "test.user" = '00000000-0000-0000-0000-000000000004'; select set_profile('Dan', true); select add_method('Dan one', :r) \g /dev/null
+set "test.user" = '00000000-0000-0000-0000-000000000005'; select set_profile('Eve', true); select add_method('Eve one', :r) \g /dev/null
+
+set role service_role;
+create temp table w (name text, wins int, draws int, cost int, prize int);
+insert into w values ('Moon', 0, 20, 1, 0), ('Moon 2', 1, 10, 1, 10), ('Moon 3', 2, 4, 1, 50), ('Ben one', 1, 30, 7, 400), ('Cat one', 1, 6, 1, 10), ('Dan one', 0, 5, 1, 0), ('Eve one', 1, 40, 1, 10);
+insert into tickets (method_id, draw, date, numbers, cost, locked_at)
+select m.id, d, date '2026-06-01' + d, '{1,2,3,4,5,6}', w.cost, (date '2026-06-01' + d + time '18:00') at time zone 'Asia/Singapore'
+from w join methods m on m.name = w.name cross join lateral generate_series(1, w.draws) d;
+update tickets set locked_at = (date + time '18:30') at time zone 'Asia/Singapore' where draw = 6 and method_id = (select id from methods where name = 'Cat one');
+select score_draw(d, (select jsonb_agg(jsonb_build_object('method_id', m.id, 'matches', 3, 'prize', case when d <= w.wins then w.prize else 0 end)) from w join methods m on m.name = w.name))
+from generate_series(1, 40) d \g /dev/null
+select t('late ticket is not scored', (select prize is null from tickets where draw = 6 and method_id = (select id from methods where name = 'Cat one')));
+select t('scoring twice changes nothing', score_draw(1, '[{"method_id":1,"matches":6,"prize":1000000}]') = 0);
+select t('chat limits', use_chat('00000000-0000-0000-0000-000000000001', 2, 3) = 1 and use_chat('00000000-0000-0000-0000-000000000001', 2, 3) = 0
+  and use_chat('00000000-0000-0000-0000-000000000001', 2, 3) = -1 and use_chat('00000000-0000-0000-0000-000000000002', 2, 3) = 1
+  and use_chat('00000000-0000-0000-0000-000000000003', 2, 3) = -1 and use_chat('00000000-0000-0000-0000-000000000006', 2, 3) = -2);
+update methods set replay_wins = 19 where id = 1;
+
+set role anon;
+select * from top_members();
+select t('ranking', (select array_agg(concat_ws(':', display_name, method, draws, wins, staked, won, net)) from top_members())
+  = '{"Cat:Cat one:5:1:5:10:5","Ben:Ben one:30:1:210:400:190","Ann Tan:Moon 2:10:1:10:10:0"}');
+set role service_role; update profiles set hidden = true where display_name = 'Ben'; set role anon;
+select t('hidden member leaves the ranking', (select array_agg(display_name) from top_members()) = '{Cat,"Ann Tan",Eve}');
+
+set role authenticated; set "test.user" = '00000000-0000-0000-0000-000000000001';
+select t('sees own tickets only', (select count(distinct method_id) = 3 from tickets));
+select retire_method(1); select add_method('Moon 4', :r) \g /dev/null
+select delete_me();
+reset role;
+select t('deleting the account removes everything', (select count(*) = 0 from methods where user_id = '00000000-0000-0000-0000-000000000001')
+  and (select count(*) = 0 from tickets where method_id <= 3) and (select count(*) = 0 from chat_use where user_id = '00000000-0000-0000-0000-000000000001')
+  and (select count(*) = 0 from profiles where display_name = 'Ann Tan'));

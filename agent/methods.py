@@ -1,0 +1,41 @@
+"""Members' methods. A method is a small set of settings, so nothing a member types is ever run.
+
+rules = {"weights": {"moon_phase": 3, ...},   strength 1-5 for any of the agent's 24 methods
+         "own":     [8, 18],                  up to 6 numbers of their own, each worth strength 5
+         "avoid":   [4, 14],                  up to 18 numbers never to pick
+         "bet":     6,                        6 is an ordinary bet, 7 to 12 a System bet
+         "mix":     "any" | "odd_even" | "low_high",     half of each kind (low is 1 to 24)
+         "check":   "none" | "plum_blossom" | "bazi_element"}
+"""
+import numpy as np
+from recipes import CHECKS, METHODS, checked, onehot
+
+SIDE = dict(odd_even=lambda n: n % 2 == 1, low_high=lambda n: n <= 24)
+
+
+def method_ticket(rules, tickets, draw, date):
+    """The method's numbers, or None if none of the methods it relies on has a pick for this draw."""
+    votes = np.array([rules['weights'].get(m, 0) for m in METHODS], float) @ onehot(tickets)
+    votes[np.array(rules['own'], int)-1] += 5
+    if not votes.any(): return None
+    v = votes/votes.max()+np.random.default_rng(draw).random(49)*1e-6            # same fixed tie-break as the agent
+    order = [int(i)+1 for i in np.argsort(-v) if int(i)+1 not in rules['avoid']]
+    side = SIDE.get(rules['mix'])
+    half = lambda t: sum(map(side, t))
+    pick = order[:6] if side is None else [n for n in order if side(n)][:3]+[n for n in order if not side(n)][:3]
+    if rules['check'] != 'none':                                                  # the reading is always cast on six numbers
+        ok = lambda t, d: CHECKS[rules['check']](t, d) and not set(t) & set(rules['avoid']) and (side is None or half(t) == 3)
+        pick = checked(pick, date, ok)[0]
+    while len(pick) < rules['bet']:                                               # a System bet adds the next best numbers
+        even = side is None or 2*half(pick) == len(pick)
+        pick = pick+[next(n for n in order if n not in pick and (even or side(n) == (2*half(pick) < len(pick))))]
+    return sorted(pick)
+
+
+def replay_wins(rules, history, results):
+    """Past test draws with 3 or more matches. Shown to the member, never used for the ranking."""
+    wins = 0
+    for d, tickets in history.items():
+        t = method_ticket(rules, tickets, d, results[d]['date'])
+        wins += t is not None and len(set(t) & set(results[d]['win'])) >= 3
+    return wins

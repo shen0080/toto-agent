@@ -44,3 +44,6 @@ python agent/update.py
 ## Sources
 
 Results: [TOTO-SG-Data](https://github.com/TheEverestLab/TOTO-SG-Data) and [SingaporePools](https://github.com/playingmeow/SingaporePools). Solar data: [GFZ Potsdam](https://kp.gfz.de/) (CC BY 4.0); sunspot numbers WDC-SILSO (CC BY-NC 4.0). Not connected to Singapore Pools.
+
+## Member accounts
+Built, and off until `site/config.js` is filled in. Members sign in, design up to 3 methods with fixed settings or with the agent's help, and are ranked by simulated prize money. Setup, costs and where keys go: [docs/accounts.md](docs/accounts.md). Nothing a member types is ever run as code or changes the agent.

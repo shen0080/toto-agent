@@ -38,6 +38,17 @@ h1,h2,h3{font-family:'Noto Serif SC','Songti SC',serif}
 .luoshu b{font:900 30px/1.1 'Noto Serif SC',serif}.luoshu small,.luoshu span{font-size:13px}.luoshu .on{background:#c3151e;color:#fff}.luoshu span{font-weight:700}
 @media(max-width:640px){.top{grid-template-columns:minmax(0,1fr)}.bagua svg{max-width:300px}}
 
+.top3{background:var(--night);color:#fbeeda;padding-block:18px 14px}.top3-head{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:8px 20px}
+.top3 h2{font-size:clamp(20px,2.2vw,26px);margin:0}.top3 h2 span{color:var(--gold)}.top3 .small{color:#d8c3ae;margin:10px 0 0;max-width:none;font-size:13px}
+.top3 ol{list-style:none;margin:12px 0 0;padding:0;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:0 28px}
+.top3 li{display:grid;grid-template-columns:auto minmax(0,1fr) auto;gap:14px;align-items:center;border-top:2px solid var(--gold);padding:10px 0}
+.top3 i{font:900 36px/1 'Noto Serif SC',serif;color:var(--gold)}.top3 li b,.top3 li span,.top3 li small{display:block;overflow-wrap:anywhere;line-height:1.35}.top3 li small{color:#d8c3ae;font-size:13px}.top3 strong{font-size:19px;font-variant-numeric:tabular-nums}
+.top3 .open{border-color:#6b5145}.top3 .open i{color:#a98d7c}
+.btn{display:inline-flex;align-items:center;justify-content:center;min-height:44px;padding:0 18px;border-radius:12px;border:0;background:var(--gold);color:#221310;font:700 16px 'Noto Sans SC',system-ui,sans-serif;text-decoration:none;cursor:pointer}.btn:hover{filter:brightness(1.06)}
+.btn.quiet{background:transparent;color:inherit;border:1.5px solid currentColor;font-weight:500}.btn:disabled{opacity:.55;cursor:default}
+[hidden]{display:none!important}
+@media(max-width:860px){.top3 ol{grid-template-columns:minmax(0,1fr)}.top3 li{padding:8px 0;border-top-width:1px}}
+
 .key{display:flex;flex-wrap:wrap;gap:6px 22px;font-size:14px;max-width:none}.key span{display:flex;align-items:center;gap:8px}
 .key .dot{width:12px;height:12px;border-radius:50%;background:var(--hot)}.key .mid{width:2px;height:18px;background:var(--ink)}.key .zone{width:26px;height:16px;background:var(--zone)}
 .row{display:grid;grid-template-columns:minmax(0,270px) minmax(0,1fr) 62px 74px;gap:14px;align-items:center;border-top:1px solid var(--line);font-size:15px}

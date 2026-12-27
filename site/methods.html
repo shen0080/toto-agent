@@ -1,0 +1,67 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Test your own TOTO method</title>
+<meta name="description" content="Sign in, mix up to 3 methods of your own, and see how they do against real TOTO draws with simulated money.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Noto+Sans+SC:wght@400;500;700&family=Noto+Serif+SC:wght@700;900&display=swap">
+<link rel="stylesheet" href="style.css">
+<link rel="stylesheet" href="methods.css">
+</head>
+<body>
+<header class="band hero mhead">
+  <a class="back" href="index.html">Back to the TOTO agent</a>
+  <h1>Put your own method to the test</h1>
+  <p class="lead">Design up to 3 ways of picking numbers. The agent uses them before every draw and scores them with simulated money. <strong>No method has shown it can beat chance.</strong></p>
+</header>
+<main>
+<section class="band" id="closed" hidden><h2>Member accounts aren't open yet</h2><p>You'll be able to sign in here and add your own methods. Until then, see how the agent's methods are doing.</p><a class="btn" href="index.html">See the agent's results</a></section>
+<section class="band" id="signin" hidden>
+  <h2>Sign in or join</h2>
+  <div class="ways"><div id="providers"></div>
+  <form id="email-form"><label for="email">Email address</label><div class="inline"><input id="email" type="email" autocomplete="email" required maxlength="200"><button class="btn">Email me a code</button></div></form>
+  <form id="code-form" hidden><label for="code">Code from the email</label><div class="inline"><input id="code" inputmode="numeric" autocomplete="one-time-code" required maxlength="10" pattern="[0-9]{6,10}"><button class="btn">Sign in</button></div></form></div>
+  <p class="msg" id="signin-msg" role="status"></p>
+  <p class="small">For people aged 18 and over. We never show your email to other members. <a href="privacy.html">What we store</a></p>
+</section>
+<section class="band" id="naming" hidden>
+  <h2>Choose your display name</h2><p>This is the name others see if you reach the top 3. Don't use your full real name unless you want it public.</p>
+  <form id="name-form"><label for="display">Display name</label><div class="inline"><input id="display" required minlength="2" maxlength="24" autocomplete="nickname"><button class="btn">Save name</button></div>
+  <label class="tick"><input type="checkbox" id="adult" required> I'm 18 or older</label></form>
+  <p class="msg" id="name-msg" role="status"></p>
+</section>
+<div id="member" hidden>
+<section class="band">
+  <h2 id="hello"></h2><p id="slots"></p>
+  <div class="mine" id="mine"></div>
+</section>
+<section class="band tint" id="maker">
+  <h2>Design a method</h2><p>Tell the agent your idea and it fills in the settings, or set them yourself. Nothing is saved until you press Save.</p>
+  <div class="make">
+    <div class="chat"><h3>Ask the agent</h3><div class="log" id="log" aria-live="polite"></div>
+      <form id="chat-form"><label for="say">Your idea</label><textarea id="say" rows="3" maxlength="1000" required placeholder="For example: trust the Moon, include 8 and 18, avoid 4"></textarea><button class="btn">Send</button></form>
+      <p class="small">Your messages go to Claude, an AI by Anthropic, to write the reply. We don't keep them. Please leave out personal details.</p></div>
+    <form id="build"><h3>Settings</h3>
+      <label for="mname">Method name</label><div class="inline"><input id="mname" required minlength="3" maxlength="40"><button type="button" class="btn quiet" id="suggest">Suggest a name</button></div>
+      <div class="grid2"><div><label for="bet">Bet type</label><select id="bet"></select></div><div><label for="mix">Balance</label><select id="mix"><option value="any">Any mix</option><option value="odd_even">Half odd, half even</option><option value="low_high">Half 1–24, half 25–49</option></select></div>
+      <div><label for="check">Divination check</label><select id="check"><option value="none">None</option><option value="plum_blossom">Plum Blossom I Ching</option><option value="bazi_element">BaZi lucky element</option></select></div></div>
+      <div class="grid2"><div><label for="own">Your numbers, up to 6</label><input id="own" inputmode="numeric" placeholder="8, 18"></div><div><label for="avoid">Numbers to avoid, up to 18</label><input id="avoid" inputmode="numeric" placeholder="4, 14"></div></div>
+      <fieldset id="ingredients"><legend>Ingredients and their strength</legend></fieldset>
+      <p class="msg" id="build-msg" role="status"></p><button class="btn" id="save">Save this method</button>
+      <p class="small">Saved settings can't be changed, so the score stays honest. You can retire a method and start a new one from zero.</p></form>
+  </div>
+</section>
+<section class="band"><h2>Your account</h2><div class="inline"><button class="btn quiet" id="rename-me">Change display name</button><button class="btn quiet" id="signout">Sign out</button><button class="btn quiet" id="delete">Delete my account</button></div>
+  <div id="delete-ask" hidden><p>This deletes your name, methods and scores for good.</p><div class="inline"><button class="btn" id="delete-yes">Delete everything</button><button class="btn quiet" id="delete-no">Keep my account</button></div></div><p class="msg" id="account-msg" role="status"></p></section>
+</div>
+</main>
+<footer class="band foot"><p>This is an experiment with simulated money. It isn't betting advice and isn't connected to Singapore Pools. If gambling is causing worry, the <a href="https://www.msf.gov.sg/ncpg/services/national-problem-gambling-helpline-and-webchat">National Problem Gambling Helpline</a> is open daily, 8am to 11pm.</p><p><a href="privacy.html">Privacy</a></p></footer>
+<script src="names.js"></script>
+<script src="config.js"></script>
+<script src="supabase.js"></script>
+<script src="members.js"></script>
+<script src="methods.js"></script>
+</body>
+</html>

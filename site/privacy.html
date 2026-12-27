@@ -1,0 +1,31 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Privacy at the TOTO agent</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Noto+Sans+SC:wght@400;500;700&family=Noto+Serif+SC:wght@700;900&display=swap">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<main class="band">
+<p><a href="methods.html">Back to your methods</a></p>
+<h1>Privacy</h1>
+<p class="lead">You only need an account to add methods. Reading the site and using the dream page don't need one.</p><br>
+<h2>What we store</h2>
+<p>Your email address, how you signed in, and, if you use Google or Facebook, the basic profile they share, such as your name and picture. We also store your display name, your methods with their numbers and scores, and how many chat messages you sent each day.</p>
+<h2>What others can see</h2>
+<p>If you reach the top 3, everyone sees your display name, the method's name and its score. Nobody else sees your email address or your method's settings.</p>
+<h2>What happens to chat messages</h2>
+<p>They go to Anthropic, whose Claude model writes the reply, under its commercial terms. We don't save them. Please don't include personal details.</p>
+<h2>Who handles the data</h2>
+<p>Supabase stores accounts and scores. Resend delivers sign-in emails. GitHub hosts the pages, and Google supplies the fonts. We use your data only to run this site. We don't sell it or show adverts.</p>
+<h2>Deleting your data</h2>
+<p>Press Delete my account on the methods page. That removes your account, methods, scores and message counts from our database straight away. Backups and email delivery logs at the companies above can take longer to clear.</p>
+<p id="contact" hidden></p>
+</main>
+<script src="config.js"></script>
+<script>{const c = window.TOTO_ACCOUNTS?.contact, p = document.getElementById('contact'); if (c) { p.hidden = false; p.textContent = 'Questions, or want a copy or a correction of your data? Write to ' + c + '.'; }}</script>
+</body>
+</html>

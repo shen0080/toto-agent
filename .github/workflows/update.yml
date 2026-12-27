@@ -5,6 +5,7 @@ on:
   schedule:
     - cron: '37 14 * * *'   # 10:37pm
     - cron: '37 1 * * *'    # 9:37am
+    - cron: '7 9 * * *'     # 5:07pm, so members' new methods have numbers before a draw at 6:30pm
   workflow_dispatch:
   push:
     branches: [main]
@@ -26,7 +27,7 @@ jobs:
       - run: pip install -r requirements.txt
       - name: Test after a code change
         if: github.event_name == 'push'
-        run: python tests/test_update.py && node tests/test_dream.js
+        run: python tests/test_update.py && python tests/test_money_score.py && python tests/test_members.py && node tests/test_dream.js
       - name: Score, learn and save the next picks
         run: python agent/update.py
       - name: Save to the repository
@@ -44,6 +45,21 @@ jobs:
       - if: steps.pages.outputs.on == 'true'
         uses: actions/upload-pages-artifact@v3
         with: {path: site}
+  members:                    # needs the secrets in docs/accounts.md; does nothing without them
+    needs: update
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    permissions: {contents: read}
+    steps:
+      - uses: actions/checkout@v4
+        with: {ref: main}
+      - uses: actions/setup-python@v5
+        with: {python-version: '3.13', cache: pip}
+      - run: pip install -r requirements.txt
+      - run: python agent/members.py
+        env:
+          SUPABASE_URL: ${{ secrets.SUPABASE_URL }}
+          SUPABASE_SECRET_KEY: ${{ secrets.SUPABASE_SECRET_KEY }}
   publish:
     needs: update
     if: needs.update.outputs.pages == 'true'

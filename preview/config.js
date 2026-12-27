@@ -1,0 +1,25 @@
+/* PREVIEW ONLY. Made-up members and scores, to look at the design. Never copied into site/. */
+{
+  const note = document.createElement('p');
+  note.style.cssText = 'margin:0;max-width:none;padding:10px 16px;background:#fff;color:#221310;font:700 15px/1.4 system-ui,sans-serif;text-align:center';
+  note.textContent = 'Preview with sample members. These people, methods and scores are made up.';
+  document.body.prepend(note);
+  const wait = x => new Promise(r => setTimeout(r, 250, x)), base = {own: [], avoid: [], bet: 6, mix: 'any', check: 'none'};
+  const past = (id, bet, wins, n) => Array.from({length: n}, (_, i) => ({method_id: id, draw: 4246 - i, date: 'sample draw', numbers: [3, 8, 14, 18, 27, 33, 41].slice(0, bet), cost: bet > 6 ? 7 : 1, matches: i < wins ? 3 : 1, prize: i < wins ? (bet > 6 ? 40 : 10) : 0}));
+  let signed = !location.hash.includes('signin'), name = 'Sample Mei', next = 3;
+  let methods = [
+    {id: 1, name: 'Moon over Bedok', rules: {...base, weights: {moon_phase: 4, tidal_force: 2}, own: [8, 18], avoid: [4]}, replay_wins: 21, tickets: past(1, 6, 1, 9)},
+    {id: 2, name: 'Dragon in balance', rules: {...base, weights: {chinese_iching: 5}, bet: 7, mix: 'odd_even', check: 'plum_blossom'}, replay_wins: 38, tickets: past(2, 7, 0, 5)}];
+  window.TOTO_ACCOUNTS = null;
+  window.Members = {
+    providers: ['google', 'facebook'],
+    top: () => wait([{display_name: 'Sample Wei', method: 'Overdue and patient', bet: 6, draws: 7, wins: 1, net: 3}, {display_name: 'Sample Mei', method: 'Moon over Bedok', bet: 6, draws: 9, wins: 1, net: 1}, {display_name: 'Sample Ravi', method: 'Lunar mansions System 7', bet: 7, draws: 12, wins: 1, net: -44}]),
+    ready: () => wait(signed), signOut: async () => { signed = false; }, deleteMe: async () => { signed = false; },
+    withProvider: async () => { throw Error('Sign-in is switched off in this preview.'); }, sendCode: () => wait(), checkCode: async () => { signed = true; },
+    me: () => wait({name, methods: [...methods]}), setName: async n => { name = n; },
+    add: async (n, rules) => { methods.push({id: next++, name: n, rules, replay_wins: null, tickets: []}); },
+    rename: async (id, n) => { methods.find(m => m.id === id).name = n; }, retire: async id => { methods = methods.filter(m => m.id !== id); },
+    chat: () => wait({reply: 'This is a sample answer, because the real agent isn\'t connected in this preview.\n\nI\'d mix the Moon\'s phase at strength 4 with the Vedic lunar mansion at strength 2, add your 8 and 18, and avoid 4. No method has beaten random picks so far, so treat it as an experiment.',
+      method: {name: 'Full Moon 8 and 18', rules: {...base, weights: {moon_phase: 4, indian_vedic: 2}, own: [8, 18], avoid: [4]}}, left: 19})
+  };
+}

@@ -1,20 +1,5 @@
 /* Fills the page from data.json, which the agent rewrites after every draw. */
 {
-const NAMES = {
-  agent: ['The agent', 'combines all the methods into one pick'], random_rival: ['Random rival', 'a random pick, for comparison'],
-  hot_all: ['Hot numbers', 'drawn most often since 2014'], hot_last_50: ['Hot lately', 'most often in the last 50 draws'], cold_last_50: ['Cold lately', 'least often in the last 50 draws'],
-  overdue: ['Overdue', 'longest since last drawn'], recent_weighted: ['Fading memory', 'recent draws count more'], follows_last_draw: ['Follow-ons', 'often drawn after similar draws'],
-  common_pairs: ['Common pairs', 'numbers often drawn together'], learned_model: ['Machine learning', 'logistic regression on all of these'], combined_vote: ['Statistics vote', 'most-chosen numbers'],
-  chinese_bazi: ['BaZi', 'Four Pillars and Flying Stars'], chinese_iching: ['I Ching', 'Plum Blossom hexagrams'], western_astrology: ['Western astrology', 'Sun, Moon and planet positions'],
-  western_numerology: ['Numerology', 'digits of the draw date'], indian_vedic: ['Vedic', 'lunar mansion and ruling planets'], egyptian_decans: ['Egyptian decans', 'the 365-day calendar'],
-  metaphysical_vote: ['Metaphysics vote', 'most-chosen numbers'], all_streams_vote: ['Statistics and metaphysics vote', 'most-chosen numbers'],
-  season: ['Season', "Sun's position"], moon_phase: ['Moon phase', ''], moon_direction: ['Moon direction', 'seen from Singapore'], moon_distance: ['Moon distance', ''], tidal_force: ['Tidal force', ''],
-  planet_pull_direction: ['Planets: direction', "of their combined pull"], planet_pull_strength: ['Planets: strength', 'of their combined pull'],
-  sunspots: ['Sunspots', ''], solar_radio_flux: ['Solar radio flux', ''], magnetic_storms: ['Magnetic storms', ''], astrophysics_vote: ['Sky vote', 'most-chosen numbers']};
-const CHECK = {plum_blossom: 'Plum Blossom check', bazi_element: 'BaZi check', moon_blocks: 'Moon blocks (a coin toss)'};
-const FAMILIES = [['Statistics', ['hot_all', 'hot_last_50', 'cold_last_50', 'overdue', 'recent_weighted', 'follows_last_draw', 'common_pairs', 'learned_model', 'combined_vote']],
-  ['Metaphysics', ['chinese_bazi', 'chinese_iching', 'western_astrology', 'western_numerology', 'indian_vedic', 'egyptian_decans', 'metaphysical_vote', 'all_streams_vote']],
-  ['Sky and season', ['season', 'moon_phase', 'moon_direction', 'moon_distance', 'tidal_force', 'planet_pull_direction', 'planet_pull_strength', 'sunspots', 'solar_radio_flux', 'magnetic_storms', 'astrophysics_vote']]];
 const $ = i => document.getElementById(i), esc = s => String(s).replace(/[&<>"']/g, c => `&#${c.charCodeAt()};`);
 const name = k => { if (NAMES[k]) return NAMES[k][0]; const c = k.match(/^challenger_(\d+)$/); if (c) return 'Challenger ' + c[1]; const [a, b] = k.split('+'); return b ? `${name(a)} + ${CHECK[b] || b}` : k; };
 const day = s => { const [y, m, d] = s.split('-').map(Number); return new Intl.DateTimeFormat('en-SG', {weekday: 'long', day: 'numeric', month: 'long', year: 'numeric', timeZone: 'UTC'}).format(Date.UTC(y, m - 1, d)); };
@@ -22,6 +7,18 @@ const time = s => new Intl.DateTimeFormat('en-SG', {day: 'numeric', month: 'shor
 const mini = (t, win = []) => `<span class="mini">${t.map(n => `<b class="${win.includes(n) ? 'hit' : ''}">${+n}</b>`).join('')}</span>`;
 const pts = (w, n) => { const s = 2 * w - n; return (s > 0 ? '+' : s < 0 ? '−' : '') + Math.abs(s).toLocaleString('en-SG'); };
 const pick = (k, t) => `<div class="pick"><span>${esc(name(k))}</span>${mini(t)}</div>`;
+
+// Top 3 members. Hidden until member accounts are switched on in config.js.
+const cash = x => (x < 0 ? '−' : x > 0 ? '+' : '') + 'S$' + Math.abs(x).toLocaleString('en-SG', {maximumFractionDigits: 2});
+const bet = b => b > 6 ? `System ${+b}` : 'Ordinary bet';
+if (window.Members) {
+  $('top3').hidden = false; $('join').hidden = false;
+  Members.top().then(rows => {
+    $('top3-list').innerHTML = [0, 1, 2].map(i => { const r = rows[i]; return r
+      ? `<li><i>${i + 1}</i><div><b>${esc(r.display_name)}</b><span>${esc(r.method)}</span><small>${bet(r.bet)}, ${+r.wins} ${r.wins == 1 ? 'win' : 'wins'} in ${+r.draws} draws</small></div><strong>${cash(+r.net)}</strong></li>`
+      : `<li class="open"><i>${i + 1}</i><div><b>Open place</b><small>Needs 5 scored draws and a win</small></div></li>`; }).join('');
+  }).catch(e => { console.error(e); $('top3-list').innerHTML = "<li class=\"open\"><div><small>The ranking didn't load. Please refresh the page.</small></div></li>"; });
+}
 
 $('bagua').innerHTML = ART.bagua(); $('hetu').innerHTML = ART.hetu();
 function show(d) {
