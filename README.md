@@ -14,7 +14,7 @@ An automatic agent that picks Singapore TOTO numbers before every draw, scores i
 4. saves the picks for the next draw, before it happens
 5. updates the website
 
-A challenger replaces the current version only if it wins more on draws neither has seen, and its evidence passes a bar set so that all challengers together have at most a 5% chance of a lucky promotion.
+The site calls this recursive self-improvement training, and version 1.x "revision 1". A challenger replaces the current version only if it wins more on draws neither has seen, and its evidence passes a bar set so that all challengers together have at most a 5% chance of a lucky promotion.
 
 ## Where things are
 

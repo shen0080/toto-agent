@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>TOTO Prediction</title>
-<meta name="claude:search" content="A public scorecard for an automatic agent that picks Singapore TOTO numbers. It shows the saved picks for the next draw, how every method did on 1,048 past draws beside random picks, the live record and the agent's version history. Reads in English or Chinese, with a flag button to switch. Animated heavenly palace in gold and dark red, with Hetu and Luoshu diagrams. Also known as a TOTO predictor or lottery tracker.">
+<meta name="claude:search" content="A public scorecard for an automatic agent that picks Singapore TOTO numbers. It shows the saved picks for the next draw, how every method did on 1,048 past draws beside random picks, the live record and the agent's revision history. Reads in English or Chinese, with a flag button to switch. Animated heavenly palace in gold and dark red, with Hetu and Luoshu diagrams. Also known as a TOTO predictor or lottery tracker.">
 <meta name="description" content="An automatic agent picks TOTO numbers before every draw and is scored in public against random picks.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -17,7 +17,7 @@
 <body>
 <nav class="site" aria-label="Main menu"><a class="brand" href="index.html" aria-label="TOTO Prediction, home"><svg viewBox="-50 -50 100 100" aria-hidden="true"><circle r="48" fill="#fffdf6"/><path d="M0-48A48 48 0 0 1 0 48A24 24 0 0 1 0 0A24 24 0 0 0 0-48Z" fill="#221310"/><circle cy="-24" r="7" fill="#221310"/><circle cy="24" r="7" fill="#fffdf6"/><circle r="48" fill="none" stroke="#ffc83d" stroke-width="4"/></svg><b><span class="toto">TOTO</span> Prediction</b></a><div id="links"><div class="group"><button type="button" class="top here" aria-expanded="false" aria-controls="drop5">Home</button><div class="drop" id="drop5"><a href="index.html#how"><b>How it works</b><small>Scoring, data and playing safe</small></a><a href="privacy.html"><b>Privacy</b><small>What we store and how to delete it</small></a></div></div>
 <div class="group"><button type="button" class="top" aria-expanded="false" aria-controls="drop0">Picks</button><div class="drop" id="drop0"><a href="index.html#picks"><b>All picks</b><small>The agent's six numbers, then every method's</small></a><a href="index.html#reading"><b>Reading</b><small>Hetu, Luoshu and I Ching behind the pick</small></a></div></div>
-<div class="group"><button type="button" class="top" aria-expanded="false" aria-controls="drop1">Results</button><div class="drop" id="drop1"><a href="index.html#test"><b>Test results</b><small>Every method against random picks</small></a><a href="index.html#live"><b>Live record</b><small>Real draws, win or lose</small></a><a href="index.html#versions"><b>Versions</b><small>What changed in the agent and when</small></a></div></div>
+<div class="group"><button type="button" class="top" aria-expanded="false" aria-controls="drop1">Results</button><div class="drop" id="drop1"><a href="index.html#test"><b>Test results</b><small>Every method against random picks</small></a><a href="index.html#live"><b>Live record</b><small>Real draws, win or lose</small></a><a href="index.html#versions"><b>Revisions</b><small>What changed in the agent and when</small></a></div></div>
 <div class="group"><button type="button" class="top" aria-expanded="false" aria-controls="drop2">Members</button><div class="drop" id="drop2"><a href="methods.html"><b>Your methods</b><small>Your picks and scores</small></a><a href="methods.html#bazi"><b>Your 八字</b><small>Four Pillars, 大运 and 流年</small></a><a href="methods.html#maker"><b>Design a method</b><small>Up to 3 of your own</small></a></div></div>
 <div class="group"><button type="button" class="top" aria-expanded="false" aria-controls="drop3"><span>Dream<span class="long"> numbers</span><span class="slim">s</span></span></button><div class="drop" id="drop3"><a href="dream.html"><b>Decipher a dream</b><small>Turn a dream into six numbers</small></a><a href="dream.html#dream-win"><b>Do they win?</b><small>What we checked</small></a><a href="dream.html#dream-sources"><b>Where they come from</b><small>The old books and number lists</small></a></div></div>
 <a class="top" href="forum.html">Forum</a>
@@ -75,8 +75,10 @@
   <div class="families" id="families"></div>
 </section>
 <section class="band scenic hallway" id="versions" data-view="versions">
-  <h2>How the agent improves itself</h2>
-  <p>After each draw the agent scores itself, updates what it has learned and tries 20 new recipes for combining the methods. The best one becomes a challenger. A challenger takes over only when it wins more than the current version on draws neither has seen, by more than luck explains. That could take years, or never happen.</p>
+  <h2>Recursive self-improvement training</h2>
+  <p>Recursive self-improvement means the agent uses its own results to change how it picks, then does it again. After each draw it scores itself, updates what it has learned and tries 20 new recipes for combining the methods. The best one becomes a challenger.</p>
+  <p><strong>Only a better revision is published.</strong> A challenger takes over only when it wins more than the current revision on draws neither has seen, by more than luck explains. That could take years, or never happen.</p>
+  <p>In a separate training run, the agent wrote and tested 15,000 formulas of its own on past draws. The best one looked promising at first, then did slightly worse than chance on 1,789 older draws, so it wasn't published.</p>
   <div id="recipes"></div>
 </section>
 <section class="band foot" id="how" data-view="how">
