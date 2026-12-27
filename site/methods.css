@@ -30,3 +30,4 @@ fieldset{border:0;padding:0}details{border-top:1px solid var(--line)}summary{pad
 #fortune b i{font:400 27px/1.25 var(--head)}.theirs{white-space:nowrap}.theirs b{margin-right:10px}.versus ul{margin:0 0 14px;padding-left:20px}
 @media(max-width:820px){.fortune{grid-template-columns:minmax(0,1fr)}}@media(max-width:480px){.strip{grid-template-columns:repeat(4,minmax(0,1fr))}.strip>div:nth-child(5){border-left:0}.strip>div:nth-child(n+5){border-top:1px solid var(--line)}}
 .mine .now{margin-top:12px}.mine .now>p{margin:0 0 6px}.mine .now .mini+.small{margin-top:6px}
+.mine article{scroll-margin-top:110px}.mine h3:focus{outline:0}.mine .saved{margin:0 0 6px;font-weight:700;color:var(--gold)}

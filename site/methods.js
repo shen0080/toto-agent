@@ -15,7 +15,7 @@ const act = (msg, f) => async e => {
   try { await f(e); } catch (x) { tell(msg, Lang.tr(x.message) || L('Something went wrong. Please try again.', '出了点问题，请再试一次。'), true); } finally { b.disabled = b.id === 'save' && me?.methods?.length >= 3; }
 };
 
-let me = null, talk = [], draft = null;          // draft: pillars worked out but not saved
+let me = null, talk = [], draft = null, fresh = 0;          // draft: pillars worked out but not saved; fresh: id of the method just saved
 function show(id) { for (const s of ['closed', 'signin', 'naming', 'member']) $(s).hidden = s !== id; }
 // The title bar on every page shows this name in place of its Log in button.
 function remember(name) {
@@ -48,7 +48,7 @@ function drawCards() { $('mine').innerHTML = me.methods.map(card).join(''); }
 function card(m) {
   const waiting = next?.parts && m.tickets[0]?.draw !== next.draw;        // no numbers saved for the next draw yet
   const done = m.tickets.filter(t => t.prize !== null), last = m.tickets[0], sum = k => done.reduce((s, t) => s + +t[k], 0), b = m.rules.bet;
-  return `<article data-id="${+m.id}"><h3>${esc(m.name)}</h3><p class="small">${L(`${betName(b)}, ${price(b)}, simulated. ${esc(recipe(m.rules))}.`, `${betName(b)}，${price(b)}（模拟）。${esc(recipe(m.rules))}。`)}</p>
+  return `<article data-id="${+m.id}"><h3 tabindex="-1">${esc(m.name)}</h3>${m.id === fresh ? `<p class="saved">${waiting ? L('Saved. Press “Show my numbers now” to see its numbers for the next draw.', '已保存。按“立即显示我的号码”，即可看到它下一期的号码。') : L('Saved.', '已保存。')}</p>` : ''}<p class="small">${L(`${betName(b)}, ${price(b)}, simulated. ${esc(recipe(m.rules))}.`, `${betName(b)}，${price(b)}（模拟）。${esc(recipe(m.rules))}。`)}</p>
     ${last ? `<p>${L(`Draw ${+last.draw}, ${esc(last.date)}${last.prize === null ? '' : `, ${+last.matches} matched`}`, `第 ${+last.draw} 期，${esc(last.date)}${last.prize === null ? '' : `，对中 ${+last.matches} 个`}`)}</p><span class="mini">${last.numbers.map(n => `<b>${+n}</b>`).join('')}</span>` : L('<p>Its first numbers are saved on the next update, before the next draw.</p>', '<p>它的第一组号码会在下次更新时、下一期开彩前保存。</p>')}
     ${waiting ? `<div class="now" aria-live="polite"><button class="btn" data-do="now">${L('Show my numbers now', '立即显示我的号码')}</button></div>` : ''}
     <dl><div><dt>${L('Net score', '净得分')}</dt><dd>${cash(sum('prize') - sum('cost')) }</dd></div><div><dt>${L('Draws', '期数')}</dt><dd>${done.length}</dd></div><div><dt>${L('Wins', '中奖')}</dt><dd>${done.filter(t => t.prize > 0).length}</dd></div></dl>
@@ -169,7 +169,9 @@ $('suggest').addEventListener('click', act('build-msg', async () => {
 }));
 $('build').addEventListener('submit', act('build-msg', async () => {
   await M.add($('mname').value, read()); await load();
-  fill('', {weights: {}, own: [], avoid: [], bet: 6, mix: 'any', check: 'none'}); tell('build-msg', next?.parts ? L('Saved. To see its numbers for the next draw, press “Show my numbers now” on its card above.', '已保存。想看它下一期的号码，请按上方卡片中的“立即显示我的号码”。') : L('Saved. Its first numbers come with the next update.', '已保存。第一组号码会在下次更新时产生。'));
+  fill('', {weights: {}, own: [], avoid: [], bet: 6, mix: 'any', check: 'none'});
+  fresh = me.methods.at(-1).id; drawCards();                        // the form has just got shorter, so take them to the new method instead of leaving them wherever the page ends up
+  const a = $('mine').querySelector(`[data-id="${+fresh}"]`); a.scrollIntoView({behavior: 'instant'}); a.querySelector('h3').focus({preventScroll: true});
 }));
 
 // ---------- the chat ----------
