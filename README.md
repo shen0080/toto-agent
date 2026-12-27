@@ -24,7 +24,7 @@ A challenger replaces the current version only if it wins more on draws neither 
 | `toto/` | the prediction methods, their test scores and all past results |
 | `picks/` | saved picks, one file per draw; never edited |
 | `state.json` | versions, challengers and live scores |
-| `site/` | the website: `index.html` (content), `style.css` (all styling), `app.js` (fills in `data.json`) |
+| `site/` | the website: `index.html` (content), `style.css` (all styling), `app.js` (fills in `data.json`), `dream.html` (dream decipherer, runs in the browser and stores nothing) |
 | `schedule.json` | dates of special draws that aren't on a Monday or Thursday, such as `{"4260": "2027-02-12"}` |
 
 ## Rules worth keeping
@@ -37,6 +37,7 @@ A challenger replaces the current version only if it wins more on draws neither 
 ```
 pip install -r requirements.txt
 python tests/test_update.py
+node tests/test_dream.js
 python agent/update.py
 ```
 
