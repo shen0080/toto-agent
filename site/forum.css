@@ -11,3 +11,6 @@
 .ask>p:first-child{margin:6px 0 10px}
 @media(max-width:560px){.entry{grid-template-columns:minmax(0,1fr)}.entry span{grid-row:3;grid-column:1;text-align:left;font-size:16px}.entry span small{display:inline;margin-left:12px}}
 .pinned{background:#3a211966;border-top:2px solid var(--gold)}.pinned b{color:var(--gold)}#list .pinned span{color:var(--gold);font-weight:600}#rules li{margin:0 0 12px;max-width:68ch}#rules ol{padding-left:24px}.post .small{margin:4px 0}.post .small:last-child{color:var(--ink)}
+/* Half as tall as the other pages' opening (Jerry): 99px of it is under the menu bar. */
+.opening{min-height:calc(99px + (78svh - 99px)/2);padding-top:113px;padding-bottom:14px;align-content:center;gap:0}.opening .lead{max-width:none;margin:6px 0 0}.opening h1{font-size:clamp(32px,min(3.6vw,7vh),50px)}
+@media(max-width:900px){.opening{min-height:0;padding-bottom:22px}}
