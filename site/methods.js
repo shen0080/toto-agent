@@ -25,6 +25,8 @@ async function load() {
   if (!await M.ready()) { me = null; remember(''); const first = $('signin').hidden; show('signin'); if (first && asked()) $('signin').scrollIntoView(); return; }
   me = await M.me(); remember(me.name || L('Your account', '我的账户'));
   if (!me.name) return show('naming');
+  let back = ''; try { back = sessionStorage.getItem('toto-back'); sessionStorage.removeItem('toto-back'); } catch {}
+  if (back === 'forum') return location.replace('forum.html');            // they came here from the forum to log in
   const first = $('member').hidden;
   show('member'); if (first && ['#maker', '#bazi'].includes(location.hash)) $(location.hash.slice(1)).scrollIntoView();
   $('hello').textContent = me.name + L("'s methods", ' 的方法');
@@ -179,7 +181,16 @@ else {
   $('email-form').addEventListener('submit', act('signin-msg', async () => { email = $('email').value.trim(); await M.sendCode(email); $('code-form').hidden = false; $('code').focus(); tell('signin-msg', L(`We've sent a code to ${email}. It can take a minute.`, `验证码已发送至 ${email}，可能需要一分钟。`)); }));
   $('code-form').addEventListener('submit', act('signin-msg', async () => { await M.checkCode(email, $('code').value.trim()); await load(); }));
   $('name-form').addEventListener('submit', act('name-msg', async () => { await M.setName($('display').value, $('adult').checked); await load(); }));
-  $('rename-me').addEventListener('click', () => { $('display').value = me.name; show('naming'); $('display').focus(); });
+  // Says whether a username is free while it is being typed. Saving checks again.
+  let typing;
+  $('display').addEventListener('input', () => {
+    clearTimeout(typing); tell('name-free', ''); tell('name-msg', ''); const n = $('display').value.trim(); if (n.length < 2 || n === me?.name) return;
+    typing = setTimeout(async () => {
+      let free, wrong; try { free = await M.usernameFree(n); } catch (x) { wrong = Lang.tr(x.message); }
+      if ($('display').value.trim() === n) tell('name-free', wrong || (free ? L(`${n} is free.`, `${n} 可以使用。`) : L(`${n} is taken.`, `${n} 已有人使用。`)), !free);
+    }, 400);
+  });
+  $('rename-me').addEventListener('click', () => { $('display').value = me.name; tell('name-free', ''); show('naming'); $('display').focus(); });
   $('signout').addEventListener('click', act('account-msg', async () => { await M.signOut(); talk = []; clearBirth(); $('log').replaceChildren(); await load(); }));
   $('delete').addEventListener('click', () => { $('delete-ask').hidden = false; }); $('delete-no').addEventListener('click', () => { $('delete-ask').hidden = true; });
   $('delete-yes').addEventListener('click', act('account-msg', async () => { await M.deleteMe(); await load(); tell('signin-msg', L('Your account and everything in it has been deleted.', '您的账户及其中所有内容已删除。')); }));

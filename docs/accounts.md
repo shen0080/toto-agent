@@ -52,5 +52,6 @@ The `transcribe` function sends a recording to Cloudflare's `whisper-large-v3-tu
 ## Running it
 - Hide someone from the ranking: in `profiles`, set `hidden` to true.
 - A prize amount the source has wrong: add it to `toto/prize_shares.json`, such as `{"4198": {"3": 1234}}`.
-- Tests: `tests/members.sql` (access rules, on a local Postgres), `tests/test_members.py`, `tests/chat_test.ts`.
+- Forum (`site/forum.html`): needs the migration `forum`. Make someone a moderator by setting `moderator` to true in `profiles`. They can then hide or restore posts and block members on the page itself. `hidden` takes a member's posts off the forum too.
+- Tests: `tests/members.sql`, then `tests/forum.sql` on the same database (access rules, on a local Postgres), `tests/test_members.py`, `tests/chat_test.ts`.
 - `preview/config.js` holds made-up members for looking at the design. Never copy it into `site/`.

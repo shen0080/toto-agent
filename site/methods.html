@@ -18,7 +18,7 @@
 <nav class="site" aria-label="Main menu"><a class="brand" href="index.html" aria-label="TOTO Prediction, home"><svg viewBox="-50 -50 100 100" aria-hidden="true"><circle r="48" fill="#fffdf6"/><path d="M0-48A48 48 0 0 1 0 48A24 24 0 0 1 0 0A24 24 0 0 0 0-48Z" fill="#221310"/><circle cy="-24" r="7" fill="#221310"/><circle cy="24" r="7" fill="#fffdf6"/><circle r="48" fill="none" stroke="#ffc83d" stroke-width="4"/></svg><b><span class="toto">TOTO</span> Prediction</b></a><div id="links"><a class="top" href="index.html">Home</a>
 <div class="group"><button type="button" class="top" aria-expanded="false" aria-controls="drop0">Picks</button><div class="drop" id="drop0"><a href="index.html#picks"><b>All picks</b><small>The agent's six numbers, then every method's</small></a><a href="index.html#reading"><b>Reading</b><small>Hetu, Luoshu and I Ching behind the pick</small></a></div></div>
 <div class="group"><button type="button" class="top" aria-expanded="false" aria-controls="drop1">Results</button><div class="drop" id="drop1"><a href="index.html#test"><b>Test results</b><small>Every method against random picks</small></a><a href="index.html#live"><b>Live record</b><small>Real draws, win or lose</small></a><a href="index.html#versions"><b>Versions</b><small>What changed in the agent and when</small></a></div></div>
-<div class="group"><button type="button" class="top here" aria-expanded="false" aria-controls="drop2">Members</button><div class="drop" id="drop2"><a href="methods.html" aria-current="page"><b>Your methods</b><small>Your picks and scores</small></a><a href="methods.html#bazi"><b>Your 八字</b><small>Four Pillars, 大运 and 流年</small></a><a href="methods.html#maker"><b>Design a method</b><small>Up to 3 of your own</small></a></div></div>
+<div class="group"><button type="button" class="top here" aria-expanded="false" aria-controls="drop2">Members</button><div class="drop" id="drop2"><a href="methods.html" aria-current="page"><b>Your methods</b><small>Your picks and scores</small></a><a href="methods.html#bazi"><b>Your 八字</b><small>Four Pillars, 大运 and 流年</small></a><a href="methods.html#maker"><b>Design a method</b><small>Up to 3 of your own</small></a><a href="forum.html"><b>Forum</b><small>Talk with other members</small></a></div></div>
 <div class="group"><button type="button" class="top" aria-expanded="false" aria-controls="drop3"><span>Dream<span class="long"> numbers</span><span class="slim">s</span></span></button><div class="drop" id="drop3"><a href="dream.html"><b>Decipher a dream</b><small>Turn a dream into six numbers</small></a><a href="dream.html#dream-win"><b>Do they win?</b><small>What we checked</small></a><a href="dream.html#dream-sources"><b>Where they come from</b><small>The old books and number lists</small></a></div></div>
 <div class="group"><button type="button" class="top" aria-expanded="false" aria-controls="drop4">About</button><div class="drop" id="drop4"><a href="index.html#how"><b>How it works</b><small>Scoring, data and playing safe</small></a><a href="privacy.html"><b>Privacy</b><small>What we store and how to delete it</small></a></div></div>
 </div><div class="account" id="account"><a class="gold" href="methods.html#login">Log in</a></div></nav>
@@ -38,8 +38,9 @@
   <p class="small">For people aged 18 and over. We never show your email to other members. <a href="privacy.html">What we store</a></p>
 </section>
 <section class="band" id="naming" hidden>
-  <h2>Choose your display name</h2><p>This is the name others see if you reach the top 3. Don't use your full real name unless you want it public.</p>
-  <form id="name-form"><label for="display">Display name</label><div class="inline"><input id="display" required minlength="2" maxlength="24" autocomplete="nickname"><button class="btn">Save name</button></div>
+  <h2>Choose your username</h2><p>Every username is different. Other members see it in the forum, and everyone sees it if you reach the top 3, so don't use your full real name.</p>
+  <form id="name-form"><label for="display">Username</label><div class="inline"><input id="display" required minlength="2" maxlength="20" autocomplete="username" autocapitalize="none" spellcheck="false" aria-describedby="name-free name-help"><button class="btn">Save username</button></div>
+  <p class="msg" id="name-free" aria-live="polite"></p><p class="small" id="name-help">Letters, numbers, underscores or Chinese characters, up to 20, with no spaces.</p>
   <label class="tick"><input type="checkbox" id="adult" required> I'm 18 or older</label></form>
   <p class="msg" id="name-msg" role="status"></p>
 </section>
@@ -79,8 +80,8 @@
       <p class="small">Saved settings can't be changed, so the score stays honest. You can retire a method and start a new one from zero.</p></form>
   </div>
 </section>
-<section class="band"><h2>Your account</h2><div class="inline"><button class="btn quiet" id="rename-me">Change display name</button><button class="btn quiet" id="signout">Log out</button><button class="btn quiet" id="delete">Delete my account</button></div>
-  <div id="delete-ask" hidden><p>This deletes your name, 八字, methods and scores for good.</p><div class="inline"><button class="btn" id="delete-yes">Delete everything</button><button class="btn quiet" id="delete-no">Keep my account</button></div></div><p class="msg" id="account-msg" role="status"></p></section>
+<section class="band"><h2>Your account</h2><div class="inline"><button class="btn quiet" id="rename-me">Change username</button><button class="btn quiet" id="signout">Log out</button><button class="btn quiet" id="delete">Delete my account</button></div>
+  <div id="delete-ask" hidden><p>This deletes your username, 八字, methods, scores and forum posts for good.</p><div class="inline"><button class="btn" id="delete-yes">Delete everything</button><button class="btn quiet" id="delete-no">Keep my account</button></div></div><p class="msg" id="account-msg" role="status"></p></section>
 </div>
 </main>
 <footer class="band foot"><p>This is an experiment with simulated money. It isn't betting advice and isn't connected to Singapore Pools. If gambling is causing worry, the <a href="https://www.msf.gov.sg/ncpg/services/national-problem-gambling-helpline-and-webchat">National Problem Gambling Helpline</a> is open daily, 8am to 11pm.</p><p><a href="privacy.html">Privacy</a></p></footer>

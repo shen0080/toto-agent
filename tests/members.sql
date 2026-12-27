@@ -11,6 +11,7 @@ alter default privileges in schema public grant all on tables to anon, authentic
 alter default privileges in schema public grant all on functions to anon, authenticated, service_role;
 \ir ../supabase/migrations/20261227083926_members.sql
 \ir ../supabase/migrations/20261227162631_bazi.sql
+\ir ../supabase/migrations/20261227180000_forum.sql
 
 create function public.t(label text, ok boolean) returns void language plpgsql as $$ begin if ok is not true then raise exception 'FAILED: %', label; end if; raise notice 'ok: %', label; end $$;
 create function public.fails(label text, q text, want text) returns void language plpgsql as $$
@@ -36,17 +37,20 @@ set role authenticated; set "test.user" = '00000000-0000-0000-0000-000000000001'
 select fails('pillars need a name first', $$select set_bazi('{1,2,3}', null)$$, 'display name first');
 select fails('needs a name first', $$select add_method('Moon', '{}')$$, 'display name first');
 select fails('must be 18', $$select set_profile('Ann', false)$$, '18');
-select fails('no email as a name', $$select set_profile('ann@mail.com', true)$$, 'links');
-select fails('no link as a name', $$select set_profile('win at foo.com', true)$$, 'links');
-select fails('no hidden characters', $$select set_profile(E'An\u200Bn', true)$$, 'special');
-select fails('name length', $$select set_profile('A', true)$$, 'characters');
-select set_profile('  Ann   Tan ', true);
-select t('name tidied', (select display_name = 'Ann Tan' from profiles));
-select set_profile('陈美玲', true); select set_profile('Ann Tan', true);
+select fails('no email as a name', $$select set_profile('ann@mail.com', true)$$, 'only letters');
+select fails('no spaces', $$select set_profile('Ann Tan', true)$$, 'only letters');
+select fails('no hidden characters', $$select set_profile(E'Ann\u200B', true)$$, 'only letters');
+select fails('no look-alike letters', $$select set_profile(E'\u0410nn', true)$$, 'only letters');
+select fails('name length', $$select set_profile('An', true)$$, '3 to 20');
+select fails('reserved', $$select set_profile('Admin_1', true)$$, 'reserved');
+select fails('reserved in Chinese', $$select set_profile('管理员', true)$$, 'reserved');
+select set_profile(E'  \uFF21nn_Tan ', true);
+select t('name tidied', (select display_name = 'Ann_Tan' from profiles));
+select set_profile('美玲', true); select set_profile('Ann_Tan', true);
 select add_method('Moon', :r), add_method('Moon 2', :r), add_method('Moon 3', :r) \g /dev/null
 select set_bazi('{6,17,59,0}', '{-1,199304}');
 select t('own pillars saved', (select bazi = '{6,17,59,0}' from profiles));
-select set_profile('Ann Tan', true);
+select set_profile('Ann_Tan', true);
 select t('a new name keeps the pillars', (select bazi = '{6,17,59,0}' from profiles));
 select fails('bad 大运 direction', $$select set_bazi('{6,17,59}', '{0,199304}')$$, 'valid');
 select fails('bad 大运 month', $$select set_bazi('{6,17,59}', '{1,199313}')$$, 'valid');
@@ -75,7 +79,8 @@ select fails('cannot score', $$select score_draw(1, '[]')$$, 'permission denied'
 select fails('cannot reset chat limit', $$select use_chat('00000000-0000-0000-0000-000000000001', 9, 9)$$, 'permission denied');
 
 set "test.user" = '00000000-0000-0000-0000-000000000002';
-select fails('names are unique', $$select set_profile('ann tan', true)$$, 'taken');
+select fails('names are unique', $$select set_profile('ann_TAN', true)$$, 'taken');
+select t('check while typing', not username_free('ann_tan') and username_free('Ben'));
 select set_profile('Ben', true);
 select t('cannot see another member''s pillars', (select count(*) = 0 from profiles where bazi is not null));
 select fails('needs pillars for a 八字 method', $$select add_method('Mine', '{"weights":{"my_bazi":3},"own":[],"avoid":[],"bet":6,"mix":"any","check":"none"}')$$, 'save your 八字');
@@ -115,9 +120,9 @@ update methods set replay_wins = 19 where id = 1;
 set role anon;
 select * from top_members();
 select t('ranking', (select array_agg(concat_ws(':', display_name, method, draws, wins, staked, won, net)) from top_members())
-  = '{"Cat:Cat one:5:1:5:10:5","Ben:Ben one:30:1:210:400:190","Ann Tan:Moon 2:10:1:10:10:0"}');
+  = '{"Cat:Cat one:5:1:5:10:5","Ben:Ben one:30:1:210:400:190","Ann_Tan:Moon 2:10:1:10:10:0"}');
 set role service_role; update profiles set hidden = true where display_name = 'Ben'; set role anon;
-select t('hidden member leaves the ranking', (select array_agg(display_name) from top_members()) = '{Cat,"Ann Tan",Eve}');
+select t('hidden member leaves the ranking', (select array_agg(display_name) from top_members()) = '{Cat,"Ann_Tan",Eve}');
 
 set role authenticated; set "test.user" = '00000000-0000-0000-0000-000000000001';
 select t('sees own tickets only', (select count(distinct method_id) = 3 from tickets));
@@ -127,4 +132,4 @@ reset role;
 select t('nobody else''s pillars changed', (select count(*) = 0 from profiles where bazi is not null));
 select t('deleting the account removes everything', (select count(*) = 0 from methods where user_id = '00000000-0000-0000-0000-000000000001')
   and (select count(*) = 0 from tickets where method_id <= 3) and (select count(*) = 0 from chat_use where user_id = '00000000-0000-0000-0000-000000000001')
-  and (select count(*) = 0 from profiles where display_name = 'Ann Tan'));
+  and (select count(*) = 0 from profiles where display_name = 'Ann_Tan'));

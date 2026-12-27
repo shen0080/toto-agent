@@ -11,20 +11,41 @@
   const wait = x => new Promise(r => setTimeout(r, 250, x)), base = {own: [], avoid: [], bet: 6, mix: 'any', check: 'none'};
   const past = (id, bet, wins, n) => Array.from({length: n}, (_, i) => ({method_id: id, draw: 4246 - i, date: 'sample draw', numbers: [3, 8, 14, 18, 27, 33, 41].slice(0, bet), cost: bet > 6 ? 7 : 1, matches: i < wins ? 3 : 1, prize: i < wins ? (bet > 6 ? 40 : 10) : 0}));
   let signed = false; try { signed = !!localStorage.getItem('toto-member'); } catch {}
-  let name = 'Sample Mei', next = 3, bazi = null, luck = null;
+  let name = 'SampleMei', next = 3, bazi = null, luck = null;
   try { [bazi, luck] = JSON.parse(localStorage.getItem('toto-sample-bazi')) || [null, null]; } catch {}
   let methods = [
     {id: 1, name: 'Moon over Bedok', rules: {...base, weights: {moon_phase: 4, tidal_force: 2}, own: [8, 18], avoid: [4]}, replay_wins: 21, tickets: past(1, 6, 1, 9)},
     {id: 2, name: 'Dragon in balance', rules: {...base, weights: {chinese_iching: 5}, bet: 7, mix: 'odd_even', check: 'plum_blossom'}, replay_wins: 38, tickets: past(2, 7, 0, 5)}];
+  const taken = n => ['samplewei', 'sampleravi', 'sampleaishah'].includes(n.toLowerCase());
+  const username = n => { if (!/^[A-Za-z0-9_\u3400-\u9fff]+$/.test(n)) throw Error('Use only letters, numbers, underscores or Chinese characters, with no spaces.'); if (n.length > 20 || n.length < (/[\u3400-\u9fff]/.test(n) ? 2 : 3)) throw Error('Use 3 to 20 characters, or at least 2 if the name has Chinese characters.'); return true; };
+  // The sample forum. You see it as a moderator, so its extra buttons show. New posts last until you leave the page.
+  const ago = m => new Date(Date.now() - m * 6e4).toISOString(), made = (id, topic, author, m, body, more = {}) => ({id, topic_id: topic, author, created_at: ago(m), body, title: null, category: null, gone: false, hidden: false, reported: false, reports: 0, author_blocked: false, ...more});
+  let posts = [
+    made(1, null, 'SampleWei', 3000, 'Could the agent try a method based on the lunar calendar date of each draw? My grandmother always picked numbers that way.\n\nI would like to see it tested against random picks like the others.', {title: 'Idea: numbers from the lunar date', category: 'ideas'}),
+    made(2, 1, 'SampleRavi', 2900, 'Nice one. How would you turn the 初八 of a month into six numbers?'), made(3, 1, 'SampleWei', 2700, 'Start with 8, 18, 28, 38 and 48, then use the month for the last one.'),
+    made(4, null, 'SampleAishah', 900, '昨晚梦见一条大鱼跳上岸，解梦页面给了我 3、8、13、18、27 和 33。有人也梦过鱼吗？', {title: '梦见大鱼，大家怎么看？', category: 'dreams'}),
+    made(5, 4, 'SampleRavi', 400, 'I dreamt of a fish pond last week and got 8 and 33 too.'),
+    made(6, 4, 'SampleLoans', 60, 'Need cash fast? Message me for easy money today.', {reports: 2}),
+    made(7, null, 'SampleRavi', 5000, 'I run two System 7 methods and both are losing so far. Curious how everyone else is doing.', {title: 'How are your methods doing?', category: 'methods'})];
+  const mark = p => ({...p, mine: p.author === name}), live = id => posts.filter(r => r.topic_id === id && !r.gone && !r.hidden), one = id => posts.find(p => p.id === id), last = p => [p, ...live(p.id)].map(x => x.created_at).sort().pop();
+  const forum = {
+    topics: c => wait({moderator: true, blocked: false, reported: posts.filter(p => p.reports && !p.gone).length, topics: posts.filter(p => !p.topic_id && (!c || p.category === c) && (!p.gone || live(p.id).length)).map(p => ({...p, last_at: last(p), replies: live(p.id).length})).sort((a, b) => b.last_at.localeCompare(a.last_at))}),
+    read: async id => { if (!one(id)) throw Error("This topic isn't here any more."); return wait({moderator: true, blocked: false, posts: posts.filter(p => p.id === id || p.topic_id === id).map(mark)}); },
+    post: async (topic, category, title, body) => { if (/https?:|www\.|\.com\b/i.test(title + body)) throw Error("Links and email addresses aren't allowed here."); const id = posts.length + 1; posts.push(made(id, topic, name, 0, body.trim(), {title, category})); return wait(id); },
+    remove: async id => { Object.assign(one(id), {gone: true, body: ''}, one(id).topic_id ? {} : {title: ''}); }, report: async id => { const p = one(id); p.reported = true; p.reports++; },
+    reported: () => wait(posts.filter(p => p.reports && !p.gone).map(p => ({...p, topic: p.topic_id || p.id}))),
+    moderate: async (id, what) => { const p = one(id); if (what === 'hide' || what === 'show') { p.hidden = what === 'hide'; p.reports = 0; } else posts.filter(x => x.author === p.author).forEach(x => { x.author_blocked = what === 'block'; }); }
+  };
   window.TOTO_ACCOUNTS = null;
   window.Members = {
     providers: ['google', 'facebook', 'email'],
-    top: () => wait([{display_name: 'Sample Wei', method: 'Overdue and patient', bet: 6, draws: 7, wins: 1, net: 3}, {display_name: 'Sample Mei', method: 'Moon over Bedok', bet: 6, draws: 9, wins: 1, net: 1}, {display_name: 'Sample Ravi', method: 'Lunar mansions System 7', bet: 7, draws: 12, wins: 1, net: -44}]),
+    top: () => wait([{display_name: 'SampleWei', method: 'Overdue and patient', bet: 6, draws: 7, wins: 1, net: 3}, {display_name: 'SampleMei', method: 'Moon over Bedok', bet: 6, draws: 9, wins: 1, net: 1}, {display_name: 'SampleRavi', method: 'Lunar mansions System 7', bet: 7, draws: 12, wins: 1, net: -44}]),
     ready: () => wait(signed), signOut: async () => { signed = false; }, deleteMe: async () => { signed = false; },
     withProvider: async () => { throw Error(L('Sign-in is switched off in this preview.', '预览版不能使用此登录方式。')); }, sendCode: () => wait(), checkCode: async () => { signed = true; },
-    me: () => wait({name, bazi, luck, methods: [...methods]}), setName: async n => { name = n; }, setBazi: async (p, l) => { bazi = p; luck = l; try { localStorage.setItem('toto-sample-bazi', JSON.stringify([p, l])); } catch {} methods = methods.filter(m => !m.rules.weights.my_bazi); },
+    me: () => wait({name, bazi, luck, methods: [...methods]}), setName: async n => { username(n); if (taken(n)) throw Error('That name is taken.'); name = n; }, setBazi: async (p, l) => { bazi = p; luck = l; try { localStorage.setItem('toto-sample-bazi', JSON.stringify([p, l])); } catch {} methods = methods.filter(m => !m.rules.weights.my_bazi); },
     add: async (n, rules) => { methods.push({id: next++, name: n, rules, replay_wins: null, tickets: []}); },
     rename: async (id, n) => { methods.find(m => m.id === id).name = n; }, retire: async id => { methods = methods.filter(m => m.id !== id); },
+    usernameFree: n => wait(username(n) && !taken(n)), forum,
     chat: () => wait({reply: 'This is a sample answer, because the real agent isn\'t connected in this preview.\n\nI\'d mix the Moon\'s phase at strength 4 with the Vedic lunar mansion at strength 2, add your 8 and 18, and avoid 4. No method has beaten random picks so far, so treat it as an experiment.',
       method: {name: 'Full Moon 8 and 18', rules: {...base, weights: {moon_phase: 4, indian_vedic: 2}, own: [8, 18], avoid: [4]}}, left: 19})
   };
