@@ -45,7 +45,7 @@
     top: () => wait([{display_name: 'SampleWei', method: 'Overdue and patient', bet: 6, draws: 7, wins: 1, net: 3}, {display_name: 'SampleMei', method: 'Moon over Bedok', bet: 6, draws: 9, wins: 1, net: 1}, {display_name: 'SampleRavi', method: 'Lunar mansions System 7', bet: 7, draws: 12, wins: 1, net: -44}]),
     ready: () => wait(signed), signOut: async () => { signed = false; }, deleteMe: async () => { signed = false; },
     withProvider: async () => { throw Error(L('Sign-in is switched off in this preview.', '预览版不能使用此登录方式。')); }, sendCode: () => wait(), checkCode: async () => { signed = true; },
-    me: () => wait({name, bazi, luck, methods: [...methods]}), setName: async n => { username(n); if (taken(n)) throw Error('That name is taken.'); name = n; }, setBazi: async (p, l) => { bazi = p; luck = l; try { localStorage.setItem('toto-sample-bazi', JSON.stringify([p, l])); } catch {} methods = methods.filter(m => !m.rules.weights.my_bazi); },
+    me: () => wait({email: 'mei@example.com', name, bazi, luck, methods: [...methods]}), setName: async n => { username(n); if (taken(n)) throw Error('That name is taken.'); name = n; }, setBazi: async (p, l) => { bazi = p; luck = l; try { localStorage.setItem('toto-sample-bazi', JSON.stringify([p, l])); } catch {} methods = methods.filter(m => !m.rules.weights.my_bazi); },
     add: async (n, rules) => { methods.push({id: next++, name: n, rules, replay_wins: null, tickets: []}); },
     rename: async (id, n) => { methods.find(m => m.id === id).name = n; }, retire: async id => { methods = methods.filter(m => m.id !== id); },
     usernameFree: n => wait(username(n) && !taken(n)), forum,

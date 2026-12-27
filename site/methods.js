@@ -18,7 +18,11 @@ const act = (msg, f) => async e => {
 let me = null, talk = [], draft = null;          // draft: pillars worked out but not saved
 function show(id) { for (const s of ['closed', 'signin', 'naming', 'member']) $(s).hidden = s !== id; }
 // The title bar on every page shows this name in place of its Log in button.
-function remember(name) { try { name ? localStorage.setItem('toto-member', name) : localStorage.removeItem('toto-member'); } catch {} dispatchEvent(new Event('toto-member')); }
+function remember(name) {
+  const keep = (k, v) => v ? localStorage.setItem(k, v) : localStorage.removeItem(k), done = name ? me.methods.flatMap(m => m.tickets).filter(t => t.prize !== null) : [];
+  try { keep('toto-member', name); keep('toto-member-info', name && JSON.stringify({email: me.email, methods: me.methods.length, net: done.reduce((s, t) => s + t.prize - t.cost, 0)})); } catch {}
+  dispatchEvent(new Event('toto-member'));
+}
 const asked = () => location.hash === '#login';
 addEventListener('hashchange', () => { if (asked() && !$('signin').hidden) $('signin').scrollIntoView(); });
 async function load() {
@@ -28,7 +32,7 @@ async function load() {
   let back = ''; try { back = sessionStorage.getItem('toto-back'); sessionStorage.removeItem('toto-back'); } catch {}
   if (/^forum(#\w+)?$/.test(back)) return location.replace(back.replace('forum', 'forum.html'));            // they came here from the forum to log in
   const first = $('member').hidden;
-  show('member'); if (first && ['#maker', '#bazi'].includes(location.hash)) $(location.hash.slice(1)).scrollIntoView();
+  show('member'); if (first && ['#maker', '#bazi', '#settings'].includes(location.hash)) $(location.hash.slice(1)).scrollIntoView();
   $('hello').textContent = me.name + L("'s methods", ' 的方法');
   const free = 3 - me.methods.length;
   $('slots').textContent = free === 3 ? L("You don't have a method yet. Design your first one below.", '您还没有方法。请在下面设计第一个。')

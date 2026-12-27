@@ -19,7 +19,8 @@ if (window.TOTO_ACCOUNTS) {
       me: async () => {
         const [profile, methods, tickets] = await Promise.all([db.from('profiles').select('display_name,bazi,luck').maybeSingle(), db.from('methods').select('id,name,rules,replay_wins').is('retired_at', null).order('id'),
           db.from('tickets').select('method_id,draw,date,numbers,cost,matches,prize').order('draw', {ascending: false}).limit(1000)]).then(r => r.map(got));
-        return {name: profile?.display_name, bazi: profile?.bazi, luck: profile?.luck, methods: methods.map(m => ({...m, tickets: tickets.filter(t => t.method_id === m.id)}))};
+        const email = (await db.auth.getSession()).data.session?.user.email;
+        return {email, name: profile?.display_name, bazi: profile?.bazi, luck: profile?.luck, methods: methods.map(m => ({...m, tickets: tickets.filter(t => t.method_id === m.id)}))};
       },
       usernameFree: async name => got(await db.rpc('username_free', {p_name: name})),
       setName: async (name, adult) => got(await db.rpc('set_profile', {p_name: name, p_adult: adult})),

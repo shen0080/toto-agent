@@ -20,13 +20,38 @@ addEventListener('keydown', e => {
   drop(); if (inside) g.firstElementChild.focus();
 });
 document.addEventListener('click', e => { if (!nav.contains(e.target) || e.target.closest('#links a')) drop(); });
-// A logged-in member sees their name in place of Log in. The methods page keeps it up to date.
-const account = document.getElementById('account'), guest = account.innerHTML;
+// A logged-in member sees their name in place of Log in, with their account details and Log out in a list under it.
+// The methods page keeps both up to date in this browser.
+const account = document.getElementById('account'), guest = account.innerHTML, stored = k => { try { return localStorage.getItem(k) || ''; } catch { return ''; } };
+const safe = s => String(s).replace(/[&<>"']/g, c => `&#${c.charCodeAt()};`), bring = src => new Promise((ok, no) => { const s = document.createElement('script'); s.src = src; s.onload = ok; s.onerror = no; document.body.append(s); });
+const unfold = on => { account.firstElementChild.classList.toggle('open', on); account.querySelector('.gold').setAttribute('aria-expanded', on); };
 function who() {
-  let name = ''; try { name = localStorage.getItem('toto-member') || ''; } catch {}
-  account.innerHTML = name ? '<a class="gold" href="methods.html"></a>' : guest;
-  if (name) { account.firstChild.textContent = name; account.firstChild.setAttribute('aria-label', name + L(', your methods and account', '，我的方法与账户')); }
+  const name = stored('toto-member'); if (!name) return void (account.innerHTML = guest);
+  let info = null; try { info = JSON.parse(stored('toto-member-info')); } catch {}
+  const net = info && (info.net < 0 ? '−' : info.net > 0 ? '+' : '') + 'S$' + Math.abs(info.net).toLocaleString('en-SG', {maximumFractionDigits: 2}), item = (hash, title, note) => `<a href="methods.html${hash}"><b>${title}</b><small>${note}</small></a>`;
+  account.innerHTML = `<div class="group"><a class="gold" href="methods.html" aria-expanded="false" aria-controls="drop-me">${safe(name)}</a><div class="drop" id="drop-me">
+    <div class="card"><strong>${safe(name)}</strong>${info ? `${info.email ? `<span>${safe(info.email)}</span>` : ''}<dl><div><dt>${L('Methods', '方法')}</dt><dd>${L(`${+info.methods} of 3`, `${+info.methods} / 3`)}</dd></div><div><dt>${L('Net score', '净得分')}</dt><dd>${net}</dd></div></dl>` : ''}</div>
+    ${item('', L('Your methods', '我的方法'), L('Your picks and scores', '您的选号与得分'))}${item('#settings', L('Your account', '我的账户'), L('Change your name or delete the account', '更改名称或删除账户'))}
+    <button type="button">${L('Log out', '退出登录')}</button><p role="status"></p></div></div>`;
+  const g = account.firstElementChild, link = g.firstElementChild, out = g.querySelector('button'); let timer;
+  g.addEventListener('pointerenter', e => { if (e.pointerType === 'mouse') { clearTimeout(timer); drop(); unfold(true); } });
+  g.addEventListener('pointerleave', e => { if (e.pointerType === 'mouse') timer = setTimeout(unfold, 180, false); });
+  // A mouse click opens the methods page. With touch or keyboard the first press opens the list and the second goes there.
+  link.addEventListener('click', e => { if (e.pointerType !== 'mouse' && !g.classList.contains('open')) { e.preventDefault(); drop(); unfold(true); } });
+  g.addEventListener('focusout', e => { if (e.relatedTarget && !g.contains(e.relatedTarget)) unfold(false); });
+  g.addEventListener('keydown', e => { if (e.key === 'Escape') { link.focus(); unfold(false); } });
+  out.addEventListener('click', async () => {
+    out.disabled = true;
+    try {
+      if (!window.Members && !('TOTO_ACCOUNTS' in window)) await bring('config.js');
+      if (!window.Members?.signOut) { await bring('supabase.js'); await bring('members.js'); }       // most pages do without the sign-in library
+      await window.Members.signOut();
+      for (const k of ['toto-member', 'toto-member-info']) localStorage.removeItem(k);
+      location.reload();
+    } catch (e) { console.error(e); out.disabled = false; g.querySelector('[role=status]').textContent = L("That didn't work. Please try again.", '未能退出，请再试一次。'); }
+  });
 }
+document.addEventListener('click', e => { if (account.querySelector('.open') && (!account.contains(e.target) || e.target.closest('.drop a'))) unfold(false); });
 who(); addEventListener('toto-member', who);
 // Every tab belongs to one of the five elements, with its own scene, colour and good wish.
 const ELEMENT = {
