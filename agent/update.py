@@ -12,6 +12,7 @@ Usage: python3 agent/update.py            (needs network)
 import csv, datetime as dt, glob, json, math, os, subprocess, sys, tempfile, urllib.request
 import numpy as np
 import recipes as R
+from methods import browser_parts
 from money_score import NotPublished, score as money, shares_from_draw
 from recipes import META, METHODS, P_WIN, ROOT, SKY, STAT, Record, rows
 from checks import cast
@@ -232,7 +233,7 @@ def site_data(state, known, now):
     picks = [load(x) for x in glob.glob(p('picks', '*.json'))]
     nxt = max(picks, key=lambda x: x['draw']) if picks else None
     if nxt and nxt['draw'] <= max(known): nxt = None
-    if nxt: nxt = {**nxt, 'any_win': any_win(nxt['tickets'].values())}
+    if nxt: nxt = {**nxt, 'any_win': any_win(nxt['tickets'].values()), 'parts': browser_parts(nxt['draw'], dt.date.fromisoformat(nxt['date']))}
     live = {}
     for r in state['results']:
         for k, s in r['scores'].items():

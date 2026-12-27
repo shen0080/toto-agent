@@ -14,47 +14,61 @@
     lost: '旧号码表没有迷路，所以用花会中林中徘徊与遇河无渡的号码。', vehicle: '1880 年代没有汽车，所以用花会中坐轿与奔马的号码。', plane: '1880 年代没有飞机，所以用花会中天上之物与出洋的号码。' };
   const zhName = s => `<span lang="zh">${esc(s.zh)}</span>`;
 
-  // Members can let their saved 八字 choose among the dream's numbers. All of it happens in this browser.
-  let member = null, mixed = true;                     // member: null while unknown, else {state: 'out' | 'empty' | 'ready', element, draw}
+  // Members can let their saved 八字 choose among the dream's numbers, or let one of their methods fill the rest of the ticket.
+  // All of it happens in this browser. member: null while unknown, {} when logged out, else {me, next, element}.
+  let member = null, mixed = null;                     // mixed: '' for the dream only, 'bazi' or a method's id; null until chosen
   const el = e => L(e, ZH[e]);
   const bring = src => new Promise((ok, no) => { const s = document.createElement('script'); s.src = src; s.onload = ok; s.onerror = no; document.body.append(s); });
   async function join() {
     if (!window.Members && !window.TOTO_ACCOUNTS) return;              // accounts are switched off
     let known = false; try { known = !!localStorage.getItem('toto-member'); } catch {}
-    member = { state: 'out' };
+    member = {};
     if (known) {
       if (!window.Members) { await bring('supabase.js'); await bring('members.js'); }
       if (await window.Members.ready()) {
-        await bring('bazi.js');
+        await bring('bazi.js'); await bring('pick.js');
         const [me, data] = await Promise.all([window.Members.me(), fetch('data.json', { cache: 'no-cache' }).then(r => r.json())]);
-        member = me.bazi ? { state: 'ready', draw: data.next.draw, element: window.Bazi.draw(me.bazi, me.luck, data.next.date).lucky } : { state: 'empty' };
+        member = { me, next: data.next, element: me.bazi && data.next ? window.Bazi.draw(me.bazi, me.luck, data.next.date).lucky : '' };
       }
     }
     draw();
   }
+  const methods = () => member?.next?.parts ? member.me.methods : [];
+  const choice = () => mixed ?? (member?.element ? 'bazi' : '');       // a saved 八字 is used until the member chooses
   function offer() {
     if (!member) return '';
-    if (member.state === 'out') return `<p class="offer">${L('Members can combine a dream with their 八字. <a href="methods.html#login">Log in or join</a>', '会员可以把梦境与自己的八字结合。<a href="methods.html#login">登录或加入</a>')}</p>`;
-    if (member.state === 'empty') return `<p class="offer">${L('To combine this dream with your 八字, <a href="methods.html#bazi">save your 八字 first</a>.', '想把这个梦与您的八字结合，请先<a href="methods.html#bazi">保存您的八字</a>。')}</p>`;
-    return `<div class="mix" role="group" aria-label="${L('Which numbers to show', '显示哪组号码')}"><button type="button" data-mix="1" aria-pressed="${mixed}">${L('Dream + my 八字', '梦境＋我的八字')}</button><button type="button" data-mix="0" aria-pressed="${!mixed}">${L('Dream only', '只看梦境')}</button></div>`;
+    if (!member.me) return `<p class="offer">${L('Members can combine a dream with their 八字 or one of their methods. <a href="methods.html#login">Log in or join</a>', '会员可以把梦境与自己的八字或方法结合。<a href="methods.html#login">登录或加入</a>')}</p>`;
+    const options = [...(member.element ? [['bazi', L('My 八字', '我的八字')]] : []), ...methods().map(m => [String(m.id), m.name]), ['', L('Nothing, dream only', '不结合，只看梦境')]];
+    const missing = [!member.element && L('<a href="methods.html#bazi">save your 八字</a>', '<a href="methods.html#bazi">保存您的八字</a>'), !member.me.methods.length && L('<a href="methods.html#maker">design a method</a>', '<a href="methods.html#maker">设计一个方法</a>')].filter(Boolean);
+    return (options.length > 1 ? `<div class="mix"><label for="dream-mix">${L('Combine this dream with', '把这个梦与以下结合')}</label><select id="dream-mix">${options.map(([v, t]) => `<option value="${v}"${v === choice() ? ' selected' : ''}>${esc(t)}</option>`).join('')}</select></div>` : '')
+      + (missing.length ? `<p class="offer">${L(`To combine this dream with ${options.length > 1 ? 'more' : 'your 八字 or your own method'}, ${missing.join(' or ')}.`, `想结合更多，可以${missing.join('或')}。`)}</p>` : '');
+  }
+  // The dream's first numbers, at most 3, always stay in. The method picks the rest by its own settings.
+  function pair(m, res) {
+    const from = res.reasons.filter(r => ['seen', 'symbol'].includes(r.kind) && !m.rules.avoid.includes(r.n)).slice(0, 3), ticket = window.Pick.ticket(m.rules, member.next, member.me, from.map(r => r.n)) || [];
+    return { ...res, ticket, reasons: [...from, ...ticket.filter(n => !from.some(r => r.n === n)).map(n => ({ n, kind: 'method', name: m.name }))] };
   }
 
   function why(r) {
     if (r.kind === 'seen') return r.seen === String(r.n) ? L('You saw this number', '您看到的数字') : L(`From ${esc(r.seen)}, which you saw`, `来自您看到的 ${esc(r.seen)}`);
     if (r.kind === 'symbol') return L(`${esc(names[r.symbol].en)} ${zhName(names[r.symbol])}, `, `${esc(names[r.symbol].zh)}，`) + esc(sources(r.sources));
     if (r.kind === 'partner') return L(`Played together with ${r.of} in Hua Hoey`, `花会中与 ${r.of} 搭配`);
+    if (r.kind === 'method') return L(`From ${esc(r.name)}`, `来自“${esc(r.name)}”`);
     return L(`Hetu number for ${esc(r.element)}`, `河图中属${ZH[r.element]}的数`);
   }
 
   function draw() {
-    const using = member?.state === 'ready' && mixed, res = D.read(state.text, { ...state, favour: using ? member.element : '' }), out = $('dream-out');
+    const m = methods().find(x => String(x.id) === choice()), using = choice() === 'bazi', out = $('dream-out');
+    let res = D.read(state.text, { ...state, favour: using ? member.element : '' }); if (m && res.ticket.length) res = pair(m, res);
+    const fit = using ? L(`For draw ${+member.next.draw} your 八字 favours ${el(member.element)}, so your dream's numbers ending in ${D.HETU[member.element].join(' or ')} come first.`, `第 ${+member.next.draw} 期，您的八字喜${el(member.element)}，因此优先选用梦中尾数为 ${D.HETU[member.element].join(' 或 ')} 的号码。`)
+      : m ? L(`For draw ${+member.next.draw}, your dream gives up to 3 numbers and your method picks the rest. The method and its score stay the same.`, `第 ${+member.next.draw} 期，梦境最多提供 3 个号码，其余由您的方法选出。该方法和它的得分不变。`) : '';
     $('dream-sample').hidden = !state.sample;
     if (res.care) out.innerHTML = L('<h3>This sounds heavy, and it matters more than lottery numbers.</h3><p>If you are thinking about hurting yourself, please talk to someone now. In Singapore, call the Samaritans of Singapore on <a href="tel:1767">1767</a>, any time of day. In danger, call 995 or 999.</p>',
       '<h3>这听起来很沉重，比彩票号码重要得多。</h3><p>如果您想伤害自己，请现在就找人谈谈。在新加坡，可随时拨打新加坡援人协会（Samaritans of Singapore）热线 <a href="tel:1767">1767</a>。如有危险，请拨 995 或 999。</p>');
     else if (!res.ticket.length) out.innerHTML = L('<h3>We didn\'t recognise a symbol yet</h3><p>Name the animals, people, places or numbers in your dream, or pick one from the list below.</p>', '<h3>还没有认出意象</h3><p>请写出梦中的动物、人物、地点或数字，或从下面的列表中选择。</p>');
-    else out.innerHTML = `<h3>${using ? L('Your dream and 八字 numbers', '您的梦境与八字号码') : L("Your dream's numbers", '您的梦境号码')}</h3>${member?.state === 'ready' ? offer() : ''}<div class="balls">${res.ticket.map(n => `<b>${n}</b>`).join('')}</div>
-      ${using ? `<p class="fit">${L(`For draw ${+member.draw} your 八字 favours ${el(member.element)}, so your dream's numbers ending in ${D.HETU[member.element].join(' or ')} come first.`, `第 ${+member.draw} 期，您的八字喜${el(member.element)}，因此优先选用梦中尾数为 ${D.HETU[member.element].join(' 或 ')} 的号码。`)}</p>` : ''}
-      <ul class="why">${res.reasons.map(r => `<li><b>${r.n}</b><span>${why(r)}${r.fits ? `<em>${L('fits your 八字', '合您的八字')}</em>` : ''}</span></li>`).join('')}</ul>${member?.state === 'ready' ? '' : offer()}`;
+    else out.innerHTML = `<h3>${using ? L('Your dream and 八字 numbers', '您的梦境与八字号码') : m ? L('Your dream and method numbers', '您的梦境与方法号码') : L("Your dream's numbers", '您的梦境号码')}</h3>${member?.me ? offer() : ''}<div class="balls">${res.ticket.map(n => `<b>${n}</b>`).join('')}</div>
+      ${fit ? `<p class="fit">${fit}</p>` : ''}
+      <ul class="why">${res.reasons.map(r => `<li><b>${r.n}</b><span>${why(r)}${r.fits ? `<em>${L('fits your 八字', '合您的八字')}</em>` : ''}</span></li>`).join('')}</ul>${member?.me ? '' : offer()}`;
     $('dream-reading').hidden = res.care;
     const cards = res.numbers.map(x => `<article><span class="zi">${esc(x.seen)}</span><h3>${L('A number you saw', '您看到的数字')}</h3><button type="button" data-drop="#${esc(x.seen)}" aria-label="${L('Remove ', '移除 ')}${esc(x.seen)}">${L('Remove', '移除')}</button><p>${L(`Gives ${x.balls.join(', ')}.`, `得出 ${x.balls.join('、')}。`)}</p></article>`)
       .concat(res.symbols.map(s => `<article><span class="zi" lang="zh">${esc(s.zh)}</span><h3>${esc(L(s.en, `五行属${ZH[s.element]}`))}</h3><button type="button" data-drop="${s.id}" aria-label="${L('Remove ', '移除')}${esc(label(s))}">${L('Remove', '移除')}</button>
@@ -64,7 +78,7 @@
     const shown = new Set(res.symbols.map(s => s.id));
     $('dream-add').innerHTML = `<option value="">${L('Choose…', '请选择…')}</option>` + D.SYMBOLS.filter(s => !shown.has(s.id)).sort((a, b) => label(a).localeCompare(label(b), L('en', 'zh-CN'))).map(s => `<option value="${s.id}">${esc(L(`${s.en} ${s.zh}`, s.zh))}</option>`).join('');
   }
-  $('dream-out').addEventListener('click', e => { const m = e.target.closest('[data-mix]')?.dataset.mix; if (m) { mixed = m === '1'; draw(); $('dream-out').querySelector(`[data-mix="${m}"]`).focus(); } });
+  $('dream-out').addEventListener('change', e => { if (e.target.id === 'dream-mix') { mixed = e.target.value; draw(); $('dream-mix').focus(); } });
   const set = change => { state = { ...state, ...change }; draw(); };
 
   $('dream-form').addEventListener('submit', e => { e.preventDefault(); set({ text: $('dream-text').value, add: [], drop: [] }); $('dream-out').scrollIntoView({ block: 'nearest' }); });
