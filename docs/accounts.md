@@ -24,9 +24,9 @@ Project `toto-agent` in Singapore, free plan, set up 27 December 2026. The datab
 4. [Audience](https://console.cloud.google.com/auth/audience): publish the app, so people other than test users can sign in.
 
 ## 3. Resend
-1. [Domains](https://resend.com/domains): add `mail.tiobehpio.com`, not `tiobehpio.com`. Add the DNS records Resend shows, in Cloudflare, as DNS only.
-2. These records only cover the `mail.` part. The records on `tiobehpio.com` itself are in [custom-domain.md](custom-domain.md); leave its DMARC record as it is.
-3. [Supabase SMTP](https://supabase.com/dashboard/project/jhmzlsohbsyhvolkijru/auth/smtp): sender `no-reply@mail.tiobehpio.com`, host `smtp.resend.com`, port 465, user `resend`, password = a Resend API key with sending access only.
+1. Done on 27 December 2026: `tiobehpio.com` added in [Resend](https://resend.com/domains) with its records in Cloudflare. They are listed in [custom-domain.md](custom-domain.md).
+2. Connect Resend to the Supabase project under [Resend integrations](https://resend.com/settings/integrations), with the sender `no-reply@tiobehpio.com`.
+3. Or by hand in [Supabase SMTP](https://supabase.com/dashboard/project/jhmzlsohbsyhvolkijru/auth/smtp): sender `no-reply@tiobehpio.com`, host `smtp.resend.com`, port 465, user `resend`, password = a Resend API key with sending access only.
 4. [Email templates](https://supabase.com/dashboard/project/jhmzlsohbsyhvolkijru/auth/templates), "Magic Link" and "Confirm signup": include `{{ .Token }}` so the email shows the code.
 5. Before opening, switch on CAPTCHA protection or keep the hourly email limit low, so nobody can use the form to send emails to strangers.
 

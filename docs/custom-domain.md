@@ -30,9 +30,9 @@ Mail to `support@tiobehpio.com` is forwarded by Cloudflare Email Routing. Replie
 |---|---|---|---|
 | MX | @ | the records Cloudflare Email Routing adds | receiving |
 | TXT | @ | `v=spf1 include:_spf.mx.cloudflare.net ~all` | receiving; replaces `v=spf1 -all` |
-| TXT | resend._domainkey | the key Resend shows for `tiobehpio.com` | replying as support@ |
-| MX, TXT | send | what Resend shows for `tiobehpio.com` | bounces of those replies |
-| MX, TXT | mail names | what Resend shows for `mail.tiobehpio.com` | sign-in emails, see accounts.md |
+| TXT | resend._domainkey | the key Resend added | proves that Resend's mail is ours |
+| CNAME | send | `send.forge.rmta.net`, DNS only | bounces, run by Resend |
+| CNAME | rsend | `rsend-apne1.forge.rmta.net`, DNS only | bounces, run by Resend |
 | TXT | _dmarc | `v=DMARC1; p=reject; sp=reject; adkim=s; aspf=s` | unchanged |
 | TXT | *._domainkey | `v=DKIM1; p=` | unchanged; says every other key is invalid |
 
