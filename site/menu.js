@@ -1,7 +1,7 @@
 /* The main menu. On the home page each menu item shows its own view, so nobody has to scroll through everything. */
 (() => {
 const nav = document.querySelector('.site'), box = document.getElementById('links');
-const home = box.querySelector('a'), links = [...box.querySelectorAll('.drop a')], groups = [...nav.querySelectorAll('.group')];
+const home = box.querySelector('a'), links = [...box.querySelectorAll('.drop a')], groups = [...box.querySelectorAll('.group')];
 const drop = one => groups.forEach(g => { g.classList.toggle('open', g === one); g.firstElementChild.setAttribute('aria-expanded', g === one); });
 let timer;
 groups.forEach(g => {

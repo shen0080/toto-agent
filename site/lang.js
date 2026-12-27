@@ -107,17 +107,23 @@ const Lang = (() => {
   const FLAG = {
     en: '<svg class="flag" viewBox="0 0 30 20" aria-hidden="true"><path fill="#012169" d="M0 0h30v20H0z"/><path stroke="#fff" stroke-width="4" d="m0 0 30 20M30 0 0 20"/><path stroke="#c8102e" stroke-width="1.6" d="m0 0 30 20M30 0 0 20"/><path stroke="#fff" stroke-width="6.6" d="M15 0v20M0 10h30"/><path stroke="#c8102e" stroke-width="4" d="M15 0v20M0 10h30"/></svg>',
     zh: `<svg class="flag" viewBox="0 0 30 20" aria-hidden="true"><path fill="#ee1c25" d="M0 0h30v20H0z"/>${star(5, 5, 3)}${star(10, 2, 1, 23)}${star(12, 4, 1, 46)}${star(12, 7, 1, 70)}${star(10, 9, 1, 21)}</svg>`};
+  // One click spins the flag like a slot machine reel, stops on the other language's flag and switches the page.
   function button() {
-    const box = document.createElement('div'), option = (id, name, note) => `<a href="?lang=${id}" lang="${id}" data-lang="${id}"${id === LANG ? ' aria-current="true"' : ''}><b>${FLAG[id]}${name}</b><small>${note}</small></a>`;
-    box.className = 'group tongue';
-    box.innerHTML = `<button type="button" class="top" aria-expanded="false" aria-controls="tongues" aria-label="${L('Language: English', '语言：中文')}">${FLAG[LANG]}</button><div class="drop" id="tongues">${option('en', 'English', 'Read the site in English')}${option('zh', '中文', '以中文浏览网站')}</div>`;
-    box.addEventListener('click', e => {
-      const a = e.target.closest('a'); if (!a) return;
-      e.preventDefault();
-      let kept = false; try { localStorage.setItem('toto-lang', a.dataset.lang); kept = localStorage.getItem('toto-lang') === a.dataset.lang; } catch {}
-      if (kept && !location.search) location.reload(); else location.href = location.pathname + (kept ? '' : a.search) + location.hash;
+    const other = L('zh', 'en'), b = document.createElement('button'), still = matchMedia('(prefers-reduced-motion: reduce)').matches;
+    b.type = 'button'; b.className = 'tongue'; b.lang = other;
+    b.title = L('切换到中文', 'Switch to English'); b.setAttribute('aria-label', b.title);
+    b.innerHTML = `<span class="reel"><span class="strip">${[LANG, other, LANG, other, LANG, other].map(id => FLAG[id]).join('')}</span></span>`;
+    const go = () => {
+      let kept = false; try { localStorage.setItem('toto-lang', other); kept = localStorage.getItem('toto-lang') === other; } catch {}
+      if (kept && !location.search) location.reload(); else location.href = location.pathname + (kept ? '' : '?lang=' + other) + location.hash;
+    };
+    b.addEventListener('click', () => {
+      if (b.classList.contains('spin')) return;
+      b.classList.add('spin'); setTimeout(go, still ? 0 : 750);
     });
-    document.querySelector('.site').append(box);
+    // Going back can show the old page with its reel still turned.
+    addEventListener('pageshow', e => { if (e.persisted) location.reload(); });
+    document.querySelector('.site').append(b);
   }
   // Runs at the end of each page, before the page's own scripts.
   function page() {

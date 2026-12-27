@@ -79,17 +79,20 @@ main>[data-view=how]{background:#170e13d0!important}.brief{background:#140c0f!im
 @media(min-width:981px){.descent .tray{border:1px solid #c79a5a55;}}
 @media(max-width:479px){.do{margin-top:min(52vw,24svh)}}
 @media(min-width:480px) and (max-width:700px){.opening .top3 h2{font-size:20px}.opening .top3 li small{display:none}.opening .top3 li{gap:8px}.opening .top3 i{font-size:20px}.opening .top3 .small{font-size:14px}}
-/* The language button: a flag beside Log in, and the Chinese pages. */
-.flag{display:inline-block;width:30px;height:20px;flex:none;outline:1px solid #0006}.tongue .top{padding:0 10px;border-color:#c79a5a}
-.site .tongue{position:relative;margin-left:-12px}.tongue .top::after{width:13px;height:13px}
-.site .tongue .drop{left:auto;right:0;top:calc(100% + 9px);width:240px;grid-template-columns:1fr;padding:10px;border:1px solid #c79a5a;outline:1px solid #c79a5a66}
-.tongue .drop b{display:flex;align-items:center;gap:10px}.tongue .flag{width:27px;height:18px}
+/* The language button: a flag on a small slot machine reel beside Log in. Then the Chinese pages. */
+.tongue{--h:20px;display:flex;align-items:center;flex:none;min-width:44px;height:44px;margin-left:-12px;padding:0 10px;border:1.5px solid #c79a5a;background:#1a0f12;cursor:pointer}
+.tongue:hover{background:#3a2119;border-color:var(--gold)}
+.reel{position:relative;display:block;width:calc(var(--h)*1.5);height:var(--h);overflow:hidden;outline:1px solid #0008}
+.reel::after{content:'';position:absolute;inset:0;background:linear-gradient(#0007,#0000 28% 72%,#0007);opacity:0}.spin .reel::after{opacity:1}
+.strip,.flag{display:block}.flag{width:calc(var(--h)*1.5);height:var(--h)}
+.spin .strip{transform:translateY(calc(var(--h)*-5))}
+@media(prefers-reduced-motion:no-preference){.spin .strip{transition:transform .7s cubic-bezier(.2,.75,.25,1.08)}}
 :root:lang(zh-Hans){--text:'Noto Serif SC','Songti SC',Grenze,serif}
 .turning body{visibility:hidden}
 :lang(zh-Hans) h1{max-width:12em;line-height:1.2}.phrase{display:inline-block}.site .account{flex:none}
 @media(max-width:479px){:lang(zh-Hans) .opening h1{font-size:clamp(26px,8vw,36px)}}
-@media(max-width:1399px){.site .tongue{margin-left:8px}}
-@media(max-width:600px){.tongue .top{flex-direction:row;padding:0 6px}.tongue .top::after{display:none}}
-@media(max-width:430px){.site .tongue{margin-left:6px}.site .account{gap:4px}}
-@media(max-width:390px){.site .brand{gap:5px;font-size:17px}.brand svg{width:28px;height:28px}.site .account a{padding:0 7px;font-size:18px}.site .tongue{margin-left:4px}.tongue .top{padding:0 4px}.tongue .flag{width:24px;height:16px}}
+@media(max-width:1399px){.tongue{margin-left:8px}}
+@media(max-width:520px){.site .brand{font-size:21px}.site .account{gap:4px}.site .account a{padding:0 11px;font-size:19px}.tongue{margin-left:4px;padding:0 7px}}
+@media(max-width:430px){.tongue{margin-left:4px;padding:0 6px}.site .account{gap:4px}}
+@media(max-width:390px){.site .brand{gap:5px;font-size:17px}.brand svg{width:28px;height:28px}.site .account a{padding:0 7px;font-size:18px}.tongue{--h:18px;padding:0 7px}}
 @media(max-width:350px){.brand svg{display:none}}
