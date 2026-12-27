@@ -20,7 +20,7 @@ function show(id) { for (const s of ['closed', 'signin', 'naming', 'member']) $(
 // The title bar on every page shows this name in place of its Log in button.
 function remember(name) {
   const keep = (k, v) => v ? localStorage.setItem(k, v) : localStorage.removeItem(k), done = name ? me.methods.flatMap(m => m.tickets).filter(t => t.prize !== null) : [];
-  try { keep('toto-member', name); keep('toto-member-info', name && JSON.stringify({email: me.email, methods: me.methods.length, net: done.reduce((s, t) => s + t.prize - t.cost, 0)})); } catch {}
+  try { keep('toto-member', name); keep('toto-member-info', name && JSON.stringify({email: me.email, methods: me.methods.length, net: done.reduce((s, t) => s + +t.prize - t.cost, 0)})); } catch {}
   dispatchEvent(new Event('toto-member'));
 }
 const asked = () => location.hash === '#login';
