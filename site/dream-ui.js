@@ -102,6 +102,7 @@
     else if (!(FOUR ? FOUR.numbers(res) : res.ticket).length) out.innerHTML = L('<h3>We didn\'t recognise a symbol yet</h3><p>Name the animals, people, places or numbers in your dream, or pick one from the list below.</p>', '<h3>还没有认出意象</h3><p>请写出梦中的动物、人物、地点或数字，或从下面的列表中选择。</p>');
     else if (FOUR) draw4(out, res);
     else out.innerHTML = `<h3>${using ? L('Your dream and 八字 numbers', '您的梦境与八字号码') : m ? L('Your dream and method numbers', '您的梦境与方法号码') : L("Your dream's numbers", '您的梦境号码')}</h3>${member?.me ? offer() : ''}<div class="bets" id="dream-bets"></div><div class="balls">${Bets.balls(res.all.map(r => r.n), bet)}</div>
+      ${res.all.length < Bets.SIZE[bet] ? '' : `<p>${Crowd.line(res.all.map(r => r.n), bet)}</p>`}
       <p class="bet-cost">${L(`${Bets.name(bet)} costs ${Bets.sgd(Bets.cost(bet))}. The chance of 3 or more matches is about 1 in ${Bets.odds(bet)}, whatever you dreamt. Dream numbers aren't scored.`, `${Bets.name(bet)}投注，费用 ${Bets.sgd(Bets.cost(bet))}。无论梦见什么，对中 3 个或以上的机会都约为 ${Bets.odds(bet)} 分之 1。梦境号码不计分。`)}</p>${bet === 'roll' ? `<p>${Bets.ROLL}</p>` : ''}${bet === '6' ? '' : `<p class="small">${Bets.WHY}</p>`}
       ${fit ? `<p class="fit">${fit}</p>` : ''}
       <ul class="why">${res.all.slice(0, Bets.SIZE[bet]).map(r => `<li><b>${r.n}</b><span>${why(r)}${r.fits ? `<em>${L('fits your 八字', '合您的八字')}</em>` : ''}</span></li>`).join('')}</ul>${member?.me ? '' : offer()}`;

@@ -11,6 +11,7 @@ const TOTO = () => {
   const betName = b => b > 6 ? L('System ', '系统 ') + b : L('Ordinary bet', '普通投注');
   const MIX = {odd_even: L('half odd, half even', '单双各半'), low_high: L('half 1–24, half 25–49', '1–24 与 25–49 各半')};
   const balls = t => `<span class="mini">${t.map(n => `<b>${+n}</b>`).join('')}</span>`;
+  const scored = t => balls(t) + Crowd.line(t, String(t.length));
   function numbers(id, most, what) {
     const t = $(id).value.trim(); if (!t) return [];
     const n = t.split(/[\s,，、]+/).filter(Boolean).map(Number);
@@ -21,9 +22,9 @@ const TOTO = () => {
     data: 'data.json', groups: FAMILIES.map(([f, ks]) => [f, ks.filter(k => !k.endsWith('_vote'))]), about: k => NAMES[k], ready: next => !!next?.parts, pick: Pick, soon: L('usually by about 10:40pm', '通常在晚上 10 时 40 分左右'),
     bet: r => betName(r.bet) + L(', ', '，') + L('', '每期 ') + `S$${C(r.bet, 6).toLocaleString('en-SG')}` + L(' a draw', ''),
     recipe: r => [r.own.length && L('own numbers ', '自选号码 ') + r.own.join(comma), r.avoid.length && L('avoids ', '避开 ') + r.avoid.join(comma), MIX[r.mix], CHECK[r.check]],
-    show: balls, saved: t => balls(t.numbers), result: t => L(`, ${+t.matches} matched`, `，对中 ${+t.matches} 个`),
+    show: scored, saved: t => scored(t.numbers), result: t => L(`, ${+t.matches} matched`, `，对中 ${+t.matches} 个`),
     past: m => L(`On 1,048 past draws it would have matched 3 or more ${+m.replay_wins} times. Random picks average ${(1048 * chance(m.rules.bet)).toFixed(1)}.`, `在 1,048 期过往开彩中，它会对中 3 个或以上 ${+m.replay_wins} 次，随机选号平均 ${(1048 * chance(m.rules.bet)).toFixed(1)} 次。`),
-    every(m, next, me) { const list = Pick.ranked(m.rules, next, me); return list && Bets.table(list, t => t === String(m.rules.bet) ? L('Scored', '计分') : L('Not scored', '不计分')) + `<p class="small">${Bets.ROLL}${L(' ', '')}${Bets.WHY}</p>`; },
+    every(m, next, me) { const list = Pick.ranked(m.rules, next, me); return list && Bets.table(list, t => (t === String(m.rules.bet) ? L('Scored', '计分') : L('Not scored', '不计分')) + L(', crowd score ', '，人气分 ') + Crowd.score(list, t)) + `<p class="small">${Bets.ROLL}${L(' ', '')}${Bets.WHY}</p>`; },
     hetu: (p, q) => L(`the numbers ending in ${p} and ${q}`, `尾数 ${p} 和 ${q}`),
     options: () => [6, 7, 8, 9, 10, 11, 12].map(b => `<option value="${b}">${betName(b)}${L(', ', '，')}S$${C(b, 6)}</option>`).join(''),
     read(weights) {
