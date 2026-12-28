@@ -1,409 +1,84 @@
 {
- "formulas": 3782000,
+ "blocks": 63,
+ "earlier": [
+  {
+   "blocks": 51,
+   "formulas": 3782000,
+   "updated": "2026-12-29T00:47:48+08:00",
+   "real": {
+    "replays": 184,
+    "total": 134.82510013351134,
+    "best": 0.8037383177570093
+   },
+   "fake": {
+    "replays": 184,
+    "total": 135.2523364485982,
+    "best": 0.8024032042723631
+   }
+  }
+ ],
+ "formulas": 362000,
  "learned": {
   "block": {
-   "50": [
-    68,
-    49.82242990654205
-   ],
    "25": [
-    75,
-    54.98664886515355
+    2,
+    1.4259012016021362
+   ],
+   "50": [
+    12,
+    8.77837116154873
    ],
    "100": [
-    41,
-    30.01602136181575
+    12,
+    8.841121495327103
    ]
   },
   "memory": {
    "300": [
-    22,
-    15.823765020026702
-   ],
-   "600": [
-    107,
-    78.72229639519364
+    10,
+    7.292389853137517
    ],
    "10000": [
-    55,
-    40.279038718291055
+    10,
+    7.344459279038719
+   ],
+   "600": [
+    6,
+    4.408544726301736
    ]
   },
   "size": {
+   "6": [
+    5,
+    3.6261682242990654
+   ],
    "18": [
-    117,
-    86.09612817089457
+    10,
+    7.308411214953271
    ],
    "12": [
-    28,
-    20.26034712950601
-   ],
-   "6": [
-    39,
-    28.468624833110812
+    11,
+    8.110814419225633
    ]
   },
   "price": {
-   "0.001": [
-    93,
-    68.33644859813084
-   ],
    "0.003": [
-    41,
-    29.94926568758345
+    13,
+    9.534045393858477
+   ],
+   "0.001": [
+    4,
+    2.87716955941255
    ],
    "0.0005": [
-    50,
-    36.539385847797064
+    9,
+    6.634178905206943
    ]
   }
  },
  "best": [
   {
-   "seed": 72,
-   "settings": {
-    "block": 25,
-    "memory": 600,
-    "size": 6,
-    "price": 0.001
-   },
-   "formula": [
-    "mirror",
-    [
-     "spread",
-     [
-      "spread",
-      [
-       "min",
-       "planet_pull_direction",
-       "rule110"
-      ]
-     ]
-    ]
-   ],
-   "average": 0.8037383177570093,
-   "wins": 12,
-   "draws": 749,
-   "money": -614,
-   "tested": 31000
-  },
-  {
-   "seed": 2,
-   "settings": {
-    "block": 25,
-    "memory": 10000,
-    "size": 12,
-    "price": 0.0005
-   },
-   "formula": [
-    "spread",
-    [
-     "max",
-     "extra_ball_last",
-     [
-      "sub",
-      "mirror_of_last",
-      [
-       "neg",
-       [
-        "sub",
-        "heat_on_slip",
-        [
-         "max",
-         "acceleration",
-         "rule110"
-        ]
-       ]
-      ]
-     ]
-    ]
-   ],
-   "average": 0.7863818424566088,
-   "wins": 13,
-   "draws": 749,
-   "money": -579,
-   "tested": 31000
-  },
-  {
-   "seed": 80,
-   "settings": {
-    "block": 100,
-    "memory": 10000,
-    "size": 18,
-    "price": 0.001
-   },
-   "formula": [
-    "add",
-    [
-     "add",
-     [
-      "min",
-      [
-       "square",
-       "heat_on_slip"
-      ],
-      [
-       "sub",
-       "strongest_wave",
-       "middle"
-      ]
-     ],
-     [
-      "mul",
-      [
-       "mul",
-       "extra_ball_last",
-       "strongest_wave"
-      ],
-      "digit_drought"
-     ]
-    ],
-    [
-     "next_ball",
-     "extra_ball_last"
-    ]
-   ],
-   "average": 0.7823765020026703,
-   "wins": 15,
-   "draws": 749,
-   "money": -544,
-   "tested": 9000
-  },
-  {
-   "seed": 151,
-   "settings": {
-    "block": 100,
-    "memory": 600,
-    "size": 18,
-    "price": 0.001
-   },
-   "formula": [
-    "square",
-    [
-     "add",
-     [
-      "previous_ball",
-      [
-       "abs",
-       "prime"
-      ]
-     ],
-     [
-      "max",
-      [
-       "add",
-       [
-        "min",
-        "surprise",
-        "golden_spiral"
-       ],
-       [
-        "max",
-        "slip_neighbours",
-        "golden_spiral"
-       ]
-      ],
-      [
-       "abs",
-       "golden_spiral"
-      ]
-     ]
-    ]
-   ],
-   "average": 0.7797062750333779,
-   "wins": 18,
-   "draws": 749,
-   "money": -474,
-   "tested": 9000
-  },
-  {
-   "seed": 61,
-   "settings": {
-    "block": 50,
-    "memory": 600,
-    "size": 18,
-    "price": 0.0005
-   },
-   "formula": [
-    "add",
-    [
-     "mul",
-     "hot_20",
-     "gap"
-    ],
-    [
-     "min",
-     [
-      "min",
-      "heat_on_slip",
-      [
-       "min",
-       [
-        "min",
-        "heat_on_slip",
-        [
-         "bell",
-         "collatz_steps"
-        ]
-       ],
-       [
-        "bell",
-        "gap_vs_usual"
-       ]
-      ]
-     ],
-     [
-      "bell",
-      "extra_ball_last"
-     ]
-    ]
-   ],
-   "average": 0.774365821094793,
-   "wins": 10,
-   "draws": 749,
-   "money": -594,
-   "tested": 16000
-  },
-  {
-   "seed": 88,
-   "settings": {
-    "block": 50,
-    "memory": 600,
-    "size": 18,
-    "price": 0.001
-   },
-   "formula": [
-    "sub",
-    [
-     "abs",
-     [
-      "square",
-      [
-       "sub",
-       [
-        "max",
-        [
-         "spread",
-         [
-          "square",
-          [
-           "square",
-           "golden_spiral"
-          ]
-         ]
-        ],
-        "own_rhythm"
-       ],
-       "echo_network"
-      ]
-     ]
-    ],
-    "body_33_day"
-   ],
-   "average": 0.774365821094793,
-   "wins": 9,
-   "draws": 749,
-   "money": -579,
-   "tested": 16000
-  },
-  {
-   "seed": 113,
-   "settings": {
-    "block": 25,
-    "memory": 600,
-    "size": 18,
-    "price": 0.001
-   },
-   "formula": [
-    "min",
-    [
-     "add",
-     "magic_square_flow",
-     "logistic_chaos"
-    ],
-    [
-     "min",
-     [
-      "add",
-      "extra_ball_last",
-      "logistic_chaos"
-     ],
-     [
-      "min",
-      [
-       "next_ball",
-       [
-        "mul",
-        [
-         "min",
-         "predator_prey",
-         "acceleration"
-        ],
-        "surprise"
-       ]
-      ],
-      [
-       "add",
-       "surprise",
-       "acceleration"
-      ]
-     ]
-    ]
-   ],
-   "average": 0.774365821094793,
-   "wins": 22,
-   "draws": 749,
-   "money": -514,
-   "tested": 31000
-  },
-  {
-   "seed": 136,
-   "settings": {
-    "block": 100,
-    "memory": 600,
-    "size": 18,
-    "price": 0.0005
-   },
-   "formula": [
-    "abs",
-    [
-     "sub",
-     [
-      "max",
-      [
-       "min",
-       "power_residue",
-       "digit_drought"
-      ],
-      [
-       "max",
-       "magic_square_flow",
-       "power_residue"
-      ]
-     ],
-     [
-      "max",
-      [
-       "sub",
-       "momentum",
-       "slip_neighbours"
-      ],
-      [
-       "min",
-       "strangers",
-       "body_23_day"
-      ]
-     ]
-    ]
-   ],
-   "average": 0.7730307076101469,
-   "wins": 21,
-   "draws": 749,
-   "money": -70.0,
-   "tested": 9000
-  },
-  {
-   "seed": 159,
+   "seed": 185,
    "settings": {
     "block": 50,
     "memory": 10000,
@@ -411,87 +86,163 @@
     "price": 0.003
    },
    "formula": [
-    "spread",
+    "sub",
     [
-     "spread",
+     "mul",
      [
-      "add",
-      [
-       "next_ball",
-       "weekday_wave"
-      ],
-      [
-       "mirror",
-       "rule110"
-      ]
-     ]
+      "bell",
+      "chord"
+     ],
+     "heat_on_slip"
+    ],
+    [
+     "square",
+     "frozen_magnet"
+    ]
+   ],
+   "average": 0.7783711615487316,
+   "wins": 15,
+   "draws": 749,
+   "money": -544,
+   "tested": 16000
+  },
+  {
+   "seed": 196,
+   "settings": {
+    "block": 100,
+    "memory": 10000,
+    "size": 12,
+    "price": 0.003
+   },
+   "formula": [
+    "add",
+    [
+     "next_ball",
+     "extra_ball_heat"
+    ],
+    [
+     "add",
+     [
+      "next_ball",
+      "square_edge"
+     ],
+     "strongest_wave"
     ]
    ],
    "average": 0.7716955941255007,
    "wins": 14,
    "draws": 749,
-   "money": -579,
-   "tested": 16000
+   "money": -609,
+   "tested": 9000
   },
   {
-   "seed": 23,
+   "seed": 209,
    "settings": {
-    "block": 50,
-    "memory": 10000,
-    "size": 18,
-    "price": 0.003
+    "block": 100,
+    "memory": 600,
+    "size": 12,
+    "price": 0.0005
    },
    "formula": [
-    "mul",
+    "next_ball",
     [
-     "neg",
-     "body_23_day"
-    ],
-    "heat_on_slip"
+     "spread",
+     [
+      "bend",
+      [
+       "spread",
+       [
+        "bend",
+        [
+         "spread",
+         [
+          "square",
+          [
+           "add",
+           [
+            "mul",
+            "quantum_walk",
+            "riemann"
+           ],
+           "echo_network"
+          ]
+         ]
+        ]
+       ]
+      ]
+     ]
+    ]
    ],
-   "average": 0.7703604806408545,
-   "wins": 15,
+   "average": 0.7583444592790387,
+   "wins": 16,
    "draws": 749,
-   "money": -519,
-   "tested": 16000
+   "money": -549,
+   "tested": 9000
   },
   {
-   "seed": 28,
+   "seed": 201,
+   "settings": {
+    "block": 100,
+    "memory": 600,
+    "size": 12,
+    "price": 0.0005
+   },
+   "formula": [
+    "min",
+    [
+     "bend",
+     "slime_mould"
+    ],
+    [
+     "max",
+     [
+      "bend",
+      [
+       "bend",
+       "day_digits"
+      ]
+     ],
+     "ink"
+    ]
+   ],
+   "average": 0.7489986648865153,
+   "wins": 17,
+   "draws": 749,
+   "money": -564,
+   "tested": 9000
+  },
+  {
+   "seed": 186,
    "settings": {
     "block": 50,
     "memory": 10000,
     "size": 18,
-    "price": 0.003
+    "price": 0.001
    },
    "formula": [
     "spread",
     [
-     "square",
+     "bend",
      [
-      "spread",
+      "bend",
       [
-       "spread",
+       "bend",
        [
-        "spread",
+        "bend",
         [
          "spread",
          [
-          "bend",
+          "square",
           [
-           "bend",
+           "spread",
            [
-            "bend",
+            "square",
             [
              "spread",
              [
-              "spread",
-              [
-               "next_ball",
-               [
-                "spread",
-                "heat_on_slip"
-               ]
-              ]
+              "sub",
+              "heat_on_slip",
+              "riemann"
              ]
             ]
            ]
@@ -503,267 +254,157 @@
      ]
     ]
    ],
-   "average": 0.7703604806408545,
-   "wins": 15,
+   "average": 0.7476635514018691,
+   "wins": 11,
    "draws": 749,
-   "money": -544,
+   "money": -584,
    "tested": 16000
   },
   {
-   "seed": 69,
+   "seed": 195,
    "settings": {
-    "block": 50,
-    "memory": 10000,
+    "block": 100,
+    "memory": 300,
     "size": 18,
-    "price": 0.001
+    "price": 0.0005
    },
    "formula": [
-    "spread",
+    "bell",
     [
-     "square",
+     "min",
+     "predator_prey",
      [
-      "square",
+      "min",
       [
-       "square",
+       "max",
+       "hot_50",
+       "lookalike_past"
+      ],
+      [
+       "bend",
        [
-        "max",
-        "body_28_day",
+        "min",
+        "magic_square_flow",
         [
-         "square",
+         "min",
          [
-          "abs",
-          [
-           "max",
-           "heat_on_slip",
-           [
-            "spread",
-            "extra_ball_last"
-           ]
-          ]
-         ]
+          "add",
+          "parallel_worlds",
+          "slime_mould"
+         ],
+         "acceleration"
         ]
        ]
       ]
      ]
     ]
    ],
-   "average": 0.7690253671562083,
-   "wins": 19,
+   "average": 0.7476635514018691,
+   "wins": 18,
    "draws": 749,
-   "money": -559,
-   "tested": 16000
-  },
-  {
-   "seed": 112,
-   "settings": {
-    "block": 100,
-    "memory": 600,
-    "size": 18,
-    "price": 0.003
-   },
-   "formula": [
-    "previous_ball",
-    [
-     "spread",
-     [
-      "mirror",
-      [
-       "add",
-       "weekday_wave",
-       "rule110"
-      ]
-     ]
-    ]
-   ],
-   "average": 0.7690253671562083,
-   "wins": 14,
-   "draws": 749,
-   "money": -539,
+   "money": -434,
    "tested": 9000
   },
   {
-   "seed": 24,
+   "seed": 191,
    "settings": {
-    "block": 50,
-    "memory": 10000,
-    "size": 18,
-    "price": 0.003
-   },
-   "formula": [
-    "spread",
-    [
-     "sub",
-     [
-      "max",
-      "extra_ball_last",
-      "heat_on_slip"
-     ],
-     [
-      "add",
-      "step_repeat",
-      "machine_wear"
-     ]
-    ]
-   ],
-   "average": 0.7676902536715621,
-   "wins": 14,
-   "draws": 749,
-   "money": -514,
-   "tested": 16000
-  },
-  {
-   "seed": 25,
-   "settings": {
-    "block": 50,
-    "memory": 10000,
-    "size": 18,
-    "price": 0.001
+    "block": 100,
+    "memory": 300,
+    "size": 12,
+    "price": 0.0005
    },
    "formula": [
     "bend",
     [
-     "square",
+     "sub",
+     [
+      "square",
+      [
+       "bend",
+       "gap_vs_usual"
+      ]
+     ],
+     "body_33_day"
+    ]
+   ],
+   "average": 0.7449933244325768,
+   "wins": 11,
+   "draws": 749,
+   "money": -639,
+   "tested": 9000
+  },
+  {
+   "seed": 187,
+   "settings": {
+    "block": 50,
+    "memory": 300,
+    "size": 18,
+    "price": 0.003
+   },
+   "formula": [
+    "square",
+    [
+     "bend",
      [
       "bend",
       [
-       "square",
+       "bend",
        [
-        "previous_ball",
+        "sub",
         [
-         "max",
-         "own_rhythm",
+         "mirror",
          [
-          "max",
-          "heat_on_slip",
-          "collatz_steps"
+          "square",
+          [
+           "max",
+           "ink",
+           [
+            "mirror",
+            [
+             "sub",
+             "children",
+             "ball_diary"
+            ]
+           ]
+          ]
          ]
-        ]
+        ],
+        "digital_root"
        ]
       ]
      ]
     ]
    ],
-   "average": 0.7676902536715621,
-   "wins": 16,
+   "average": 0.7423230974632844,
+   "wins": 14,
+   "draws": 749,
+   "money": -579,
+   "tested": 16000
+  },
+  {
+   "seed": 190,
+   "settings": {
+    "block": 50,
+    "memory": 300,
+    "size": 12,
+    "price": 0.003
+   },
+   "formula": [
+    "abs",
+    [
+     "add",
+     "weekday_wave",
+     "two_back"
+    ]
+   ],
+   "average": 0.7423230974632844,
+   "wins": 18,
    "draws": 749,
    "money": -489,
    "tested": 16000
   },
   {
-   "seed": 86,
-   "settings": {
-    "block": 25,
-    "memory": 600,
-    "size": 18,
-    "price": 0.001
-   },
-   "formula": [
-    "bell",
-    [
-     "sub",
-     "middle",
-     "tide_on_heavy_balls"
-    ]
-   ],
-   "average": 0.7663551401869159,
-   "wins": 17,
-   "draws": 749,
-   "money": -539,
-   "tested": 31000
-  },
-  {
-   "seed": 40,
-   "settings": {
-    "block": 50,
-    "memory": 10000,
-    "size": 18,
-    "price": 0.003
-   },
-   "formula": [
-    "bend",
-    [
-     "mul",
-     [
-      "mul",
-      [
-       "square",
-       [
-        "max",
-        [
-         "mirror",
-         "extra_ball_heat"
-        ],
-        "body_23_day"
-       ]
-      ],
-      [
-       "square",
-       "heat_on_slip"
-      ]
-     ],
-     [
-      "square",
-      [
-       "max",
-       [
-        "mirror",
-        "momentum"
-       ],
-       "strongest_wave"
-      ]
-     ]
-    ]
-   ],
-   "average": 0.7650200267022697,
-   "wins": 14,
-   "draws": 749,
-   "money": -609,
-   "tested": 16000
-  },
-  {
-   "seed": 176,
-   "settings": {
-    "block": 50,
-    "memory": 600,
-    "size": 18,
-    "price": 0.001
-   },
-   "formula": [
-    "bend",
-    [
-     "min",
-     [
-      "mul",
-      "day_digits",
-      [
-       "max",
-       "logistic_chaos",
-       "follows_last"
-      ]
-     ],
-     [
-      "add",
-      [
-       "sub",
-       "two_back",
-       "day_digits"
-      ],
-      [
-       "sub",
-       "two_back",
-       "magic_square_flow"
-      ]
-     ]
-    ]
-   ],
-   "average": 0.7636849132176236,
-   "wins": 13,
-   "draws": 749,
-   "money": -604,
-   "tested": 16000
-  },
-  {
-   "seed": 73,
+   "seed": 188,
    "settings": {
     "block": 100,
     "memory": 10000,
@@ -771,59 +412,330 @@
     "price": 0.0005
    },
    "formula": [
-    "abs",
+    "next_ball",
     [
-     "sub",
+     "add",
      "extra_ball_last",
      [
-      "sub",
-      "body_23_day",
-      "heat_on_slip"
+      "add",
+      "display_strokes",
+      "time_mirror"
      ]
     ]
    ],
-   "average": 0.7610146862483311,
+   "average": 0.7409879839786382,
    "wins": 13,
    "draws": 749,
-   "money": -579,
+   "money": -564,
    "tested": 9000
   },
   {
-   "seed": 178,
+   "seed": 199,
    "settings": {
-    "block": 25,
+    "block": 50,
     "memory": 600,
-    "size": 18,
-    "price": 0.001
+    "size": 12,
+    "price": 0.003
    },
    "formula": [
-    "spread",
+    "abs",
     [
-     "max",
-     "extra_ball_last",
+     "mul",
+     "body_23_day",
+     "body_33_day"
+    ]
+   ],
+   "average": 0.732977303070761,
+   "wins": 13,
+   "draws": 749,
+   "money": -619,
+   "tested": 16000
+  },
+  {
+   "seed": 207,
+   "settings": {
+    "block": 100,
+    "memory": 10000,
+    "size": 18,
+    "price": 0.003
+   },
+   "formula": [
+    "add",
+    [
+     "mul",
+     "strongest_wave",
      [
-      "mul",
-      "size",
-      "machine_wear"
+      "square",
+      [
+       "mul",
+       "strongest_wave",
+       "heat_on_slip"
+      ]
+     ]
+    ],
+    [
+     "bend",
+     [
+      "add",
+      "heat_on_slip",
+      [
+       "bend",
+       "slime_mould"
+      ]
      ]
     ]
    ],
-   "average": 0.7610146862483311,
-   "wins": 12,
+   "average": 0.7316421895861148,
+   "wins": 11,
    "draws": 749,
-   "money": -629,
+   "money": -559,
+   "tested": 9000
+  },
+  {
+   "seed": 204,
+   "settings": {
+    "block": 100,
+    "memory": 300,
+    "size": 12,
+    "price": 0.0005
+   },
+   "formula": [
+    "bend",
+    [
+     "abs",
+     [
+      "add",
+      [
+       "square",
+       "magic_deck"
+      ],
+      [
+       "sub",
+       "surprise",
+       "own_rhythm"
+      ]
+     ]
+    ]
+   ],
+   "average": 0.7303070761014686,
+   "wins": 18,
+   "draws": 749,
+   "money": -514,
+   "tested": 9000
+  },
+  {
+   "seed": 192,
+   "settings": {
+    "block": 50,
+    "memory": 600,
+    "size": 12,
+    "price": 0.003
+   },
+   "formula": [
+    "mul",
+    [
+     "mul",
+     "parallel_worlds",
+     "ink"
+    ],
+    [
+     "square",
+     "slime_mould"
+    ]
+   ],
+   "average": 0.7276368491321762,
+   "wins": 13,
+   "draws": 749,
+   "money": -619,
+   "tested": 16000
+  },
+  {
+   "seed": 198,
+   "settings": {
+    "block": 100,
+    "memory": 10000,
+    "size": 18,
+    "price": 0.0005
+   },
+   "formula": [
+    "bend",
+    [
+     "square",
+     [
+      "square",
+      [
+       "square",
+       [
+        "bend",
+        [
+         "sub",
+         [
+          "square",
+          [
+           "sub",
+           "strongest_wave",
+           [
+            "min",
+            [
+             "neg",
+             "heat_on_slip"
+            ],
+            "digit_drought"
+           ]
+          ]
+         ],
+         "heat_on_slip"
+        ]
+       ]
+      ]
+     ]
+    ]
+   ],
+   "average": 0.7276368491321762,
+   "wins": 13,
+   "draws": 749,
+   "money": -619,
+   "tested": 9000
+  },
+  {
+   "seed": 184,
+   "settings": {
+    "block": 25,
+    "memory": 300,
+    "size": 6,
+    "price": 0.003
+   },
+   "formula": [
+    "max",
+    [
+     "mirror",
+     "time_echo"
+    ],
+    [
+     "abs",
+     "magic_deck"
+    ]
+   ],
+   "average": 0.7249666221628839,
+   "wins": 13,
+   "draws": 749,
+   "money": -499,
    "tested": 31000
+  },
+  {
+   "seed": 205,
+   "settings": {
+    "block": 50,
+    "memory": 300,
+    "size": 12,
+    "price": 0.003
+   },
+   "formula": [
+    "next_ball",
+    [
+     "bend",
+     [
+      "spread",
+      [
+       "next_ball",
+       [
+        "mul",
+        "planet_pull_direction",
+        "body_23_day"
+       ]
+      ]
+     ]
+    ]
+   ],
+   "average": 0.7249666221628839,
+   "wins": 8,
+   "draws": 749,
+   "money": -614,
+   "tested": 16000
+  },
+  {
+   "seed": 206,
+   "settings": {
+    "block": 50,
+    "memory": 600,
+    "size": 6,
+    "price": 0.003
+   },
+   "formula": [
+    "neg",
+    "digital_root"
+   ],
+   "average": 0.7249666221628839,
+   "wins": 9,
+   "draws": 749,
+   "money": -644,
+   "tested": 16000
+  },
+  {
+   "seed": 202,
+   "settings": {
+    "block": 100,
+    "memory": 300,
+    "size": 6,
+    "price": 0.0005
+   },
+   "formula": "magic_deck",
+   "average": 0.7209612817089452,
+   "wins": 11,
+   "draws": 749,
+   "money": -599,
+   "tested": 9000
+  },
+  {
+   "seed": 200,
+   "settings": {
+    "block": 50,
+    "memory": 600,
+    "size": 12,
+    "price": 0.001
+   },
+   "formula": [
+    "bend",
+    [
+     "sub",
+     [
+      "min",
+      "follows_last",
+      "machine_wear"
+     ],
+     [
+      "min",
+      [
+       "min",
+       "body_28_day",
+       "acceleration"
+      ],
+      [
+       "bend",
+       [
+        "neg",
+        "body_28_day"
+       ]
+      ]
+     ]
+    ]
+   ],
+   "average": 0.7156208277703605,
+   "wins": 9,
+   "draws": 749,
+   "money": -659,
+   "tested": 16000
   }
  ],
  "real": {
-  "replays": 184,
-  "total": 134.82510013351134,
-  "best": 0.8037383177570093
+  "replays": 26,
+  "total": 19.045393858477972,
+  "best": 0.7783711615487316
  },
  "fake": {
-  "replays": 184,
-  "total": 135.2523364485982,
-  "best": 0.8024032042723631
+  "replays": 26,
+  "total": 19.06141522029372,
+  "best": 0.7636849132176236
  },
- "updated": "2026-12-29T00:47:48+08:00"
+ "updated": "2026-12-29T01:15:40+08:00"
 }
