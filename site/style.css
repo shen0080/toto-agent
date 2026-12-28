@@ -135,3 +135,7 @@ button.top::after{content:'';width:9px;height:6px;background:currentColor;opacit
 @media(forced-colors:active){[data-side="4d"] [data-element=metal] header :is(.wish b,h1){background:none;-webkit-text-fill-color:currentColor}}
 /* Jerry's choice: the title of the 4D Picks page is black too; its wish stays green. */
 [data-side="4d"] [data-element=wood] #picks-title{color:#000}
+/* Jerry's choice: a greyish see-through menu bar on the 4D side. The blur keeps the menu readable while a page scrolls under it. */
+[data-side="4d"] .site{background:rgb(222 225 232/.72);-webkit-backdrop-filter:blur(16px) saturate(1.3);backdrop-filter:blur(16px) saturate(1.3);box-shadow:0 1px rgb(20 24 51/.09)}
+[data-side="4d"] .top.here,[data-side="4d"] .top[aria-current]{background:#ffffffb3}
+@media(max-width:1139px){[data-side="4d"] .site{padding-bottom:8px}}
