@@ -22,6 +22,7 @@ jobs:
       pages: ${{ steps.pages.outputs.on }}
     steps:
       - uses: actions/checkout@v4
+        with: {ref: main}               # the newest main: a run that waited in the queue would otherwise start from an old copy and fail to save
       - uses: actions/setup-python@v5
         with: {python-version: '3.13', cache: pip}
       - run: pip install -r requirements.txt
