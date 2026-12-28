@@ -105,7 +105,7 @@ button.top::after{content:'';width:9px;height:6px;background:currentColor;opacit
 .account .drop button{min-height:44px;margin:8px 14px 8px;border:0;border-radius:99px;background:rgb(var(--wash)/.1);color:var(--ink);font:500 15px var(--head);cursor:pointer}.account .drop button:hover{background:rgb(var(--wash)/.18)}.account .drop p{margin:0 14px;font-size:15px}.account .drop p:empty{display:none}
 
 /* The 4D side is the same site by day: white pages, dark words, and each element's colour kept for the page heading, small accents and the moving dots. side.js sets data-side. */
-[data-side="4d"]{color-scheme:light;--bg:#fff;--tint:#fff;--veil:255 255 255;--ink:#141833;--soft:#555c7c;--wash:20 24 51;--line:rgb(20 24 51/.16);--on:#fff;--field:#fff;--glass:#ffffffb8;--pop:#fffffffa;--lead:#363d5e;--panel:#f4f5f9ee;--night:#fff;--sun:#dfe6ff;--on-sun:#141833;--zone:rgb(20 24 51/.13)}
+[data-side="4d"]{color-scheme:light;--bg:#fff;--tint:#fff;--veil:255 255 255;--ink:#141833;--soft:#555c7c;--wash:20 24 51;--line:rgb(20 24 51/.16);--on:#fff;--field:#fff;--glass:#ffffffb8;--pop:#fffffffa;--lead:#363d5e;--panel:#ffffffeb;--night:#fff;--sun:#dfe6ff;--on-sun:#141833;--zone:rgb(20 24 51/.13)}
 [data-side="4d"],[data-side="4d"] [data-element=earth]{--el:#2946d6;--el2:#ff5a3c}[data-side="4d"] [data-element=wood]{--el:#0b7040;--el2:#5f8f00}[data-side="4d"] [data-element=fire]{--el:#bf2a14;--el2:#d96a00}[data-side="4d"] [data-element=metal]{--el:#2c46b4;--el2:#1b2350}[data-side="4d"] [data-element=water]{--el:#5636c9;--el2:#2468d8}
 [data-side="4d"] .balls b{background:var(--el);color:#fff;font-weight:400;box-shadow:none}[data-side="4d"] .balls b.roll{background:none;color:var(--el)}
 [data-side="4d"] .plot .dot{box-shadow:none}[data-side="4d"] .drop{box-shadow:0 0 0 1px rgb(20 24 51/.1),0 24px 60px rgb(20 24 51/.22)}
@@ -115,3 +115,12 @@ button.top::after{content:'';width:9px;height:6px;background:currentColor;opacit
 [data-side="4d"] #bazi .wood{color:#0b7040}[data-side="4d"] #bazi .fire{color:#bf2a14}[data-side="4d"] #bazi .earth{color:#8a5a00}[data-side="4d"] #bazi .metal{color:#555c7c}[data-side="4d"] #bazi .water{color:#1c5cc0}
 [data-side="4d"] :is(h1,main>[data-view]:not(.chapter)>h2:first-of-type,.side>h2){color:var(--el)}
 [data-side="4d"] #dream-pin{box-shadow:0 1px 0 var(--line),0 -1px 0 var(--line)}
+/* A faint see-through sheet behind the words and tables, so the dots show through softly. The home page stays open. */
+[data-side="4d"]{--side:max(18px,5vw,calc((100vw - 1240px)/2));--edge:clamp(10px,2.2vw,30px);--pad:clamp(44px,6vw,88px)}
+[data-side="4d"] main>[data-view]:not(.chapter){--pad:clamp(112px,16vh,160px)}
+[data-side="4d"] :is(main>[data-view]:not(.chapter),main:not(:has([data-view]))>.band,#member>.band,main.band){position:relative;isolation:isolate}
+[data-side="4d"] :is(main>[data-view]:not(.chapter),main:not(:has([data-view]))>.band,#member>.band,main.band)::before{content:'';position:absolute;z-index:-1;inset:calc(var(--pad) - var(--edge)) calc(var(--side) - var(--edge)) 18px;border-radius:26px;background:rgb(240 242 250/.62);box-shadow:inset 0 0 0 1px rgb(20 24 51/.07)}
+[data-side="4d"] :is(main>[data-view]:not(.chapter),main:not(:has([data-view]))>.band,#member>.band,main.band){padding-bottom:calc(18px + var(--edge))}
+[data-side="4d"] .band.tight{--pad:28px}
+[data-side="4d"] :is(.tray,.recipe,.draw,.top3,.mine article,.symbols article){background:var(--panel);box-shadow:inset 0 0 0 1px rgb(20 24 51/.08)}
+@media(max-width:1139px){[data-side="4d"] main>[data-view]:not(.chapter){--pad:140px}}
