@@ -128,3 +128,8 @@ button.top::after{content:'';width:9px;height:6px;background:currentColor;opacit
 [data-side="4d"] [data-element=earth]:has(#sky:not([data-wish])) .wish b{color:#8a6500}
 /* Jerry's choice: the big headline on the 4D home page is black. */
 [data-side="4d"] [data-element=earth]:has(#sky:not([data-wish]))>header h1{color:#000}
+/* Jerry's choice: the Members heading is brushed steel, the colour of metal. The light bands stay dark enough to read on white. */
+[data-side="4d"] [data-element=metal] header .wish b,[data-side="4d"] [data-element=metal] header h1{color:#545d6b;background:linear-gradient(100deg,#343b47 0%,#7d8796 18%,#4a5260 34%,#868f9d 50%,#3b424f 66%,#7d8796 84%,#343b47 100%);-webkit-background-clip:text;background-clip:text;-webkit-text-fill-color:transparent}
+[data-side="4d"] [data-element=metal] header .wish b{width:fit-content}
+[data-side="4d"] [data-element=metal] header .wish{color:#5b6472}
+@media(forced-colors:active){[data-side="4d"] [data-element=metal] header :is(.wish b,h1){background:none;-webkit-text-fill-color:currentColor}}
