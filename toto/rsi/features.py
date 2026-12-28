@@ -120,8 +120,12 @@ def shift_like(a, b):
     s = int(round((np.flatnonzero(b)-np.flatnonzero(a)).mean())); return np.roll(b, s).astype(float)
 
 
-def build(M, X, days, ids, cal=None):
+def build(M, X, days, ids, cal=None, extra=False):
+    """extra adds the twelve blocks in invented.py. The first experiment ran without them."""
     cal = cal or calendar(days, ids); H = history(M, X)
-    names = list(cal)+list(H); fam = [cal[k][0] for k in cal]+[FAMILY[k] for k in H]
+    if extra:
+        import invented
+        H.update(invented.history(M, X))
+    names = list(cal)+list(H); fam = [cal[k][0] for k in cal]+[FAMILY.get(k, 'invented') for k in H]
     F = np.stack([zs(cal[k][1]) for k in cal]+[zs(H[k]) for k in H], 1).astype(np.float32)
     return names, fam, F

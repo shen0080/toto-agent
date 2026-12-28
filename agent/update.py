@@ -216,7 +216,9 @@ def training():
 
 def training_data():
     t = training()
-    return t and dict(updated=t['updated'], formulas=t['formulas'], **{k: dict(replays=t[k]['replays'], average=t[k]['total']/t[k]['replays'], best=t[k]['best']) for k in ('real', 'fake')}, chance=36/49)
+    if not t: return None
+    stage = lambda x: dict(updated=x['updated'], blocks=x.get('blocks', 51), formulas=x['formulas'], **{k: dict(replays=x[k]['replays'], average=x[k]['total']/x[k]['replays'], best=x[k]['best']) for k in ('real', 'fake')})
+    return dict(stage(t), chance=36/49, earlier=[stage(x) for x in t.get('earlier', [])])
 
 
 # ---------- 4. next tickets ----------

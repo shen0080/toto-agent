@@ -4,7 +4,7 @@ import json, os, sys, tempfile
 sys.path.insert(0, os.path.join(os.path.dirname(os.path.dirname(os.path.abspath(__file__))), 'agent'))
 import formulas, train
 import numpy as np
-import data, rsi
+import data, features, invented, rsi
 
 train.TESTS = 60; S = dict(block=50, memory=600, size=12, price=.001); load = data.load; ids, days, M, X = load(0)
 calls = []; revise = rsi.Agent.revise
@@ -24,6 +24,13 @@ def life(M, X):
     return r, [c.copy() for c in calls], picked
 
 
+# No block may see a later result, and that includes the twelve invented ones.
+names, _, F1 = features.build(M, X, days, ids, extra=True); assert set(c.__name__ for c in invented.ALL) <= set(names) and len(names) == 63 and np.isfinite(F1).all()
+for t in (150, 700, len(M)-1):
+    a, b = M.copy(), X.copy(); a[t:], b[t:] = train.fake((len(M)-t, 49), np.random.default_rng(t)); F2 = features.build(a, b, days, ids, extra=True)[2]
+    assert (F1[:t+1] == F2[:t+1]).all(), 'a block sees a later result'
+assert all((F1[701:, names.index(c.__name__)] != features.build(np.r_[M[:700], M[700:][::-1]], X, days, ids, extra=True)[2][701:, names.index(c.__name__)]).any() for c in invented.ALL)
+
 base, seen, picks = life(M, X)
 cut = 700; p = np.random.default_rng(1).permutation(1148-cut)+cut; M2, X2 = M.copy(), X.copy(); M2[cut:1148], X2[cut:1148] = M[p], X[p]
 other, seen2, picks2 = life(M2, X2)
@@ -42,4 +49,7 @@ assert train.choose({'size': {'6': [400, 400*.70], '12': [400, 400*.70], '18': [
 with tempfile.TemporaryDirectory() as t:
     q = os.path.join(t, 'training.json'); train.main(q, 0); train.main(q, 0); x = json.load(open(q))
     assert x['real']['replays'] == x['fake']['replays'] == 4 and x['best'][0]['average'] == x['real']['best'] and x['formulas'] == sum(b['tested'] for b in x['best'])
+with tempfile.TemporaryDirectory() as t:                                           # a new set of blocks starts the scores again
+    q = os.path.join(t, 'training.json'); json.dump(dict(formulas=7, updated='x', learned={'size': {'6': [1, .7]}}, best=[1], real=dict(replays=2, total=1., best=.8), fake=dict(replays=2, total=1., best=.8)), open(q, 'w'))
+    x = train.start(q); assert x['blocks'] == 63 and x['formulas'] == x['real']['replays'] == 0 and x['earlier'][0]['blocks'] == 51 and not x['best'] and not x['learned']
 print('train: no result seen early, sealed draws untouched')

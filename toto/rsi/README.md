@@ -29,3 +29,10 @@ one-sided p < 0.05. Eight more search seeds on the real draws are run only to se
   has no block for was still partly found in 12 of 12.
 - Groups 1 to 4 use typical (median) share amounts. The seven-column slip layout and the ink estimates are our own assumptions.
 - `lock_next.py` saves an unproven test ticket; nothing here has replaced the picks on the website.
+
+## Invented blocks, 29 Dec 2026
+
+`invented.py` holds twelve methods made up for this project (parallel worlds, slime mould, Riemann zeros, quantum walk, frozen
+magnet and others). Their rules were locked first and tested alone: none beat random picks on 1,048 draws of 6/49 and 1,694 of 6/45.
+The closest, parallel_worlds, had p = 0.17 and 0.04 where 0.0042 was needed. The hourly search can combine them since 29 Dec 2026, with
+no head start. The experiment above ran without them, and its draws are no longer fresh evidence for them.

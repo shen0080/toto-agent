@@ -27,7 +27,7 @@ def ties(ids): return np.array([np.random.default_rng([i, 6]).random(49) for i i
 def search(draw, memory):
     """Learn from the newest draw, then look for better formulas. Returns (memory, best formula or None)."""
     ids, days, M, X = data.load(0); assert ids[-1] == draw, f'the results end at draw {ids[-1]}, not {draw}'
-    names, _, F = features.build(M, X, days, ids); tie = ties(ids); use = np.array([k >= rsi.WARMUP and i not in SEALED for k, i in enumerate(ids)])
+    names, _, F = features.build(M, X, days, ids, extra=True); tie = ties(ids); use = np.array([k >= rsi.WARMUP and i not in SEALED for k, i in enumerate(ids)])
     a = rsi.Agent(len(names), draw)
     if memory:
         a.w = np.array([memory['blocks'].get(n, 1.) for n in names]); a.mv = np.array(memory['moves'])
@@ -43,7 +43,7 @@ def search(draw, memory):
 
 def ticket(draw, day, formula):
     ids, days, M, X = data.load(0); assert draw == ids[-1]+1, 'an earlier result is missing'
-    z = np.zeros((1, 49), np.int64); names, _, F = features.build(np.r_[M, z], np.r_[X, z], days+[day], ids+[draw])
+    z = np.zeros((1, 49), np.int64); names, _, F = features.build(np.r_[M, z], np.r_[X, z], days+[day], ids+[draw], extra=True)
     v = rsi.values(coded(formula, names), F[-1:])[0]+ties([draw])[0]
     return [int(i)+1 for i in np.argsort(-v)[:12]]
 
