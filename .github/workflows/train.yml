@@ -1,0 +1,34 @@
+name: Hourly sandbox training
+# Replays past draws with the results hidden (agent/train.py) and saves what it learns to the training branch.
+# It never writes to main, so it can't clash with the after-draw update or change saved picks. Don't put it in the
+# same concurrency group as update.yml: a waiting training run could then cancel a waiting update.
+on:
+  schedule:
+    - cron: '23 * * * *'
+  workflow_dispatch:
+concurrency: {group: train}
+permissions: {contents: write}
+jobs:
+  train:
+    if: github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with: {python-version: '3.13', cache: pip}
+      - run: pip install -r requirements.txt
+      - name: Get what it has learned so far
+        run: |
+          if git ls-remote --exit-code origin refs/heads/training; then
+            git clone --depth 1 --branch training "https://x-access-token:${{ github.token }}@github.com/$GITHUB_REPOSITORY" ../training
+          else
+            git init -b training ../training && git -C ../training remote add origin "https://x-access-token:${{ github.token }}@github.com/$GITHUB_REPOSITORY"
+          fi
+      - run: python agent/train.py ../training/training.json 180
+      - name: Save to the training branch
+        run: |
+          cd ../training
+          git config user.name 'github-actions[bot]'
+          git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
+          git add training.json && git commit -m "Training after $(python -c "import json; t=json.load(open('training.json')); print(t['real']['replays'], 'replays')")" && git push origin training

@@ -9,7 +9,7 @@ class Update(unittest.TestCase):
     @classmethod
     def setUpClass(cls):
         cls.tmp = tempfile.TemporaryDirectory(); root = cls.root = os.path.join(cls.tmp.name, 'copy')
-        shutil.copytree(HERE, root, ignore=shutil.ignore_patterns('.git', '__pycache__', 'state.json', 'data.json', '4*.json', 'solar_activity.txt', '*picks_draw_*'))
+        shutil.copytree(HERE, root, ignore=shutil.ignore_patterns('.git', 'training.json', '__pycache__', 'state.json', 'data.json', '4*.json', 'solar_activity.txt', '*picks_draw_*'))
         path = os.path.join(root, 'toto', 'toto_results_clean.csv')
         with open(path) as f: lines = f.read().splitlines()
         cls.real = {}
@@ -45,7 +45,7 @@ class Update(unittest.TestCase):
             self.assertGreaterEqual(set(saved['lists']), {'agent', 'random_rival', 'hot_all', 'combined_vote', 'all_streams_vote', 'chinese_bazi+plum_blossom', 'moon_phase', 'astrophysics_vote'})
             for k, t in saved['lists'].items(): self.assertTrue(len(set(t)) == 12 and sorted(t[:6]) == saved['tickets'][k], k)     # every list starts with the ticket
             own = [c for c in self.load('state.json')['challengers'] if 'formula' in c['recipe']]
-            self.assertEqual(len(own), n > CUT+1)                                    # one formula on trial, from the second draw on
+            self.assertTrue(min(n-CUT-1, 1) <= len(own) <= min(n-CUT-1, u.MAX_FORMULAS))   # at most one new formula on trial after each draw, none if it isn't new
             for c in own: self.assertIn(f"challenger_{c['id']}", saved['lists'])
             before = json.dumps(saved)
             u.update([{n: real[n]}], self.at(n, hour=22)); s = self.load('state.json')
@@ -103,8 +103,13 @@ class Update(unittest.TestCase):
         try:
             u.R.formulas = lambda *a, **k: dict(memory={}, found=dict(formula='gap', wins=1, draws=2))
             for draws, evidence, swapped in ((25, .1, False), (26, 1.2, False), (26, .9, True)):
-                s = dict(champion=dict(version=1, recipe=u.R.FIRST), challengers=[dict(c, draws=draws, evidence=evidence)], retired=[], next_challenger=3)
-                u.learn_formulas(s, 9); self.assertEqual([x['id'] for x in s['challengers']], [3 if swapped else 2])
+                full = [dict(c, id=i, draws=draws if i == 2 else 3, evidence=evidence) for i in range(2, 2+u.MAX_FORMULAS)]
+                s = dict(champion=dict(version=1, recipe=u.R.FIRST), challengers=full, retired=[], next_challenger=9)
+                u.learn_formulas(s, 9); self.assertEqual([x['id'] for x in s['challengers']], [3, 4, 5, 6, 9] if swapped else [2, 3, 4, 5, 6])
+            best = [dict(formula=own['formula'], wins=5, draws=6), dict(formula='two_back', wins=3, draws=4)]
+            u.save(u.p('training.json'), dict(best=best))                            # the hourly training's best new formula goes first
+            s = dict(champion=dict(version=1, recipe=u.R.FIRST), challengers=[c], retired=[], next_challenger=3); u.learn_formulas(s, 9)
+            self.assertEqual([x['recipe'] for x in s['challengers']], [own, dict(formula='two_back')]); os.remove(u.p('training.json'))
         finally: u.R.formulas = kept
 
     def test_6_next_draw(self):

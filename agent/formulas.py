@@ -15,6 +15,7 @@ sys.path.insert(0, os.path.join(os.path.dirname(os.path.dirname(os.path.abspath(
 import data, features, rsi
 
 BUDGET, SEALED = 5000, range(4143, 4247)
+np.seterr(all='ignore')                                       # some made-up formulas overflow; their tickets are still valid
 AVERAGE = 36/49
 
 

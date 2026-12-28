@@ -16,12 +16,16 @@ An automatic agent that picks Singapore TOTO numbers before every draw, scores i
 
 The site calls this recursive self-improvement training, and version 1.x "revision 1". A challenger replaces the current version only if it wins more on draws neither has seen, and its evidence passes a bar set so that all challengers together have at most a 5% chance of a lucky promotion.
 
+## Every hour
+
+`.github/workflows/train.yml` runs `agent/train.py`. The agent replays past draws in a sandbox, sees each result only after its pick is locked, and plays the same number of fake random histories as a luck check. What it learns is saved on the `training` branch, never on `main`. After each draw, the best formula from this training joins the challengers (at most 5 formulas at a time). The hourly scores never promote anything: only new draws can.
+
 ## Where things are
 
 | Path | What it holds |
 |---|---|
 | `agent/` | the update, the recipes and past tickets used for learning |
-| `agent/formulas.py`, `toto/rsi/` | the agent's search for its own formulas, and the first experiment with it |
+| `agent/train.py`, `agent/formulas.py`, `toto/rsi/` | the agent's search for its own formulas, and the first experiment with it |
 | `toto/` | the prediction methods, their test scores and all past results |
 | `picks/` | saved picks, one file per draw; never edited |
 | `state.json` | versions, challengers and live scores |

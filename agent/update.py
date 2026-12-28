@@ -26,6 +26,7 @@ SOURCES = dict(a='https://raw.githubusercontent.com/TheEverestLab/TOTO-SG-Data/H
                solar='https://kp.gfz.de/app/files/Kp_ap_Ap_SN_F107_since_1932.txt')
 CSV = p('toto', 'toto_results_clean.csv')
 MAX_CHALLENGERS = 5
+MAX_FORMULAS = 5                    # own formulas on trial at the same time, one new one after each draw
 FORMULA_TRIAL = 26                  # draws, about three months, before a formula that is behind can be replaced
 score = lambda t, win: 1 if len(set(t) & set(win)) >= 3 else -1
 
@@ -186,22 +187,36 @@ def learn(state, rec, draw):
 
 
 def learn_formulas(state, draw):
-    """One more round of the agent's own formula search. Its best formula gets the one formula place among the challengers
-    when that is empty, or when the formula there is behind chance after FORMULA_TRIAL draws. Until then it keeps its place,
-    because a formula that is swapped too often never gets tested."""
-    try: x = R.formulas('search', draw, memory=state.get('formulas'))
-    except Exception as e: print(f'no formula search this time: {e}'); return []
-    state['formulas'] = x['memory']; b = x['found']; recipe = dict(formula=b['formula'])
-    now = next((c for c in state['challengers'] if 'formula' in c['recipe']), None)
-    if now and (now['draws'] < FORMULA_TRIAL or now['evidence'] >= 1): return [f"Tested more formulas of its own. Challenger {now['id']} is still on trial."]
-    if recipe in [state['champion']['recipe']]+[c['recipe'] for c in state['challengers']+state['retired']]: return ['Tested more formulas of its own. None was new enough to try.']
-    notes = []
-    if now:
-        state['challengers'].remove(now); state['retired'].append(dict(kind='challenger', **now, after_draw=draw))
-        notes.append(f"Challenger {now['id']} was dropped: {now['wins']} wins in {now['draws']} unseen draws.")
+    """One more round of the agent's own formula search, then one new formula goes on trial: the best from the hourly
+    sandbox training (agent/train.py), or this round's best when there is none. With MAX_FORMULAS on trial, a new one has to
+    wait until one of them is behind chance after FORMULA_TRIAL draws, because a formula swapped too often never gets tested."""
+    try: x = R.formulas('search', draw, memory=state.get('formulas')); state['formulas'] = x['memory']; found = [x['found']]
+    except Exception as e: print(f'no formula search this time: {e}'); found = []
+    trained = training()
+    if trained: found = trained['best']+found
+    trial = [c for c in state['challengers'] if 'formula' in c['recipe']]; notes = []
+    known = [state['champion']['recipe']]+[c['recipe'] for c in state['challengers']+state['retired']]
+    b = next((b for b in found if dict(formula=b['formula']) not in known), None)
+    if not b: return ['Tested more formulas of its own. None was new enough to try.']
+    if len(trial) >= MAX_FORMULAS:
+        behind = [c for c in trial if c['draws'] >= FORMULA_TRIAL and c['evidence'] < 1]
+        if not behind: return ['Tested more formulas of its own. The ones on trial keep their places.']
+        out = min(behind, key=lambda c: c['evidence']); state['challengers'].remove(out); state['retired'].append(dict(kind='challenger', **out, after_draw=draw))
+        notes.append(f"Challenger {out['id']} was dropped: {out['wins']} wins in {out['draws']} unseen draws.")
     i = state['next_challenger']; state['next_challenger'] += 1
-    state['challengers'].append(dict(id=i, recipe=recipe, from_draw=draw+1, replay_wins=b['wins'], replay_draws=b['draws'], draws=0, wins=0, champion_wins=0, evidence=1.0))
+    state['challengers'].append(dict(id=i, recipe=dict(formula=b['formula']), from_draw=draw+1, replay_wins=b['wins'], replay_draws=b['draws'], draws=0, wins=0, champion_wins=0, evidence=1.0))
     return notes+[f'Tested more formulas of its own. The best became challenger {i} and now has to prove itself on future draws.']
+
+
+def training():
+    """What the hourly training has found so far. The workflow copies it here from the training branch; None without it."""
+    try: return load(p('training.json'))
+    except (OSError, ValueError): return None
+
+
+def training_data():
+    t = training()
+    return t and dict(updated=t['updated'], formulas=t['formulas'], **{k: dict(replays=t[k]['replays'], average=t[k]['total']/t[k]['replays'], best=t[k]['best']) for k in ('real', 'fake')}, chance=36/49)
 
 
 # ---------- 4. next tickets ----------
@@ -312,7 +327,7 @@ def site_data(state, known, now):
                 champion=dict(version=f"{state['champion']['version']}.{state['learned']}", recipe=R.describe(state['champion']['recipe'])),
                 challengers=[dict(id=c['id'], recipe=R.describe(c['recipe']), from_draw=c['from_draw'], replay_wins=c['replay_wins'], replay_draws=c['replay_draws'], draws=c['draws'], wins=c['wins'],
                                   champion_wins=c['champion_wins'], evidence=c['evidence'], needed=bar(c)) for c in state['challengers']],
-                live=live, live_bets=live_bets, history=history, replay=dict(draws=1048, first=3095, last=4142, methods=replay, money=money_test, bets=replay_bets, expected=1048*P_WIN, **luck(max(x['wins'] for x in replay), 1048, len(replay)),
+                training=training_data(), live=live, live_bets=live_bets, history=history, replay=dict(draws=1048, first=3095, last=4142, methods=replay, money=money_test, bets=replay_bets, expected=1048*P_WIN, **luck(max(x['wins'] for x in replay), 1048, len(replay)),
                 checks={k: dict(before=v['wins_without'], after=v['wins_with'], chance=v['chance_wins']) for k, v in div['checks'].items()}, checked_methods=div['generators']))
 
 

@@ -27,11 +27,13 @@ jobs:
       - run: pip install -r requirements.txt
       - name: Test after a code change
         if: github.event_name == 'push'
-        run: python tests/test_update.py && python tests/test_money_score.py && python tests/test_members.py && python tests/test_pick.py && python tests/test_lists.py && node tests/test_dream.js
+        run: python tests/test_update.py && python tests/test_money_score.py && python tests/test_members.py && python tests/test_pick.py && python tests/test_lists.py && python tests/test_train.py && node tests/test_dream.js
       - name: Test the 4D pages after a code change            # like the 4D step below, a failure here never stops the TOTO steps
         if: github.event_name == 'push'
         continue-on-error: true
         run: node tests/test_4d_dream.js && python fourd/test_members.py
+      - name: Get what the hourly training has found         # the update goes on without it
+        run: git fetch -q --depth 1 origin training && git show FETCH_HEAD:training.json > training.json || rm -f training.json
       - name: Score, learn and save the next picks
         run: python agent/update.py
       - name: 4D, score, learn and save the next picks      # a failure here never stops the TOTO steps

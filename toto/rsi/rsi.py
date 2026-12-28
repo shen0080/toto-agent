@@ -10,7 +10,7 @@ highest are the ticket. For each revision the agent
 """
 import numpy as np
 
-WARMUP, FIRST, BLOCK, BUDGET, POP, MAXSIZE = 100, 400, 50, 1000, 60, 12
+WARMUP, FIRST, BLOCK, BUDGET, POP, MAXSIZE, PRICE = 100, 400, 50, 1000, 60, 12, .001
 TWO = dict(add=np.add, sub=np.subtract, mul=np.multiply, max=np.maximum, min=np.minimum)
 ONE = dict(neg=np.negative, abs=np.abs, square=np.square, bend=np.tanh, bell=lambda a: np.exp(-a*a),
            next_ball=lambda a: np.roll(a, 1, -1), previous_ball=lambda a: np.roll(a, -1, -1), mirror=lambda a: a[..., ::-1],
@@ -58,7 +58,7 @@ class Agent:
 
     def revise(self, F, M, tie):
         """F, M, tie hold finished draws only. Returns the best formula, its average matches, and formulas tested."""
-        fit = lambda f: matches(tickets(f, F, tie), M).mean()-.001*size(f)
+        fit = lambda f: matches(tickets(f, F, tie), M).mean()-PRICE*size(f)
         self.pop = sorted(((fit(f), f) for _, f in self.pop), key=lambda x: -x[0]); seen = {f for _, f in self.pop}
         tried = np.ones(len(MOVES)); good = np.ones(len(MOVES))*.2; n = 0
         while n < BUDGET:
