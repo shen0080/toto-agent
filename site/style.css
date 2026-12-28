@@ -126,3 +126,5 @@ button.top::after{content:'';width:9px;height:6px;background:currentColor;opacit
 @media(max-width:1139px){[data-side="4d"] main>[data-view]:not(.chapter){--pad:140px}}
 /* Jerry's choice: 金玉满堂 is dark yellow, the colour of earth. The forum's own wish keeps the page's blue. */
 [data-side="4d"] [data-element=earth]:has(#sky:not([data-wish])) .wish b{color:#8a6500}
+/* Jerry's choice: the big headline on the 4D home page is black. */
+[data-side="4d"] [data-element=earth]:has(#sky:not([data-wish]))>header h1{color:#000}
