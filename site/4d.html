@@ -7,15 +7,14 @@
 <meta name="description" content="An automatic agent picks a Singapore 4D number before every draw and is scored in public against luck.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Grenze:wght@400;500;600;700;800&family=Ma+Shan+Zheng&family=Manufacturing+Consent&family=Noto+Serif+SC:wght@500;700&display=swap">
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Pirata+One&text=T&display=swap">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Host+Grotesk:wght@300..700&family=Noto+Sans+SC:wght@300;400;500;700&family=Noto+Serif+SC:wght@500&display=swap">
 <script src="lang.js"></script>
 <link rel="stylesheet" href="style.css">
 <link rel="stylesheet" href="scene.css">
 <link rel="stylesheet" href="4d.css">
 </head>
 <body>
-<nav class="site" aria-label="Main menu"><a class="brand" href="4d.html" aria-label="4D Prediction, home"><svg viewBox="-50 -50 100 100" aria-hidden="true"><circle r="48" fill="#fffdf6"/><path d="M0-48A48 48 0 0 1 0 48A24 24 0 0 1 0 0A24 24 0 0 0 0-48Z" fill="#221310"/><circle cy="-24" r="7" fill="#221310"/><circle cy="24" r="7" fill="#fffdf6"/><circle r="48" fill="none" stroke="#ffc83d" stroke-width="4"/></svg><b>4D Prediction</b></a><a class="switch" href="index.html"><span class="words-only">Switch to </span><span class="toto">TOTO</span></a><div id="links"><div class="group"><button type="button" class="top here" aria-expanded="false" aria-controls="drop5">Home</button><div class="drop" id="drop5"><a href="4d.html#how"><b>How it works</b><small>Scoring, data and playing safe</small></a><a href="privacy.html"><b>Privacy</b><small>What we store and how to delete it</small></a></div></div>
+<nav class="site" aria-label="Main menu"><a class="brand" href="4d.html" aria-label="4D Prediction, home"><svg viewBox="-50 -50 100 100" aria-hidden="true"><circle r="46" fill="none" stroke="currentColor" stroke-width="5"/><path d="M0-46A46 46 0 0 1 0 46A23 23 0 0 1 0 0A23 23 0 0 0 0-46Z" fill="currentColor"/><circle cy="-23" r="7" fill="currentColor"/><circle cy="23" r="7" fill="#070914"/></svg><b>4D Prediction</b></a><a class="switch" href="index.html"><span class="words-only">Switch to </span><span class="toto">TOTO</span></a><div id="links"><div class="group"><button type="button" class="top here" aria-expanded="false" aria-controls="drop5">Home</button><div class="drop" id="drop5"><a href="4d.html#how"><b>How it works</b><small>Scoring, data and playing safe</small></a><a href="privacy.html"><b>Privacy</b><small>What we store and how to delete it</small></a></div></div>
 <div class="group"><button type="button" class="top" aria-expanded="false" aria-controls="drop0">Picks</button><div class="drop" id="drop0"><a href="4d.html#picks"><b>All picks</b><small>The agent's 4D number, then every method's</small></a></div></div>
 <div class="group"><button type="button" class="top" aria-expanded="false" aria-controls="drop1">Results</button><div class="drop" id="drop1"><a href="4d.html#test"><b>Test results</b><small>Every method against random picks</small></a><a href="4d.html#live"><b>Live record</b><small>Real draws, win or lose</small></a><a href="4d.html#versions"><b>Revisions</b><small>What changed in the agent and when</small></a></div></div>
 <div class="group"><button type="button" class="top" aria-expanded="false" aria-controls="drop2">Members</button><div class="drop" id="drop2"><a href="4d-methods.html"><b>Your methods</b><small>Your picks and scores</small></a><a href="4d-methods.html#bazi"><b>Your 八字</b><small>Four Pillars, 大运 and 流年</small></a><a href="4d-methods.html#maker"><b>Design a method</b><small>Up to 3 of your own</small></a></div></div>
@@ -23,7 +22,7 @@
 <a class="top" href="forum.html">Forum</a>
 </div><div class="account" id="account"><a class="gold" href="4d-methods.html#login">Log in</a></div></nav>
 <script src="side.js"></script>
-<div id="sky" data-scene="hall" aria-hidden="true"></div>
+<div id="sky" data-shape="tesseract" data-scene="hall" aria-hidden="true"></div>
 <header class="opening" data-view="home">
   <div class="words"><h1>Can an agent predict 4D? We test it in public.</h1>
   <p class="lead">It saves a 4D number before each draw, then gets scored against luck. <strong>So far, no method has shown it can beat chance.</strong></p>
@@ -35,6 +34,27 @@
   </section>
 </header>
 <main>
+<section class="chapter" data-view="home" data-shape="bagua" data-side="left" id="old">
+  <div><h2>Some methods read the old books</h2>
+  <p>BaZi, the I Ching, Western and Vedic astrology, numerology and the Egyptian decans each choose their own 4D number. The figure here is the bagua, the eight trigrams around the taiji.</p>
+  <p><a class="more" href="#picks">See every method's numbers</a></p></div>
+</section>
+<section class="chapter" data-view="home" data-shape="galaxy" data-side="right" id="science">
+  <div><h2>Others measure the sky</h2>
+  <p>The Moon's phase, direction and distance, the tides and the pull of the planets. Nine more methods look for patterns in past results, one of them with machine learning.</p>
+  <p><a class="more" href="#versions">See how the agent trains</a></p></div>
+</section>
+<section class="chapter" data-view="home" data-shape="orbital" data-side="left" id="chance">
+  <div><h2>So far, chance wins</h2>
+  <p>This cloud shows where a hydrogen electron is likely to be found. Even physics gives only the odds, and a 4D draw is the same.</p>
+  <dl class="facts"><div><dt>past draws tested</dt><dd>4,818</dd></div><div><dt>methods that clearly beat luck</dt><dd>0</dd></div><div><dt>rough chance that a number wins a Big prize</dt><dd>1 in 435</dd></div></dl>
+  <p><a class="more" href="#test">See the test results</a></p></div>
+</section>
+<section class="chapter last" data-view="home" data-shape="pillars" data-side="right" id="join">
+  <div><h2>Think you can do better?</h2>
+  <p>Design up to 3 methods of your own, from the Moon, your 八字 or your lucky digits. They're scored after every draw with simulated money.</p>
+  <p class="do"><a class="btn" href="4d-methods.html">Test your own method</a><a class="btn line" href="4d-dream.html">Decipher a dream</a></p></div>
+</section>
 <section class="band tint" id="picks" data-view="picks">
   <h2 id="picks-title">Every pick for the next 4D draw</h2>
   <div class="tray" id="tray" aria-live="polite"><p>Loading the latest picks…</p></div>

@@ -1,9 +1,9 @@
 /* The 4D page. Everything else comes from style.css and scene.css. */
 .four{grid-template-columns:repeat(4,minmax(0,1fr));max-width:620px}
-body #picks .four b{font-size:clamp(26px,5.4vw,64px)}
-.num{display:inline-block;padding:1px 11px;border:1.5px solid var(--line);background:var(--bg);font:700 21px/1.5 var(--text);letter-spacing:.1em;font-variant-numeric:lining-nums tabular-nums}
-.num.hit{background:var(--hot);border-color:var(--hot);color:#1b100e}
-.opening .top3 #latest li{grid-template-columns:minmax(0,1fr) auto}#latest .num{background:none;border-color:#c79a5a;font-size:25px}
+body #picks .four b{font-size:clamp(26px,5vw,58px)}
+.num{display:inline-block;padding:1px 11px;border-radius:10px;background:#ffffff17;font:500 20px/1.5 var(--text);letter-spacing:.1em;font-variant-numeric:lining-nums tabular-nums}
+.num.hit{background:var(--hot);color:#0a0d1a}
+.opening .top3 #latest li{grid-template-columns:minmax(0,1fr) auto}#latest .num{font-size:22px}
 .result{display:grid;grid-template-columns:auto minmax(0,1fr);gap:8px 18px;align-items:start;margin:10px 0}.result>span:nth-child(odd){color:var(--soft);font-size:16px;line-height:34px}
 .nums{display:flex;flex-wrap:wrap;gap:5px}.nums .num{font-size:17px;padding:2px 8px}
 .pick .num{font-size:23px}
@@ -12,10 +12,10 @@ body #picks .four b{font-size:clamp(26px,5.4vw,64px)}
 /* The 4D dream page. */
 .dream-four{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,280px),1fr));gap:8px clamp(24px,4vw,56px);margin:4px 0 14px}
 .dream-four .balls{margin:14px 0;gap:8px;max-width:330px}.dream-four .balls b{font-size:clamp(26px,3vw,38px)}.dream-four .why{grid-template-columns:minmax(0,1fr)}
-#dream-pin .num{border-color:#c79a5a;background:none}#dream-pin .mini b.num:not(.roll){font-size:18px;padding:0 8px;width:auto;height:auto;border-radius:0;display:inline-block}
+#dream-pin .mini b.num:not(.roll){font-size:18px;padding:0 8px;width:auto;height:auto;border-radius:8px;display:inline-block}
 @media(min-width:1000px){.dream.wide{grid-template-columns:minmax(0,640px) minmax(0,1fr);align-content:start}.wide .ask{grid-column:1}}
 /* The 4D methods page, and the top 3 members under the live record. */
-.places>div{display:flex;gap:10px}.places input{width:60px;min-height:60px;padding:0;text-align:center;font:700 28px/1 var(--text)}.places .small{margin:8px 0 0}
+.places>div{display:flex;gap:10px}.places input{width:60px;min-height:60px;padding:0;text-align:center;font:400 28px/1 var(--text)}.places .small{margin:8px 0 0}
 .mine .num{font-size:30px;padding:2px 14px}.all-bets .num{font-size:22px;padding:1px 11px}
-.members-top{margin-top:34px;padding:16px 22px 18px}.members-top a{color:var(--gold)}
+.members-top{margin-top:34px;max-width:860px}.members-top a{color:var(--gold)}
 .all-bets .bet-row>:nth-child(3){white-space:nowrap}

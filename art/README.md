@@ -1,3 +1,5 @@
+> The site no longer uses these pictures. Since the December 2026 redesign `site/scene.js` draws the moving picture itself, so `site/img/` is gone; an older commit still has it.
+
 # Background art
 
 All original, made from code for this site.

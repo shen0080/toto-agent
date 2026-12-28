@@ -29,6 +29,29 @@ const Lang = (() => {
     'How it works': '运作方式', 'Scoring, data and playing safe': '计分、数据与理性投注', 'What we store and how to delete it': '我们保存什么、如何删除',
     [`This is an experiment with simulated money. It isn't betting advice and isn't connected to Singapore Pools. ${helpEn}`]: `这是一项使用模拟金额的实验，不是投注建议，也与新加坡博彩公司（Singapore Pools）无关。${helpZh}`,
     // home
+    "Some methods read the old books": "有些方法读古书",
+    "BaZi, the I Ching, Western and Vedic astrology, numerology and the Egyptian decans each choose their own six numbers. The figure here is the bagua, the eight trigrams around the taiji.": "八字、易经、西方与印度占星、数字命理和埃及旬星，各自选出六个号码。这里的图形是八卦：八个卦象环绕太极。",
+    "BaZi, the I Ching, Western and Vedic astrology, numerology and the Egyptian decans each choose their own 4D number. The figure here is the bagua, the eight trigrams around the taiji.": "八字、易经、西方与印度占星、数字命理和埃及旬星，各自选出一个 4D 号码。这里的图形是八卦：八个卦象环绕太极。",
+    "See the reading behind the pick": "看选号背后的卦象",
+    "See every method's numbers": "看每种方法的号码",
+    "See the test results": "看测试成绩",
+    "See how the agent trains": "看智能体如何训练",
+    "Others measure the sky": "有些方法测量天象",
+    "The Moon's phase and distance, the tides, the pull of the planets, sunspots and magnetic storms. Eight more methods look for patterns in past results, one of them with machine learning.": "月相与月距、潮汐、行星引力、太阳黑子和地磁暴。另有八种方法从过往开彩中寻找规律，其中一种使用机器学习。",
+    "The Moon's phase, direction and distance, the tides and the pull of the planets. Nine more methods look for patterns in past results, one of them with machine learning.": "月相、月亮的方位与距离、潮汐和行星引力。另有九种方法从过往开彩中寻找规律，其中一种使用机器学习。",
+    "So far, chance wins": "至今，赢家是运气",
+    "This cloud shows where a hydrogen electron is likely to be found. Even physics gives only the odds, and a TOTO draw is the same.": "这团云显示氢原子的电子可能出现在哪里。连物理学也只能给出概率，TOTO 开彩也是如此。",
+    "This cloud shows where a hydrogen electron is likely to be found. Even physics gives only the odds, and a 4D draw is the same.": "这团云显示氢原子的电子可能出现在哪里。连物理学也只能给出概率，4D 开彩也是如此。",
+    "past draws tested": "期过往开彩测试",
+    "methods that clearly beat random picks": "种方法明显胜过随机选号",
+    "methods that clearly beat luck": "种方法明显胜过运气",
+    "rough chance that a ticket matches 3 or more": "约略机会：一张彩票对中 3 个或以上",
+    "rough chance that a number wins a Big prize": "约略机会：一个号码赢得“大”奖项",
+    "1 in 54": "1/54",
+    "1 in 435": "1/435",
+    "Think you can do better?": "您有更好的方法吗？",
+    "Design up to 3 methods of your own, from the Moon, your 八字 or your lucky numbers. They're scored after every draw with simulated money.": "用月亮、您的八字或幸运号码，设计最多 3 种自己的方法。每期开彩后以模拟金额计分。",
+    "Design up to 3 methods of your own, from the Moon, your 八字 or your lucky digits. They're scored after every draw with simulated money.": "用月亮、您的八字或幸运数字，设计最多 3 种自己的方法。每期开彩后以模拟金额计分。",
     'Can an agent predict <span class="toto">TOTO?</span> We test it in public.': '<span class="phrase">智能体能预测</span> <span class="phrase"><span class="toto">TOTO</span> 吗？</span><span class="phrase">我们公开测试。</span>',
     'It saves its picks before each draw, then gets scored against random picks. <strong>So far, no method has shown it can beat chance.</strong>': '它在每期开彩前保存选号，开彩后与随机选号比较得分。<strong>至今没有任何方法证明能胜过运气。</strong>',
     'See the next pick': '看下期选号', 'Test your own method': '测试我的方法', '<span lang="zh">榜</span> Top 3 members': '前三名会员',
@@ -162,26 +185,21 @@ const Lang = (() => {
     for (const n of el.childNodes) if (n.nodeType === 1) turn(n); else if (n.nodeType === 3 && PAGE[n.data.trim()]) n.data = n.data.replace(n.data.trim(), PAGE[n.data.trim()]);
   }
 
-  // Drawn flags, because Windows shows flag emojis as two letters.
-  const star = (x, y, r, a = 0) => `<path fill="#ffde00" transform="translate(${x} ${y}) rotate(${a}) scale(${r})" d="M0-1 .225-.309.951-.309.363.118.588.809 0 .382-.588.809-.363.118-.951-.309-.225-.309Z"/>`;
-  const FLAG = {
-    en: '<svg class="flag" viewBox="0 0 30 20" aria-hidden="true"><path fill="#012169" d="M0 0h30v20H0z"/><path stroke="#fff" stroke-width="4" d="m0 0 30 20M30 0 0 20"/><path stroke="#c8102e" stroke-width="1.6" d="m0 0 30 20M30 0 0 20"/><path stroke="#fff" stroke-width="6.6" d="M15 0v20M0 10h30"/><path stroke="#c8102e" stroke-width="4" d="M15 0v20M0 10h30"/></svg>',
-    zh: `<svg class="flag" viewBox="0 0 30 20" aria-hidden="true"><path fill="#ee1c25" d="M0 0h30v20H0z"/>${star(5, 5, 3)}${star(10, 2, 1, 23)}${star(12, 4, 1, 46)}${star(12, 7, 1, 70)}${star(10, 9, 1, 21)}</svg>`};
-  // One click spins the flag like a slot machine reel, stops on the other language's flag and switches the page.
+  // Both languages by name, with the current one lit. One click anywhere on it slides the light across and switches the page.
   function button() {
     const other = L('zh', 'en'), b = document.createElement('button'), still = matchMedia('(prefers-reduced-motion: reduce)').matches;
     b.type = 'button'; b.className = 'tongue'; b.lang = other;
     b.title = L('切换到中文', 'Switch to English'); b.setAttribute('aria-label', b.title);
-    b.innerHTML = `<span class="reel"><span class="flags">${[LANG, other, LANG, other, LANG, other].map(id => FLAG[id]).join('')}</span></span>`;
+    b.innerHTML = `<span lang="en"${LANG === 'en' ? ' class="on"' : ''}>EN</span><span lang="zh-Hans"${LANG === 'zh' ? ' class="on"' : ''}>中文</span>`;
     const go = () => {
       let kept = false; try { localStorage.setItem('toto-lang', other); kept = localStorage.getItem('toto-lang') === other; } catch {}
       if (kept && !location.search) location.reload(); else location.href = location.pathname + (kept ? '' : '?lang=' + other) + location.hash;
     };
     b.addEventListener('click', () => {
       if (b.classList.contains('spin')) return;
-      b.classList.add('spin'); setTimeout(go, still ? 0 : 750);
+      b.classList.add('spin'); setTimeout(go, still ? 0 : 260);
     });
-    // Going back can show the old page with its reel still turned.
+    // Going back can show the old page with its button still switched.
     addEventListener('pageshow', e => { if (e.persisted) location.reload(); });
     document.querySelector('.site').append(b);
   }
