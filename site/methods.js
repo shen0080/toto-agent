@@ -1,13 +1,50 @@
-/* The methods page: sign in, see your methods, design a new one. */
+/* The methods pages: sign in, see your methods, design a new one. What differs between TOTO and 4D is in G: the TOTO one is below, the 4D one in 4d-methods.js. */
 {
 const {$, tell, act, watchName} = MemberUI, M = window.Members, esc = s => String(s).replace(/[&<>"']/g, c => `&#${c.charCodeAt()};`);
 const {cash} = MemberUI;
-const C = (n, k) => { let r = 1; for (let i = 0; i < k; i++) r = r * (n - i) / (i + 1); return r; };
-const chance = b => [3, 4, 5, 6].reduce((s, k) => s + C(6, k) * C(43, b - k) / C(49, b), 0);     // of 3 or more matches with b numbers
-const betName = b => b > 6 ? L('System ', '系统 ') + b : L('Ordinary bet', '普通投注'), price = b => L('', '每期 ') + `S$${C(b, 6).toLocaleString('en-SG')}` + L(' a draw', '');
 const PROVIDERS = {google: 'Google', facebook: 'Facebook', apple: 'Apple', azure: 'Microsoft', github: 'GitHub'};
-const MIX = {odd_even: L('half odd, half even', '单双各半'), low_high: L('half 1–24, half 25–49', '1–24 与 25–49 各半')}, comma = L(', ', '、');
-const GROUPS = FAMILIES.map(([f, ks]) => [f, ks.filter(k => !k.endsWith('_vote'))]);
+const comma = L(', ', '、');
+// The TOTO side. Every method ranks 12 numbers, and its bet takes the first 6 to 12 of them.
+const TOTO = () => {
+  const C = (n, k) => { let r = 1; for (let i = 0; i < k; i++) r = r * (n - i) / (i + 1); return r; };
+  const chance = b => [3, 4, 5, 6].reduce((s, k) => s + C(6, k) * C(43, b - k) / C(49, b), 0);     // of 3 or more matches with b numbers
+  const betName = b => b > 6 ? L('System ', '系统 ') + b : L('Ordinary bet', '普通投注');
+  const MIX = {odd_even: L('half odd, half even', '单双各半'), low_high: L('half 1–24, half 25–49', '1–24 与 25–49 各半')};
+  const balls = t => `<span class="mini">${t.map(n => `<b>${+n}</b>`).join('')}</span>`;
+  function numbers(id, most, what) {
+    const t = $(id).value.trim(); if (!t) return [];
+    const n = t.split(/[\s,，、]+/).filter(Boolean).map(Number);
+    if (n.some(x => !Number.isInteger(x) || x < 1 || x > 49)) throw Error(what + L(': use numbers from 1 to 49, with commas between them.', '：请输入 1 至 49 的号码，并用逗号隔开。'));
+    const u = [...new Set(n)]; if (u.length > most) throw Error(what + L(`: use ${most} at most.`, `：最多 ${most} 个。`)); return u;
+  }
+  return {
+    data: 'data.json', groups: FAMILIES.map(([f, ks]) => [f, ks.filter(k => !k.endsWith('_vote'))]), about: k => NAMES[k], ready: next => !!next?.parts, pick: Pick, soon: L('usually by about 10:40pm', '通常在晚上 10 时 40 分左右'),
+    bet: r => betName(r.bet) + L(', ', '，') + L('', '每期 ') + `S$${C(r.bet, 6).toLocaleString('en-SG')}` + L(' a draw', ''),
+    recipe: r => [r.own.length && L('own numbers ', '自选号码 ') + r.own.join(comma), r.avoid.length && L('avoids ', '避开 ') + r.avoid.join(comma), MIX[r.mix], CHECK[r.check]],
+    show: balls, saved: t => balls(t.numbers), result: t => L(`, ${+t.matches} matched`, `，对中 ${+t.matches} 个`),
+    past: m => L(`On 1,048 past draws it would have matched 3 or more ${+m.replay_wins} times. Random picks average ${(1048 * chance(m.rules.bet)).toFixed(1)}.`, `在 1,048 期过往开彩中，它会对中 3 个或以上 ${+m.replay_wins} 次，随机选号平均 ${(1048 * chance(m.rules.bet)).toFixed(1)} 次。`),
+    every(m, next, me) { const list = Pick.ranked(m.rules, next, me); return list && Bets.table(list, t => t === String(m.rules.bet) ? L('Scored', '计分') : L('Not scored', '不计分')) + `<p class="small">${Bets.ROLL}${L(' ', '')}${Bets.WHY}</p>`; },
+    hetu: (p, q) => L(`the numbers ending in ${p} and ${q}`, `尾数 ${p} 和 ${q}`),
+    options: () => [6, 7, 8, 9, 10, 11, 12].map(b => `<option value="${b}">${betName(b)}${L(', ', '，')}S$${C(b, 6)}</option>`).join(''),
+    read(weights) {
+      const r = {weights, own: numbers('own', 6, L('Your numbers', '您的号码')), avoid: numbers('avoid', 18, L('Numbers to avoid', '避开的号码')), bet: +$('bet').value, mix: $('mix').value, check: $('check').value};
+      const both = r.own.filter(n => r.avoid.includes(n));
+      if (both.length) throw Error(both.join(comma) + L(" can't be both your number and one to avoid.", ' 不能既是您的号码，又是要避开的号码。'));
+      if (!r.own.length && !Object.keys(weights).length) throw Error(L('Add at least one ingredient or one number of your own.', '请至少加入一种成分或一个自选号码。'));
+      return r;
+    },
+    fill(r) { $('own').value = r.own.join(', '); $('avoid').value = r.avoid.join(', '); for (const k of ['mix', 'check']) $(k).value = r[k]; },
+    blank: {weights: {}, own: [], avoid: [], bet: 6, mix: 'any', check: 'none'},
+    title: r => L('Lucky ', '幸运 ') + r.own[0], ending: r => ({odd_even: L(' in balance', '，单双平衡'), low_high: L(' high and low', '，大小平衡')}[r.mix] || '')
+  };
+};
+const G = window.Methods4D ? Methods4D($, comma) : TOTO();
+const recipe = r => [Object.entries(r.weights).sort((a, b) => b[1] - a[1]).map(([k, v]) => `${G.about(k)?.[0] || k} ${v}`).join(comma), ...G.recipe(r)].filter(Boolean).join(L('; ', '；'));
+// The method's numbers for all bet types. Only the type it was saved with counts for its score.
+function everyBet(m) {
+  const list = G.every(m, next, me); if (!list) return `<p>${L(`None of its ingredients has numbers for draw ${+next.draw}.`, `它所用的成分在第 ${+next.draw} 期都没有号码。`)}</p>`;
+  return `<p class="small">${L(`Draw ${+next.draw}, ${esc(next.date)}. Only the bet type you saved this method with counts for its score and the top 3.`, `第 ${+next.draw} 期，${esc(next.date)}。只有您保存此方法时所选的投注类型计入得分和前三名。`)}</p>${list}`;
+}
 const open = new Set();                          // methods whose list of all bet types is open
 let me = null, talk = [], draft = null, fresh = 0;          // draft: pillars worked out but not saved; fresh: id of the method just saved
 function show(id) { for (const s of ['closed', 'signin', 'naming', 'member']) $(s).hidden = s !== id; }
@@ -29,35 +66,25 @@ async function load() {
   $('save').disabled = !free; $('save').toggleAttribute('data-off', !free); drawCards();
   drawBazi();
 }
-function recipe(r) {
-  const w = Object.entries(r.weights).sort((a, b) => b[1] - a[1]).map(([k, v]) => `${NAMES[k]?.[0] || k} ${v}`);
-  return [w.join(comma), r.own.length && L('own numbers ', '自选号码 ') + r.own.join(comma), r.avoid.length && L('avoids ', '避开 ') + r.avoid.join(comma), MIX[r.mix], CHECK[r.check]].filter(Boolean).join(L('; ', '；'));
-}
 function drawCards() { $('mine').innerHTML = me.methods.map(card).join(''); }
 function card(m) {
-  const waiting = next?.parts && m.tickets[0]?.draw !== next.draw;        // no numbers saved for the next draw yet
-  const done = m.tickets.filter(t => t.prize !== null), last = m.tickets[0], sum = k => done.reduce((s, t) => s + +t[k], 0), b = m.rules.bet;
-  return `<article data-id="${+m.id}"><h3 tabindex="-1">${esc(m.name)}</h3>${m.id === fresh ? `<p class="saved">${waiting ? L('Saved. Press “Show my numbers now” to see its numbers for the next draw.', '已保存。按“立即显示我的号码”，即可看到它下一期的号码。') : L('Saved.', '已保存。')}</p>` : ''}<p class="small">${L(`${betName(b)}, ${price(b)}, simulated. ${esc(recipe(m.rules))}.`, `${betName(b)}，${price(b)}（模拟）。${esc(recipe(m.rules))}。`)}</p>
-    ${last ? `<p>${L(`Draw ${+last.draw}, ${esc(last.date)}${last.prize === null ? '' : `, ${+last.matches} matched`}`, `第 ${+last.draw} 期，${esc(last.date)}${last.prize === null ? '' : `，对中 ${+last.matches} 个`}`)}</p><span class="mini">${last.numbers.map(n => `<b>${+n}</b>`).join('')}</span>` : L('<p>Its first numbers are saved on the next update, before the next draw.</p>', '<p>它的第一组号码会在下次更新时、下一期开彩前保存。</p>')}
+  const waiting = G.ready(next) && m.tickets[0]?.draw !== next.draw;        // no numbers saved for the next draw yet
+  const done = m.tickets.filter(t => t.prize !== null), last = m.tickets[0], sum = k => done.reduce((s, t) => s + +t[k], 0);
+  return `<article data-id="${+m.id}"><h3 tabindex="-1">${esc(m.name)}</h3>${m.id === fresh ? `<p class="saved">${waiting ? L('Saved. Press “Show my numbers now” to see its numbers for the next draw.', '已保存。按“立即显示我的号码”，即可看到它下一期的号码。') : L('Saved.', '已保存。')}</p>` : ''}<p class="small">${G.bet(m.rules)}${L(', simulated. ', '（模拟）。')}${esc(recipe(m.rules))}${L('.', '。')}</p>
+    ${last ? `<p>${L(`Draw ${+last.draw}, ${esc(last.date)}`, `第 ${+last.draw} 期，${esc(last.date)}`)}${last.prize === null ? '' : G.result(last)}</p>${G.saved(last)}` : L('<p>Its first numbers are saved on the next update, before the next draw.</p>', '<p>它的第一组号码会在下次更新时、下一期开彩前保存。</p>')}
     ${waiting ? `<div class="now" aria-live="polite"><button class="btn" data-do="now">${L('Show my numbers now', '立即显示我的号码')}</button></div>` : ''}
-    ${next?.parts ? `<details class="all-bets"${open.has(m.id) ? ' open' : ''}><summary>${L('Numbers for every bet type', '每种投注类型的号码')}</summary><div>${open.has(m.id) ? everyBet(m) : ''}</div></details>` : ''}
+    ${G.ready(next) ? `<details class="all-bets"${open.has(m.id) ? ' open' : ''}><summary>${L('Numbers for every bet type', '每种投注类型的号码')}</summary><div>${open.has(m.id) ? everyBet(m) : ''}</div></details>` : ''}
     <dl><div><dt>${L('Net score', '净得分')}</dt><dd>${cash(sum('prize') - sum('cost')) }</dd></div><div><dt>${L('Draws', '期数')}</dt><dd>${done.length}</dd></div><div><dt>${L('Wins', '中奖')}</dt><dd>${done.filter(t => t.prize > 0).length}</dd></div></dl>
-    <p class="small">${m.replay_wins === null ? L('A test on past draws is coming with the next update.', '过往开彩的测试会在下次更新时完成。') : L(`On 1,048 past draws it would have matched 3 or more ${+m.replay_wins} times. Random picks average ${(1048 * chance(b)).toFixed(1)}. Past draws don't count for the ranking.`,
-      `在 1,048 期过往开彩中，它会对中 3 个或以上 ${+m.replay_wins} 次，随机选号平均 ${(1048 * chance(b)).toFixed(1)} 次。过往开彩不计入排名。`)}</p>
+    <p class="small">${m.replay_wins === null ? L('A test on past draws is coming with the next update.', '过往开彩的测试会在下次更新时完成。') : G.past(m) + L(" Past draws don't count for the ranking.", '过往开彩不计入排名。')}</p>
     <div class="acts"><button class="btn quiet" data-do="rename">${L('Rename', '改名')}</button><button class="btn quiet" data-do="retire">${L('Retire', '停用')}</button></div><div class="ask"></div></article>`;
 }
 // The same numbers the next update will save, worked out here so the member doesn't have to wait.
 function numbersNow(m) {
-  const left = Pick.closes(next) - Date.now();
-  if (left < 0) return `<p>${L(`Draw ${+next.draw} has closed. Numbers for the next draw come after the result is in, usually by about 10:40pm.`, `第 ${+next.draw} 期已截止。下一期的号码会在开彩结果公布后产生，通常在晚上 10 时 40 分左右。`)}</p>`;
-  const t = Pick.ticket(m.rules, next, me); if (!t) return `<p>${L(`None of its ingredients has numbers for draw ${+next.draw}.`, `它所用的成分在第 ${+next.draw} 期都没有号码。`)}</p>`;
-  return `<p>${L(`Draw ${+next.draw}, ${esc(next.date)}`, `第 ${+next.draw} 期，${esc(next.date)}`)}</p><span class="mini">${t.map(n => `<b>${n}</b>`).join('')}</span>
+  const left = G.pick.closes(next) - Date.now();
+  if (left < 0) return `<p>${L(`Draw ${+next.draw} has closed. Numbers for the next draw come after the result is in, ${G.soon}.`, `第 ${+next.draw} 期已截止。下一期的号码会在开彩结果公布后产生，${G.soon}。`)}</p>`;
+  const t = G.pick.ticket(m.rules, next, me); if (!t) return `<p>${L(`None of its ingredients has numbers for draw ${+next.draw}.`, `它所用的成分在第 ${+next.draw} 期都没有号码。`)}</p>`;
+  return `<p>${L(`Draw ${+next.draw}, ${esc(next.date)}`, `第 ${+next.draw} 期，${esc(next.date)}`)}</p>${G.show(t)}
     <p class="small">${left < 90 * 6e4 ? L('It may be too late for this draw to count in your score. The next one will.', '这一期可能来不及计入得分，下一期会计入。') : L('The next update saves these same numbers for your score.', '下次更新会保存这组号码，用来计分。')}</p>`;
-}
-// The method's numbers for all bet types. Only the type it was saved with counts for its score.
-function everyBet(m) {
-  const list = Pick.ranked(m.rules, next, me); if (!list) return `<p>${L(`None of its ingredients has numbers for draw ${+next.draw}.`, `它所用的成分在第 ${+next.draw} 期都没有号码。`)}</p>`;
-  return `<p class="small">${L(`Draw ${+next.draw}, ${esc(next.date)}. Only the bet type you saved this method with counts for its score and the top 3.`, `第 ${+next.draw} 期，${esc(next.date)}。只有您保存此方法时所选的投注类型计入得分和前三名。`)}</p>${Bets.table(list, t => t === String(m.rules.bet) ? L('Scored', '计分') : L('Not scored', '不计分'))}<p class="small">${Bets.ROLL}${L(' ', '')}${Bets.WHY}</p>`;
 }
 $('mine').addEventListener('toggle', e => {
   if (!e.target.matches('.all-bets')) return; const id = +e.target.closest('article').dataset.id;
@@ -82,9 +109,10 @@ $('mine').addEventListener('submit', async e => {
 // ---------- 八字 ----------
 const PILLARS = [L('Year', '年柱'), L('Month', '月柱'), L('Day', '日柱'), L('Hour', '时柱')], WHERE = [L('year', '年'), L('month', '月'), L('day', '日'), L('hour', '时')];
 const el = e => ELEMENTS[e], both = p => { const c = Bazi.cell(p); return `<b lang="zh"><i class="${c.stemEl}">${c.stem}</i><i class="${c.branchEl}">${c.branch}</i></b>`; };
-const usesBazi = () => me.methods.filter(m => m.rules.weights.my_bazi);
+// Names of the methods that use the saved 八字, on this side and the other: a change of 八字 retires them all.
+const usesBazi = () => [...me.methods.filter(m => m.rules.weights.my_bazi).map(m => m.name), ...(me.elsewhere || []).map(n => n + (window.Methods4D ? L(' (TOTO)', '（TOTO）') : L(' (4D)', '（4D）')))];
 let next = null;                                    // the next draw, {draw, date}
-const nextDraw = fetch('data.json', {cache: 'no-cache'}).then(r => r.json()).then(d => { next = d.next; if (me?.name) { drawCards(); drawBazi(); } }).catch(() => {});
+const nextDraw = fetch(G.data, {cache: 'no-cache'}).then(r => r.json()).then(d => { next = d.next; if (me?.name) { drawCards(); drawBazi(); } }).catch(() => {});
 $('born').max = new Date(Date.now() - 18 * 365.25 * 864e5).toISOString().slice(0, 10);
 function drawBazi() {
   const x = draft || (me?.bazi && {pillars: me.bazi, luck: me.luck}), w = $('w-bazi');
@@ -116,7 +144,7 @@ function fortune({pillars, luck}) {
   <div class="versus"><h3>${next ? L(`Against draw ${+next.draw}`, `对照第 ${+next.draw} 期`) : L('Against today', '对照今日')}</h3>
     <p>${L(`${esc(date)}, 6.30pm: `, `${esc(date)} 傍晚 6 时 30 分：`)}<span class="theirs">${d.theirs.map(both).join(' ')}</span></p>
     ${d.events.length ? `<ul>${d.events.map(e => `<li>${line(e)}</li>`).join('')}</ul>` : `<p>${L('None of your characters clash or combine with this draw.', '您的八字与这一期没有相冲或相合。')}</p>`}
-    <p>${L(`Counting everything together, your day master is ${d.strong ? 'strong' : 'weak'}, so this draw favours <strong class="${d.lucky}">${el(d.lucky)}</strong>. In the Hetu it owns the numbers ending in ${p} and ${q}.`, `合并计算后，您的日主偏${d.strong ? '强' : '弱'}，这一期的喜用五行为<strong class="${d.lucky}">${el(d.lucky)}</strong>，河图中对应尾数 ${p} 和 ${q}。`)}</p>
+    <p>${L(`Counting everything together, your day master is ${d.strong ? 'strong' : 'weak'}, so this draw favours <strong class="${d.lucky}">${el(d.lucky)}</strong>. In the Hetu it owns ${G.hetu(p, q)}.`, `合并计算后，您的日主偏${d.strong ? '强' : '弱'}，这一期的喜用五行为<strong class="${d.lucky}">${el(d.lucky)}</strong>，河图中对应${G.hetu(p, q)}。`)}</p>
     <p class="small">${L("This is our own simple version of the tradition, and a 八字 master may read it differently. It hasn't been shown to improve anyone's chances.", '这是我们对传统方法的简化，命理师可能有不同判断，也没有证据显示它能提高中奖机会。')}</p></div>`;
 }
 $('no-hour').addEventListener('change', e => { $('hour').disabled = e.target.checked; if (e.target.checked) $('hour').value = ''; });
@@ -131,7 +159,7 @@ $('chart').addEventListener('click', e => {
   if (go === 'drop') { clearBirth(); return drawBazi(); }
   if (go === 'use') { const w = $('w-bazi'); if (!+w.value) w.value = 3; mark(w); $('maker').scrollIntoView(); return w.focus({preventScroll: true}); }
   const yes = go.endsWith('-yes'), save = go.startsWith('save'), used = usesBazi();
-  if (used.length && !yes) return void ($('bazi-ask').innerHTML = `<p>${L(`This also retires ${used.map(m => esc(m.name)).join(comma)}, because it uses your saved 八字. A retired method's score can't be brought back.`, `这也会停用使用八字的方法：${used.map(m => esc(m.name)).join(comma)}。停用后得分无法恢复。`)}</p>
+  if (used.length && !yes) return void ($('bazi-ask').innerHTML = `<p>${L(`This also retires ${used.map(esc).join(comma)}, because it uses your saved 八字. A retired method's score can't be brought back.`, `这也会停用使用八字的方法：${used.map(esc).join(comma)}。停用后得分无法恢复。`)}</p>
     <div class="inline"><button class="btn" data-bazi="${go}-yes">${save ? L('Save and retire', '保存并停用') : L('Remove and retire', '移除并停用')}</button><button class="btn quiet" data-bazi="cancel">${L('Cancel', '取消')}</button></div>`);
   act('bazi-msg', async () => {
     await M.setBazi(save ? draft.pillars : null, save ? draft.luck : null); clearBirth(); await load();
@@ -140,44 +168,31 @@ $('chart').addEventListener('click', e => {
 });
 
 // ---------- the settings form ----------
-$('bet').innerHTML = [6, 7, 8, 9, 10, 11, 12].map(b => `<option value="${b}">${betName(b)}${L(', ', '，')}S$${C(b, 6)}</option>`).join('');
-$('ingredients').insertAdjacentHTML('beforeend', GROUPS.map(([f, ks], i) => `<details ${i ? '' : 'open'}><summary>${f}</summary>${ks.map(k => `<div class="ing"><label for="w-${k}">${esc(NAMES[k][0])}<small>${esc(NAMES[k][1])}</small></label><input type="range" id="w-${k}" data-k="${k}" min="0" max="5" value="0"><output for="w-${k}">${L('off', '关')}</output></div>`).join('')}</details>`).join(''));
+$('bet').innerHTML = G.options();
+$('ingredients').insertAdjacentHTML('beforeend', G.groups.map(([f, ks], i) => `<details ${i ? '' : 'open'}><summary>${f}</summary>${ks.map(k => `<div class="ing"><label for="w-${k}">${esc(G.about(k)[0])}<small>${esc(G.about(k)[1])}</small></label><input type="range" id="w-${k}" data-k="${k}" min="0" max="5" value="0"><output for="w-${k}">${L('off', '关')}</output></div>`).join('')}</details>`).join(''));
 const sliders = [...document.querySelectorAll('[data-k]')], mark = s => { s.nextElementSibling.value = +s.value || L('off', '关'); };
 sliders.forEach(s => s.addEventListener('input', () => mark(s)));
-function numbers(id, most, what) {
-  const t = $(id).value.trim(); if (!t) return [];
-  const n = t.split(/[\s,，、]+/).filter(Boolean).map(Number);
-  if (n.some(x => !Number.isInteger(x) || x < 1 || x > 49)) throw Error(what + L(': use numbers from 1 to 49, with commas between them.', '：请输入 1 至 49 的号码，并用逗号隔开。'));
-  const u = [...new Set(n)]; if (u.length > most) throw Error(what + L(`: use ${most} at most.`, `：最多 ${most} 个。`)); return u;
-}
-function read() {
-  const r = {weights: Object.fromEntries(sliders.filter(s => +s.value).map(s => [s.dataset.k, +s.value])), own: numbers('own', 6, L('Your numbers', '您的号码')), avoid: numbers('avoid', 18, L('Numbers to avoid', '避开的号码')), bet: +$('bet').value, mix: $('mix').value, check: $('check').value};
-  const both = r.own.filter(n => r.avoid.includes(n));
-  if (both.length) throw Error(both.join(comma) + L(" can't be both your number and one to avoid.", ' 不能既是您的号码，又是要避开的号码。'));
-  if (!r.own.length && !Object.keys(r.weights).length) throw Error(L('Add at least one ingredient or one number of your own.', '请至少加入一种成分或一个自选号码。'));
-  return r;
-}
+const read = () => G.read(Object.fromEntries(sliders.filter(s => +s.value).map(s => [s.dataset.k, +s.value])));
 function fill(name, r) {
-  $('mname').value = name; $('own').value = r.own.join(', '); $('avoid').value = r.avoid.join(', ');
-  for (const k of ['bet', 'mix', 'check']) $(k).value = r[k];
+  $('mname').value = name; $('bet').value = r.bet; G.fill(r);
   sliders.forEach(s => { s.value = r.weights[s.dataset.k] || 0; mark(s); });
   $('ingredients').querySelectorAll('details').forEach(d => { d.open = [...d.querySelectorAll('input')].some(s => +s.value); });
 }
 $('suggest').addEventListener('click', act('build-msg', async () => {
-  const r = read(), top = Object.entries(r.weights).sort((a, b) => b[1] - a[1]).slice(0, 2).map(x => NAMES[x[0]][0]);
-  $('mname').value = ((top.join(L(' and ', '与')) || L('Lucky ', '幸运 ') + r.own[0]) + ({odd_even: L(' in balance', '，单双平衡'), low_high: L(' high and low', '，大小平衡')}[r.mix] || '')).slice(0, 40).trim();
+  const r = read(), top = Object.entries(r.weights).sort((a, b) => b[1] - a[1]).slice(0, 2).map(x => G.about(x[0])[0]);
+  $('mname').value = ((top.join(L(' and ', '与')) || G.title(r)) + G.ending(r)).slice(0, 40).trim();
 }));
 $('build').addEventListener('submit', act('build-msg', async () => {
   await M.add($('mname').value, read()); await load();
-  fill('', {weights: {}, own: [], avoid: [], bet: 6, mix: 'any', check: 'none'});
+  fill('', G.blank);
   fresh = me.methods.at(-1).id; drawCards();                        // the form has just got shorter, so take them to the new method instead of leaving them wherever the page ends up
   const a = $('mine').querySelector(`[data-id="${+fresh}"]`); a.scrollIntoView({behavior: 'instant'}); a.querySelector('h3').focus({preventScroll: true});
 }));
 
 // ---------- the chat ----------
 const bubble = (t, mine) => { const p = document.createElement('p'); p.textContent = t; if (mine) p.className = 'me'; $('log').append(p); $('log').scrollTop = 1e6; return p; };
-bubble(L('What should your method go by? A lucky number, a sign, the Moon, a pattern in past draws? I can turn it into settings and suggest a name.', '您的方法要以什么为依据？幸运号码、生肖星座、月亮，还是过往开彩的规律？我可以把它化为设定，并建议一个名称。'));
-$('chat-form').addEventListener('submit', async e => {
+if ($('log')) bubble(L('What should your method go by? A lucky number, a sign, the Moon, a pattern in past draws? I can turn it into settings and suggest a name.', '您的方法要以什么为依据？幸运号码、生肖星座、月亮，还是过往开彩的规律？我可以把它化为设定，并建议一个名称。'));
+if ($('chat-form')) $('chat-form').addEventListener('submit', async e => {
   e.preventDefault(); const t = $('say').value.trim(), b = e.submitter || $('chat-form').querySelector('button'); if (!t || b.disabled) return;
   b.disabled = true; $('say').value = ''; const mine = bubble(t, true), wait = bubble(L('Thinking…', '思考中…'));
   try {
@@ -191,7 +206,7 @@ $('chat-form').addEventListener('submit', async e => {
 // ---------- account ----------
 if (!M) show('closed');
 else {
-  if (!M.chat) { document.querySelector('.chat').hidden = true; document.querySelector('.make').classList.add('solo'); $('maker-lead').textContent = L('Choose the settings and a name. Nothing is saved until you press Save.', '选择设定并取一个名称。按下保存之前，什么都不会保存。'); }
+  if (!M.chat && $('log')) { document.querySelector('.chat').hidden = true; document.querySelector('.make').classList.add('solo'); $('maker-lead').textContent = L('Choose the settings and a name. Nothing is saved until you press Save.', '选择设定并取一个名称。按下保存之前，什么都不会保存。'); }
   $('email-form').hidden = !M.providers.includes('email');
   $('providers').innerHTML = M.providers.filter(p => PROVIDERS[p]).map(p => `<button class="btn quiet" data-p="${p}">${L('Continue with ', '使用 ')}${PROVIDERS[p]}${L('', ' 继续')}</button>`).join('');
   $('providers').addEventListener('click', e => { const p = e.target.dataset.p; if (p) act('signin-msg', () => M.withProvider(p))({preventDefault() {}, submitter: e.target}); });
@@ -200,7 +215,10 @@ else {
   $('code-form').addEventListener('submit', act('signin-msg', async () => { await M.checkCode(email, $('code').value.trim()); await load(); }));
   $('name-form').addEventListener('submit', act('name-msg', async () => { await M.setName($('display').value, $('adult').checked); await load(); }));
   watchName(() => me?.name);
-  const start = () => load().catch(e => { console.error(e); show('signin'); tell('signin-msg', L("Your account didn't load. Please refresh the page.", '您的账户未能载入，请刷新页面。'), true); });
+  // Signing in with Google always comes back to the TOTO page. Someone who started on the 4D page goes on there.
+  let via = ''; try { via = !window.Methods4D && sessionStorage.getItem('toto-via'); sessionStorage.removeItem('toto-via'); } catch {}
+  const start = via === '4d-methods' ? () => M.ready().then(on => location.replace('4d-methods.html' + (on ? '' : '#login')))
+    : () => load().catch(e => { console.error(e); show('signin'); tell('signin-msg', L("Your account didn't load. Please refresh the page.", '您的账户未能载入，请刷新页面。'), true); });
   M.onChange?.(start); start();
 }
 }

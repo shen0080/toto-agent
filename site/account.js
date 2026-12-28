@@ -6,7 +6,7 @@ function show(id) { for (const s of ['closed', 'guest', 'member']) $(s).hidden =
 async function load() {
   if (!await M.ready()) { me = null; remember(''); return show('guest'); }
   me = await M.me();
-  if (!me.name) return location.replace('methods.html');            // a new member chooses a username there first
+  if (!me.name) return location.replace(window.SITE_SIDE === '4d' ? '4d-methods.html' : 'methods.html');            // a new member chooses a username there first
   remember(me.name, me); $('display').value = me.name; $('email').textContent = me.email || ''; $('count').textContent = L(`${me.methods.length} of 3`, `${me.methods.length} / 3`); $('net').textContent = cash(score(me));
   show('member');
 }

@@ -51,7 +51,7 @@ def api(path, body=None, method=None, prefer=None):
     d = int(re.search(r'draw=eq\.(\d+)', path)[1]); return [t for t in db['tickets'] if t['draw'] == d and ('is.null' not in path or t['prize'] is None)]
 
 
-members.api = api; members.prize_shares = lambda: {}
+members.DB.api = api; members.prize_shares = lambda: {}
 at = lambda h, m: dt.datetime(day.year, day.month, day.day, h, m, tzinfo=members.SGT)
 with contextlib.redirect_stdout(io.StringIO()):
     members.sync(at(18, 30)); assert len(db['tickets']) == 3                          # too late for this draw

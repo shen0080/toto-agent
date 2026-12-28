@@ -15,7 +15,7 @@ for (const s of D.SYMBOLS) for (const t of ['', '7', '38', '592', '1592', '12345
 const site = path.join(__dirname, '../site'), file = f => fs.readFileSync(path.join(site, f), 'utf8');
 const side = new Function('window', 'document', 'location', file('side.js').replace(/\(\(\) => \{[\s\S]*$/, 'return SITE_4D;'))();
 const bare = s => s.replace(/ aria-current="page"/g, '').replace(/class="top here"/g, 'class="top"').trim();
-for (const f of ['4d.html', '4d-dream.html']) {
+for (const f of ['4d.html', '4d-dream.html', '4d-methods.html']) {
   const h = bare(file(f));
   eq(h.match(/<div id="links">([\s\S]*?)<\/div><div class="account"/)[1].trim(), side.links.trim(), f);
   assert(h.includes(`<a class="brand" href="${side.home}" aria-label="${side.label}">`) && h.includes(`<b>${side.name}</b>`) && h.includes(`<a class="switch" href="${side.other[0]}">${side.other[1]}</a>`), f);

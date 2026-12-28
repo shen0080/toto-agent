@@ -26,15 +26,17 @@ const account = document.getElementById('account'), guest = account.innerHTML, s
 const safe = s => String(s).replace(/[&<>"']/g, c => `&#${c.charCodeAt()};`), bring = src => new Promise((ok, no) => { const s = document.createElement('script'); s.src = src; s.onload = ok; s.onerror = no; document.body.append(s); });
 const unfold = on => { account.firstElementChild.classList.toggle('open', on); account.querySelector('.gold').setAttribute('aria-expanded', on); };
 let drawn;
+// On the 4D side the list shows the member's 4D methods and score.
+const FOUR = window.SITE_SIDE === '4d', METHODS = FOUR ? '4d-methods.html' : 'methods.html', INFO = FOUR ? 'toto-member-info-4d' : 'toto-member-info';
 function who() {
-  const name = stored('toto-member'), now = name + stored('toto-member-info'), open = !!account.querySelector('.open');
+  const name = stored('toto-member'), now = name + stored(INFO), open = !!account.querySelector('.open');
   if (now === drawn) return; drawn = now;                              // nothing new, so a list that is open stays as it is
   if (!name) return void (account.innerHTML = guest);
-  let info = null; try { info = JSON.parse(stored('toto-member-info')); } catch {}
+  let info = null; try { info = JSON.parse(stored(INFO)); } catch {}
   const net = info && (info.net < 0 ? '−' : info.net > 0 ? '+' : '') + 'S$' + Math.abs(info.net).toLocaleString('en-SG', {maximumFractionDigits: 2}), item = (page, title, note) => `<a href="${page}"><b>${title}</b><small>${note}</small></a>`;
-  account.innerHTML = `<div class="group"><a class="gold" href="methods.html" aria-expanded="false" aria-controls="drop-me">${safe(name)}</a><div class="drop" id="drop-me">
+  account.innerHTML = `<div class="group"><a class="gold" href="${METHODS}" aria-expanded="false" aria-controls="drop-me">${safe(name)}</a><div class="drop" id="drop-me">
     <div class="card"><strong>${safe(name)}</strong>${info ? `${info.email ? `<span>${safe(info.email)}</span>` : ''}<dl><div><dt>${L('Methods', '方法')}</dt><dd>${L(`${+info.methods} of 3`, `${+info.methods} / 3`)}</dd></div><div><dt>${L('Net score', '净得分')}</dt><dd>${net}</dd></div></dl>` : ''}</div>
-    ${item('methods.html', L('Your methods', '我的方法'), L('Your picks and scores', '您的选号与得分'))}${item('account.html', L('Your account', '我的账户'), L('Change your name or delete the account', '更改名称或删除账户'))}
+    ${item(METHODS, L('Your methods', '我的方法'), L('Your picks and scores', '您的选号与得分'))}${item('account.html', L('Your account', '我的账户'), L('Change your name or delete the account', '更改名称或删除账户'))}
     <button type="button">${L('Log out', '退出登录')}</button><p role="status"></p></div></div>`;
   const g = account.firstElementChild, link = g.firstElementChild, out = g.querySelector('button'); let timer;
   if (open) unfold(true);
@@ -50,7 +52,7 @@ function who() {
       if (!window.Members && !('TOTO_ACCOUNTS' in window)) await bring('config.js');
       if (!window.Members?.signOut) { await bring('supabase.js'); await bring('members.js'); }       // most pages do without the sign-in library
       await window.Members.signOut();
-      for (const k of ['toto-member', 'toto-member-info']) localStorage.removeItem(k);
+      for (const k of ['toto-member', 'toto-member-info', 'toto-member-info-4d']) localStorage.removeItem(k);
       location.reload();
     } catch (e) { console.error(e); out.disabled = false; g.querySelector('[role=status]').textContent = L("That didn't work. Please try again.", '未能退出，请再试一次。'); }
   });

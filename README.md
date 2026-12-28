@@ -32,7 +32,9 @@ The site calls this recursive self-improvement training, and version 1.x "revisi
 
 `site/4d.html` is the same experiment for Singapore Pools 4D, reached with the switch beside the logo. It has its own agent, record and revisions, and shares the members' forum. Everything else is in `fourd/`: `methods.py` (22 methods and 3 votes), `bets.py` (costs and prizes), `replay.py` (the past-draw test, writes `scores.json`), `update.py` (after every draw, in the same workflow) and `picks/`. A draw is used only when two public sources agree on all 23 numbers. Draws 5425 to 5580 are set aside for one final check: nothing scores them. On 4,818 past draws no method clearly beat luck.
 
-`site/4d-dream.html` turns a dream into up to three 4D numbers. It reads the dream with the same `dream.js` as the TOTO page, and `dream4d.js` holds the 4D rules. `fourd/dream_check.js` tests those rules on past draws. `site/side.js` keeps the 4D menu on the pages both sides share, such as the forum. When the 4D menu changes, change it in `4d.html`, `4d-dream.html` and `side.js`; `tests/test_4d_dream.js` checks that they match.
+`site/4d-dream.html` turns a dream into up to three 4D numbers. It reads the dream with the same `dream.js` as the TOTO page, and `dream4d.js` holds the 4D rules. `fourd/dream_check.js` tests those rules on past draws. `site/side.js` keeps the 4D menu on the pages both sides share, such as the forum. When the 4D menu changes, change it in `4d.html`, `4d-dream.html`, `4d-methods.html` and `side.js`; `tests/test_4d_dream.js` checks that they match.
+
+Members' 4D methods are on `site/4d-methods.html`. `member_methods.py` has the rules, `site/pick4d.js` runs them in the browser, and `members.py` saves and scores the numbers after each update. They have their own tables (`methods_4d`, `tickets_4d`) beside the TOTO ones. `history_picks.csv` holds every method's past picks for the test on past draws, made by `build_history.py`.
 
 ## Rules worth keeping
 
@@ -48,6 +50,7 @@ node tests/test_dream.js
 node tests/test_4d_dream.js
 python agent/update.py
 python fourd/test_fourd.py
+python fourd/test_members.py
 python fourd/update.py
 ```
 

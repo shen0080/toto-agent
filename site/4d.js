@@ -1,17 +1,7 @@
 /* Fills the 4D page from 4d.json, which fourd/update.py rewrites after every draw. */
 {
 const $ = i => document.getElementById(i), esc = s => String(s).replace(/[&<>"']/g, c => `&#${c.charCodeAt()};`);
-// The methods that differ from the TOTO ones in names.js.
-const DIGITS = L('most-chosen digit in each place', '每个位置最多方法选中的数字');
-const OWN = {
-  hot_digits: [L('Hot digits', '热门数字'), L('drawn most often in each place since 1991', '1991 年以来每个位置最常开出')], hot_last_50: [L('Hot lately', '近期热门'), L('digits drawn most in the last 50 draws', '最近 50 期最常开出的数字')], cold_last_50: [L('Cold lately', '近期冷门'), L('digits drawn least in the last 50 draws', '最近 50 期最少开出的数字')],
-  follows_last_draw: [L('Follow-ons', '跟随数字'), L('digits often drawn after the last first prize', '上期头奖之后常开出的数字')], common_pairs: [L('Common pairs', '常见对子'), L('digits often side by side', '常相邻开出的数字')], hot_number: [L('Hot number', '热门号码'), L('the 4D number drawn most often since 1991', '1991 年以来最常开出的 4D 号码')],
-  overdue_number: [L('Overdue number', '久未开出的号码'), L('the 4D number longest since last drawn', '距上次开出最久的 4D 号码')], learned_model: [L('Machine learning', '机器学习'), L('regression on recent and past digit counts', '以近期和过往数字次数作回归')],
-  combined_vote: [L('Statistics vote', '统计投票'), DIGITS], metaphysical_vote: [L('Metaphysics vote', '玄学投票'), DIGITS], astrophysics_vote: [L('Sky vote', '天象投票'), DIGITS]};
-const GROUPS = [[L('Statistics', '统计'), ['hot_digits', 'hot_last_50', 'cold_last_50', 'recent_weighted', 'follows_last_draw', 'common_pairs', 'hot_number', 'overdue_number', 'learned_model', 'combined_vote']],
-  [L('Metaphysics', '玄学'), ['chinese_bazi', 'chinese_iching', 'western_astrology', 'western_numerology', 'indian_vedic', 'egyptian_decans', 'metaphysical_vote']],
-  [L('Sky and season', '天象与季节'), ['season', 'moon_phase', 'moon_direction', 'moon_distance', 'tidal_force', 'planet_pull_direction', 'planet_pull_strength', 'astrophysics_vote']]];
-const about = k => OWN[k] || NAMES[k] || [k.startsWith('challenger_') ? L('Challenger ', '挑战者 ') + parseInt(k.slice(11)) : k, ''], name = k => about(k)[0];
+const {GROUPS, about} = Names4D, name = k => about(k)[0];
 
 const {BETS, title, cost, chance, odds} = Bets4D;
 const LOCALE = L('en-SG', 'zh-CN'), end = L('.', '。'), count = n => n.toLocaleString('en-SG'), sgd = x => 'S$' + count(x);
@@ -83,5 +73,11 @@ function show(d) {
     `<p class="small">${L('The agent learns from every draw. The revision number goes up only when a challenger earns its place.', '智能体从每期开彩中学习，但只有挑战者赢得位置时，修订版号码才会增加。')}</p>`;
   $('updated').textContent = L(`Last updated ${time(d.updated)}, Singapore time.`, `最后更新：新加坡时间 ${time(d.updated)}。`);
 }
+// The top 3 members' 4D methods, by the same rule as the TOTO ranking.
+if (window.Members) Members.top().then(rows => {
+  $('members-top').hidden = false;
+  $('members-top').lastElementChild.innerHTML = rows.length ? `<ol>${rows.map((r, i) => `<li><i>${i + 1}</i><div><b>${esc(r.display_name)}</b><span>${esc(r.method)}</span><small>${title(r.bet)}${L(`, ${+r.wins} ${r.wins == 1 ? 'win' : 'wins'} in ${+r.draws} draws`, `，${+r.draws} 期中 ${+r.wins} 次`)}</small></div><strong>${cash(+r.net)}</strong></li>`).join('')}</ol>`
+    : `<p>${L('Nobody ranks yet. A method needs 5 scored draws and a win.', '还没有人上榜。须有 5 期得分并至少中一次。')} <a href="4d-methods.html">${L('Test your own method', '测试我的方法')}</a></p>`;
+}).catch(e => console.error(e));
 fetch('4d.json', {cache: 'no-cache'}).then(r => { if (!r.ok) throw Error(r.status); return r.json(); }).then(show).catch(e => { console.error(e); $('tray').innerHTML = L("<h3>The picks didn't load</h3><p>Please refresh the page.</p>", '<h3>选号未能载入</h3><p>请刷新页面。</p>'); });
 }

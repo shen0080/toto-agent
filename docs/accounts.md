@@ -54,5 +54,6 @@ The `transcribe` function sends a recording to Cloudflare's `whisper-large-v3-tu
 - A prize amount the source has wrong: add it to `toto/prize_shares.json`, such as `{"4198": {"3": 1234}}`.
 - Forum (`site/forum.html`): needs the migration `forum`. Make someone a moderator by setting `moderator` to true in `profiles`. They can then hide or restore posts and ban members on the page itself. `hidden` takes a member's posts off the forum too.
 - Forum bot: the function `forum-bot` judges each new post with the same free AI models and keys as the chat, at most 300 posts a day (`FORUM_BOT_PER_DAY`). The database wakes it after each post and every 5 minutes. Clear rule-breaking hides the post and bans its author for 1, 7, then 30 days. Checks: `deno run -A tests/forum_bot_test.ts`.
-- Tests: `tests/members.sql`, then `tests/forum.sql` on the same database (access rules, on a local Postgres), `tests/test_members.py`, `tests/chat_test.ts`.
+- 4D methods: needs the migration `members_4d`, applied before the page goes live.
+- Tests: `tests/members.sql`, then `tests/members_4d.sql` and `tests/forum.sql` on the same database (access rules, on a local Postgres), `tests/test_members.py`, `tests/chat_test.ts`.
 - `preview/config.js` holds made-up members for looking at the design. Never copy it into `site/`.

@@ -18,15 +18,16 @@
 <nav class="site" aria-label="Main menu"><a class="brand" href="4d.html" aria-label="4D Prediction, home"><svg viewBox="-50 -50 100 100" aria-hidden="true"><circle r="48" fill="#fffdf6"/><path d="M0-48A48 48 0 0 1 0 48A24 24 0 0 1 0 0A24 24 0 0 0 0-48Z" fill="#221310"/><circle cy="-24" r="7" fill="#221310"/><circle cy="24" r="7" fill="#fffdf6"/><circle r="48" fill="none" stroke="#ffc83d" stroke-width="4"/></svg><b>4D Prediction</b></a><a class="switch" href="index.html"><span class="words-only">Switch to </span><span class="toto">TOTO</span></a><div id="links"><div class="group"><button type="button" class="top here" aria-expanded="false" aria-controls="drop5">Home</button><div class="drop" id="drop5"><a href="4d.html#how"><b>How it works</b><small>Scoring, data and playing safe</small></a><a href="privacy.html"><b>Privacy</b><small>What we store and how to delete it</small></a></div></div>
 <div class="group"><button type="button" class="top" aria-expanded="false" aria-controls="drop0">Picks</button><div class="drop" id="drop0"><a href="4d.html#picks"><b>All picks</b><small>The agent's 4D number, then every method's</small></a></div></div>
 <div class="group"><button type="button" class="top" aria-expanded="false" aria-controls="drop1">Results</button><div class="drop" id="drop1"><a href="4d.html#test"><b>Test results</b><small>Every method against random picks</small></a><a href="4d.html#live"><b>Live record</b><small>Real draws, win or lose</small></a><a href="4d.html#versions"><b>Revisions</b><small>What changed in the agent and when</small></a></div></div>
+<div class="group"><button type="button" class="top" aria-expanded="false" aria-controls="drop2">Members</button><div class="drop" id="drop2"><a href="4d-methods.html"><b>Your methods</b><small>Your picks and scores</small></a><a href="4d-methods.html#bazi"><b>Your 八字</b><small>Four Pillars, 大运 and 流年</small></a><a href="4d-methods.html#maker"><b>Design a method</b><small>Up to 3 of your own</small></a></div></div>
 <div class="group"><button type="button" class="top" aria-expanded="false" aria-controls="drop3"><span>Dream<span class="long"> numbers</span><span class="slim">s</span></span></button><div class="drop" id="drop3"><a href="4d-dream.html"><b>Decipher a dream</b><small>Turn a dream into 4D numbers</small></a><a href="4d-dream.html#dream-win"><b>Do they win?</b><small>What we checked</small></a><a href="4d-dream.html#dream-sources"><b>Where they come from</b><small>The old books and number lists</small></a></div></div>
 <a class="top" href="forum.html">Forum</a>
-</div><div class="account" id="account"><a class="gold" href="methods.html#login">Log in</a></div></nav>
+</div><div class="account" id="account"><a class="gold" href="4d-methods.html#login">Log in</a></div></nav>
 <script src="side.js"></script>
 <div id="sky" data-scene="hall" aria-hidden="true"></div>
 <header class="opening" data-view="home">
   <div class="words"><h1>Can an agent predict 4D? We test it in public.</h1>
   <p class="lead">It saves a 4D number before each draw, then gets scored against luck. <strong>So far, no method has shown it can beat chance.</strong></p>
-  <p class="do"><a class="btn" href="#picks">See the next pick</a><a class="btn line" href="forum.html">Talk about it in the forum</a></p></div>
+  <p class="do"><a class="btn" href="#picks">See the next pick</a><a class="btn line" href="4d-methods.html">Test your own method</a></p></div>
   <section class="top3" id="top3" aria-labelledby="top3-title">
     <h2 id="top3-title">Latest 4D result</h2>
     <ol id="latest"></ol>
@@ -55,6 +56,7 @@
   <h2>Live record</h2>
   <div class="bets" id="live-bets"></div>
   <div id="live-body"></div>
+  <div class="top3 members-top" id="members-top" hidden><h2><span lang="zh">榜</span> Top 3 members</h2><div></div></div>
 </section>
 <section class="band scenic hallway" id="versions" data-view="versions">
   <h2>Recursive self-improvement training</h2>
@@ -78,6 +80,9 @@
 <script>Lang.page()</script>
 <script src="names.js"></script>
 <script src="4d-bets.js"></script>
+<script src="4d-names.js"></script>
+<script src="config.js"></script>
+<script src="members.js"></script>
 <script src="4d.js"></script>
 <script src="scene.js" defer></script>
 <script src="menu.js"></script>

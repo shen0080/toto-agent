@@ -13,6 +13,7 @@ import csv, datetime as dt, json, os, sys, urllib.request
 import agent as A, replay as R
 from bets import BETS, chance, cost, prize
 from methods import METHODS, VOTES, rival, sky
+from member_methods import ties
 
 HERE = R.HERE
 SITE = os.path.join(os.path.dirname(HERE), 'site', '4d.json')
@@ -169,7 +170,7 @@ def site_data(state, known, now):
         history.append(x)
     who = lambda c: {**c, 'recipe': A.describe(c['recipe'])}
     last = max(known)
-    return dict(updated=now.isoformat(timespec='seconds'), last_draw=last, last=known[last], next=load(path) if os.path.exists(path) else None, replay=s, live=live, history=history,
+    return dict(updated=now.isoformat(timespec='seconds'), last_draw=last, last=known[last], next={**load(path), 'ties': ties(last+1)} if os.path.exists(path) else None, replay=s, live=live, history=history,
                 champion=who(state['champion']), challengers=[{**who(c), 'needed': bar(c)} for c in state['challengers']])
 
 

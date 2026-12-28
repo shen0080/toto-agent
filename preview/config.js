@@ -16,6 +16,11 @@
   let methods = [
     {id: 1, name: 'Moon over Bedok', rules: {...base, weights: {moon_phase: 4, tidal_force: 2}, own: [8, 18], avoid: [4]}, replay_wins: 21, tickets: past(1, 6, 1, 9)},
     {id: 2, name: 'Dragon in balance', rules: {...base, weights: {chinese_iching: 5}, bet: 7, mix: 'odd_even', check: 'plum_blossom'}, replay_wins: 38, tickets: past(2, 7, 0, 5)}];
+  // The 4D side has its own sample methods.
+  const FOUR = window.SITE_SIDE === '4d', past4 = (id, number, bet, cost, wins, n) => Array.from({length: n}, (_, i) => ({method_id: id, draw: 5580 - i, date: 'sample draw', number, bet, cost, hits: i < wins ? 1 : 0, prize: i < wins ? 60 : 0}));
+  if (FOUR) methods = [
+    {id: 1, name: 'Moon over Bedok 4D', rules: {weights: {moon_phase: 4, tidal_force: 2}, own: '8___', avoid: '4', bet: 'big'}, replay_wins: 12, replay_luck: 11.1, tickets: past4(1, '8293', 'big', 1, 1, 9)},
+    {id: 2, name: 'Any order', rules: {weights: {chinese_iching: 5}, own: '____', avoid: '', bet: 'system'}, replay_wins: 217, replay_luck: 221.4, tickets: past4(2, '1924', 'system', 24, 0, 5)}];
   const taken = n => ['samplewei', 'sampleravi', 'sampleaishah'].includes(n.toLowerCase());
   const username = n => { if (!/^[A-Za-z0-9_\u3400-\u9fff]+$/.test(n)) throw Error('Use only letters, numbers, underscores or Chinese characters, with no spaces.'); if (n.length > 20 || n.length < (/[\u3400-\u9fff]/.test(n) ? 2 : 3)) throw Error('Use 3 to 20 characters, or at least 2 if the name has Chinese characters.'); return true; };
   // The sample forum. You see it as a moderator, so its extra buttons show. A stand-in for the bot bans you if you post an obvious advert; the real one never bans moderators.
@@ -42,7 +47,7 @@
   window.TOTO_ACCOUNTS = null;
   window.Members = {
     providers: ['google', 'facebook', 'email'],
-    top: () => wait([{display_name: 'SampleWei', method: 'Overdue and patient', bet: 6, draws: 7, wins: 1, net: 3}, {display_name: 'SampleMei', method: 'Moon over Bedok', bet: 6, draws: 9, wins: 1, net: 1}, {display_name: 'SampleRavi', method: 'Lunar mansions System 7', bet: 7, draws: 12, wins: 1, net: -44}]),
+    top: () => wait(FOUR ? [{display_name: 'SampleMei', method: 'Moon over Bedok 4D', bet: 'big', draws: 9, wins: 1, net: 51}, {display_name: 'SampleTan', method: 'Lucky 8s', bet: 'ibet', draws: 12, wins: 1, net: -2}] : [{display_name: 'SampleWei', method: 'Overdue and patient', bet: 6, draws: 7, wins: 1, net: 3}, {display_name: 'SampleMei', method: 'Moon over Bedok', bet: 6, draws: 9, wins: 1, net: 1}, {display_name: 'SampleRavi', method: 'Lunar mansions System 7', bet: 7, draws: 12, wins: 1, net: -44}]),
     ready: () => wait(signed), signOut: async () => { signed = false; }, deleteMe: async () => { signed = false; },
     withProvider: async () => { throw Error(L('Sign-in is switched off in this preview.', '预览版不能使用此登录方式。')); }, sendCode: () => wait(), checkCode: async () => { signed = true; },
     me: () => wait({email: 'mei@example.com', name, bazi, luck, methods: [...methods]}), setName: async n => { username(n); if (taken(n)) throw Error('That name is taken.'); name = n; }, setBazi: async (p, l) => { bazi = p; luck = l; try { localStorage.setItem('toto-sample-bazi', JSON.stringify([p, l])); } catch {} methods = methods.filter(m => !m.rules.weights.my_bazi); },
