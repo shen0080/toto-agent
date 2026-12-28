@@ -113,7 +113,8 @@ button.top::after{content:'';width:9px;height:6px;background:currentColor;opacit
 [data-side="4d"] .more::after{background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23141833' stroke-width='1.8'%3E%3Cpath d='M6 12h12M13 7l5 5-5 5'/%3E%3C/svg%3E")}
 [data-side="4d"] .account .drop button{background:rgb(20 24 51/.08)}[data-side="4d"] #sky{background:var(--bg)}
 [data-side="4d"] #bazi .wood{color:#0b7040}[data-side="4d"] #bazi .fire{color:#bf2a14}[data-side="4d"] #bazi .earth{color:#8a5a00}[data-side="4d"] #bazi .metal{color:#555c7c}[data-side="4d"] #bazi .water{color:#1c5cc0}
-[data-side="4d"] :is(h1,main>[data-view]:not(.chapter)>h2:first-of-type,.side>h2){color:var(--el)}
+/* Jerry's choice: page titles on the 4D side are black. The colour stays in the wish above them, and Members has its own metal. */
+[data-side="4d"] :is(h1,main>[data-view]:not(.chapter)>h2:first-of-type,.side>h2){color:#000}
 [data-side="4d"] #dream-pin{box-shadow:0 1px 0 var(--line),0 -1px 0 var(--line)}
 /* A faint see-through sheet behind the words and tables, so the dots show through softly. The home page has its own, near the end. */
 [data-side="4d"]{--side:max(18px,5vw,calc((100vw - 1240px)/2));--edge:clamp(10px,2.2vw,30px);--pad:clamp(44px,6vw,88px)}
@@ -126,15 +127,11 @@ button.top::after{content:'';width:9px;height:6px;background:currentColor;opacit
 @media(max-width:1139px){[data-side="4d"] main>[data-view]:not(.chapter){--pad:140px}}
 /* Jerry's choice: 金玉满堂 is dark yellow, the colour of earth. The forum's own wish keeps the page's blue. */
 [data-side="4d"] [data-element=earth]:has(#sky:not([data-wish])) .wish b{color:#8a6500}
-/* Jerry's choice: the big headline on the 4D home page is black. */
-[data-side="4d"] [data-element=earth]:has(#sky:not([data-wish]))>header h1{color:#000}
 /* Jerry's choice: the Members heading is brushed steel, the colour of metal. The light bands stay dark enough to read on white. */
 [data-side="4d"] [data-element=metal] header .wish b,[data-side="4d"] [data-element=metal] header h1{color:#545d6b;background:linear-gradient(100deg,#343b47 0%,#7d8796 18%,#4a5260 34%,#868f9d 50%,#3b424f 66%,#7d8796 84%,#343b47 100%);-webkit-background-clip:text;background-clip:text;-webkit-text-fill-color:transparent}
 [data-side="4d"] [data-element=metal] header .wish b{width:fit-content}
 [data-side="4d"] [data-element=metal] header .wish{color:#5b6472}
 @media(forced-colors:active){[data-side="4d"] [data-element=metal] header :is(.wish b,h1){background:none;-webkit-text-fill-color:currentColor}}
-/* Jerry's choice: the title of the 4D Picks page is black too; its wish stays green. */
-[data-side="4d"] [data-element=wood] #picks-title{color:#000}
 /* Jerry's choice: a bronze see-through menu bar on the 4D side. The blur keeps the menu readable while a page scrolls under it. */
 [data-side="4d"] .site{background:linear-gradient(100deg,rgb(176 116 62/.62),rgb(222 176 128/.6) 22%,rgb(186 128 74/.62) 48%,rgb(228 186 140/.6) 72%,rgb(176 116 62/.62));-webkit-backdrop-filter:blur(16px) saturate(1.3);backdrop-filter:blur(16px) saturate(1.3);box-shadow:0 1px rgb(110 66 28/.35)}
 [data-side="4d"] .top.here,[data-side="4d"] .top[aria-current]{background:#ffffffd9}
