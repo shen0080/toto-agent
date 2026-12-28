@@ -12,7 +12,7 @@ const SITE_4D = {
 <a class="top" href="forum.html">Forum</a>
 `};
 (() => {
-  const page = path => path.split('/').pop().replace(/\.html$/, ''), side = name => /^4d/.test(name) ? '4d' : /^(index|dream|methods)?$/.test(name) ? 'toto' : '';
+  const page = path => path.split('/').pop().replace(/\.html$/, ''), side = name => /^4d/.test(name) ? '4d' : /^(index|dream|methods|gut)?$/.test(name) ? 'toto' : '';
   const kept = box => { try { return window[box].getItem('toto-side') || ''; } catch { return ''; } };
   let from = ''; try { const u = new URL(document.referrer); if (u.origin === location.origin) from = side(page(u.pathname)); } catch {}
   const own = side(page(location.pathname)), now = own || from || kept('sessionStorage') || kept('localStorage');      // this page, the one before it, this tab, the last visit

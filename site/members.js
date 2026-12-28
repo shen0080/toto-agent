@@ -3,9 +3,11 @@ if (window.TOTO_ACCOUNTS) {
   const {url, key, providers, chat} = window.TOTO_ACCOUNTS;
   const FOUR = window.SITE_SIDE === '4d', tail = FOUR ? '_4d' : '';      // the 4D side has its own methods, tickets and ranking
   // The home page only needs the public ranking, so it doesn't load the sign-in library.
+  const open = name => fetch(`${url}/rest/v1/rpc/${name}`, {method: 'POST', headers: {apikey: key, 'Content-Type': 'application/json'}, body: '{}'}).then(r => { if (!r.ok) throw Error(r.status); return r.json(); });
   window.Members = {
     providers,
-    top: () => fetch(`${url}/rest/v1/rpc/top_members${tail}`, {method: 'POST', headers: {apikey: key, 'Content-Type': 'application/json'}, body: '{}'}).then(r => { if (!r.ok) throw Error(r.status); return r.json(); })
+    gut: {stats: () => open('gut_stats')},
+    top: () => open('top_members' + tail)
   };
   if (window.supabase) {
     const db = supabase.createClient(url, key), page = new URL('methods.html', location.href).href;      // the one address sign-in providers may return to; side.js knows who started on the 4D side
@@ -38,6 +40,15 @@ if (window.TOTO_ACCOUNTS) {
         report: async id => got(await db.rpc('forum_report', {p_id: id})),
         reported: async () => got(await db.rpc('forum_reported')),
         moderate: async (id, what) => got(await db.rpc('forum_moderate', {p_id: id, p_do: what}))
+      },
+      gut: {
+        ...window.Members.gut,
+        mine: async () => {
+          const [profile, picks, draws] = await Promise.all([db.from('profiles').select('display_name').maybeSingle(), db.from('gut_picks').select('draw,numbers,locked_at,matches').order('draw', {ascending: false}).limit(1000), db.from('gut_draws').select('draw,date,win').order('draw', {ascending: false}).limit(1000)]).then(r => r.map(got));
+          const by = Object.fromEntries(draws.map(d => [d.draw, d]));
+          return {name: profile?.display_name, picks: picks.map(p => ({...by[p.draw], ...p}))};
+        },
+        save: async (draw, numbers) => got(await db.rpc('save_gut', {p_draw: draw, p_numbers: numbers}))
       },
       deleteMe: async () => { got(await db.rpc('delete_me')); await db.auth.signOut({scope: 'local'}); },
       chat: chat && (async messages => {

@@ -41,6 +41,9 @@ The site calls this recursive self-improvement training, and version 1.x "revisi
 
 Members' 4D methods are on `site/4d-methods.html`. `member_methods.py` has the rules, `site/pick4d.js` runs them in the browser, and `members.py` saves and scores the numbers after each update. They have their own tables (`methods_4d`, `tickets_4d`) beside the TOTO ones. `history_picks.csv` holds every method's past picks for the test on past draws, made by `build_history.py`.
 
+## Gut feeling test
+`site/gut.html`: members lock in six numbers they sense before each draw, once and for good. `agent/members.py` opens the next draw and scores the last one, and the database checks every deadline. `site/gut-luck.js` works out how often luck alone does as well. The page shows only totals, never names. The bar, fixed on 29 December 2026: 20 scored draws and less than 1 in 100 by luck, divided by the number of people with 20 draws, then the same again over 20 new draws.
+
 ## Rules worth keeping
 
 - Don't change a method's rules. A changed rule is a new method and has to be judged on draws it hasn't seen.
@@ -53,6 +56,7 @@ pip install -r requirements.txt
 python tests/test_update.py
 node tests/test_dream.js
 node tests/test_crowd.js
+node tests/test_gut.js
 node tests/test_4d_dream.js
 python agent/update.py
 python fourd/test_fourd.py

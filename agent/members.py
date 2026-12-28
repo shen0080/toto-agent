@@ -49,6 +49,17 @@ def sync(now):
         print(f'tested {len(todo)} new methods on past draws')
 
 
+def sync_gut(now):
+    """The gut feeling test: score the draws that have a result, then open the next one until 6pm on its day."""
+    results = {r['draw']: r for r in rows()}
+    for d in DB.every('gut_draws?select=draw&win=is.null&order=draw'):
+        if d['draw'] in results: print(f"draw {d['draw']}: scored {DB.api('rpc/settle_gut', dict(p_draw=d['draw'], p_win=sorted(results[d['draw']]['win'])))} gut feelings")
+    n = max(results)+1; path = os.path.join(ROOT, 'picks', f'{n}.json')
+    if os.path.exists(path):
+        with open(path) as f: day = dt.date.fromisoformat(json.load(f)['date'])
+        if now < draw_time(day)-dt.timedelta(minutes=30): DB.api('rpc/open_gut', dict(p_draw=n, p_date=str(day)))
+
+
 if __name__ == '__main__':
     if not os.environ.get('SUPABASE_URL') or not os.environ.get('SUPABASE_SECRET_KEY'): sys.exit(print('member accounts are not set up yet'))
-    sync(dt.datetime.now(SGT))
+    sync(dt.datetime.now(SGT)); sync_gut(dt.datetime.now(SGT))
