@@ -17,7 +17,7 @@ permissions:
 jobs:
   update:
     runs-on: ubuntu-latest
-    timeout-minutes: 15
+    timeout-minutes: 20
     outputs:
       pages: ${{ steps.pages.outputs.on }}
     steps:
@@ -30,6 +30,10 @@ jobs:
         run: python tests/test_update.py && python tests/test_money_score.py && python tests/test_members.py && python tests/test_pick.py && python tests/test_lists.py && node tests/test_dream.js
       - name: Score, learn and save the next picks
         run: python agent/update.py
+      - name: 4D, score, learn and save the next picks      # a failure here never stops the TOTO steps
+        continue-on-error: true
+        timeout-minutes: 6
+        run: python fourd/test_fourd.py && python fourd/update.py
       - name: Save to the repository
         run: |
           git add -A

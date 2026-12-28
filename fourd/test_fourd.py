@@ -69,8 +69,8 @@ class Update(unittest.TestCase):
         with open(os.path.join(R.HERE, 'results.csv')) as f: lines = f.read().splitlines()
         with open(os.path.join(t, 'results.csv'), 'w') as f: f.write('\n'.join(lines[:251])+'\n')
         shutil.copy(os.path.join(R.HERE, 'scores.json'), t); shutil.copy(os.path.join(R.HERE, 'schedule.json'), t)
-        self.old = (U.HERE, U.SITE, R.FIRST_LIVE); U.HERE, U.SITE, R.FIRST_LIVE = t, os.path.join(t, '4d.json'), self.nxt[0]
-        self.addCleanup(lambda: (setattr(U, 'HERE', self.old[0]), setattr(U, 'SITE', self.old[1]), setattr(R, 'FIRST_LIVE', self.old[2])))
+        self.old = (U.HERE, U.SITE, R.FIRST_LIVE, R.SEALED); U.HERE, U.SITE, R.FIRST_LIVE, R.SEALED = t, os.path.join(t, '4d.json'), self.nxt[0], 20
+        self.addCleanup(lambda: (setattr(U, 'HERE', self.old[0]), setattr(U, 'SITE', self.old[1]), setattr(R, 'FIRST_LIVE', self.old[2]), setattr(R, 'SEALED', self.old[3])))
     def load(self, *a):
         with open(os.path.join(self.tmp.name, *a)) as f: return json.load(f)
     def at(self, n, hour, days=0): return dt.datetime.combine(dt.date.fromisoformat(self.all[n]['date'])+dt.timedelta(days=days), dt.time(hour), U.SGT)

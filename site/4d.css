@@ -1,0 +1,11 @@
+/* The 4D page. Everything else comes from style.css and scene.css. */
+.four{grid-template-columns:repeat(4,minmax(0,1fr));max-width:620px}
+body #picks .four b{font-size:clamp(26px,5.4vw,64px)}
+.num{display:inline-block;padding:1px 11px;border:1.5px solid var(--line);background:var(--bg);font:700 21px/1.5 var(--text);letter-spacing:.1em;font-variant-numeric:lining-nums tabular-nums}
+.num.hit{background:var(--hot);border-color:var(--hot);color:#1b100e}
+.opening .top3 #latest li{grid-template-columns:minmax(0,1fr) auto}#latest .num{background:none;border-color:#c79a5a;font-size:25px}
+.result{display:grid;grid-template-columns:auto minmax(0,1fr);gap:8px 18px;align-items:start;margin:10px 0}.result>span:nth-child(odd){color:var(--soft);font-size:16px;line-height:34px}
+.nums{display:flex;flex-wrap:wrap;gap:5px}.nums .num{font-size:17px;padding:2px 8px}
+.pick .num{font-size:23px}
+.bet-four{grid-template-columns:minmax(0,1.5fr) 80px 150px minmax(0,1.4fr)}
+@media(max-width:640px){.bet-four,.bet-four.head{grid-template-columns:minmax(0,1fr) 60px 92px}.bet-four>:last-child{grid-column:1/-1}.bet-four.head>:last-child{display:none}.result{grid-template-columns:minmax(0,1fr);gap:2px}}

@@ -76,7 +76,7 @@ def vote(picks):
 class Past:
     """Everything the statistics need, one draw at a time."""
     def __init__(self):
-        self.C, self.F, self.firsts = [], {k: [] for k in SKY}, []   # digit counts by place, sky factors, first prizes
+        self.n, self.counts, self.F, self.firsts = 0, np.zeros((1000, 4, 10)), {}, []   # draws so far, digit counts by place, sky factors, first prizes
         self.total, self.fade = np.zeros((4, 10)), np.zeros((4, 10))
         self.pairs = np.zeros((3, 10, 10)); self.after = np.zeros((4, 10, 4, 10))
         self.seen = np.zeros(10000); self.last = np.full(10000, -1)
@@ -84,8 +84,8 @@ class Past:
         self.A, self.b, self.w, self.x = np.zeros((6, 6)), np.zeros(6), None, None
 
     def features(self):
-        C, n = self.C, len(self.C)
-        return np.stack([np.ones((4, 10)), self.total/n, sum(C[-20:])/20, sum(C[-50:])/50, C[-1], self.fade*.02], -1).reshape(40, 6)
+        C, n = self.counts[:self.n], self.n
+        return np.stack([np.ones((4, 10)), self.total/n, C[-20:].sum(0)/20, C[-50:].sum(0)/50, C[-1], self.fade*.02], -1).reshape(40, 6)
 
     def add(self, numbers, now):
         """numbers: the 23 winning numbers, first prize first. now: the sky at that draw."""
@@ -95,14 +95,18 @@ class Past:
         if self.firsts:
             for i in PLACE: self.after[i, self.firsts[-1][i], i] += c[i]
         for i in range(3): np.add.at(self.pairs[i], (D[:, i], D[:, i+1]), 1)
-        self.C.append(c); self.total += c; self.fade = self.fade*.98+c; self.firsts.append(D[0])
-        for k in SKY: self.F[k].append(now[k])
+        if self.n == len(self.counts): self.counts = np.concatenate([self.counts, np.zeros_like(self.counts)])
+        self.counts[self.n] = c; self.total += c; self.fade = self.fade*.98+c; self.firsts.append(D[0])
+        for k in SKY:
+            if k not in self.F: self.F[k] = np.zeros((1000, len(now[k])))
+            if self.n == len(self.F[k]): self.F[k] = np.concatenate([self.F[k], np.zeros_like(self.F[k])])
+            self.F[k][self.n] = now[k]
         n = [int(x) for x in numbers]
-        np.add.at(self.seen, n, 1); self.last[n] = len(self.C)-1
-        self.x = self.features() if len(self.C) >= 50 else None
+        np.add.at(self.seen, n, 1); self.last[n] = self.n; self.n += 1
+        self.x = self.features() if self.n >= 50 else None
 
     def picks(self, date, now):
-        n = len(self.C); C = np.array(self.C); out = {}
+        n = self.n; C = self.counts[:n]; out = {}
         out['hot_digits'] = best(self.total)
         out['hot_last_50'] = best(C[-50:].sum(0))
         out['cold_last_50'] = best(-C[-50:].sum(0))
@@ -117,7 +121,7 @@ class Past:
         out['learned_model'] = best((self.x@self.w).reshape(4, 10))
         for f in DATED: out[f.__name__] = f(date)
         for k in SKY:
-            near = np.argsort(((np.array(self.F[k])-np.array(now[k]))**2).sum(1), kind='stable')[:LIKE]
+            near = np.argsort(((self.F[k][:n]-np.array(now[k]))**2).sum(1), kind='stable')[:LIKE]
             out[k] = best(C[near].sum(0)+np.tensordot(np.linspace(1, 0, len(near)), C[near], 1)*1e-3)     # ties: the closest match
         for k, group in VOTES.items(): out[k] = vote([out[m] for m in group])
         return out

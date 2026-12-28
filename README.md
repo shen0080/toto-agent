@@ -28,6 +28,10 @@ The site calls this recursive self-improvement training, and version 1.x "revisi
 | `site/` | the website: `index.html` (content), `style.css` (all styling), `app.js` (fills in `data.json`), `dream.html` (dream decipherer, runs in the browser and stores nothing) |
 | `schedule.json` | dates of special draws that aren't on a Monday or Thursday, such as `{"4260": "2027-02-12"}` |
 
+## 4D
+
+`site/4d.html` is the same experiment for Singapore Pools 4D, reached with the switch beside the logo. It has its own agent, record and revisions, and shares the members' forum. Everything else is in `fourd/`: `methods.py` (22 methods and 3 votes), `bets.py` (costs and prizes), `replay.py` (the past-draw test, writes `scores.json`), `update.py` (after every draw, in the same workflow) and `picks/`. A draw is used only when two public sources agree on all 23 numbers. Draws 5425 to 5580 are set aside for one final check: nothing scores them. On 4,818 past draws no method clearly beat luck.
+
 ## Rules worth keeping
 
 - Don't change a method's rules. A changed rule is a new method and has to be judged on draws it hasn't seen.
@@ -40,6 +44,8 @@ pip install -r requirements.txt
 python tests/test_update.py
 node tests/test_dream.js
 python agent/update.py
+python fourd/test_fourd.py
+python fourd/update.py
 ```
 
 ## Sources

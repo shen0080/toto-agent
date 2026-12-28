@@ -4,7 +4,7 @@
 const $ = i => document.getElementById(i), M = window.Members, F = M?.forum, esc = s => String(s ?? '').replace(/[&<>"']/g, c => `&#${c.charCodeAt()};`);
 const tell = (id, text, bad) => { $(id).textContent = text; $(id).classList.toggle('bad', !!bad); };
 const wrong = x => Lang.tr(x.message) || L('Something went wrong. Please try again.', '出了点问题，请再试一次。');
-const SECTIONS = {ideas: L('Ideas for the agent', '给智能体的建议'), methods: L('Methods', '选号方法'), dreams: L('Dreams', '解梦'), metaphysics: L('八字 and metaphysics', '八字与玄学'), general: L('TOTO and this site', 'TOTO 与本站')};
+const SECTIONS = {ideas: L('Ideas for the agent', '给智能体的建议'), methods: L('Methods', '选号方法'), dreams: L('Dreams', '解梦'), metaphysics: L('八字 and metaphysics', '八字与玄学'), general: L('TOTO, 4D and this site', 'TOTO、4D 与本站')};
 const LOCALE = L('en-SG', 'zh-CN'), time = s => new Intl.DateTimeFormat(LOCALE, {day: 'numeric', month: 'short', year: 'numeric', hour: 'numeric', minute: '2-digit', timeZone: 'Asia/Singapore'}).format(new Date(s));
 const GONE = L('Removed by its author.', '作者已移除。'), HIDDEN = L('Hidden by a moderator, or waiting for one to check.', '已由版主隐藏，或等待版主查看。'), nobody = L('Former member', '已离开的会员');
 const WHY = {advertising: L('advertising', '广告'), off_topic: L('off-topic', '离题'), abusive: L('abusive', '辱骂或骚扰'), moderator: L("a moderator's decision", '版主的决定')};

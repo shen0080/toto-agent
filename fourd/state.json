@@ -1,0 +1,42 @@
+{
+ "champion": {
+  "version": 1,
+  "recipe": {
+   "half_life": 200,
+   "strength": 0,
+   "groups": [
+    1,
+    1,
+    1
+   ]
+  },
+  "since_draw": 5581
+ },
+ "learned": 0,
+ "next_challenger": 2,
+ "challengers": [
+  {
+   "id": 1,
+   "recipe": {
+    "half_life": 800,
+    "strength": 2.0,
+    "groups": [
+     1,
+     1,
+     1
+    ]
+   },
+   "from_draw": 5581,
+   "replay_wins": 211,
+   "replay_draws": 4818,
+   "draws": 0,
+   "wins": 0,
+   "expected": 0.0,
+   "champion_wins": 0,
+   "champion_expected": 0.0,
+   "evidence": 1.0
+  }
+ ],
+ "retired": [],
+ "results": []
+}
