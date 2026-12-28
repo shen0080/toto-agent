@@ -1,11 +1,7 @@
 name: After-draw update
-# Runs every night and morning, Singapore time. It does nothing unless there is a new result to score
-# or picks to save, so special draws on other days are covered too.
+# Scores new results and saves the next picks. It changes little when there is nothing new, so special draws on other days
+# are covered too. clock.yml starts it at 9:37am, 3:07pm, 5:07pm and 10:37pm Singapore time, or as soon after as GitHub allows.
 on:
-  schedule:
-    - cron: '37 14 * * *'   # 10:37pm
-    - cron: '37 1 * * *'    # 9:37am
-    - cron: '7 9 * * *'     # 5:07pm, so members' new methods have numbers before a draw at 6:30pm
   workflow_dispatch:
   push:
     branches: [main]
@@ -28,7 +24,7 @@ jobs:
       - run: pip install -r requirements.txt
       - name: Test after a code change
         if: github.event_name == 'push'
-        run: python tests/test_update.py && python tests/test_money_score.py && python tests/test_members.py && python tests/test_pick.py && python tests/test_lists.py && python tests/test_train.py && node tests/test_dream.js && node tests/test_crowd.js && node tests/test_gut.js
+        run: python tests/test_update.py && python tests/test_money_score.py && python tests/test_members.py && python tests/test_pick.py && python tests/test_lists.py && python tests/test_train.py && python tests/test_clock.py && node tests/test_dream.js && node tests/test_crowd.js && node tests/test_gut.js
       - name: Test the 4D pages after a code change            # like the 4D step below, a failure here never stops the TOTO steps
         if: github.event_name == 'push'
         continue-on-error: true
@@ -45,6 +41,7 @@ jobs:
         run: |
           git add -A
           git diff --cached --quiet && exit 0
+          python agent/check_picks.py                       # never save picks for a draw that has closed
           git config user.name 'github-actions[bot]'
           git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
           git commit -m "Update after draw $(python -c "import json; d=json.load(open('site/data.json')); print(d['last_draw'], '- version', d['champion']['version'])")"

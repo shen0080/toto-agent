@@ -1,0 +1,18 @@
+name: Start owed updates
+# GitHub's timer often starts runs late or drops them. This looks every 10 minutes and starts the after-draw update
+# when one is owed. The times, and what "owed" means, are in agent/clock.py.
+on:
+  schedule:
+    - cron: '8,18,28,38,48,58 * * * *'
+  workflow_dispatch:
+concurrency: {group: clock}
+permissions: {contents: read, actions: write}
+jobs:
+  look:
+    if: github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v4
+      - run: python3 agent/clock.py
+        env: {GH_TOKEN: '${{ github.token }}'}
