@@ -133,3 +133,5 @@ button.top::after{content:'';width:9px;height:6px;background:currentColor;opacit
 [data-side="4d"] [data-element=metal] header .wish b{width:fit-content}
 [data-side="4d"] [data-element=metal] header .wish{color:#5b6472}
 @media(forced-colors:active){[data-side="4d"] [data-element=metal] header :is(.wish b,h1){background:none;-webkit-text-fill-color:currentColor}}
+/* Jerry's choice: the title of the 4D Picks page is black too; its wish stays green. */
+[data-side="4d"] [data-element=wood] #picks-title{color:#000}
