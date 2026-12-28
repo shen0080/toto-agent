@@ -3,7 +3,7 @@
    the taiji. luoshu: the nine-palace square as 45 lights. galaxy: a two-armed spiral. helix: DNA, for the agent's revisions. orbital: a hydrogen
    3d electron cloud, which is a map of chance. pillars: the Four Pillars, two blocks each. moon: the Moon over water. dipper: the Northern Dipper.
    tesseract: a cube in four dimensions, turning through the fourth, for 4D.
-   The 4D side is drawn by day: fewer, larger dots in solid colours on a pale ground, with no glow. Each edge of the
+   The 4D side is drawn by day: fewer, larger dots in solid colours on white, with no glow. Each edge of the
    tesseract takes the colour of the dimension it runs along.
    #sky's data-shape names the figure, unless a [data-shape] chapter on the home page is in view or the page has views (AT below).
    People who ask for less motion get a still picture. Without WebGL 2 the plain background in scene.css stays. */
@@ -146,10 +146,10 @@ const WANDER = [[1.40, .10, 0, [1, .84, .5], 1.5], [1.64, .33, 2, [.92, .95, 1],
 const seven = new Float32Array(28), sevenAt = gl.createBuffer(), sevenHue = gl.createBuffer();
 
 const COLOURS = {earth: [[.60, .70, 1], [1, .74, .42]], wood: [[.42, 1, .72], [.86, 1, .50]], fire: [[1, .74, .38], [1, .30, .22]], metal: [[.90, .95, 1], [.48, .66, 1]], water: [[.52, .70, 1], [.78, .56, 1]]};
-// By day: four solid colours for each element, and the ground they stand on (--bg in style.css).
+// By day: four solid colours for each element, and the white ground they stand on (--bg in style.css).
 const hex = s => [1, 3, 5].map(i => parseInt(s.slice(i, i + 2), 16) / 255);
-const SOLID = Object.fromEntries(Object.entries({earth: ['#2f55ff', '#12a66a', '#ffb000', '#ff4f38', '#e2ebff'], wood: ['#0b6b46', '#12a66a', '#8cc820', '#ffb000', '#dff5e1'], fire: ['#a8123c', '#ff4326', '#ff8412', '#ffbe0a', '#ffe5db'],
-  metal: ['#1b2350', '#3554d1', '#8298f5', '#ff5a3c', '#e6e9f4'], water: ['#1d1a66', '#6a45f0', '#2f7dff', '#cf4be0', '#e8e2ff']}).map(([k, v]) => [k, v.flatMap(hex)]));
+const SOLID = Object.fromEntries(Object.entries({earth: ['#2f55ff', '#12a66a', '#ffb000', '#ff4f38', '#ffffff'], wood: ['#0b6b46', '#12a66a', '#8cc820', '#ffb000', '#ffffff'], fire: ['#a8123c', '#ff4326', '#ff8412', '#ffbe0a', '#ffffff'],
+  metal: ['#1b2350', '#3554d1', '#8298f5', '#ff5a3c', '#ffffff'], water: ['#1d1a66', '#6a45f0', '#2f7dff', '#cf4be0', '#ffffff']}).map(([k, v]) => [k, v.flatMap(hex)]));
 const DAYLIGHT = ['#ff7a12', '#1b2350', '#2f7dff', '#8b99c4', '#ff3322', '#12a66a', '#c98a12'].flatMap(hex);
 const now = {pal: [...SOLID.earth], c0: [...COLOURS.earth[0]], c1: [...COLOURS.earth[1]], x: 0, y: 0, zoom: .6, mute: 1};
 let W = 0, H = 0, scale = Math.min(devicePixelRatio || 1, small ? 1.6 : 1.5), glow = [];
