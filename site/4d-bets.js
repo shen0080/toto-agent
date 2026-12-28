@@ -1,0 +1,10 @@
+/* The 4D bet types, shared by the 4D page and its dream page. Prices and prizes are in fourd/bets.py. */
+const Bets4D = (() => {
+  // How many different orders the four digits have.
+  const orders = n => { const c = {}; for (const d of n) c[d] = (c[d] || 0) + 1; return Object.values(c).reduce((a, k) => a / [1, 1, 2, 6, 24][k], 24); };
+  // name, cost, numbers covered, winning numbers that count, what wins
+  const BETS = {big: [L('Big', '大（Big）'), () => 1, () => 1, 23, L('Exact number, any of the five prize groups', '号码完全对中，五组奖项皆可')], small: [L('Small', '小（Small）'), () => 1, () => 1, 3, L('Exact number, top three prizes only, paid more', '号码完全对中，只限头三奖，奖金较高')],
+    ibet: [L('iBet Big', 'iBet 大'), () => 1, orders, 23, L('Any order for S$1, with smaller prizes', '不计顺序，只需 S$1，奖金较小')], system: [L('System Big', '系统大'), orders, orders, 23, L('Any order, S$1 on each one', '不计顺序，每种排列各投 S$1')]};
+  const chance = (b, n) => 1 - (1 - BETS[b][2](n) / 1e4) ** BETS[b][3];
+  return {BETS, chance, title: b => BETS[b][0], cost: (b, n) => BETS[b][1](n), odds: x => Math.round(1 / x).toLocaleString('en-SG')};
+})();

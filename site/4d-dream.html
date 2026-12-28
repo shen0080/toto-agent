@@ -1,0 +1,79 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Dream to 4D numbers</title>
+<meta name="claude:search" content="A dream decipherer for Singapore 4D. A visitor describes a dream in English or Chinese and gets its symbols, their old Zhou Gong meanings and up to three 4D numbers, with the source of each number. Cinnabar red almanac style with a gold moon and clouds. Also known as a dream number book, 解梦 or 4D dream dictionary.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Grenze:wght@400;500;600;700;800&family=Ma+Shan+Zheng&family=Manufacturing+Consent&family=Noto+Serif+SC:wght@500;700&display=swap">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Pirata+One&text=T&display=swap">
+<script src="lang.js"></script>
+<link rel="stylesheet" href="style.css">
+<link rel="stylesheet" href="scene.css">
+<link rel="stylesheet" href="dream.css">
+<link rel="stylesheet" href="4d.css">
+</head>
+<body>
+<nav class="site" aria-label="Main menu"><a class="brand" href="4d.html" aria-label="4D Prediction, home"><svg viewBox="-50 -50 100 100" aria-hidden="true"><circle r="48" fill="#fffdf6"/><path d="M0-48A48 48 0 0 1 0 48A24 24 0 0 1 0 0A24 24 0 0 0 0-48Z" fill="#221310"/><circle cy="-24" r="7" fill="#221310"/><circle cy="24" r="7" fill="#fffdf6"/><circle r="48" fill="none" stroke="#ffc83d" stroke-width="4"/></svg><b>4D Prediction</b></a><a class="switch" href="index.html"><span class="words-only">Switch to </span><span class="toto">TOTO</span></a><div id="links"><div class="group"><button type="button" class="top" aria-expanded="false" aria-controls="drop5">Home</button><div class="drop" id="drop5"><a href="4d.html#how"><b>How it works</b><small>Scoring, data and playing safe</small></a><a href="privacy.html"><b>Privacy</b><small>What we store and how to delete it</small></a></div></div>
+<div class="group"><button type="button" class="top" aria-expanded="false" aria-controls="drop0">Picks</button><div class="drop" id="drop0"><a href="4d.html#picks"><b>All picks</b><small>The agent's 4D number, then every method's</small></a></div></div>
+<div class="group"><button type="button" class="top" aria-expanded="false" aria-controls="drop1">Results</button><div class="drop" id="drop1"><a href="4d.html#test"><b>Test results</b><small>Every method against random picks</small></a><a href="4d.html#live"><b>Live record</b><small>Real draws, win or lose</small></a><a href="4d.html#versions"><b>Revisions</b><small>What changed in the agent and when</small></a></div></div>
+<div class="group"><button type="button" class="top here" aria-expanded="false" aria-controls="drop3"><span>Dream<span class="long"> numbers</span><span class="slim">s</span></span></button><div class="drop" id="drop3"><a href="4d-dream.html" aria-current="page"><b>Decipher a dream</b><small>Turn a dream into 4D numbers</small></a><a href="4d-dream.html#dream-win"><b>Do they win?</b><small>What we checked</small></a><a href="4d-dream.html#dream-sources"><b>Where they come from</b><small>The old books and number lists</small></a></div></div>
+<a class="top" href="forum.html">Forum</a>
+</div><div class="account" id="account"><a class="gold" href="methods.html#login">Log in</a></div></nav>
+<script src="side.js"></script>
+<div id="sky" data-scene="night" aria-hidden="true"></div>
+<div id="dream-pin" hidden></div>
+<header class="opening inner dream wide">
+  <div class="ask">
+    <h1>What did you dream?</h1>
+    <p class="lead">Describe it in English or Chinese. You get its symbols, what the old dream books say, and up to three 4D numbers.</p>
+    <form id="dream-form">
+      <label for="dream-text">Your dream</label>
+      <div class="speak" id="speak" hidden><button type="button" id="speak-go"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2a3 3 0 0 0-3 3v6a3 3 0 0 0 6 0V5a3 3 0 0 0-3-3Z"/><path d="M5.5 10.5v.5a6.5 6.5 0 0 0 13 0v-.5M12 17.5V22M8 22h8" fill="none" stroke="currentColor" stroke-width="1.8"/></svg><span></span></button><p id="speak-note" role="status"></p></div>
+      <textarea id="dream-text" rows="3" maxlength="5000">I was flying over the sea when a big snake chased me. Then my late grandmother gave me a red packet with 38 inside.</textarea>
+      <div class="go"><button type="submit" id="dream-go">Decipher my dream</button><button type="button" id="dream-clear" class="quiet">Clear</button></div>
+      <p class="privacy"><span id="dream-sample">This is an example. Type your own dream over it. </span>Typed dreams stay on this page. If you speak, the recording goes to Cloudflare to be turned into text. We don't save either.</p>
+    </form>
+  </div>
+  <div class="tray" id="dream-out" aria-live="polite"></div>
+  <p class="odds">Dream numbers don't improve your odds. Any 4D number has about a 1 in 435 chance of winning a Big prize.</p>
+</header>
+<main>
+<section class="band tint" id="dream-reading">
+  <h2>The symbols in your dream</h2>
+  <p>Remove anything that wasn't in your dream, or add what we missed. The numbers change with it.</p>
+  <div class="addrow"><label for="dream-add">Add a symbol</label><select id="dream-add"></select></div>
+  <div class="symbols" id="dream-symbols"></div>
+</section>
+<section class="band" id="dream-win">
+  <h2>Do dream numbers win?</h2>
+  <div class="two">
+    <p>Some people have won with them. In 2022 a man won the Sports Toto 4D jackpot in Malaysia, about RM22.8 million, with <a href="https://mustsharenews.com/?p=379860">two numbers he saw in a nightmare</a>. But winners make the news, and the many dream tickets that lost don't. Winners' stories alone can't show whether dreams help.</p>
+    <p>We have no record of dreams saved before each draw, so past results can't test this either. We did check our rules with 963,600 made-up dreams on 4,818 past draws. They won a Big prize 2,218 times, against 2,216 expected by chance. Only real dreams saved before their draws can be a fair test.</p>
+  </div>
+</section>
+</main>
+<footer class="band foot" id="dream-sources">
+  <h2>Where the numbers come from</h2>
+  <div class="cols">
+    <div><h3>Numbers you saw</h3><p>These come first. Four digits are used as they are, and longer numbers are cut into fours. A shorter one joins the next pair, so 38 and a snake (32) give 3832.</p></div>
+    <div><h3><span lang="zh">花会</span> Hua Hoey</h3><p>A 36-number lottery played in the Straits Settlements. An <a href="https://archive.org/details/biostor-283387">1880s article</a> recorded which dreams called for which number, and which numbers to play together.</p></div>
+    <div><h3>Other dream numbers</h3><p>Next come the animal numbers of the <a href="https://www.sanook.com/campus/1395397/">Lao lottery</a> and the <a href="https://www.napolike.it/il-significato-dei-numeri-della-smorfia-napoletana-dall1-al-50">Neapolitan Smorfia</a>. We use only their numbers up to 49.</p></div>
+    <div><h3><span lang="zh">周公解梦</span> Meanings</h3><p>Lines from the <a href="https://www.secretchina.com/news/b5/2009/08/17/306039.html">classical Zhou Gong dream book</a>, with our own translation. It gives omens, not numbers.</p></div>
+    <div><h3>Our own rules</h3><p>Joining the old numbers into 4D numbers is our choice, not tradition. Each symbol gives one pair of digits, then a second, in the order you dreamt them. A last pair left alone is completed with its Hetu element numbers.</p></div>
+    <div><h3>Play safe</h3><p>This is for fun, not betting advice, and it isn't connected to Singapore Pools. If gambling is causing worry, the <a href="https://www.msf.gov.sg/ncpg/services/national-problem-gambling-helpline-and-webchat">National Problem Gambling Helpline</a> is open daily, 8am to 11pm.</p></div>
+  </div>
+</footer>
+<script>Lang.page()</script>
+<script src="dream.js"></script>
+<script src="config.js"></script>
+<script src="dream4d.js"></script>
+<script src="4d-bets.js"></script>
+<script src="dream-ui.js"></script>
+<script src="speak.js"></script>
+<script src="scene.js" defer></script>
+<script src="menu.js"></script>
+</body>
+</html>

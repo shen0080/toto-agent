@@ -3,6 +3,7 @@
    Works in the browser (window.Dream) and in Node (require).
 
    Dream.read(text, {add: [ids], drop: [keys]}) -> {symbols, numbers, ticket, reasons, care}
+   The 4D dream page passes zeros: true, because 0000 is a 4D number; dream4d.js makes its numbers.
 
    Where the numbers come from:
    H  Hua Hoey, the 36-number lottery played in the Straits Settlements, from the 1880s article "Hua-Hoey Lottery"
@@ -181,7 +182,7 @@ green|绿色|Green|wood|H17|green|绿,綠|`;
   const AGO = '(?!\\s*(?:more\\s+)?(?:times|days?|nights?|weeks?|months?|hours?|minutes?)\\b)';
   const NUM_RE = new RegExp('\\d[\\d,]*' + '(?![\\d]*\\s*d\\b)' + AGO + '(?!\\d)|\\b(' + Object.keys(TENS).join('|') + ')(?:[\\s-](one|' + Object.keys(UNITS).slice(0, 8).join('|') + '))?\\b' + AGO
     + '|\\b(' + Object.keys(UNITS).join('|') + ')\\b' + AGO + '|([一二两兩三四五六七八九十]+)(?=[条條只隻个個头頭匹位人号號块塊张張朵棵艘辆輛间間颗顆])', 'g');
-  function findNumbers(text) {
+  function findNumbers(text, zeros) {
     const out = [];
     for (const m of text.toLowerCase().matchAll(NUM_RE)) {
       let d;
@@ -193,7 +194,7 @@ green|绿色|Green|wood|H17|green|绿,綠|`;
         if (m[4] === '一') continue;                      // 一条, 一个: "a", not the number one
       } else d = m[0].replace(/,/g, '');
       const seen = String(d).slice(0, 12);
-      if (toBalls(seen).length && !out.some(x => x.seen === seen)) out.push({ seen, balls: toBalls(seen) });
+      if ((zeros || toBalls(seen).length) && !out.some(x => x.seen === seen)) out.push({ seen, balls: toBalls(seen) });
     }
     return out;
   }
@@ -221,12 +222,12 @@ green|绿色|Green|wood|H17|green|绿,綠|`;
     return reasons;
   }
 
-  function read(text, { add = [], drop = [], favour = '' } = {}) {
+  function read(text, { add = [], drop = [], favour = '', zeros = false } = {}) {
     text = String(text || '').slice(0, 5000);
     if (CARE_RE.test(text)) return { care: true, symbols: [], numbers: [], ticket: [], reasons: [], all: [] };
     const symbols = findSymbols(text).filter(s => !drop.includes(s.id));
     for (const id of add) if (byId[id] && !symbols.includes(byId[id])) symbols.push(byId[id]);
-    const numbers = findNumbers(text).filter(x => !drop.includes('#' + x.seen));
+    const numbers = findNumbers(text, zeros).filter(x => !drop.includes('#' + x.seen));
     const all = pick(symbols, numbers, HETU[favour] ? favour : ''), reasons = all.slice(0, 6);            // all: 12 numbers, best first, for the bigger bets
     return { care: false, symbols, numbers, all, reasons, ticket: reasons.map(r => r.n).sort((a, b) => a - b) };
   }

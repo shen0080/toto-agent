@@ -1,0 +1,28 @@
+/* The site has two sides, TOTO and 4D, which share the forum, the privacy page and the member pages.
+   A shared page keeps the menu, logo and switch of the side the visitor came from. Loaded right after the menu, before it is translated or used.
+   SITE_4D is the same menu as in 4d.html and 4d-dream.html; tests/test_4d_dream.js checks that they match. */
+const SITE_4D = {
+  home: '4d.html', label: '4D Prediction, home', name: '4D Prediction',
+  other: ['index.html', '<span class="words-only">Switch to </span><span class="toto">TOTO</span>'],
+  links: `<div class="group"><button type="button" class="top" aria-expanded="false" aria-controls="drop5">Home</button><div class="drop" id="drop5"><a href="4d.html#how"><b>How it works</b><small>Scoring, data and playing safe</small></a><a href="privacy.html"><b>Privacy</b><small>What we store and how to delete it</small></a></div></div>
+<div class="group"><button type="button" class="top" aria-expanded="false" aria-controls="drop0">Picks</button><div class="drop" id="drop0"><a href="4d.html#picks"><b>All picks</b><small>The agent's 4D number, then every method's</small></a></div></div>
+<div class="group"><button type="button" class="top" aria-expanded="false" aria-controls="drop1">Results</button><div class="drop" id="drop1"><a href="4d.html#test"><b>Test results</b><small>Every method against random picks</small></a><a href="4d.html#live"><b>Live record</b><small>Real draws, win or lose</small></a><a href="4d.html#versions"><b>Revisions</b><small>What changed in the agent and when</small></a></div></div>
+<div class="group"><button type="button" class="top" aria-expanded="false" aria-controls="drop3"><span>Dream<span class="long"> numbers</span><span class="slim">s</span></span></button><div class="drop" id="drop3"><a href="4d-dream.html"><b>Decipher a dream</b><small>Turn a dream into 4D numbers</small></a><a href="4d-dream.html#dream-win"><b>Do they win?</b><small>What we checked</small></a><a href="4d-dream.html#dream-sources"><b>Where they come from</b><small>The old books and number lists</small></a></div></div>
+<a class="top" href="forum.html">Forum</a>
+`};
+(() => {
+  const page = path => path.split('/').pop().replace(/\.html$/, ''), side = name => /^4d/.test(name) ? '4d' : /^(index|dream)?$/.test(name) ? 'toto' : '';
+  const kept = box => { try { return window[box].getItem('toto-side') || ''; } catch { return ''; } };
+  let from = ''; try { const u = new URL(document.referrer); if (u.origin === location.origin) from = side(page(u.pathname)); } catch {}
+  const own = side(page(location.pathname)), now = own || from || kept('sessionStorage') || kept('localStorage');      // this page, the one before it, this tab, the last visit
+  for (const box of ['sessionStorage', 'localStorage']) try { if (now) window[box].setItem('toto-side', now); } catch {}
+  if (own || now !== '4d') return;
+  const nav = document.querySelector('.site'), brand = nav.querySelector('.brand'), other = nav.querySelector('.switch'), links = document.getElementById('links');
+  const at = links.querySelector('[aria-current]')?.getAttribute('href');
+  brand.setAttribute('href', SITE_4D.home); brand.setAttribute('aria-label', SITE_4D.label); brand.querySelector('b').textContent = SITE_4D.name;
+  other.setAttribute('href', SITE_4D.other[0]); other.innerHTML = SITE_4D.other[1];
+  links.innerHTML = SITE_4D.links;
+  const here = at && links.querySelector(`[href="${at}"]`);
+  if (here) { here.setAttribute('aria-current', 'page'); here.closest('.group')?.firstElementChild.classList.add('here'); }
+  document.title = document.title.replace('TOTO Prediction', SITE_4D.name);
+})();

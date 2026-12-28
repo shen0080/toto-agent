@@ -9,3 +9,8 @@ body #picks .four b{font-size:clamp(26px,5.4vw,64px)}
 .pick .num{font-size:23px}
 .bet-four{grid-template-columns:minmax(0,1.5fr) 80px 150px minmax(0,1.4fr)}
 @media(max-width:640px){.bet-four,.bet-four.head{grid-template-columns:minmax(0,1fr) 60px 92px}.bet-four>:last-child{grid-column:1/-1}.bet-four.head>:last-child{display:none}.result{grid-template-columns:minmax(0,1fr);gap:2px}}
+/* The 4D dream page. */
+.dream-four{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,280px),1fr));gap:8px clamp(24px,4vw,56px);margin:4px 0 14px}
+.dream-four .balls{margin:14px 0;gap:8px;max-width:330px}.dream-four .balls b{font-size:clamp(26px,3vw,38px)}.dream-four .why{grid-template-columns:minmax(0,1fr)}
+#dream-pin .num{border-color:#c79a5a;background:none}#dream-pin .mini b.num:not(.roll){font-size:18px;padding:0 8px;width:auto;height:auto;border-radius:0;display:inline-block}
+@media(min-width:1000px){.dream.wide{grid-template-columns:minmax(0,640px) minmax(0,1fr);align-content:start}.wide .ask{grid-column:1}}
