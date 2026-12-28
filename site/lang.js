@@ -28,6 +28,11 @@ const Lang = (() => {
     'Decipher a dream': '解一个梦', 'Turn a dream into six numbers': '把梦境化为六个号码', 'Do they win?': '会中奖吗？', 'What we checked': '我们查证过什么', 'Where they come from': '号码的来源', 'The old books and number lists': '古书与旧号码表',
     'How it works': '运作方式', 'Scoring, data and playing safe': '计分、数据与理性投注', 'What we store and how to delete it': '我们保存什么、如何删除',
     [`This is an experiment with simulated money. It isn't betting advice and isn't connected to Singapore Pools. ${helpEn}`]: `这是一项使用模拟金额的实验，不是投注建议，也与新加坡博彩公司（Singapore Pools）无关。${helpZh}`,
+    // crowd score
+    "What the crowd score means": "人气分是什么意思",
+    "It estimates how many people you'd share a top prize with. An average pick scores 100, and a score of 80 means about 20% fewer people. The four biggest prizes are split between everyone who wins them, so a lower score means a bigger share if you win.": "人气分估计您要与多少人分大奖。平均选号为 100 分，80 分表示大约少 20% 的人。最高四个奖级由所有中奖者平分，所以分数越低，中奖时分到的越多。",
+    "Your chance of winning is the same whatever the score, and on average every bet still loses money.": "无论分数高低，中奖机会都一样，而且平均而言每次投注仍会亏钱。",
+    "Players favour 5 to 12 and mostly avoid 37 to 48. We learned this from the published winner counts of 207 draws. It then forecast how the number of winners would rise and fall over the next 104 draws (correlation 0.90, where 1 is perfect).": "玩家偏爱 5 至 12，较少选 37 至 48。这是我们从 207 期公布的中奖人数中得出的，并据此预测了之后 104 期中奖人数的高低变化（相关系数 0.90，1 为完全吻合）。",
     // home
     "Some methods read the old books": "有些方法读古书",
     "BaZi, the I Ching, Western and Vedic astrology, numerology and the Egyptian decans each choose their own six numbers. The figure here is the bagua, the eight trigrams around the taiji.": "八字、易经、西方与印度占星、数字命理和埃及旬星，各自选出六个号码。这里的图形是八卦：八个卦象环绕太极。",

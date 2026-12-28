@@ -27,7 +27,7 @@ jobs:
       - run: pip install -r requirements.txt
       - name: Test after a code change
         if: github.event_name == 'push'
-        run: python tests/test_update.py && python tests/test_money_score.py && python tests/test_members.py && python tests/test_pick.py && python tests/test_lists.py && python tests/test_train.py && node tests/test_dream.js
+        run: python tests/test_update.py && python tests/test_money_score.py && python tests/test_members.py && python tests/test_pick.py && python tests/test_lists.py && python tests/test_train.py && node tests/test_dream.js && node tests/test_crowd.js
       - name: Test the 4D pages after a code change            # like the 4D step below, a failure here never stops the TOTO steps
         if: github.event_name == 'push'
         continue-on-error: true

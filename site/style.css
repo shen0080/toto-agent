@@ -146,3 +146,4 @@ button.top::after{content:'';width:9px;height:6px;background:currentColor;opacit
 @media(min-aspect-ratio:19/20) and (min-width:621px){[data-side="4d"] .opening[data-view=home] .words{width:fit-content;max-width:min(560px,50vw)}}
 /* On a short window the chapter with the figures still fits, so it can rest in the centre. */
 @media(min-aspect-ratio:19/20) and (max-height:700px){[data-side="4d"] .chapter h2{font-size:clamp(32px,8vh,50px)}[data-side="4d"] .chapter .facts{margin:14px 0 8px}[data-side="4d"] .chapter .facts div{padding:6px 0}[data-side="4d"] .chapter .facts dd{font-size:28px}[data-side="4d"] .chapter p{margin-block:12px}}
+.crowd{display:block;font-size:14px;line-height:1.4;color:var(--soft);font-weight:400}.crowd b{color:var(--ink);font-weight:500}.tray .crowd{font-size:16px}#crowd-note{margin-top:36px}

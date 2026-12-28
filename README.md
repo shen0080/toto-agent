@@ -30,6 +30,7 @@ The site calls this recursive self-improvement training, and version 1.x "revisi
 | `picks/` | saved picks, one file per draw; never edited |
 | `state.json` | versions, challengers and live scores |
 | `site/` | the website: `index.html` (content), `style.css` (all styling), `app.js` (fills in `data.json`), `dream.html` (dream decipherer, runs in the browser and stores nothing) |
+| `site/crowd.js`, `toto/new-angles/` | the crowd score on the picks, and the study of players it comes from |
 | `schedule.json` | dates of special draws that aren't on a Monday or Thursday, such as `{"4260": "2027-02-12"}` |
 
 ## 4D
@@ -51,6 +52,7 @@ Members' 4D methods are on `site/4d-methods.html`. `member_methods.py` has the r
 pip install -r requirements.txt
 python tests/test_update.py
 node tests/test_dream.js
+node tests/test_crowd.js
 node tests/test_4d_dream.js
 python agent/update.py
 python fourd/test_fourd.py
