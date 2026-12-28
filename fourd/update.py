@@ -1,0 +1,203 @@
+"""The after-draw update for 4D. Safe to run as often as you like; it only acts when there is something new.
+
+1. Fetch new results. A draw is used only when two public sources agree on all 23 numbers.
+2. Score every pick saved before the draw, for each bet type: the prize minus the cost.
+3. Learn: try 20 new recipes, and promote a challenger only if it has earned it.
+4. Save the picks for the next draw, before it happens.
+5. Write site/4d.json for the website.
+
+Usage: python fourd/update.py            (needs network)
+       python fourd/update.py --offline  (no new results)
+"""
+import csv, datetime as dt, json, os, sys, urllib.request
+import agent as A, replay as R
+from bets import BETS, chance, cost, prize
+from methods import METHODS, VOTES, rival, sky
+
+HERE = R.HERE
+SITE = os.path.join(os.path.dirname(HERE), 'site', '4d.json')
+SGT = dt.timezone(dt.timedelta(hours=8))
+RAW = 'https://raw.githubusercontent.com/'
+MAX_CHALLENGERS = 5
+
+
+def load(path):
+    with open(path) as f: return json.load(f)
+
+
+def save(path, x):
+    with open(path+'.new', 'w') as f: json.dump(x, f, indent=1, ensure_ascii=False)
+    os.replace(path+'.new', path)
+
+
+# ---------- 1. results ----------
+def entry(date, top, starter, consolation): return dict(date=date, first=top[0], second=top[1], third=top[2], starter=sorted(starter), consolation=sorted(consolation))
+
+
+def from_archive(text):
+    """One row for each number, first prize first. Rows after the top three are in order within each group."""
+    out = {}
+    for r in csv.DictReader(text.splitlines()): out.setdefault(int(r['draw_number']), (r['date'].replace('/', '-'), []))[1].append(r['number'])
+    return {n: entry(d, x[:3], x[3:13], x[13:]) for n, (d, x) in out.items()}
+
+
+SOURCES = {
+    RAW+'bernardsoh-cmyk/SG-4D/HEAD/data/history.json': lambda t: {d['draw']: entry(d['date'], [d['first'], d['second'], d['third']], d['starter'], d['consolation']) for d in json.loads(t)['fourd']},
+    # This one mixes up a draw in which the same number comes up twice, so it never counts on its own.
+    RAW+'darrentan90/hobeh-draws/HEAD/latest.json': lambda t: {d['draw_no']: entry(d['draw_date'], [d['first'], d['second'], d['third']], d['starters'], d['consolations']) for d in json.loads(t)['fourD']},
+    RAW+'playingmeow/SingaporePools/HEAD/4d_prizes.csv': from_archive}
+
+
+def fetch():
+    found = []
+    for url, parse in SOURCES.items():
+        try:
+            with urllib.request.urlopen(urllib.request.Request(url, headers={'User-Agent': '4d-agent'}), timeout=60) as r: found.append(parse(r.read().decode()))
+        except Exception as e: print(f'{url} failed: {e!r}')
+    if len(found) < 2: sys.exit('fewer than two results sources could be read')
+    return found
+
+
+def valid(r): return len(r['starter']) == len(r['consolation']) == 10 and all(len(x) == 4 and x.isdigit() for x in A.flat(r))
+
+
+def same(a, b): return {**a, 'starter': sorted(a['starter']), 'consolation': sorted(a['consolation'])} == {**b, 'starter': sorted(b['starter']), 'consolation': sorted(b['consolation'])}
+
+
+def new_results(found, known):
+    """Consecutive new draws that two sources agree on, as (draw, result, number of sources). A draw that isn't agreed yet waits for the next run."""
+    out, n = [], max(known)+1
+    while True:
+        seen = [f[n] for f in found if n in f and valid(f[n])]
+        agreed = next((x for x in seen if sum(same(x, y) for y in seen) >= 2), None)
+        if not agreed:
+            if seen: print(f'draw {n}: waiting for two sources to agree ({len(seen)} so far)')
+            return out
+        out.append((n, agreed, sum(same(agreed, y) for y in seen))); n += 1
+
+
+def next_draw(last, date, overrides):
+    """Draws are on Wednesdays, Saturdays and Sundays at 6:30pm. Special draws go in schedule.json: {"5600": "2027-02-09"}."""
+    n = last+1
+    if str(n) in overrides: return n, dt.date.fromisoformat(overrides[str(n)])
+    d = date+dt.timedelta(days=1)
+    while d.weekday() not in (2, 5, 6): d += dt.timedelta(days=1)
+    return n, d
+
+
+def draw_time(d): return dt.datetime(d.year, d.month, d.day, 18, 30, tzinfo=SGT)
+
+
+# ---------- 2. scoring ----------
+def fresh(): return dict(champion=dict(version=1, recipe=A.FIRST, since_draw=R.FIRST_LIVE), learned=0, next_challenger=1, challengers=[], retired=[], results=[])
+
+
+def score_draw(state, saved, n, result, sources):
+    """Add one draw to the live record. Picks saved after the draw don't count."""
+    res = dict(draw=n, date=result['date'], sources=sources, counted=False)
+    if saved and dt.datetime.fromisoformat(saved['locked_at']) < draw_time(dt.date.fromisoformat(result['date'])):
+        T = saved['tickets']; res.update(counted=True, version=saved['version'], costs={b: {k: cost(x, b) for k, x in T.items()} for b in BETS}, prizes={b: {k: prize(x, b, result) for k, x in T.items()} for b in BETS})
+        ours, p = A.won(T['agent'], result), chance(T['agent'], 'ibet')
+        for c in state['challengers']:
+            k = f"challenger_{c['id']}"
+            if k not in T: continue
+            w, q = A.won(T[k], result), chance(T[k], 'ibet')
+            c['draws'] += 1; c['wins'] += w; c['expected'] += q; c['champion_wins'] += ours; c['champion_expected'] += p
+            # Betting test against "wins at the random rate": fair on every draw if the draws are random, so the
+            # chance of it ever reaching N is at most 1 in N, however often we look.
+            c['evidence'] *= 2 if w else (1-2*q)/(1-q)
+    state['results'].append(res)
+    return res
+
+
+# ---------- 3. learning ----------
+def bar(c):
+    """Evidence needed. Rises with each new challenger, so all of them together have at most a 5% chance of a lucky promotion."""
+    return 20*c['id']*(c['id']+1)
+
+
+def ready(state):
+    """The challenger that has earned promotion, if any: enough evidence, and further above chance than the current revision."""
+    ok = [c for c in state['challengers'] if c['evidence'] >= bar(c) and c['wins']-c['expected'] > c['champion_wins']-c['champion_expected']]
+    return max(ok, key=lambda c: c['evidence']/bar(c), default=None)
+
+
+def learn(state, rec, draw):
+    notes, c = [], ready(state)
+    if c:
+        v = state['champion']['version']+1; state['retired'].append(dict(kind='version', version=v-1, recipe=state['champion']['recipe'], after_draw=draw))
+        state['champion'] = dict(version=v, recipe=c['recipe'], since_draw=draw+1); state['challengers'].remove(c)
+        notes.append(f"Challenger {c['id']} became version {v}: {c['wins']} wins in {c['draws']} unseen draws against {c['champion_wins']}.")
+    known = [state['champion']['recipe']]+[x['recipe'] for x in state['challengers']+state['retired']]
+    key, wins, recipe = max(((*A.replay(r, rec), r) for r in A.ideas(draw) if r not in known), key=lambda x: x[0])
+    now = state['challengers']; mark = max(A.replay(x['recipe'], rec)[0] for x in now or [state['champion']])
+    if key <= mark: return notes+['Tried 20 new recipes. None beat the current challengers on past draws.']
+    if len(now) >= MAX_CHALLENGERS:
+        out = min(now, key=lambda c: c['evidence']); now.remove(out); state['retired'].append(dict(kind='challenger', **out, after_draw=draw))
+        notes.append(f"Challenger {out['id']} was dropped: {out['wins']} wins in {out['draws']} unseen draws.")
+    i = state['next_challenger']; state['next_challenger'] += 1
+    now.append(dict(id=i, recipe=recipe, from_draw=draw+1, replay_wins=wins, replay_draws=len(rec.draws), draws=0, wins=0, expected=0.0, champion_wins=0, champion_expected=0.0, evidence=1.0))
+    return notes+[f'Tried 20 new recipes. The best became challenger {i} and now has to prove itself on future draws.']
+
+
+# ---------- 4. next picks ----------
+def lock(state, rec, past, n, day, now):
+    methods = past.picks(day, sky(day)); X = A.onehot(methods)
+    mine = lambda r: A.combine(A.weights(r, rec.good)[-1], X, n)
+    t = {'agent': mine(state['champion']['recipe']), **{f"challenger_{c['id']}": mine(c['recipe']) for c in state['challengers']}, 'random_rival': rival(n)}
+    x = dict(draw=n, date=str(day), locked_at=now.isoformat(timespec='seconds'), version=f"{state['champion']['version']}.{state['learned']}", tickets={**t, **methods})
+    save(os.path.join(HERE, 'picks', f'{n}.json'), x)
+    return x
+
+
+# ---------- 5. website ----------
+def site_data(state, known, now):
+    s = load(os.path.join(HERE, 'scores.json'))
+    for b, m in s['bets'].items():
+        k = len(m); s['bets'][b] = dict(methods=m, best_by_luck=1-(1-min(x['luck'] for x in m.values()))**k, rich_by_luck=1-(1-min(x['money_luck'] for x in m.values()))**k)
+    path = os.path.join(HERE, 'picks', f'{max(known)+1}.json'); live = {b: {} for b in BETS}; history = []
+    for r in state['results']:
+        if r['counted']:
+            for b in BETS:
+                for k, v in r['prizes'][b].items():
+                    a = live[b].setdefault(k, dict(draws=0, wins=0, spent=0, prizes=0)); a['draws'] += 1; a['wins'] += v > 0; a['spent'] += r['costs'][b][k]; a['prizes'] += v
+    for r in state['results'][:-31:-1]:
+        x = {k: r[k] for k in ('draw', 'date', 'sources', 'counted', 'notes')}; x['result'] = known[r['draw']]
+        if r['counted']:
+            T = load(os.path.join(HERE, 'picks', f"{r['draw']}.json"))['tickets']
+            x.update(version=r['version'], agent=T['agent'], picks=len(T), bets={b: dict(prize=r['prizes'][b]['agent'], cost=r['costs'][b]['agent'], winners={k: v for k, v in r['prizes'][b].items() if v}) for b in BETS})
+        history.append(x)
+    who = lambda c: {**c, 'recipe': A.describe(c['recipe'])}
+    last = max(known)
+    return dict(updated=now.isoformat(timespec='seconds'), last_draw=last, last=known[last], next=load(path) if os.path.exists(path) else None, replay=s, live=live, history=history,
+                champion=who(state['champion']), challengers=[{**who(c), 'needed': bar(c)} for c in state['challengers']])
+
+
+def update(found, now):
+    path, csv_path = os.path.join(HERE, 'state.json'), os.path.join(HERE, 'results.csv'); known = R.read(csv_path); new = os.path.exists(path)
+    state = load(path) if new else fresh()
+    for r in state['results']: r['sources'] = max(r['sources'], sum(r['draw'] in f and same(f[r['draw']], known[r['draw']]) for f in found))       # a later run may confirm it with a third source
+    fresh_draws = new_results(found, known) if found else []; last = max(known)
+    known.update({n: r for n, r, _ in fresh_draws})
+    n, day = next_draw(max(known), dt.date.fromisoformat(known[max(known)]['date']), load(os.path.join(HERE, 'schedule.json')))
+    due = not os.path.exists(os.path.join(HERE, 'picks', f'{n}.json')) and now < draw_time(day)
+    if fresh_draws or due or not new:
+        picks, past = R.walk(known); record = lambda upto: A.Record([d for d in R.learnable(picks) if d <= upto], picks, known)
+        if not new: learn(state, record(last), last)
+        for d, r, k in fresh_draws:
+            s = os.path.join(HERE, 'picks', f'{d}.json'); res = score_draw(state, load(s) if os.path.exists(s) else None, d, r, k)
+            if res['counted']: state['learned'] += 1; res['notes'] = learn(state, record(d), d)
+            else: res['notes'] = ['No pick was saved before this draw, so it was not scored.']
+            print(f"draw {d}: {'scored' if res['counted'] else 'not scored'}")
+        if due: print(f"saved picks for draw {n} on {day}: agent {lock(state, record(max(known)), past, n, day, now)['tickets']['agent']}")
+    data = site_data(state, known, now)                                        # everything is worked out before anything is written
+    if fresh_draws:
+        with open(csv_path, 'a', newline='') as f:
+            w = csv.writer(f, lineterminator='\n')
+            for d, r, _ in fresh_draws: w.writerow([d, r['date'], r['first'], r['second'], r['third'], ' '.join(r['starter']), ' '.join(r['consolation'])])
+    save(path, state)
+    if os.path.exists(SITE) and {**load(SITE), 'updated': 0} == json.loads(json.dumps({**data, 'updated': 0})): return print('nothing new')
+    save(SITE, data)
+
+
+if __name__ == '__main__': update([] if '--offline' in sys.argv else fetch(), dt.datetime.now(SGT))

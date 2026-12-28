@@ -1,0 +1,110 @@
+"""Checks for the 4D agent. Usage: python fourd/test_fourd.py   (no network needed)"""
+import copy, datetime as dt, json, os, shutil, sys, tempfile, unittest
+import numpy as np
+import agent as A, bets as B, replay as R, update as U
+from methods import METHODS, Past, VOTES, sky
+
+RESULT = dict(date='2026-12-27', first='0361', second='4361', third='8783', starter='0557 1507 2057 3798 4914 5791 5882 6956 9484 9912'.split(),
+              consolation='2034 2501 3771 3888 4968 5127 5245 5997 8126 0361'.split())
+
+
+class Bets(unittest.TestCase):
+    def test_prizes(self):
+        p = lambda n, b: (B.prize(n, b, RESULT), B.cost(n, b))
+        self.assertEqual(p('0361', 'big'), (2060, 1))                     # drawn twice, paid twice
+        self.assertEqual(p('0361', 'small'), (3000, 1)); self.assertEqual(p('0557', 'small'), (0, 1))
+        self.assertEqual(p('6103', 'big'), (0, 1)); self.assertEqual(p('6103', 'ibet'), (86, 1)); self.assertEqual(p('6103', 'system'), (2060, 24))
+        self.assertEqual(p('8387', 'ibet'), (40, 1)); self.assertEqual(p('8838', 'ibet'), (15, 1))
+        self.assertEqual(p('1111', 'system'), (0, 1))
+    def test_every_bet_returns_about_two_thirds(self):                     # a check on the prize tables themselves
+        for n in ('1234', '1123', '1122', '1112'):
+            for b in B.BETS:
+                c, o, pays = B.terms(n, b); back = sum(k*x for k, x in zip(B.COUNT, pays))*len(o)/10000/c
+                self.assertAlmostEqual(back, .58 if b == 'small' else .659, delta=.002)
+
+
+class Agent(unittest.TestCase):
+    @classmethod
+    def setUpClass(cls):
+        everything = R.read(); cls.few = {d: everything[d] for d in sorted(everything)[:260]}
+        cls.picks, cls.past = R.walk(cls.few)
+
+    def test_picks_never_see_the_draw_or_later(self):
+        cut = sorted(self.few)[200]; other = copy.deepcopy(self.few)
+        for d in other:
+            if d >= cut: other[d].update(first='9999', second='9998', third='9997', starter=['9990']*10, consolation=['9900']*10)
+        again = R.walk(other)[0]
+        for d in self.picks:
+            if d <= cut: self.assertEqual(self.picks[d], again[d])
+        self.assertNotEqual(self.picks[cut+3], again[cut+3])
+
+    def test_picks_are_4d_numbers(self):
+        for p in self.picks.values():
+            self.assertEqual(set(p), {*METHODS, *VOTES})
+            for x in p.values(): self.assertRegex(x, r'^\d{4}$')
+
+    def test_weights_use_earlier_draws_only(self):
+        draws = sorted(self.picks); rec = A.Record(draws, self.picks, self.few); r = dict(half_life=50, strength=1, groups=[1, 1, 1])
+        a = A.weights(r, rec.good); g = rec.good.copy(); g[80:] = 9
+        self.assertTrue(np.allclose(a[:81], A.weights(r, g)[:81])); self.assertFalse(np.allclose(a[81], A.weights(r, g)[81]))
+
+    def test_a_planted_method_is_found(self):
+        """If one method really worked, the learning recipe would follow it."""
+        picks = copy.deepcopy(self.picks)
+        for d in picks: picks[d]['moon_phase'] = self.few[d]['first']
+        rec = A.Record(sorted(picks), picks, self.few)
+        learning, _ = A.replay(dict(half_life=200, strength=2, groups=[1, 1, 1]), rec); equal, _ = A.replay(A.FIRST, rec)
+        self.assertGreater(learning[0], equal[0]+50)
+
+    def test_luck_range(self):
+        s = R.spread([.05]*400+[.02]*100); self.assertAlmostEqual(s.sum(), 1); self.assertAlmostEqual(s @ np.arange(len(s)), 22)
+
+
+class Update(unittest.TestCase):
+    """Runs the update on a shortened copy, with the live record starting early."""
+    def setUp(self):
+        self.tmp = tempfile.TemporaryDirectory(); self.addCleanup(self.tmp.cleanup); t = self.tmp.name
+        everything = R.read(); ids = sorted(everything); self.all = everything
+        os.makedirs(os.path.join(t, 'picks')); keep = ids[:250]; self.nxt = ids[250:254]
+        with open(os.path.join(R.HERE, 'results.csv')) as f: lines = f.read().splitlines()
+        with open(os.path.join(t, 'results.csv'), 'w') as f: f.write('\n'.join(lines[:251])+'\n')
+        shutil.copy(os.path.join(R.HERE, 'scores.json'), t); shutil.copy(os.path.join(R.HERE, 'schedule.json'), t)
+        self.old = (U.HERE, U.SITE, R.FIRST_LIVE); U.HERE, U.SITE, R.FIRST_LIVE = t, os.path.join(t, '4d.json'), self.nxt[0]
+        self.addCleanup(lambda: (setattr(U, 'HERE', self.old[0]), setattr(U, 'SITE', self.old[1]), setattr(R, 'FIRST_LIVE', self.old[2])))
+    def load(self, *a):
+        with open(os.path.join(self.tmp.name, *a)) as f: return json.load(f)
+    def at(self, n, hour, days=0): return dt.datetime.combine(dt.date.fromisoformat(self.all[n]['date'])+dt.timedelta(days=days), dt.time(hour), U.SGT)
+
+    def test_weeks_of_draws(self):
+        n = self.nxt; U.update([], self.at(n[0]-1, 23))
+        for i, d in enumerate(n[:3]):
+            saved = self.load('picks', f'{d}.json'); before = json.dumps(saved); one = {d: self.all[d]}
+            U.update([one], self.at(d, 22)); self.assertEqual(len(self.load('state.json')['results']), i)              # one source isn't enough
+            U.update([one, one], self.at(d, 23)); s = self.load('state.json'); r = s['results'][-1]
+            self.assertEqual((r['draw'], r['counted']), (d, True)); self.assertEqual(json.dumps(self.load('picks', f'{d}.json')), before)
+            for m, x in saved['tickets'].items():
+                for b in B.BETS: self.assertEqual(r['prizes'][b][m], B.prize(x, b, self.all[d]))
+        U.update([one, one], self.at(d, 23)); self.assertEqual(len(self.load('state.json')['results']), 3)                # running again changes nothing
+        page = self.load('4d.json'); self.assertEqual(page['live']['big']['agent']['draws'], 3); self.assertEqual(page['next']['draw'], n[3])
+
+    def test_a_late_pick_does_not_count(self):
+        n = self.nxt; U.update([], self.at(n[0]-1, 23)); path = os.path.join(self.tmp.name, 'picks', f'{n[0]}.json')
+        x = self.load('picks', f'{n[0]}.json'); x['locked_at'] = self.at(n[0], 19).isoformat()
+        with open(path, 'w') as f: json.dump(x, f)
+        one = {n[0]: self.all[n[0]]}; U.update([one, one], self.at(n[0], 23)); self.assertFalse(self.load('state.json')['results'][-1]['counted'])
+
+    def test_sources_that_disagree(self):
+        d = self.nxt[0]; a = {d: self.all[d]}; b = copy.deepcopy(a); b[d]['starter'][0] = '0000'
+        self.assertEqual(U.new_results([a, b], self.all[d-1] and {d-1: self.all[d-1]}), [])
+        self.assertEqual(len(U.new_results([a, b, a], {d-1: self.all[d-1]})), 1)                                          # two of three agree
+
+    def test_next_draw_day(self):
+        day = lambda x: U.next_draw(1, dt.date.fromisoformat(x), {})[1].isoformat()
+        self.assertEqual([day(x) for x in ('2026-12-27', '2026-12-30', '2027-01-02')], ['2026-12-30', '2027-01-02', '2027-01-03'])
+
+    def test_promotion_needs_evidence(self):
+        s = U.fresh(); c = dict(id=1, recipe=dict(half_life=50, strength=1, groups=[1, 1, 1]), from_draw=1, draws=60, wins=9, expected=3.0, champion_wins=3, champion_expected=3.0, evidence=30.0, replay_wins=0, replay_draws=0)
+        s['challengers'] = [c]; self.assertIsNone(U.ready(s)); c['evidence'] = 41; self.assertIs(U.ready(s), c); c['champion_wins'] = 10; self.assertIsNone(U.ready(s))
+
+
+if __name__ == '__main__': unittest.main()
