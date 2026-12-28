@@ -16,6 +16,9 @@ const SITE_4D = {
   const kept = box => { try { return window[box].getItem('toto-side') || ''; } catch { return ''; } };
   let from = ''; try { const u = new URL(document.referrer); if (u.origin === location.origin) from = side(page(u.pathname)); } catch {}
   const own = side(page(location.pathname)), now = own || from || kept('sessionStorage') || kept('localStorage');      // this page, the one before it, this tab, the last visit
+  // Google and the link in the sign-in email always come back to the TOTO methods page. Someone who started on the 4D side goes on there (methods.js).
+  window.SIGNED_IN_FROM_4D = page(location.pathname) === 'methods' && /[?&#](code|access_token|error)=/.test(location.search + location.hash) && (kept('sessionStorage') || kept('localStorage')) === '4d';
+  if (window.SIGNED_IN_FROM_4D) return;
   for (const box of ['sessionStorage', 'localStorage']) try { if (now) window[box].setItem('toto-side', now); } catch {}
   window.SITE_SIDE = now || 'toto';
   if (own || now !== '4d') return;

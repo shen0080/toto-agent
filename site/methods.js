@@ -215,9 +215,7 @@ else {
   $('code-form').addEventListener('submit', act('signin-msg', async () => { await M.checkCode(email, $('code').value.trim()); await load(); }));
   $('name-form').addEventListener('submit', act('name-msg', async () => { await M.setName($('display').value, $('adult').checked); await load(); }));
   watchName(() => me?.name);
-  // Signing in with Google always comes back to the TOTO page. Someone who started on the 4D page goes on there.
-  let via = ''; try { via = !window.Methods4D && sessionStorage.getItem('toto-via'); sessionStorage.removeItem('toto-via'); } catch {}
-  const start = via === '4d-methods' ? () => M.ready().then(on => location.replace('4d-methods.html' + (on ? '' : '#login')))
+  const start = window.SIGNED_IN_FROM_4D ? () => M.ready().then(on => location.replace('4d-methods.html' + (on ? '' : '#login')))
     : () => load().catch(e => { console.error(e); show('signin'); tell('signin-msg', L("Your account didn't load. Please refresh the page.", '您的账户未能载入，请刷新页面。'), true); });
   M.onChange?.(start); start();
 }

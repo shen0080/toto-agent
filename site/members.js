@@ -8,12 +8,12 @@ if (window.TOTO_ACCOUNTS) {
     top: () => fetch(`${url}/rest/v1/rpc/top_members${tail}`, {method: 'POST', headers: {apikey: key, 'Content-Type': 'application/json'}, body: '{}'}).then(r => { if (!r.ok) throw Error(r.status); return r.json(); })
   };
   if (window.supabase) {
-    const db = supabase.createClient(url, key), page = new URL('methods.html', location.href).href;      // the one address sign-in providers may return to; methods.js goes on from there
+    const db = supabase.createClient(url, key), page = new URL('methods.html', location.href).href;      // the one address sign-in providers may return to; side.js knows who started on the 4D side
     const got = ({data, error}) => { if (error) throw Error(error.message); return data; };
     Object.assign(window.Members, {
       ready: async () => !!(await db.auth.getSession()).data.session,
       onChange: f => db.auth.onAuthStateChange((event) => { if (event === 'SIGNED_IN' || event === 'SIGNED_OUT') setTimeout(f); }),
-      withProvider: async p => { if (FOUR) try { sessionStorage.setItem('toto-via', '4d-methods'); } catch {} return got(await db.auth.signInWithOAuth({provider: p, options: {redirectTo: page}})); },
+      withProvider: async p => got(await db.auth.signInWithOAuth({provider: p, options: {redirectTo: page}})),
       sendCode: async email => got(await db.auth.signInWithOtp({email, options: {emailRedirectTo: page}})),
       checkCode: async (email, token) => got(await db.auth.verifyOtp({email, token, type: 'email'})),
       signOut: async () => got({data: null, ...await db.auth.signOut()}),
