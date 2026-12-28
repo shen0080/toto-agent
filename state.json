@@ -14,8 +14,8 @@
   },
   "since_draw": 4247
  },
- "learned": 0,
- "next_challenger": 2,
+ "learned": 1,
+ "next_challenger": 3,
  "challengers": [
   {
    "id": 1,
@@ -33,6 +33,40 @@
    "from_draw": 4247,
    "replay_wins": 26,
    "replay_draws": 1048,
+   "draws": 1,
+   "wins": 0,
+   "champion_wins": 0,
+   "evidence": 0.9810085000632505
+  },
+  {
+   "id": 2,
+   "recipe": {
+    "formula": [
+     "bend",
+     [
+      "bend",
+      [
+       "max",
+       "display_strokes",
+       [
+        "max",
+        "digit_drought",
+        [
+         "next_ball",
+         [
+          "add",
+          "tide_on_heavy_balls",
+          "heat_on_slip"
+         ]
+        ]
+       ]
+      ]
+     ]
+    ]
+   },
+   "from_draw": 4248,
+   "replay_wins": 24,
+   "replay_draws": 1049,
    "draws": 0,
    "wins": 0,
    "champion_wins": 0,
@@ -41,9 +75,1435 @@
  ],
  "retired": [],
  "live": {
-  "draws": 0,
+  "draws": 1,
   "wins": 0
  },
- "results": [],
- "agent_replay_wins": 13
+ "results": [
+  {
+   "draw": 4247,
+   "date": "2026-12-28",
+   "win": [
+    3,
+    17,
+    20,
+    24,
+    26,
+    29
+   ],
+   "additional": 32,
+   "sources": 1,
+   "counted": true,
+   "scores": {
+    "agent": -1,
+    "challenger_1": -1,
+    "random_rival": -1,
+    "hot_all": -1,
+    "hot_last_50": -1,
+    "cold_last_50": -1,
+    "overdue": -1,
+    "recent_weighted": -1,
+    "follows_last_draw": -1,
+    "common_pairs": -1,
+    "learned_model": -1,
+    "combined_vote": -1,
+    "chinese_bazi": -1,
+    "chinese_iching": -1,
+    "western_astrology": -1,
+    "western_numerology": -1,
+    "indian_vedic": -1,
+    "egyptian_decans": -1,
+    "metaphysical_vote": -1,
+    "all_streams_vote": -1,
+    "season": -1,
+    "moon_phase": -1,
+    "moon_direction": -1,
+    "moon_distance": -1,
+    "tidal_force": -1,
+    "planet_pull_direction": -1,
+    "planet_pull_strength": -1,
+    "astrophysics_vote": -1,
+    "chinese_iching+plum_blossom": -1,
+    "chinese_iching+bazi_element": -1,
+    "chinese_bazi+plum_blossom": -1,
+    "chinese_bazi+bazi_element": -1,
+    "combined_vote+plum_blossom": -1,
+    "combined_vote+bazi_element": -1,
+    "sunspots": -1,
+    "solar_radio_flux": -1,
+    "magnetic_storms": -1
+   },
+   "version": "1.0",
+   "notes": [
+    "Tried 20 new recipes. None beat the current challengers on past draws.",
+    "Tested more formulas of its own. The best became challenger 2 and now has to prove itself on future draws."
+   ],
+   "money": {
+    "agent": -1,
+    "challenger_1": -1,
+    "random_rival": -1,
+    "hot_all": -1,
+    "hot_last_50": -1,
+    "cold_last_50": -1,
+    "overdue": -1,
+    "recent_weighted": -1,
+    "follows_last_draw": -1,
+    "common_pairs": -1,
+    "learned_model": -1,
+    "combined_vote": -1,
+    "chinese_bazi": -1,
+    "chinese_iching": -1,
+    "western_astrology": -1,
+    "western_numerology": -1,
+    "indian_vedic": -1,
+    "egyptian_decans": -1,
+    "metaphysical_vote": -1,
+    "all_streams_vote": -1,
+    "season": -1,
+    "moon_phase": -1,
+    "moon_direction": -1,
+    "moon_distance": -1,
+    "tidal_force": -1,
+    "planet_pull_direction": -1,
+    "planet_pull_strength": -1,
+    "astrophysics_vote": -1,
+    "chinese_iching+plum_blossom": -1,
+    "chinese_iching+bazi_element": -1,
+    "chinese_bazi+plum_blossom": -1,
+    "chinese_bazi+bazi_element": -1,
+    "combined_vote+plum_blossom": -1,
+    "combined_vote+bazi_element": -1,
+    "sunspots": -1,
+    "solar_radio_flux": -1,
+    "magnetic_storms": -1
+   }
+  }
+ ],
+ "agent_replay_wins": 13,
+ "formulas": {
+  "blocks": {
+   "ink": 1.0,
+   "display_strokes": 1.0,
+   "prime": 1.0,
+   "digital_root": 1.0,
+   "golden_angle": 1.0,
+   "size": 1.0,
+   "middle": 1.0,
+   "collatz_steps": 1.0,
+   "square_edge": 1.0,
+   "golden_spiral": 1.0,
+   "power_residue": 1.0,
+   "logistic_chaos": 1.0,
+   "weekday_wave": 1.0,
+   "day_digits": 1.0,
+   "body_23_day": 1.0,
+   "body_28_day": 1.0,
+   "body_33_day": 1.0,
+   "season": 1.0,
+   "moon_phase": 1.0,
+   "planet_pull_direction": 1.0,
+   "tide_on_heavy_balls": 1.0,
+   "hot_all": 1.0,
+   "hot_20": 1.0,
+   "hot_50": 1.0,
+   "gap": 1.0,
+   "gap_vs_usual": 1.0,
+   "follows_last": 1.0,
+   "extra_ball_heat": 1.0,
+   "extra_ball_last": 1.0,
+   "machine_wear": 1.0,
+   "heat_on_slip": 1.0,
+   "slip_neighbours": 1.0,
+   "magic_square_flow": 1.0,
+   "rule30": 1.0,
+   "rule110": 1.0,
+   "echo_network": 1.0,
+   "own_rhythm": 1.0,
+   "strongest_wave": 1.0,
+   "momentum": 1.0,
+   "acceleration": 1.0,
+   "pagerank": 1.0,
+   "strangers": 1.0,
+   "immune_memory": 1.0,
+   "predator_prey": 1.0,
+   "lookalike_past": 1.0,
+   "mirror_of_last": 1.0,
+   "step_repeat": 1.0,
+   "time_echo": 1.0,
+   "digit_drought": 1.0,
+   "surprise": 1.0,
+   "two_back": 1.0
+  },
+  "moves": [
+   0.14767200143871823,
+   0.1717447867869297,
+   0.2126883059813758,
+   0.28941395446177254,
+   0.3284809513312038
+  ],
+  "best": [
+   [
+    "bend",
+    [
+     "bend",
+     [
+      "max",
+      "display_strokes",
+      [
+       "max",
+       "digit_drought",
+       [
+        "next_ball",
+        [
+         "add",
+         "tide_on_heavy_balls",
+         "heat_on_slip"
+        ]
+       ]
+      ]
+     ]
+    ]
+   ],
+   [
+    "square",
+    [
+     "bend",
+     [
+      "bend",
+      [
+       "max",
+       "display_strokes",
+       [
+        "max",
+        "digit_drought",
+        [
+         "next_ball",
+         [
+          "add",
+          "tide_on_heavy_balls",
+          "heat_on_slip"
+         ]
+        ]
+       ]
+      ]
+     ]
+    ]
+   ],
+   [
+    "abs",
+    [
+     "bend",
+     [
+      "bend",
+      [
+       "max",
+       "display_strokes",
+       [
+        "max",
+        "digit_drought",
+        [
+         "next_ball",
+         [
+          "add",
+          "tide_on_heavy_balls",
+          "heat_on_slip"
+         ]
+        ]
+       ]
+      ]
+     ]
+    ]
+   ],
+   [
+    "bend",
+    [
+     "abs",
+     [
+      "bend",
+      [
+       "max",
+       "display_strokes",
+       [
+        "max",
+        "digit_drought",
+        [
+         "next_ball",
+         [
+          "add",
+          "tide_on_heavy_balls",
+          "heat_on_slip"
+         ]
+        ]
+       ]
+      ]
+     ]
+    ]
+   ],
+   [
+    "abs",
+    [
+     "bend",
+     [
+      "bend",
+      [
+       "bend",
+       [
+        "max",
+        "display_strokes",
+        [
+         "max",
+         "digit_drought",
+         [
+          "next_ball",
+          [
+           "add",
+           "tide_on_heavy_balls",
+           "heat_on_slip"
+          ]
+         ]
+        ]
+       ]
+      ]
+     ]
+    ]
+   ],
+   [
+    "bend",
+    [
+     "abs",
+     [
+      "bend",
+      [
+       "bend",
+       [
+        "max",
+        "display_strokes",
+        [
+         "max",
+         "digit_drought",
+         [
+          "next_ball",
+          [
+           "add",
+           "tide_on_heavy_balls",
+           "heat_on_slip"
+          ]
+         ]
+        ]
+       ]
+      ]
+     ]
+    ]
+   ],
+   [
+    "bend",
+    [
+     "bend",
+     [
+      "abs",
+      [
+       "bend",
+       [
+        "max",
+        "display_strokes",
+        [
+         "max",
+         "digit_drought",
+         [
+          "next_ball",
+          [
+           "add",
+           "tide_on_heavy_balls",
+           "heat_on_slip"
+          ]
+         ]
+        ]
+       ]
+      ]
+     ]
+    ]
+   ],
+   [
+    "max",
+    "digit_drought",
+    [
+     "next_ball",
+     [
+      "add",
+      "tide_on_heavy_balls",
+      "heat_on_slip"
+     ]
+    ]
+   ],
+   [
+    "square",
+    [
+     "max",
+     "rule30",
+     [
+      "next_ball",
+      [
+       "add",
+       "tide_on_heavy_balls",
+       "heat_on_slip"
+      ]
+     ]
+    ]
+   ],
+   [
+    "max",
+    "display_strokes",
+    [
+     "max",
+     "digit_drought",
+     [
+      "next_ball",
+      [
+       "add",
+       "tide_on_heavy_balls",
+       "heat_on_slip"
+      ]
+     ]
+    ]
+   ],
+   [
+    "max",
+    "digit_drought",
+    [
+     "max",
+     "rule30",
+     [
+      "next_ball",
+      [
+       "add",
+       "tide_on_heavy_balls",
+       "heat_on_slip"
+      ]
+     ]
+    ]
+   ],
+   [
+    "max",
+    "rule30",
+    [
+     "max",
+     "digit_drought",
+     [
+      "next_ball",
+      [
+       "add",
+       "tide_on_heavy_balls",
+       "heat_on_slip"
+      ]
+     ]
+    ]
+   ],
+   [
+    "max",
+    "digit_drought",
+    [
+     "max",
+     "display_strokes",
+     [
+      "next_ball",
+      [
+       "add",
+       "tide_on_heavy_balls",
+       "heat_on_slip"
+      ]
+     ]
+    ]
+   ],
+   [
+    "abs",
+    [
+     "max",
+     "display_strokes",
+     [
+      "max",
+      "digit_drought",
+      [
+       "next_ball",
+       [
+        "add",
+        "tide_on_heavy_balls",
+        "heat_on_slip"
+       ]
+      ]
+     ]
+    ]
+   ],
+   [
+    "bend",
+    [
+     "max",
+     "display_strokes",
+     [
+      "max",
+      "digit_drought",
+      [
+       "next_ball",
+       [
+        "add",
+        "tide_on_heavy_balls",
+        "heat_on_slip"
+       ]
+      ]
+     ]
+    ]
+   ],
+   [
+    "square",
+    [
+     "max",
+     "display_strokes",
+     [
+      "max",
+      "digit_drought",
+      [
+       "next_ball",
+       [
+        "add",
+        "tide_on_heavy_balls",
+        "heat_on_slip"
+       ]
+      ]
+     ]
+    ]
+   ],
+   [
+    "abs",
+    [
+     "max",
+     "digit_drought",
+     [
+      "max",
+      "display_strokes",
+      [
+       "next_ball",
+       [
+        "add",
+        "tide_on_heavy_balls",
+        "heat_on_slip"
+       ]
+      ]
+     ]
+    ]
+   ],
+   [
+    "square",
+    [
+     "max",
+     "digit_drought",
+     [
+      "max",
+      "display_strokes",
+      [
+       "next_ball",
+       [
+        "add",
+        "tide_on_heavy_balls",
+        "heat_on_slip"
+       ]
+      ]
+     ]
+    ]
+   ],
+   [
+    "bend",
+    [
+     "bend",
+     [
+      "bend",
+      [
+       "max",
+       "display_strokes",
+       [
+        "max",
+        "digit_drought",
+        [
+         "next_ball",
+         [
+          "add",
+          "tide_on_heavy_balls",
+          "heat_on_slip"
+         ]
+        ]
+       ]
+      ]
+     ]
+    ]
+   ],
+   [
+    "bend",
+    [
+     "square",
+     [
+      "bend",
+      [
+       "bend",
+       [
+        "max",
+        "display_strokes",
+        [
+         "max",
+         "digit_drought",
+         [
+          "next_ball",
+          [
+           "add",
+           "tide_on_heavy_balls",
+           "heat_on_slip"
+          ]
+         ]
+        ]
+       ]
+      ]
+     ]
+    ]
+   ],
+   [
+    "abs",
+    [
+     "abs",
+     [
+      "bend",
+      [
+       "bend",
+       [
+        "max",
+        "display_strokes",
+        [
+         "max",
+         "digit_drought",
+         [
+          "next_ball",
+          [
+           "add",
+           "tide_on_heavy_balls",
+           "heat_on_slip"
+          ]
+         ]
+        ]
+       ]
+      ]
+     ]
+    ]
+   ],
+   [
+    "abs",
+    [
+     "square",
+     [
+      "bend",
+      [
+       "bend",
+       [
+        "max",
+        "display_strokes",
+        [
+         "max",
+         "digit_drought",
+         [
+          "next_ball",
+          [
+           "add",
+           "tide_on_heavy_balls",
+           "heat_on_slip"
+          ]
+         ]
+        ]
+       ]
+      ]
+     ]
+    ]
+   ],
+   [
+    "square",
+    [
+     "abs",
+     [
+      "bend",
+      [
+       "bend",
+       [
+        "max",
+        "display_strokes",
+        [
+         "max",
+         "digit_drought",
+         [
+          "next_ball",
+          [
+           "add",
+           "tide_on_heavy_balls",
+           "heat_on_slip"
+          ]
+         ]
+        ]
+       ]
+      ]
+     ]
+    ]
+   ],
+   [
+    "abs",
+    [
+     "bend",
+     [
+      "abs",
+      [
+       "bend",
+       [
+        "max",
+        "display_strokes",
+        [
+         "max",
+         "digit_drought",
+         [
+          "next_ball",
+          [
+           "add",
+           "tide_on_heavy_balls",
+           "heat_on_slip"
+          ]
+         ]
+        ]
+       ]
+      ]
+     ]
+    ]
+   ],
+   [
+    "square",
+    [
+     "bend",
+     [
+      "abs",
+      [
+       "bend",
+       [
+        "max",
+        "display_strokes",
+        [
+         "max",
+         "digit_drought",
+         [
+          "next_ball",
+          [
+           "add",
+           "tide_on_heavy_balls",
+           "heat_on_slip"
+          ]
+         ]
+        ]
+       ]
+      ]
+     ]
+    ]
+   ],
+   [
+    "square",
+    [
+     "bend",
+     [
+      "bend",
+      [
+       "bend",
+       [
+        "max",
+        "display_strokes",
+        [
+         "max",
+         "digit_drought",
+         [
+          "next_ball",
+          [
+           "add",
+           "tide_on_heavy_balls",
+           "heat_on_slip"
+          ]
+         ]
+        ]
+       ]
+      ]
+     ]
+    ]
+   ],
+   [
+    "bend",
+    [
+     "abs",
+     [
+      "bend",
+      [
+       "abs",
+       [
+        "max",
+        "display_strokes",
+        [
+         "max",
+         "digit_drought",
+         [
+          "next_ball",
+          [
+           "add",
+           "tide_on_heavy_balls",
+           "heat_on_slip"
+          ]
+         ]
+        ]
+       ]
+      ]
+     ]
+    ]
+   ],
+   [
+    "abs",
+    [
+     "max",
+     "rule30",
+     [
+      "next_ball",
+      [
+       "add",
+       "tide_on_heavy_balls",
+       "heat_on_slip"
+      ]
+     ]
+    ]
+   ],
+   [
+    "square",
+    [
+     "square",
+     [
+      "max",
+      "rule30",
+      [
+       "next_ball",
+       [
+        "add",
+        "tide_on_heavy_balls",
+        "heat_on_slip"
+       ]
+      ]
+     ]
+    ]
+   ],
+   [
+    "abs",
+    [
+     "square",
+     [
+      "max",
+      "rule30",
+      [
+       "next_ball",
+       [
+        "add",
+        "tide_on_heavy_balls",
+        "heat_on_slip"
+       ]
+      ]
+     ]
+    ]
+   ],
+   [
+    "abs",
+    [
+     "max",
+     "digit_drought",
+     [
+      "max",
+      "rule30",
+      [
+       "next_ball",
+       [
+        "add",
+        "tide_on_heavy_balls",
+        "heat_on_slip"
+       ]
+      ]
+     ]
+    ]
+   ],
+   [
+    "square",
+    [
+     "max",
+     "digit_drought",
+     [
+      "max",
+      "rule30",
+      [
+       "next_ball",
+       [
+        "add",
+        "tide_on_heavy_balls",
+        "heat_on_slip"
+       ]
+      ]
+     ]
+    ]
+   ],
+   [
+    "square",
+    [
+     "max",
+     "rule30",
+     [
+      "max",
+      "digit_drought",
+      [
+       "next_ball",
+       [
+        "add",
+        "tide_on_heavy_balls",
+        "heat_on_slip"
+       ]
+      ]
+     ]
+    ]
+   ],
+   [
+    "bend",
+    [
+     "abs",
+     [
+      "max",
+      "display_strokes",
+      [
+       "max",
+       "digit_drought",
+       [
+        "next_ball",
+        [
+         "add",
+         "tide_on_heavy_balls",
+         "heat_on_slip"
+        ]
+       ]
+      ]
+     ]
+    ]
+   ],
+   [
+    "square",
+    [
+     "bend",
+     [
+      "max",
+      "display_strokes",
+      [
+       "max",
+       "digit_drought",
+       [
+        "next_ball",
+        [
+         "add",
+         "tide_on_heavy_balls",
+         "heat_on_slip"
+        ]
+       ]
+      ]
+     ]
+    ]
+   ],
+   [
+    "abs",
+    [
+     "bend",
+     [
+      "max",
+      "display_strokes",
+      [
+       "max",
+       "digit_drought",
+       [
+        "next_ball",
+        [
+         "add",
+         "tide_on_heavy_balls",
+         "heat_on_slip"
+        ]
+       ]
+      ]
+     ]
+    ]
+   ],
+   [
+    "square",
+    [
+     "abs",
+     [
+      "max",
+      "display_strokes",
+      [
+       "max",
+       "digit_drought",
+       [
+        "next_ball",
+        [
+         "add",
+         "tide_on_heavy_balls",
+         "heat_on_slip"
+        ]
+       ]
+      ]
+     ]
+    ]
+   ],
+   [
+    "abs",
+    [
+     "square",
+     [
+      "max",
+      "display_strokes",
+      [
+       "max",
+       "digit_drought",
+       [
+        "next_ball",
+        [
+         "add",
+         "tide_on_heavy_balls",
+         "heat_on_slip"
+        ]
+       ]
+      ]
+     ]
+    ]
+   ],
+   [
+    "abs",
+    [
+     "abs",
+     [
+      "max",
+      "display_strokes",
+      [
+       "max",
+       "digit_drought",
+       [
+        "next_ball",
+        [
+         "add",
+         "tide_on_heavy_balls",
+         "heat_on_slip"
+        ]
+       ]
+      ]
+     ]
+    ]
+   ],
+   [
+    "square",
+    [
+     "square",
+     [
+      "max",
+      "display_strokes",
+      [
+       "max",
+       "digit_drought",
+       [
+        "next_ball",
+        [
+         "add",
+         "tide_on_heavy_balls",
+         "heat_on_slip"
+        ]
+       ]
+      ]
+     ]
+    ]
+   ],
+   [
+    "square",
+    [
+     "abs",
+     [
+      "max",
+      "digit_drought",
+      [
+       "max",
+       "display_strokes",
+       [
+        "next_ball",
+        [
+         "add",
+         "tide_on_heavy_balls",
+         "heat_on_slip"
+        ]
+       ]
+      ]
+     ]
+    ]
+   ],
+   [
+    "bend",
+    [
+     "abs",
+     [
+      "max",
+      "digit_drought",
+      [
+       "max",
+       "display_strokes",
+       [
+        "next_ball",
+        [
+         "add",
+         "tide_on_heavy_balls",
+         "heat_on_slip"
+        ]
+       ]
+      ]
+     ]
+    ]
+   ],
+   [
+    "max",
+    "display_strokes",
+    [
+     "max",
+     "rule30",
+     [
+      "max",
+      "digit_drought",
+      [
+       "next_ball",
+       [
+        "add",
+        "tide_on_heavy_balls",
+        "heat_on_slip"
+       ]
+      ]
+     ]
+    ]
+   ],
+   [
+    "square",
+    [
+     "square",
+     [
+      "max",
+      "digit_drought",
+      [
+       "max",
+       "display_strokes",
+       [
+        "next_ball",
+        [
+         "add",
+         "tide_on_heavy_balls",
+         "heat_on_slip"
+        ]
+       ]
+      ]
+     ]
+    ]
+   ],
+   [
+    "abs",
+    [
+     "square",
+     [
+      "max",
+      "digit_drought",
+      [
+       "max",
+       "display_strokes",
+       [
+        "next_ball",
+        [
+         "add",
+         "tide_on_heavy_balls",
+         "heat_on_slip"
+        ]
+       ]
+      ]
+     ]
+    ]
+   ],
+   [
+    "bend",
+    [
+     "square",
+     [
+      "bend",
+      [
+       "max",
+       "display_strokes",
+       [
+        "max",
+        "digit_drought",
+        [
+         "next_ball",
+         [
+          "add",
+          "tide_on_heavy_balls",
+          "heat_on_slip"
+         ]
+        ]
+       ]
+      ]
+     ]
+    ]
+   ],
+   [
+    "square",
+    [
+     "square",
+     [
+      "bend",
+      [
+       "max",
+       "display_strokes",
+       [
+        "max",
+        "digit_drought",
+        [
+         "next_ball",
+         [
+          "add",
+          "tide_on_heavy_balls",
+          "heat_on_slip"
+         ]
+        ]
+       ]
+      ]
+     ]
+    ]
+   ],
+   [
+    "abs",
+    [
+     "square",
+     [
+      "bend",
+      [
+       "bend",
+       [
+        "max",
+        "body_23_day",
+        [
+         "max",
+         "digit_drought",
+         [
+          "next_ball",
+          [
+           "add",
+           "tide_on_heavy_balls",
+           "heat_on_slip"
+          ]
+         ]
+        ]
+       ]
+      ]
+     ]
+    ]
+   ],
+   [
+    "max",
+    "body_28_day",
+    [
+     "next_ball",
+     [
+      "add",
+      "tide_on_heavy_balls",
+      "heat_on_slip"
+     ]
+    ]
+   ],
+   [
+    "bend",
+    [
+     "max",
+     "digit_drought",
+     [
+      "next_ball",
+      [
+       "add",
+       "tide_on_heavy_balls",
+       "heat_on_slip"
+      ]
+     ]
+    ]
+   ],
+   [
+    "max",
+    [
+     "bell",
+     "golden_angle"
+    ],
+    [
+     "next_ball",
+     [
+      "add",
+      "tide_on_heavy_balls",
+      "heat_on_slip"
+     ]
+    ]
+   ],
+   [
+    "square",
+    [
+     "max",
+     [
+      "bell",
+      "golden_angle"
+     ],
+     [
+      "next_ball",
+      [
+       "add",
+       "tide_on_heavy_balls",
+       "heat_on_slip"
+      ]
+     ]
+    ]
+   ],
+   [
+    "bend",
+    [
+     "bend",
+     [
+      "max",
+      "digit_drought",
+      [
+       "next_ball",
+       [
+        "add",
+        "tide_on_heavy_balls",
+        "heat_on_slip"
+       ]
+      ]
+     ]
+    ]
+   ],
+   [
+    "max",
+    [
+     "bell",
+     [
+      "bell",
+      "machine_wear"
+     ]
+    ],
+    [
+     "next_ball",
+     [
+      "add",
+      "tide_on_heavy_balls",
+      "heat_on_slip"
+     ]
+    ]
+   ],
+   [
+    "max",
+    "digit_drought",
+    [
+     "max",
+     "digit_drought",
+     [
+      "next_ball",
+      [
+       "add",
+       "tide_on_heavy_balls",
+       "heat_on_slip"
+      ]
+     ]
+    ]
+   ],
+   [
+    "max",
+    [
+     "bell",
+     [
+      "bell",
+      "display_strokes"
+     ]
+    ],
+    [
+     "next_ball",
+     [
+      "add",
+      "tide_on_heavy_balls",
+      "heat_on_slip"
+     ]
+    ]
+   ],
+   [
+    "max",
+    "body_23_day",
+    [
+     "max",
+     "digit_drought",
+     [
+      "next_ball",
+      [
+       "add",
+       "tide_on_heavy_balls",
+       "heat_on_slip"
+      ]
+     ]
+    ]
+   ],
+   [
+    "bend",
+    [
+     "abs",
+     [
+      "max",
+      "rule30",
+      [
+       "next_ball",
+       [
+        "add",
+        "tide_on_heavy_balls",
+        "heat_on_slip"
+       ]
+      ]
+     ]
+    ]
+   ],
+   [
+    "max",
+    "square_edge",
+    [
+     "max",
+     "digit_drought",
+     [
+      "next_ball",
+      [
+       "add",
+       "tide_on_heavy_balls",
+       "heat_on_slip"
+      ]
+     ]
+    ]
+   ],
+   [
+    "abs",
+    [
+     "abs",
+     [
+      "max",
+      "rule30",
+      [
+       "next_ball",
+       [
+        "add",
+        "tide_on_heavy_balls",
+        "heat_on_slip"
+       ]
+      ]
+     ]
+    ]
+   ]
+  ],
+  "tested": 5000
+ }
 }

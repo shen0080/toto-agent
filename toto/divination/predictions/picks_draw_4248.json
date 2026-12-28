@@ -1,0 +1,129 @@
+{
+ "draw_number": 4248,
+ "draw_date": "2027-01-01",
+ "locked_at": "2026-12-28T11:40:23+00:00",
+ "picks": {
+  "chinese_iching+plum_blossom": [
+   4,
+   5,
+   6,
+   18,
+   19,
+   20
+  ],
+  "chinese_iching+bazi_element": [
+   4,
+   5,
+   6,
+   19,
+   20,
+   21
+  ],
+  "chinese_bazi+plum_blossom": [
+   2,
+   16,
+   21,
+   26,
+   31,
+   46
+  ],
+  "chinese_bazi+bazi_element": [
+   1,
+   16,
+   21,
+   26,
+   31,
+   46
+  ],
+  "combined_vote+plum_blossom": [
+   2,
+   8,
+   15,
+   45,
+   46,
+   48
+  ],
+  "combined_vote+bazi_element": [
+   3,
+   9,
+   16,
+   45,
+   46,
+   49
+  ]
+ },
+ "checks": {
+  "chinese_iching+plum_blossom": {
+   "before": [
+    3,
+    4,
+    5,
+    17,
+    18,
+    19
+   ],
+   "redraws": 2,
+   "accepted": true
+  },
+  "chinese_iching+bazi_element": {
+   "before": [
+    3,
+    4,
+    5,
+    17,
+    18,
+    19
+   ],
+   "redraws": 3,
+   "accepted": true
+  },
+  "chinese_bazi+plum_blossom": {
+   "before": [
+    1,
+    16,
+    21,
+    26,
+    31,
+    46
+   ],
+   "redraws": 1,
+   "accepted": true
+  },
+  "chinese_bazi+bazi_element": {
+   "before": [
+    1,
+    16,
+    21,
+    26,
+    31,
+    46
+   ],
+   "redraws": 0,
+   "accepted": true
+  },
+  "combined_vote+plum_blossom": {
+   "before": [
+    2,
+    8,
+    15,
+    45,
+    46,
+    48
+   ],
+   "redraws": 0,
+   "accepted": true
+  },
+  "combined_vote+bazi_element": {
+   "before": [
+    2,
+    8,
+    15,
+    45,
+    46,
+    48
+   ],
+   "redraws": 4,
+   "accepted": true
+  }
+ }
+}
