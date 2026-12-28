@@ -45,6 +45,15 @@
     moderate: async (id, what) => { const p = one(id); const all = on => posts.filter(x => x.author === p.author).forEach(x => { x.author_banned = on; }); if (what === 'hide' || what === 'show') { p.hidden = what === 'hide'; p.reports = 0; p.todo = false; if (what === 'show') { if (p.bot !== 'ok') { all(false); if (p.author === name) ban = null; } p.bot = 'ok'; p.why = null; } } else all(what !== 'unban'); }
   };
   window.TOTO_ACCOUNTS = null;
+  // The sample gut feeling test: 22 past draws with random results, and a made-up next draw that closes in three days.
+  let g = 11; const rnd = () => (g = g * 48271 % 2147483647) / 2147483647, six = () => { const t = new Set(); while (t.size < 6) t.add(1 + Math.floor(rnd() * 49)); return [...t].sort((a, b) => a - b); };
+  const soon = new Date(Date.now() + 3 * 864e5 + 288e5).toISOString().slice(0, 10);
+  const felt = Array.from({length: 22}, (_, i) => { const win = six(), numbers = six(); return {draw: 4247 - i, date: new Date(Date.UTC(2026, 11, 28) - i * 3024e5).toISOString().slice(0, 10), numbers, win, matches: numbers.filter(n => win.includes(n)).length, locked_at: '2026-12-20T04:00:00Z'}; });
+  const gut = {
+    stats: () => wait({next: {draw: 4248, date: soon, closes_at: soon + 'T18:00:00+08:00', picks: 17 + (felt[0].draw === 4248)}, draws: 22, picks: 341, matches: 246, spread: 214.6, strong: 6, best: {draws: 21, matches: 20}}),
+    mine: () => wait({name, picks: [...felt]}),
+    save: async (draw, numbers) => { felt.unshift({draw, date: soon, numbers: [...numbers].sort((a, b) => a - b), locked_at: new Date().toISOString(), matches: null}); }
+  };
   window.Members = {
     providers: ['google', 'facebook', 'email'],
     top: () => wait(FOUR ? [{display_name: 'SampleMei', method: 'Moon over Bedok 4D', bet: 'big', draws: 9, wins: 1, net: 51}, {display_name: 'SampleTan', method: 'Lucky 8s', bet: 'ibet', draws: 12, wins: 1, net: -2}] : [{display_name: 'SampleWei', method: 'Overdue and patient', bet: 6, draws: 7, wins: 1, net: 3}, {display_name: 'SampleMei', method: 'Moon over Bedok', bet: 6, draws: 9, wins: 1, net: 1}, {display_name: 'SampleRavi', method: 'Lunar mansions System 7', bet: 7, draws: 12, wins: 1, net: -44}]),
@@ -53,7 +62,7 @@
     me: () => wait({email: 'mei@example.com', name, bazi, luck, methods: [...methods]}), setName: async n => { username(n); if (taken(n)) throw Error('That name is taken.'); name = n; }, setBazi: async (p, l) => { bazi = p; luck = l; try { localStorage.setItem('toto-sample-bazi', JSON.stringify([p, l])); } catch {} methods = methods.filter(m => !m.rules.weights.my_bazi); },
     add: async (n, rules) => { methods.push({id: next++, name: n, rules, replay_wins: null, tickets: []}); },
     rename: async (id, n) => { methods.find(m => m.id === id).name = n; }, retire: async id => { methods = methods.filter(m => m.id !== id); },
-    usernameFree: n => wait(username(n) && !taken(n)), forum,
+    usernameFree: n => wait(username(n) && !taken(n)), forum, gut,
     chat: () => wait({reply: 'This is a sample answer, because the real agent isn\'t connected in this preview.\n\nI\'d mix the Moon\'s phase at strength 4 with the Vedic lunar mansion at strength 2, add your 8 and 18, and avoid 4. No method has beaten random picks so far, so treat it as an experiment.',
       method: {name: 'Full Moon 8 and 18', rules: {...base, weights: {moon_phase: 4, indian_vedic: 2}, own: [8, 18], avoid: [4]}}, left: 19})
   };

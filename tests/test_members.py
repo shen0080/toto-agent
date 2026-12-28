@@ -61,4 +61,16 @@ with contextlib.redirect_stdout(io.StringIO()):
 new = [t for t in db['tickets'] if t['draw'] == nxt]
 assert [(len(t['numbers']), t['cost']) for t in new] == [(6, 1), (7, 7), (6, 1)] and db['tickets'][2]['prize'] == 1234567
 assert all(m['replay_wins'] is not None for m in db['methods'])
+
+# the gut feeling test: a draw with a result is scored, the next one opens until half an hour before it is drawn
+calls = []
+def gut_api(path, body=None, method=None, prefer=None):
+    if path.startswith('gut_draws'): return [dict(draw=last), dict(draw=nxt)]
+    calls.append((path, body)); return 1
+
+
+members.DB.api = gut_api
+with contextlib.redirect_stdout(io.StringIO()): members.sync_gut(at(17, 59)); members.sync_gut(at(18, 0))
+score = ('rpc/settle_gut', dict(p_draw=last, p_win=sorted(win)))
+assert calls == [score, ('rpc/open_gut', dict(p_draw=nxt, p_date=str(day))), score], calls
 print('members: all passed')

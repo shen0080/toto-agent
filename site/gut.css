@@ -1,0 +1,8 @@
+/* Gut feeling page only; forms come from methods.css, colours and basics from style.css. */
+.opening{min-height:calc(99px + (78svh - 99px)/2);padding-top:113px;padding-bottom:22px;align-content:center;gap:0}.opening h1{font-size:clamp(32px,min(4vw,8vh),56px);max-width:none}.opening .lead{margin:6px 0 0}
+.feel{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:8px;max-width:520px;margin:20px 0}
+.feel button{aspect-ratio:1;max-height:64px;width:100%;min-height:42px;border:0;border-radius:50%;background:rgb(var(--wash)/.09);color:var(--ink);font:400 18px var(--head);cursor:pointer;transition:background .2s;justify-self:center;max-width:64px}
+.feel button:hover{background:rgb(var(--wash)/.2)}.feel button[aria-pressed=true]{background:var(--el);color:var(--on);font-weight:600}
+.lock{max-width:520px;display:flex;flex-wrap:wrap;align-items:center;gap:10px 18px}.lock p{margin:0;font-weight:500;flex:1 1 100%}
+#gut .facts{max-width:520px}.past{margin:20px 0}
+@media(max-width:1139px){.opening{padding-top:136px}}@media(max-width:900px){.opening{min-height:0}}
