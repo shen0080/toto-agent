@@ -2,35 +2,35 @@
 .dream{position:relative;overflow:hidden;}
 .dream .tray,.dream .odds{grid-column:1/-1;position:relative}
 .dream form{margin-top:20px}.dream label{font-weight:500;display:block;margin-bottom:6px}
-.dream textarea{border-radius:16px;width:100%;font:18px/1.5 var(--text);padding:16px 18px;border:1px solid #ffffff4d;background:#0a0e1ee6;color:var(--ink);resize:vertical}
+.dream textarea{border-radius:16px;width:100%;font:18px/1.5 var(--text);padding:16px 18px;border:1px solid rgb(var(--wash)/.3);background:var(--field);color:var(--ink);resize:vertical}
 .go{display:flex;flex-wrap:wrap;gap:10px;margin:12px 0}
 .dream button,.symbols button,select{border-radius:99px;font:500 16px var(--head);min-height:48px;padding:0 22px;cursor:pointer}
-.dream button{border:0;background:var(--ink);color:#0a0d1a}.dream .quiet{background:#0a0d1a99;color:var(--ink);box-shadow:inset 0 0 0 1px #ffffff57}
+.dream button{border:0;background:var(--ink);color:var(--on)}.dream .quiet{background:var(--glass);color:var(--ink);box-shadow:inset 0 0 0 1px rgb(var(--wash)/.34)}
 button:focus-visible,textarea:focus-visible,select:focus-visible{outline:2px solid var(--el);outline-offset:3px}
 .privacy{font-size:16px;margin:0}
 .why{list-style:none;margin:0;padding:0;display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,270px),1fr));gap:8px 28px;font-size:17px}
 .why li{display:grid;grid-template-columns:34px minmax(0,1fr);gap:10px;color:var(--soft)}.why b{color:var(--gold);font-size:18px;line-height:1.3;text-align:right}
 .addrow{display:flex;flex-wrap:wrap;align-items:center;gap:8px 14px;margin:6px 0 22px}.addrow label{font-weight:700}
-select{font:400 16px var(--text);background:#0a0e1ee6;color:var(--ink);border:1px solid #ffffff4d;border-radius:12px;max-width:100%}
+select{font:400 16px var(--text);background:var(--field);color:var(--ink);border:1px solid rgb(var(--wash)/.3);border-radius:12px;max-width:100%}
 .symbols{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,330px),1fr));gap:14px}
-.symbols article{border-radius:var(--round);background:#ffffff0f;padding:20px 22px;display:grid;grid-template-columns:auto minmax(0,1fr) auto;gap:4px 14px;align-items:center;align-content:start}
+.symbols article{border-radius:var(--round);background:rgb(var(--wash)/.06);padding:20px 22px;display:grid;grid-template-columns:auto minmax(0,1fr) auto;gap:4px 14px;align-items:center;align-content:start}
 .symbols h3{margin:0}.symbols .zi{font:500 32px/1.15 'Noto Serif SC','Songti SC',serif;color:var(--hot);white-space:nowrap}
-.symbols button{min-height:44px;padding:0 12px;padding:0 16px;background:#ffffff14;color:var(--ink);border:0;font-size:15px}
+.symbols button{min-height:44px;padding:0 12px;padding:0 16px;background:rgb(var(--wash)/.08);color:var(--ink);border:0;font-size:15px}
 .symbols p{grid-column:1/-1;margin:4px 0 0;font-size:16px}.symbols .omen{font-size:18px}
 .two{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,320px),1fr));gap:8px 48px;margin-top:8px}
 .back{display:inline-block;padding:11px 0;margin-bottom:8px;font-weight:500}
 .speak{display:flex;flex-wrap:wrap;align-items:center;gap:8px 14px;margin:0 0 12px}.speak[hidden]{display:none}.speak p{margin:0;font-size:17px;flex:1 1 230px}
-.dream .speak button{display:inline-flex;align-items:center;gap:10px;background:#0a0e1ee6;color:var(--ink);box-shadow:inset 0 0 0 1px var(--el)}.speak svg{width:22px;height:22px;fill:currentColor}
+.dream .speak button{display:inline-flex;align-items:center;gap:10px;background:var(--field);color:var(--ink);box-shadow:inset 0 0 0 1px var(--el)}.speak svg{width:22px;height:22px;fill:currentColor}
 .dream .speak[data-mode=on] button{background:#c4274a;animation:hear 1.4s ease-in-out infinite}.speak[data-mode=busy] button{opacity:.75;cursor:wait}
 @keyframes hear{50%{box-shadow:0 0 0 9px #ff5a6e40}}@media(prefers-reduced-motion:reduce){.dream .speak[data-mode=on] button{animation:none}}
 .mix{margin:14px 0 0}.mix select{width:min(100%,420px)}
 .tray .fit{margin:0 0 14px}.tray .offer{margin-top:16px}.why em{display:block;font-style:normal;color:var(--gold);font-size:16px}
-.dream .bets .tabs button{padding:0 15px;font-size:15px;min-height:44px;background:#ffffff14;color:var(--ink)}.dream .bets .tabs button[aria-pressed=true]{background:var(--ink);color:#0a0d1a}
+.dream .bets .tabs button{padding:0 15px;font-size:15px;min-height:44px;background:rgb(var(--wash)/.08);color:var(--ink)}.dream .bets .tabs button[aria-pressed=true]{background:var(--ink);color:var(--on)}
 .dream .bets{margin-top:14px}.dream .tray .bet-cost,.dream .tray .bet-cost~p{margin:0 0 12px}.dream .tray .why{margin-bottom:14px}
 /* The bar under the menu that keeps the numbers in view. --menu is the menu's height, set in dream-ui.js. */
-#dream-pin{position:fixed;inset:var(--menu,74px) 0 auto;z-index:9;display:flex;align-items:center;gap:6px 22px;padding:7px max(16px,5vw,calc((100vw - 1240px)/2));background:#11162af7;color:var(--ink)}
+#dream-pin{position:fixed;inset:var(--menu,74px) 0 auto;z-index:9;display:flex;align-items:center;gap:6px 22px;padding:7px max(16px,5vw,calc((100vw - 1240px)/2));background:var(--pop);color:var(--ink)}
 #dream-pin[hidden]{display:none}#dream-pin p{margin:0;line-height:1.2}.pin-name{font:500 16px/1.2 var(--head);flex:none}.pin-name small{display:block;font:400 14px var(--text);color:var(--gold)}
-.pin-news{font-size:16px;min-width:0}.pin-news b{color:var(--gold)}#dream-pin .mini{flex:none}#dream-pin .mini .hit{background:var(--gold);color:#0a0d1a}
+.pin-news{font-size:16px;min-width:0}.pin-news b{color:var(--gold)}#dream-pin .mini{flex:none}#dream-pin .mini .hit{background:var(--gold);color:var(--on)}
 .dream.opening{margin-top:52px}html:has(#dream-pin:not([hidden])){scroll-padding-top:calc(var(--menu,74px) + 66px)}
 @media(max-width:800px){#dream-pin{flex-wrap:wrap}#dream-pin .mini{flex:1 1 auto;gap:4px}.pin-news{flex:1 1 100%;font-size:16px}.dream.opening{margin-top:0}}
 @media(max-width:520px){#dream-pin{display:grid;gap:5px}.pin-name{font-size:15px}.pin-name small{display:inline;margin-left:8px}#dream-pin .mini b:not(.roll){width:24px;height:24px;font-size:14px}#dream-pin .mini{gap:3px}}

@@ -3,12 +3,14 @@
    the taiji. luoshu: the nine-palace square as 45 lights. galaxy: a two-armed spiral. helix: DNA, for the agent's revisions. orbital: a hydrogen
    3d electron cloud, which is a map of chance. pillars: the Four Pillars, two blocks each. moon: the Moon over water. dipper: the Northern Dipper.
    tesseract: a cube in four dimensions, turning through the fourth, for 4D.
+   The 4D side is drawn by day: fewer, larger dots in solid colours on a pale ground, with no glow. Each edge of the
+   tesseract takes the colour of the dimension it runs along.
    #sky's data-shape names the figure, unless a [data-shape] chapter on the home page is in view or the page has views (AT below).
    People who ask for less motion get a still picture. Without WebGL 2 the plain background in scene.css stays. */
 (() => {
 const box = document.getElementById('sky');
 if (!box) return;
-const TAU = Math.PI * 2, small = Math.min(innerWidth, innerHeight) < 700, N = small ? 11000 : 24000;
+const TAU = Math.PI * 2, small = Math.min(innerWidth, innerHeight) < 700, DAY = document.documentElement.dataset.side === '4d', N = DAY ? small ? 5000 : 9500 : small ? 11000 : 24000;
 const AT = {reading: 'bagua', picks: 'luoshu', test: 'galaxy', live: 'galaxy', versions: 'helix', how: 'orbital'};
 // Always the same picture, so nothing jumps between visits.
 let seed = 7; const R = () => (seed = seed * 16807 % 2147483647) / 2147483647, G = () => Math.sqrt(-2 * Math.log(R() + 1e-9)) * Math.cos(TAU * R());
@@ -56,7 +58,7 @@ const FIGURE = {
     if (u < .56) { const n = N * .56, y = 1 - 2 * (i + .5) / n, r = Math.sqrt(1 - y * y), a = i * 2.399963, p = [r * Math.cos(a), y, r * Math.sin(a)];
       const seas = [[-.35, .45, .82, .34], [.3, .5, .8, .26], [.45, .1, .88, .24], [-.6, 0, .8, .3], [-.2, -.3, .93, .2]].some(s => Math.hypot(p[0] - s[0], p[1] - s[1], p[2] - s[2]) < s[3]);
       const lit = Math.max(0, Math.min(1, (p[0] * .62 + p[2] * .72 + .42) * 1.5)); return [p[0] * .82, p[1] * .82 + .42, p[2] * .82, (seas ? .1 : 1.15) * lit + .04]; }
-    const x = (R() - .5) * 4.6, z = (R() - .5) * 2.6; return [x, -.92, z, .28 + .95 * Math.exp(-x * x * 5)]; }},
+    const x = (R() - .5) * (DAY ? 2.9 : 4.6), z = (R() - .5) * 2.6; return [x, -.92, z, .28 + .95 * Math.exp(-x * x * 5)]; }},
   dipper: {kind: 0, spin: 0, swing: .3, tilt: 0, at(i, u) {
     const S = [[1.38, .62, .1], [1.3, .08, -.1], [.56, -.1, .12], [.42, .36, -.12], [-.22, .4, .08], [-.76, .5, -.05], [-1.42, .1, .1]], L = [[0, 1], [1, 2], [2, 3], [3, 0], [3, 4], [4, 5], [5, 6]];
     if (u < .42) { const s = S[i % 7], b = ball(Math.abs(G()) * (i % 7 === 3 ? .035 : .055)); return [s[0] + b[0], s[1] + b[1], s[2] + b[2], 1.3]; }
@@ -71,7 +73,7 @@ const FIGURE = {
 const VERT = `#version 300 es
 precision highp float;
 layout(location=0) in vec4 a;layout(location=1) in vec4 b;layout(location=2) in vec3 hue;
-uniform vec2 res,ptr,off;uniform vec3 c0,c1;uniform vec4 turnA,turnB;uniform float mixy,time,zoom,size_,flat_,gain,reach,mute;
+uniform vec2 res,ptr,off;uniform vec3 c0,c1;uniform vec4 turnA,turnB;uniform vec3 pal[4],ground;uniform mediump float day;uniform float mixy,time,zoom,size_,flat_,gain,reach,mute;
 out vec3 col;
 float h(float n){return fract(sin(n*12.9898)*43758.5453);}
 mat2 r2(float t){float c=cos(t),s=sin(t);return mat2(c,-s,s,c);}
@@ -93,14 +95,17 @@ void main(){
   float z=4.2-p.z;vec2 v=p.xy*zoom*3.6/z;float A=res.x/res.y;
   vec2 c=vec2(v.x/A,v.y)+off;
   vec2 away=(c-ptr)*vec2(A,1.);float push=reach*exp(-dot(away,away)*26.);c+=normalize(away+1e-4)*push/vec2(A,1.);
-  gl_Position=vec4(c,0.,1.);
+  gl_Position=vec4(c,day*clamp((z-4.2)/7.,-.99,.99),1.);
   float near=clamp(1.45-.42*(z-3.2),.22,1.5),tw=.8+.2*sin(time*(1.+s*2.)+s2*40.);
   gl_PointSize=size_*res.y/900.*(.75+.6*s)*(3.8/z)*(1.+push*5.);
   col=flat_>.5?hue*p.w:mix(c1,c0,smoothstep(-1.15,1.15,p.y+(s-.5)*.35))*max(p.w,0.)*near*tw*(1.+push*4.);
-  col*=gain*mute;}`;
+  if(day<.5){col*=gain*mute;return;}
+  gl_PointSize*=clamp(p.w,0.,1.25);
+  int n=turnA.x>2.5&&turnA.x<3.5&&mixy<.5||turnB.x>2.5&&turnB.x<3.5&&mixy>=.5?(gl_VertexID%32)/8:int(clamp((p.y+1.25)/2.5+(s2-.5)*.34,0.,.999)*4.);
+  col=flat_>.5?hue:pal[n];col=mix(ground,col,mute*clamp(1.5-.24*(z-3.),.35,1.));}`;
 const DOT = `#version 300 es
-precision mediump float;in vec3 col;uniform float soft;out vec4 o;
-void main(){vec2 p=gl_PointCoord*2.-1.;float d=dot(p,p);if(d>1.)discard;float k=exp(-d*soft)*(1.-d);o=vec4(col*k,1.);}`;
+precision mediump float;in vec3 col;uniform float soft,day;out vec4 o;
+void main(){vec2 p=gl_PointCoord*2.-1.;float d=dot(p,p);if(d>1.)discard;if(day>.5){float a=1.-smoothstep(.7,1.,d);o=vec4(col*a,a);return;}float k=exp(-d*soft)*(1.-d);o=vec4(col*k,1.);}`;
 const QUAD = `#version 300 es
 void main(){vec2 p=vec2(gl_VertexID==1?3.:-1.,gl_VertexID==2?3.:-1.);gl_Position=vec4(p,0,1);}`;
 const BLUR = `#version 300 es
@@ -138,10 +143,15 @@ function bind(a, b, hue) {
 seed = 21;
 const FAR = 260, far = buffer(new Float32Array(Array.from({length: FAR}, () => [(R() - .5) * 13, (R() - .5) * 8, -2 - R() * 3, .2 + .9 * R() ** 4]).flat()));
 const WANDER = [[1.40, .10, 0, [1, .84, .5], 1.5], [1.64, .33, 2, [.92, .95, 1], 1.15], [1.40, .21, 1.1, [.5, .68, 1], .7], [1.64, .17, 4.4, [1, .97, .9], .95], [1.40, .13, 3.0, [1, .42, .3], .8], [1.64, .07, .9, [.55, 1, .66], .95], [1.40, .05, 4.9, [1, .77, .42], .8]];
-const seven = new Float32Array(28), sevenAt = gl.createBuffer(), sevenHue = buffer(new Float32Array(WANDER.flatMap(w => w[3])));
+const seven = new Float32Array(28), sevenAt = gl.createBuffer(), sevenHue = gl.createBuffer();
 
 const COLOURS = {earth: [[.60, .70, 1], [1, .74, .42]], wood: [[.42, 1, .72], [.86, 1, .50]], fire: [[1, .74, .38], [1, .30, .22]], metal: [[.90, .95, 1], [.48, .66, 1]], water: [[.52, .70, 1], [.78, .56, 1]]};
-const now = {c0: [...COLOURS.earth[0]], c1: [...COLOURS.earth[1]], x: 0, y: 0, zoom: .6, mute: 1};
+// By day: four solid colours for each element, and the ground they stand on (--bg in style.css).
+const hex = s => [1, 3, 5].map(i => parseInt(s.slice(i, i + 2), 16) / 255);
+const SOLID = Object.fromEntries(Object.entries({earth: ['#2f55ff', '#12a66a', '#ffb000', '#ff4f38', '#e2ebff'], wood: ['#0b6b46', '#12a66a', '#8cc820', '#ffb000', '#dff5e1'], fire: ['#a8123c', '#ff4326', '#ff8412', '#ffbe0a', '#ffe5db'],
+  metal: ['#1b2350', '#3554d1', '#8298f5', '#ff5a3c', '#e6e9f4'], water: ['#1d1a66', '#6a45f0', '#2f7dff', '#cf4be0', '#e8e2ff']}).map(([k, v]) => [k, v.flatMap(hex)]));
+const DAYLIGHT = ['#ff7a12', '#1b2350', '#2f7dff', '#8b99c4', '#ff3322', '#12a66a', '#c98a12'].flatMap(hex);
+const now = {pal: [...SOLID.earth], c0: [...COLOURS.earth[0]], c1: [...COLOURS.earth[1]], x: 0, y: 0, zoom: .6, mute: 1};
 let W = 0, H = 0, scale = Math.min(devicePixelRatio || 1, small ? 1.6 : 1.5), glow = [];
 function size() {
   cv.width = W = Math.max(2, Math.round(box.clientWidth * scale)); cv.height = H = Math.max(2, Math.round(box.clientHeight * scale));
@@ -173,11 +183,22 @@ function cloud(u, dot, gain, soft) {
   bind(f, t); gl.uniform4fv(u.turnA, turn(from)); gl.uniform4fv(u.turnB, turn(to)); gl.uniform1f(u.mixy, mixy);
   gl.uniform1f(u.size_, dot); gl.uniform1f(u.gain, gain); gl.uniform1f(u.soft, soft); gl.uniform1f(u.flat_, 0); gl.drawArrays(gl.POINTS, 0, N);
 }
+function daylight() {
+  const u = points.u;
+  gl.bindFramebuffer(gl.FRAMEBUFFER, null); gl.viewport(0, 0, W, H); gl.clearColor(...now.pal.slice(12), 1); gl.clear(gl.COLOR_BUFFER_BIT | gl.DEPTH_BUFFER_BIT);
+  gl.enable(gl.BLEND); gl.blendFunc(gl.ONE, gl.ONE_MINUS_SRC_ALPHA); gl.enable(gl.DEPTH_TEST); gl.depthFunc(gl.LEQUAL); gl.useProgram(points.p);
+  gl.uniform1f(u.day, 1); gl.uniform3fv(u['pal[0]'], now.pal.slice(0, 12)); gl.uniform3fv(u.ground, now.pal.slice(12));
+  gl.uniform2f(u.res, W, H); gl.uniform2f(u.ptr, px, py); gl.uniform1f(u.time, clock); gl.uniform1f(u.reach, reach); gl.uniform1f(u.mute, .5);
+  bind(far, far); gl.uniform2f(u.off, -lx * .02, scrollY / innerHeight * .05 - .05); gl.uniform1f(u.zoom, .62); gl.uniform4fv(u.turnA, [0, 0, 0, 0]); gl.uniform1f(u.mixy, 0); gl.uniform1f(u.flat_, 0); gl.uniform1f(u.size_, 13); gl.drawArrays(gl.POINTS, 0, FAR);
+  gl.uniform2f(u.off, now.x, now.y); gl.uniform1f(u.zoom, now.zoom); gl.uniform1f(u.mute, now.mute); cloud(u, 8.2, 1, 1);
+  if (seven[3] > .03) { bind(sevenAt, sevenAt, sevenHue); gl.uniform4fv(u.turnA, [0, ...turn('globe').slice(1)]); gl.uniform1f(u.mixy, 0); gl.uniform1f(u.flat_, 1); gl.uniform1f(u.size_, 24); gl.drawArrays(gl.POINTS, 0, 7); }
+}
 function render() {
   // the wanderers follow the globe's own rings and fade with it
   const sky = (from === 'globe' ? 1 - mixy : 0) + (to === 'globe' ? mixy : 0);
   WANDER.forEach(([r, v, p, , b], i) => { const a = clock * v + p, e = r < 1.5 ? .41 : 2.2; seven.set([r * Math.cos(a), r * Math.sin(a) * Math.sin(e), r * Math.sin(a) * Math.cos(e), b * sky], i * 4); });
   gl.bindBuffer(gl.ARRAY_BUFFER, sevenAt); gl.bufferData(gl.ARRAY_BUFFER, seven, gl.DYNAMIC_DRAW);
+  if (DAY) return daylight();
   const u = points.u, all = (big, gain) => {
     cloud(u, big ? 13 : 4.6, gain, big ? 2.5 : 4.5);
     if (sky > .02) { bind(sevenAt, sevenAt, sevenHue); gl.uniform4fv(u.turnA, [0, ...turn('globe').slice(1)]); gl.uniform1f(u.mixy, 0); gl.uniform1f(u.flat_, 1); gl.uniform1f(u.size_, big ? 60 : 24); gl.uniform1f(u.gain, big ? 1 : 1.6); gl.uniform1f(u.soft, 5); gl.drawArrays(gl.POINTS, 0, 7); }
@@ -199,12 +220,13 @@ function render() {
   gl.uniform3f(u.c0, .85, .9, 1); gl.uniform3f(u.c1, .85, .9, 1); gl.uniform1f(u.size_, 7); gl.uniform1f(u.gain, 2.2); gl.uniform1f(u.soft, 6); gl.drawArrays(gl.POINTS, 0, FAR);
 }
 function step(dt) {
-  const w = wanted(), hue = COLOURS[document.body.dataset.element] || COLOURS.earth, ease = still ? 1 : 1 - Math.exp(-dt * 2.6);
-  if (!to) { from = to = w.shape; figure(to); Object.assign(now, {x: w.x, y: w.y, zoom: w.zoom, mute: w.mute, c0: [...hue[0]], c1: [...hue[1]]}); }
+  const w = wanted(), solid = SOLID[document.body.dataset.element] || SOLID.earth, hue = COLOURS[document.body.dataset.element] || COLOURS.earth, ease = still ? 1 : 1 - Math.exp(-dt * 2.6);
+  if (!to) { from = to = w.shape; figure(to); Object.assign(now, {x: w.x, y: w.y, zoom: w.zoom, mute: w.mute, pal: [...solid], c0: [...hue[0]], c1: [...hue[1]]}); }
   if (from !== to) { mixy += dt / (to === w.shape ? 2.1 : .8); if (still || mixy >= 1) { from = to; mixy = 0; } }
   if (from === to && w.shape !== to) { figure(w.shape); if (still) from = to = w.shape; else { to = w.shape; mixy = 0; } }
   for (const k of ['x', 'y', 'zoom', 'mute']) now[k] += (w[k] - now[k]) * ease;
   for (let i = 0; i < 3; i++) { now.c0[i] += (hue[0][i] - now.c0[i]) * ease; now.c1[i] += (hue[1][i] - now.c1[i]) * ease; }
+  if (DAY) for (let i = 0; i < 15; i++) now.pal[i] += (solid[i] - now.pal[i]) * ease;
   lx += (tx - lx) * ease; ly += (ty - ly) * ease; reach *= Math.exp(-dt * 1.1);
 }
 function frame(t) {
@@ -214,6 +236,7 @@ function frame(t) {
   if (dt > 45 && dt < 500) { if (++slow > 25 && scale > .55) { scale *= .78; slow = 0; size(); } } else slow = Math.max(0, slow - 1);
   const s = Math.min(dt, 60) / 1000; clock += s; step(s); render();
 }
+gl.bindBuffer(gl.ARRAY_BUFFER, sevenHue); gl.bufferData(gl.ARRAY_BUFFER, new Float32Array(DAY ? DAYLIGHT : WANDER.flatMap(w => w[3])), gl.STATIC_DRAW);
 try {
   size(); step(0); render(); box.append(cv); requestAnimationFrame(() => cv.classList.add('in'));
   if (window.SCENE_TEST) window.SCENE_TEST = {step(s) { for (; s > 0; s -= .05) { clock += .05; step(.05); } render(); }};

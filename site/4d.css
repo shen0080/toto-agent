@@ -1,8 +1,8 @@
 /* The 4D page. Everything else comes from style.css and scene.css. */
 .four{grid-template-columns:repeat(4,minmax(0,1fr));max-width:620px}
 body #picks .four b{font-size:clamp(26px,5vw,58px)}
-.num{display:inline-block;padding:1px 11px;border-radius:10px;background:#ffffff17;font:500 20px/1.5 var(--text);letter-spacing:.1em;font-variant-numeric:lining-nums tabular-nums}
-.num.hit{background:var(--hot);color:#0a0d1a}
+.num{display:inline-block;padding:1px 11px;border-radius:10px;background:rgb(var(--wash)/.09);font:500 20px/1.5 var(--text);letter-spacing:.1em;font-variant-numeric:lining-nums tabular-nums}
+.num.hit{background:var(--hot);color:var(--on)}
 .opening .top3 #latest li{grid-template-columns:minmax(0,1fr) auto}#latest .num{font-size:22px}
 .result{display:grid;grid-template-columns:auto minmax(0,1fr);gap:8px 18px;align-items:start;margin:10px 0}.result>span:nth-child(odd){color:var(--soft);font-size:16px;line-height:34px}
 .nums{display:flex;flex-wrap:wrap;gap:5px}.nums .num{font-size:17px;padding:2px 8px}

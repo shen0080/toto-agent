@@ -21,6 +21,7 @@ const SITE_4D = {
   if (window.SIGNED_IN_FROM_4D) return;
   for (const box of ['sessionStorage', 'localStorage']) try { if (now) window[box].setItem('toto-side', now); } catch {}
   window.SITE_SIDE = now || 'toto';
+  document.documentElement.dataset.side = window.SITE_SIDE;                   // the 4D side has its own light colours, in style.css
   if (own || now !== '4d') return;
   const nav = document.querySelector('.site'), brand = nav.querySelector('.brand'), other = nav.querySelector('.switch'), links = document.getElementById('links');
   const at = links.querySelector('[aria-current]')?.getAttribute('href');
