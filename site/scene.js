@@ -164,7 +164,7 @@ function wanted() {
   if (!FIGURE[shape]) shape = 'globe';
   const deep = Math.min(1, scrollY / innerHeight);
   return {shape, x: tall ? 0 : side === 'left' ? -.47 : side === 'centre' ? 0 : .47, y: tall ? .36 : -.03, zoom: tall ? Math.min(.36, box.clientWidth / box.clientHeight * .62) : Math.min(.56, box.clientWidth / box.clientHeight * .34),
-    mute: at === 'home' ? 1 : tall ? .1 : quiet ? .28 - .08 * deep : .85};
+    mute: at === 'home' ? 1 : tall ? .1 : box.clientWidth < 1000 ? .22 : quiet ? .28 - .08 * deep : .85};
 }
 let from = null, to = null, mixy = 0, clock = 20, last = 0, slow = 0, px = 9, py = 9, reach = 0, lx = 0, ly = 0, tx = 0, ty = 0;
 const turn = name => { const f = FIGURE[name]; return [f.kind, f.spin ? clock * f.spin + lx * .5 : Math.sin(clock * .35) * (f.swing || 0) + lx * .5, f.tilt + ly * .25, 0]; };
