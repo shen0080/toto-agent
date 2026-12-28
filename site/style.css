@@ -116,15 +116,18 @@ button.top::after{content:'';width:9px;height:6px;background:currentColor;opacit
 /* Jerry's choice: page titles on the 4D side are black. The colour stays in the wish above them, and Members has its own metal. */
 [data-side="4d"] :is(h1,main>[data-view]:not(.chapter)>h2:first-of-type,.side>h2){color:#000}
 [data-side="4d"] #dream-pin{box-shadow:0 1px 0 var(--line),0 -1px 0 var(--line)}
-/* A faint see-through sheet behind the words and tables, so the dots show through softly. The home page has its own, near the end. */
-[data-side="4d"]{--side:max(18px,5vw,calc((100vw - 1240px)/2));--edge:clamp(10px,2.2vw,30px);--pad:clamp(44px,6vw,88px)}
-[data-side="4d"] main>[data-view]:not(.chapter){--pad:clamp(112px,16vh,160px)}
-[data-side="4d"] :is(main>[data-view]:not(.chapter),main:not(:has([data-view]))>.band,#member>.band,main.band){position:relative;isolation:isolate}
-[data-side="4d"] :is(main>[data-view]:not(.chapter),main:not(:has([data-view]))>.band,#member>.band,main.band)::before{content:'';position:absolute;z-index:-1;inset:calc(var(--pad) - var(--edge)) calc(var(--side) - var(--edge)) 18px;border-radius:26px;background:rgb(240 242 250/.62);box-shadow:inset 0 0 0 1px rgb(20 24 51/.07)}
-[data-side="4d"] :is(main>[data-view]:not(.chapter),main:not(:has([data-view]))>.band,#member>.band,main.band){padding-bottom:calc(18px + var(--edge))}
-[data-side="4d"] .band.tight{--pad:28px}
+/* A see-through sheet behind the words and tables on both sides: dark on TOTO, light on 4D. On TOTO it is denser behind the number tables, because the lit rings behind the picks looked like more numbers. The home page has its own on the 4D side, near the end. */
+:root{--sheet:rgb(8 11 25/.56);--rim:rgb(255 255 255/.06);--side:max(18px,5vw,calc((100vw - 1240px)/2));--edge:clamp(10px,2.2vw,30px);--pad:clamp(44px,6vw,88px)}
+[data-side="toto"] :is([data-view=picks],[data-view=test],[data-view=live]){--sheet:rgb(8 11 25/.8)}
+[data-side="4d"]{--sheet:rgb(240 242 250/.62);--rim:rgb(20 24 51/.07)}
+:root main>[data-view]:not(.chapter){--pad:clamp(112px,16vh,160px)}
+:root :is(main>[data-view]:not(.chapter),main:not(:has([data-view]))>.band,#member>.band,main.band){position:relative;isolation:isolate}
+:root :is(main>[data-view]:not(.chapter),main:not(:has([data-view]))>.band,#member>.band,main.band)::before{content:'';position:absolute;z-index:-1;inset:calc(var(--pad) - var(--edge)) calc(var(--side) - var(--edge)) 18px;border-radius:26px;background:var(--sheet);box-shadow:inset 0 0 0 1px var(--rim)}
+:root :is(main>[data-view]:not(.chapter),main:not(:has([data-view]))>.band,#member>.band,main.band){padding-bottom:calc(18px + var(--edge))}
+:root .band.tight{--pad:28px}
 [data-side="4d"] :is(.tray,.recipe,.draw,.top3,.mine article,.symbols article){background:var(--panel);box-shadow:inset 0 0 0 1px rgb(20 24 51/.08)}
-@media(max-width:1139px){[data-side="4d"] main>[data-view]:not(.chapter){--pad:140px}}
+@media(max-width:1139px){:root main>[data-view]:not(.chapter){--pad:140px}}
+:root main>[data-view=reading]+[data-view=reading]{--pad:24px}
 /* Jerry's choice: 金玉满堂 is dark yellow, the colour of earth. The forum's own wish keeps the page's blue. */
 [data-side="4d"] [data-element=earth]:has(#sky:not([data-wish])) .wish b{color:#8a6500}
 /* Jerry's choice: the Members heading is brushed steel, the colour of metal. The light bands stay dark enough to read on white. */
