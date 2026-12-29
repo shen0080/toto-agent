@@ -111,5 +111,5 @@ function show(d) {
     `<p class="small">${L('The agent learns from every draw. The revision number goes up only when a challenger earns its place.', '智能体从每期开彩中学习，但只有挑战者赢得位置时，修订版号码才会增加。')}</p>`;
   $('updated').textContent = L(`Last updated ${time(d.updated)}, Singapore time.`, `最后更新：新加坡时间 ${time(d.updated)}。`);
 }
-fetch('data.json', {cache: 'no-cache'}).then(r => { if (!r.ok) throw Error(r.status); return r.json(); }).then(show).catch(e => { console.error(e); $('tray').innerHTML = L("<h3>The picks didn't load</h3><p>Please refresh the page.</p>", '<h3>选号未能载入</h3><p>请刷新页面。</p>'); });
+Games.use((d, g) => g.my ? MyToto(d, g, {$, esc, day, time, mini, often, tabs}) : show(d), () => { $('tray').innerHTML = L("<h3>The picks didn't load</h3><p>Please refresh the page.</p>", '<h3>选号未能载入</h3><p>请刷新页面。</p>'); });
 }

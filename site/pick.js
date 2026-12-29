@@ -2,7 +2,7 @@
    The same rule as method_ranked and method_ticket in agent/methods.py; tests/test_pick.py compares the two. data.json brings what can't be
    worked out here: every ingredient's numbers, the order that settles ties, and the draw's date values for the checks. */
 window.Pick = (() => {
-  const {CYCLE, DIGITS} = Bazi, SIDE = {odd_even: n => n % 2 === 1, low_high: n => n <= 24};
+  const {CYCLE, DIGITS} = Bazi, SIDE = {odd_even: n => n % 2 === 1, low_high: (n, balls) => n <= balls >> 1};
   const TRIGRAM_EL = [3, 3, 1, 0, 0, 4, 2, 2];                     // Plum Blossom order 1-8, as places in CYCLE
   const sum = a => a.reduce((x, y) => x + y, 0), has = (t, e) => t.filter(n => DIGITS[CYCLE[e]].includes(n % 10)).length;
   const cast = (t, d) => [(sum(t.slice(0, 3)) - 1) % 8, (sum(t.slice(3)) - 1) % 8, (sum(t) + d.count - 1) % 6];
@@ -11,11 +11,11 @@ window.Pick = (() => {
     bazi_element(t, d) { const e = CYCLE.indexOf(d.lucky), n = has(t, e); return n >= 2 && n >= has(t, (e + 3) % 5); }
   };
   const sorted = t => [...t].sort((a, b) => a - b);
-  function redraw(t, d, ok) {                                     // t keeps its order, and a new ball takes the place of the old one
+  function redraw(t, d, ok, balls) {                                     // t keeps its order, and a new ball takes the place of the old one
     const first = t;
     for (let k = 0; k <= 200; k++) {
       const s = sorted(t); if (ok(s)) return t;
-      const old = s[cast(s, d)[2]]; let c = old % 49 + 1; while (t.includes(c)) c = c % 49 + 1;
+      const old = s[cast(s, d)[2]]; let c = old % balls + 1; while (t.includes(c)) c = c % balls + 1;
       t = t.map(n => n === old ? c : n);
     }
     return first;
@@ -24,16 +24,17 @@ window.Pick = (() => {
      keep: up to 3 numbers that must stay, such as a dream's, none of them on the method's avoid list.
      Returns 12 numbers, best first, or null if none of the ingredients has numbers for this draw. */
   function ranked(rules, next, birth, keep = []) {
-    const votes = Array(50).fill(0), add = (ns, w) => { for (const n of ns || []) votes[n] += w; }, d = next.parts;
+    const d = next.parts;                                          // ties holds every ball once: 49 in Singapore, 50 to 58 in Malaysia
+    const balls = d.ties.length, votes = Array(balls + 1).fill(0), add = (ns, w) => { for (const n of ns || []) votes[n] += w; };
     for (const [k, w] of Object.entries(rules.weights)) if (k !== 'my_bazi') add(next.tickets[k], w);
     if (rules.weights.my_bazi && birth?.bazi) add(d.elements[Bazi.draw(birth.bazi, birth.luck, next.date).lucky], rules.weights.my_bazi);
     add(rules.own, 5); add(keep, 1000);
     if (!votes.some(v => v)) return null;
     const order = d.ties.filter(n => !rules.avoid.includes(n)).sort((a, b) => votes[b] - votes[a]);      // equal votes stay in the order of ties
-    const side = SIDE[rules.mix], half = t => t.filter(side).length;
+    const low = SIDE[rules.mix], side = low && (n => low(n, balls)), half = t => t.filter(side).length;
     let pick = side ? [...order.filter(side).slice(0, 3), ...order.filter(n => !side(n)).slice(0, 3)] : order.slice(0, 6);
     pick.sort((a, b) => order.indexOf(a) - order.indexOf(b));
-    if (rules.check !== 'none') pick = redraw(pick, d, t => CHECKS[rules.check](t, d) && !t.some(n => rules.avoid.includes(n)) && (!side || half(t) === 3) && keep.every(n => t.includes(n)));
+    if (rules.check !== 'none') pick = redraw(pick, d, t => CHECKS[rules.check](t, d) && !t.some(n => rules.avoid.includes(n)) && (!side || half(t) === 3) && keep.every(n => t.includes(n)), balls);
     while (pick.length < 12) {                                     // a System bet adds the next best numbers
       const h = side && 2 * half(pick), even = !side || h === pick.length;
       pick = [...pick, order.find(n => !pick.includes(n) && (even || side(n) === h < pick.length))];

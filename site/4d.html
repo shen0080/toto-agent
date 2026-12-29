@@ -63,6 +63,7 @@
   <p class="do"><a class="btn" href="4d-methods.html">Test your own method</a><a class="btn line" href="4d-dream.html">Decipher a dream</a></p></div>
 </section>
 <section class="band tint" id="picks" data-view="picks">
+  <div class="games"></div>
   <h2 id="picks-title">Every pick for the next 4D draw</h2>
   <div class="tray" id="tray" aria-live="polite"><p>Loading the latest picks…</p></div>
   <p class="odds">These numbers don't improve your odds. Every 4D number has the same chance in every draw.</p>
@@ -71,6 +72,7 @@
   <div class="families" id="families"></div>
 </section>
 <section class="band split" id="test" data-view="test">
+  <div class="games"></div>
   <div class="side"><h2 id="test-title">How every method did on past draws</h2>
   <div class="bets" id="test-bets"></div>
   <p id="test-text"></p>
@@ -80,12 +82,14 @@
   <div class="chart" id="chart"></div>
 </section>
 <section class="band scenic" id="live" data-view="live">
+  <div class="games"></div>
   <h2>Live record</h2>
   <div class="bets" id="live-bets"></div>
   <div id="live-body"></div>
-  <div class="top3 members-top" id="members-top" hidden><h2><span lang="zh">榜</span> Top 3 members</h2><div></div></div>
+  <div class="top3 members-top sg-only" id="members-top" hidden><h2><span lang="zh">榜</span> Top 3 members</h2><div></div></div>
 </section>
 <section class="band scenic hallway" id="versions" data-view="versions">
+  <div class="games"></div>
   <h2>Recursive self-improvement training</h2>
   <p>The 4D agent trains the same way as the TOTO agent, but separately. After each draw it scores itself, updates what it has learned and tries 20 new recipes for combining the methods. The best ones become challengers.</p>
   <p><strong>Only a better revision is published.</strong> A challenger takes over only when it wins more than the current revision on draws neither has seen, by more than luck explains. That could take years, or never happen.</p>
@@ -98,6 +102,8 @@
     <div><h3>Scoring</h3><p>Each pick is a simulated bet, and its score is the prize minus the cost. S$1 on Big pays S$2,000, S$1,000 or S$490 for the top three prizes, S$250 for a Starter and S$60 for a Consolation. Small pays S$3,000, S$2,000 or S$800 for the top three only. On average, Big loses about a third of the money and Small about two fifths.</p></div>
     <div><h3>No hindsight</h3><p>Every pick is saved before the draw and never changed. A pick saved late doesn't count. In the past-draw test, each method saw only the draws before the one it was picking for.</p></div>
     <div><h3>Data</h3><p>4D results since April 1991: <a href="https://github.com/playingmeow/SingaporePools">SingaporePools dataset</a>, <a href="https://github.com/apiusage/sg-4d-json">sg-4d-json</a>, <a href="https://github.com/bernardsoh-cmyk/SG-4D">SG-4D</a> and <a href="https://github.com/darrentan90/hobeh-draws">hobeh-draws</a>. A result is used only when two sources agree on all 23 numbers. Prizes follow the <a href="https://www.gra.gov.sg/licenses-approvals/regulatory-approvals-for-other-gambling-operators/games/game-rules/lotteries-game-rules-(singaporepools)">official 4D Game Rules</a>.</p></div>
+    <div><h3>Malaysian 4D</h3><p>Magnum, Sports Toto and Da Ma Cai each have their own agent and record. The methods are the same, but learn only from that operator's draws. RM1 on Big pays RM2,500, RM1,000 or RM500 for the top three prizes, RM180 for a Special and RM60 for a Consolation. Small pays RM3,500, RM2,000 or RM1,000.</p></div>
+    <div><h3>Malaysian results</h3><p>A result is used only when two separate sources agree on every number: <a href="https://github.com/deadboy18/malaysia-4d">malaysia-4d</a>, <a href="https://github.com/hackerworkingacc-glitch/4dnova">4dnova</a> and <a href="https://4dlivetoday.com">4dlivetoday.com</a> (CC BY 4.0). Always check with the operator. The Malaysian games are for people aged 21 and over, and not for Muslims. We aren't connected to any operator and take no bets.</p></div>
     <div><h3>Play safe</h3><p>This is an experiment, not betting advice, and it isn't connected to Singapore Pools. Always check results with the official source. If gambling is causing worry, the <a href="https://www.msf.gov.sg/ncpg/services/national-problem-gambling-helpline-and-webchat">National Problem Gambling Helpline</a> is open daily, 8am to 11pm.</p></div>
   </div>
   <h2 class="sub">Beyond the picks</h2>
@@ -111,6 +117,7 @@
 </main>
 <footer class="band foot brief"><p>This is an experiment with simulated money. It isn't betting advice and isn't connected to Singapore Pools. If gambling is causing worry, the <a href="https://www.msf.gov.sg/ncpg/services/national-problem-gambling-helpline-and-webchat">National Problem Gambling Helpline</a> is open daily, 8am to 11pm.</p><p><a href="privacy.html">Privacy</a></p></footer>
 <script>Lang.page()</script>
+<script src="games.js"></script>
 <script src="names.js"></script>
 <script src="4d-bets.js"></script>
 <script src="4d-names.js"></script>

@@ -30,6 +30,8 @@ strong,b{font-weight:600}
 .btn:disabled{opacity:.5;cursor:default}
 .tabs{display:flex;flex-wrap:wrap;gap:6px;margin:0 0 18px}.tabs button{min-height:44px;padding:0 17px;border:0;border-radius:99px;background:rgb(var(--wash)/.08);color:var(--ink);font:400 15px var(--head);cursor:pointer;transition:background .2s}
 .tabs button:hover{background:rgb(var(--wash)/.15)}.tabs button[aria-pressed=true]{background:var(--ink);color:var(--on);font-weight:500}
+.games .tabs{margin:0 0 10px}.games .small{margin:0 0 6px}.games{margin:0 0 22px}.split>.games{grid-column:1/-1;margin-bottom:-14px}
+[data-game=my] .sg-only,html:not([data-game=my]) .my-only{display:none}
 .bets>span{display:block;font-weight:500;margin-bottom:8px}.bets .tabs button{padding:0 15px}
 
 /* Numbers */
@@ -149,3 +151,4 @@ button.top::after{content:'';width:9px;height:6px;background:currentColor;opacit
 @media(min-aspect-ratio:19/20) and (max-height:700px){[data-side="4d"] .chapter h2{font-size:clamp(32px,8vh,50px)}[data-side="4d"] .chapter .facts{margin:14px 0 8px}[data-side="4d"] .chapter .facts div{padding:6px 0}[data-side="4d"] .chapter .facts dd{font-size:28px}[data-side="4d"] .chapter p{margin-block:12px}}
 .crowd{display:block;font-size:14px;line-height:1.4;color:var(--soft);font-weight:400}.crowd b{color:var(--ink);font-weight:500}.tray .crowd{font-size:16px}#crowd-note{margin-top:36px}
 .mine .crowd{margin-top:8px}
+.mine .mini+p{margin-top:12px}

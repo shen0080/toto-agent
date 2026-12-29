@@ -19,6 +19,7 @@ assert not owed([run(at(17, 10), conclusion='failure')]*TRIES, at(17, 50)) and o
 picks = lambda f: dict(date='2026-12-30')
 assert not problems(['A\tpicks/4248.json', 'A\tfourd/picks/5581.json', 'M\tstate.json', 'M\tpicks/extra/4247.json'], picks, at(18, 29))
 assert len(problems(['A\tpicks/4248.json', 'A\tfourd/picks/5581.json'], picks, at(18, 30))) == 2
+assert len(problems(['A\tmalaysia/picks/star/20261230.json', 'A\tmalaysia/picks/magnum/20261230.json', 'A\tmalaysia/results/star.csv'], picks, at(18, 30))) == 2 and problems(['M\tmalaysia/picks/star/20261230.json'], picks, at(9))
 assert problems(['M\tpicks/4247.json'], picks, at(9)) and problems(['D\tfourd/picks/5581.json'], picks, at(9))
 
 # the same on a real repository

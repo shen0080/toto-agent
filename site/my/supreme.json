@@ -1,0 +1,290 @@
+{
+ "game": "supreme",
+ "updated": "2026-12-29T18:24:02+08:00",
+ "last_draw": 20261227,
+ "last": {
+  "date": "2026-12-27",
+  "win": [
+   2,
+   3,
+   15,
+   18,
+   21,
+   28
+  ],
+  "bonus": null,
+  "jackpot": 18125027.16,
+  "jackpot2": null
+ },
+ "next": null,
+ "replay": {
+  "draws": 2613,
+  "first_date": "2010-10-13",
+  "last_date": "2026-05-02",
+  "sealed": 104,
+  "since": 2010,
+  "expected": 29.838808071814952,
+  "low": 20,
+  "high": 41,
+  "typical": -4906.0,
+  "methods": {
+   "agent": {
+    "wins": 35,
+    "spent": 5226,
+    "prizes": 568,
+    "best": 80,
+    "luck": 0.19315,
+    "money_luck": 0.0415925
+   },
+   "hot_all": {
+    "wins": 23,
+    "spent": 5226,
+    "prizes": 400,
+    "best": 80,
+    "luck": 0.9160575,
+    "money_luck": 0.25378
+   },
+   "hot_last_50": {
+    "wins": 20,
+    "spent": 5226,
+    "prizes": 232,
+    "best": 80,
+    "luck": 0.9774225,
+    "money_luck": 0.8544125
+   },
+   "cold_last_50": {
+    "wins": 26,
+    "spent": 5226,
+    "prizes": 352,
+    "best": 80,
+    "luck": 0.78416,
+    "money_luck": 0.404025
+   },
+   "overdue": {
+    "wins": 44,
+    "spent": 5226,
+    "prizes": 568,
+    "best": 80,
+    "luck": 0.0084575,
+    "money_luck": 0.0415925
+   },
+   "recent_weighted": {
+    "wins": 32,
+    "spent": 5226,
+    "prizes": 328,
+    "best": 80,
+    "luck": 0.3705175,
+    "money_luck": 0.4926175
+   },
+   "follows_last_draw": {
+    "wins": 26,
+    "spent": 5226,
+    "prizes": 280,
+    "best": 80,
+    "luck": 0.78416,
+    "money_luck": 0.68589
+   },
+   "common_pairs": {
+    "wins": 28,
+    "spent": 5226,
+    "prizes": 368,
+    "best": 80,
+    "luck": 0.65735,
+    "money_luck": 0.3498525
+   },
+   "learned_model": {
+    "wins": 27,
+    "spent": 5226,
+    "prizes": 360,
+    "best": 80,
+    "luck": 0.7239175,
+    "money_luck": 0.376485
+   },
+   "chinese_bazi": {
+    "wins": 30,
+    "spent": 5226,
+    "prizes": 456,
+    "best": 80,
+    "luck": 0.513605,
+    "money_luck": 0.137325
+   },
+   "chinese_iching": {
+    "wins": 26,
+    "spent": 5226,
+    "prizes": 280,
+    "best": 80,
+    "luck": 0.78416,
+    "money_luck": 0.68589
+   },
+   "western_astrology": {
+    "wins": 28,
+    "spent": 5226,
+    "prizes": 224,
+    "best": 8,
+    "luck": 0.65735,
+    "money_luck": 0.8783225
+   },
+   "western_numerology": {
+    "wins": 25,
+    "spent": 5226,
+    "prizes": 272,
+    "best": 80,
+    "luck": 0.836995,
+    "money_luck": 0.7168075
+   },
+   "indian_vedic": {
+    "wins": 22,
+    "spent": 5226,
+    "prizes": 248,
+    "best": 80,
+    "luck": 0.9432,
+    "money_luck": 0.802875
+   },
+   "egyptian_decans": {
+    "wins": 23,
+    "spent": 5226,
+    "prizes": 256,
+    "best": 80,
+    "luck": 0.9160575,
+    "money_luck": 0.77555
+   },
+   "season": {
+    "wins": 27,
+    "spent": 5226,
+    "prizes": 288,
+    "best": 80,
+    "luck": 0.7239175,
+    "money_luck": 0.654105
+   },
+   "moon_phase": {
+    "wins": 30,
+    "spent": 5226,
+    "prizes": 312,
+    "best": 80,
+    "luck": 0.513605,
+    "money_luck": 0.5565975
+   },
+   "moon_direction": {
+    "wins": 24,
+    "spent": 5226,
+    "prizes": 7144,
+    "best": 6888,
+    "luck": 0.88053,
+    "money_luck": 0.015365
+   },
+   "moon_distance": {
+    "wins": 22,
+    "spent": 5226,
+    "prizes": 248,
+    "best": 80,
+    "luck": 0.9432,
+    "money_luck": 0.802875
+   },
+   "tidal_force": {
+    "wins": 25,
+    "spent": 5226,
+    "prizes": 200,
+    "best": 8,
+    "luck": 0.836995,
+    "money_luck": 0.9381875
+   },
+   "planet_pull_direction": {
+    "wins": 21,
+    "spent": 5226,
+    "prizes": 168,
+    "best": 8,
+    "luck": 0.9633325,
+    "money_luck": 0.9839875
+   },
+   "planet_pull_strength": {
+    "wins": 24,
+    "spent": 5226,
+    "prizes": 264,
+    "best": 80,
+    "luck": 0.88053,
+    "money_luck": 0.74659
+   },
+   "sunspots": {
+    "wins": 26,
+    "spent": 5226,
+    "prizes": 280,
+    "best": 80,
+    "luck": 0.78416,
+    "money_luck": 0.68589
+   },
+   "solar_radio_flux": {
+    "wins": 26,
+    "spent": 5226,
+    "prizes": 208,
+    "best": 8,
+    "luck": 0.78416,
+    "money_luck": 0.9202575
+   },
+   "magnetic_storms": {
+    "wins": 31,
+    "spent": 5226,
+    "prizes": 320,
+    "best": 80,
+    "luck": 0.44112,
+    "money_luck": 0.523795
+   },
+   "combined_vote": {
+    "wins": 27,
+    "spent": 5226,
+    "prizes": 288,
+    "best": 80,
+    "luck": 0.7239175,
+    "money_luck": 0.654105
+   },
+   "metaphysical_vote": {
+    "wins": 22,
+    "spent": 5226,
+    "prizes": 248,
+    "best": 80,
+    "luck": 0.9432,
+    "money_luck": 0.802875
+   },
+   "astrophysics_vote": {
+    "wins": 29,
+    "spent": 5226,
+    "prizes": 232,
+    "best": 8,
+    "luck": 0.58654,
+    "money_luck": 0.8544125
+   },
+   "all_streams_vote": {
+    "wins": 33,
+    "spent": 5226,
+    "prizes": 408,
+    "best": 80,
+    "luck": 0.30494,
+    "money_luck": 0.2328575
+   }
+  },
+  "best_by_luck": 0.5223761021001767,
+  "rich_by_luck": 0.7400149222201473
+ },
+ "live": {},
+ "history": [],
+ "champion": {
+  "version": 1,
+  "recipe": "All methods weighted equally",
+  "since_draw": 20261230
+ },
+ "challengers": [
+  {
+   "id": 1,
+   "recipe": "Favours methods that win more often, memory of about 400 draws, strength 0.5",
+   "from_draw": 20261228,
+   "replay_wins": 40,
+   "replay_draws": 2613,
+   "draws": 0,
+   "wins": 0,
+   "expected": 0.0,
+   "champion_wins": 0,
+   "champion_expected": 0.0,
+   "evidence": 1.0,
+   "needed": 40
+  }
+ ]
+}

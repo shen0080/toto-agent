@@ -13,7 +13,7 @@ permissions:
 jobs:
   update:
     runs-on: ubuntu-latest
-    timeout-minutes: 20
+    timeout-minutes: 30
     outputs:
       pages: ${{ steps.pages.outputs.on }}
     steps:
@@ -37,6 +37,11 @@ jobs:
         continue-on-error: true
         timeout-minutes: 6
         run: python fourd/test_fourd.py && python fourd/update.py
+      - name: Malaysian 4D and Toto, the same                # each of the six games on its own; a failure here never stops the rest
+        if: '!cancelled()'
+        continue-on-error: true
+        timeout-minutes: 8
+        run: python malaysia/test_malaysia.py --quick && python malaysia/run.py
       - name: Save to the repository
         run: |
           git add -A

@@ -11,7 +11,7 @@ Usage: python fourd/update.py            (needs network)
 """
 import csv, datetime as dt, json, os, sys, urllib.request
 import agent as A, replay as R
-from bets import BETS, chance, cost, prize
+from bets import BETS, SINGAPORE, chance, cost, prize
 from methods import METHODS, VOTES, rival, sky
 from member_methods import ties
 
@@ -93,11 +93,11 @@ def draw_time(d): return dt.datetime(d.year, d.month, d.day, 18, 30, tzinfo=SGT)
 def fresh(): return dict(champion=dict(version=1, recipe=A.FIRST, since_draw=R.FIRST_LIVE), learned=0, next_challenger=1, challengers=[], retired=[], results=[])
 
 
-def score_draw(state, saved, n, result, sources):
+def score_draw(state, saved, n, result, sources, prizes=SINGAPORE):
     """Add one draw to the live record. Picks saved after the draw don't count."""
     res = dict(draw=n, date=result['date'], sources=sources, counted=False)
     if saved and dt.datetime.fromisoformat(saved['locked_at']) < draw_time(dt.date.fromisoformat(result['date'])):
-        T = saved['tickets']; res.update(counted=True, version=saved['version'], costs={b: {k: cost(x, b) for k, x in T.items()} for b in BETS}, prizes={b: {k: prize(x, b, result) for k, x in T.items()} for b in BETS})
+        T = saved['tickets']; res.update(counted=True, version=saved['version'], costs={b: {k: cost(x, b) for k, x in T.items()} for b in BETS}, prizes={b: {k: prize(x, b, result, prizes) for k, x in T.items()} for b in BETS})
         ours, p = A.won(T['agent'], result), chance(T['agent'], 'ibet')
         for c in state['challengers']:
             k = f"challenger_{c['id']}"

@@ -8,7 +8,7 @@ import csv, datetime as dt, json, math, os
 from collections import Counter
 import numpy as np
 import agent as A
-from bets import BETS, COUNT, chance, cost, prize, terms
+from bets import BETS, COUNT, SINGAPORE, chance, cost, prize, terms
 from methods import METHODS, Past, VOTES, sky
 HERE = os.path.dirname(os.path.abspath(__file__))
 FIRST_LIVE, SEALED, WARMUP = 5581, 156, 100
@@ -43,22 +43,22 @@ def spread(chances):
     return out
 
 
-def money_luck(picks, bet, net, sims, r):
+def money_luck(picks, bet, net, sims, r, prizes=SINGAPORE):
     """Chance that random picks with the same number patterns end with at least this much money."""
     total = np.zeros(sims)
-    for (c, size, pays), n in Counter((c, len(o), pays) for c, o, pays in (terms(x, bet) for x in picks)).items():
+    for (c, size, pays), n in Counter((c, len(o), pays) for c, o, pays in (terms(x, bet, prizes) for x in picks)).items():
         total -= c*n
         for q, k in zip(pays, COUNT):
             if q: total += q*r.binomial(n*k, size/10000, sims)
     return float((total >= net).mean())
 
 
-def score(picks, results, bet, r, sims=20000):
+def score(picks, results, bet, r, sims=20000, prizes=SINGAPORE):
     """picks and results are lists in the same order."""
-    pays = [prize(a, bet, x) for a, x in zip(picks, results)]; spent = sum(cost(a, bet) for a in picks)
+    pays = [prize(a, bet, x, prizes) for a, x in zip(picks, results)]; spent = sum(cost(a, bet) for a in picks)
     s = spread([chance(a, bet) for a in picks]); c = np.cumsum(s); wins = sum(x > 0 for x in pays)
     return dict(wins=wins, expected=round(float(s @ np.arange(len(s))), 1), low=int((c < .025).sum()), high=int((c < .975).sum()), luck=float(1-(c[wins-1] if wins else 0)),
-                spent=spent, prizes=sum(pays), best=max(pays), money_luck=money_luck(picks, bet, sum(pays)-spent, sims, r))
+                spent=spent, prizes=sum(pays), best=max(pays), money_luck=money_luck(picks, bet, sum(pays)-spent, sims, r, prizes))
 
 
 def main():

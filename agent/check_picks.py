@@ -12,7 +12,7 @@ def problems(changes, read, now):
     """changes: lines of git diff --cached --name-status --no-renames. read(path): the saved picks."""
     out = []
     for kind, path in (x.split('\t') for x in changes):
-        if not re.fullmatch(r'(fourd/)?picks/\d+\.json', path): continue
+        if not re.fullmatch(r'((fourd/)?picks|malaysia/picks/[a-z]+)/\d+\.json', path): continue
         if kind != 'A': out.append(f'{path} is already saved and must not change')
         elif now >= draw_time(dt.date.fromisoformat(read(path)['date'])): out.append(f'{path} is too late: its draw has closed')
     return out

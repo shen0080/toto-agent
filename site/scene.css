@@ -39,7 +39,7 @@ main>[data-view=reading]+[data-view=reading]{min-height:0;padding-top:24px}
 main:not(:has([data-view])){background:linear-gradient(rgb(var(--veil)/0),rgb(var(--veil)/.74) 170px)}
 main.band h2{font-size:clamp(22px,2.1vw,28px);margin-top:36px}main.band h2:first-child{margin-top:0}
 .foot{background:rgb(var(--veil)/.8)}.foot[data-view]{background:none}.brief{padding-block:28px;border-top:1px solid var(--line)}.brief p,.foot>p:not(.wish){font-size:15px;color:var(--soft);margin-bottom:6px;max-width:90ch}
-@media(max-width:1139px){.opening{padding-top:136px}main>[data-view]:not(.chapter){padding-top:140px}}
+@media(max-width:1139px){.opening{padding-top:136px}main>[data-view]:not(.chapter){padding-top:max(140px,calc(var(--menu,0px) + 26px))}}
 .dream.opening{align-content:start;grid-template-columns:minmax(0,640px)}
 @media(max-width:800px){.inner.dream.opening{padding-top:208px}}
 @media(min-aspect-ratio:19/20) and (max-width:1000px){.opening[data-view=home] .lead{max-width:21em}}

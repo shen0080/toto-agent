@@ -54,7 +54,7 @@ def pair_order(M, n=12):
 
 
 def pairs(M):
-    out = np.zeros(49); out[np.array(pair_order(M, 6))-1] = 1
+    out = np.zeros(M.shape[1]); out[np.array(pair_order(M, 6))-1] = 1
     return out
 
 
@@ -87,7 +87,7 @@ def predictors():
 
 def ranked(values, rng):
     """Top 12 numbers, best first; ties are broken at random. The first six are the ticket, the rest are for System bets."""
-    return [int(i)+1 for i in np.lexsort((rng.random(49), -np.asarray(values, float)))[:12]]
+    return [int(i)+1 for i in np.lexsort((rng.random(len(values)), -np.asarray(values, float)))[:12]]
 
 
 def ticket(values, rng): return sorted(ranked(values, rng)[:6])
@@ -95,7 +95,7 @@ def ticket(values, rng): return sorted(ranked(values, rng)[:6])
 
 def ranked_all(fns, M, rng):
     """Every predictor's 12 numbers for the draw after M, best first, and the vote between their tickets."""
-    out, votes = {}, np.zeros(49)
+    out, votes = {}, np.zeros(M.shape[1])
     for k, f in fns.items():
         out[k] = ranked(f(M), rng); votes[np.array(out[k][:6])-1] += 1
     if 'common_pairs' in out: out['common_pairs'] = pair_order(M)

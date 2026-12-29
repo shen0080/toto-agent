@@ -84,42 +84,47 @@
   <div class="bars" id="div-bars"></div>
 </section>
 <section class="band split" id="test" data-view="test">
+  <div class="games"></div>
   <div class="side"><h2 id="test-title">How every method did on past draws</h2>
-  <div class="bets" id="test-bets"></div>
+  <div class="bets sg-only" id="test-bets"></div>
   <p id="test-text"></p>
   <p id="money-text"></p>
-  <p class="bet-why" hidden></p>
+  <p class="bet-why sg-only" hidden></p>
   <p class="key"><span><i class="dot"></i>wins with 3 or more matches</span><span><i class="mid"></i>average random picker</span><span><i class="zone"></i>where 95% of random pickers land</span></p>
   <p class="small" id="test-note"></p></div>
   <div class="chart" id="chart"></div>
 </section>
 <section class="band scenic" id="live" data-view="live">
+  <div class="games"></div>
   <h2>Live record</h2>
-  <div class="bets" id="live-bets"></div>
+  <div class="bets sg-only" id="live-bets"></div>
   <div id="live-body"></div>
 </section>
 <section class="band tint" id="picks" data-view="picks">
+  <div class="games"></div>
   <h2 id="picks-title">Every pick for the next draw</h2>
-  <div class="bets" id="picks-bets"></div>
+  <div class="bets sg-only" id="picks-bets"></div>
   <div class="tray" id="tray" aria-live="polite"><p>Loading the latest picks…</p></div>
   <p class="odds" id="picks-odds">These numbers don't improve your odds. An Ordinary ticket has about a 1 in 54 chance of matching 3 or more.</p>
-  <p class="bet-why" hidden></p>
-  <p id="picks-late" hidden></p>
-  <div id="picks-table"></div>
+  <p class="bet-why sg-only" hidden></p>
+  <p class="sg-only" id="picks-late" hidden></p>
+  <div class="sg-only" id="picks-table"></div>
   <p id="picks-text"></p>
   <div class="families" id="families"></div>
-  <div id="crowd-note"><h3>What the crowd score means</h3>
+  <div class="sg-only" id="crowd-note"><h3>What the crowd score means</h3>
   <p>It estimates how many people you'd share a top prize with. An average pick scores 100, and a score of 80 means about 20% fewer people. The four biggest prizes are split between everyone who wins them, so a lower score means a bigger share if you win.</p>
   <p>Your chance of winning is the same whatever the score, and on average every bet still loses money.</p>
   <p>Players favour 5 to 12 and mostly avoid 37 to 48. We learned this from the published winner counts of 207 draws. It then forecast how the number of winners would rise and fall over the next 104 draws (correlation 0.90, where 1 is perfect).</p></div>
 </section>
 <section class="band scenic hallway" id="versions" data-view="versions">
+  <div class="games"></div>
   <h2>Recursive self-improvement training</h2>
-  <p>Recursive self-improvement means the agent uses its own results to change how it picks, then does it again. After each draw it scores itself, updates what it has learned and tries 20 new recipes for combining the methods and 5,000 new formulas of its own. The best ones become challengers.</p>
-  <p>Every hour it also trains in a sandbox: it plays through past draws as if they were live, and sees each result only after its pick is locked.</p>
-  <p><a class="more" href="training.html">See the hourly training</a></p>
+  <p class="sg-only">Recursive self-improvement means the agent uses its own results to change how it picks, then does it again. After each draw it scores itself, updates what it has learned and tries 20 new recipes for combining the methods and 5,000 new formulas of its own. The best ones become challengers.</p>
+  <p class="my-only">Each Malaysian game has its own agent. After each draw it scores itself, updates what it has learned and tries 20 new recipes for combining the methods. The best ones become challengers.</p>
+  <p class="sg-only">Every hour it also trains in a sandbox: it plays through past draws as if they were live, and sees each result only after its pick is locked.</p>
+  <p class="sg-only"><a class="more" href="training.html">See the hourly training</a></p>
   <p><strong>Only a better revision is published.</strong> A challenger takes over only when it wins more than the current revision on draws neither has seen, by more than luck explains. That could take years, or never happen.</p>
-  <p>In its first training run, the agent wrote and tested 15,000 formulas on past draws. The best one looked promising at first, then did slightly worse than chance on 1,789 older draws, so it wasn't published.</p>
+  <p class="sg-only">In its first training run, the agent wrote and tested 15,000 formulas on past draws. The best one looked promising at first, then did slightly worse than chance on 1,789 older draws, so it wasn't published.</p>
   <div id="recipes"></div>
 </section>
 <section class="band foot" id="how" data-view="how">
@@ -128,6 +133,8 @@
     <div><h3>Scoring</h3><p>Each pick is a simulated S$1 bet, and its score is the prize minus the bet. Three matching numbers pay S$10, so they score +S$9. A miss scores −S$1, including 2 numbers plus the additional number. The top four prizes use each draw's published amount. On average, a bet loses about half its money. System bets are scored the same way, prize minus cost, but the agent learns only from the Ordinary bet.</p></div>
     <div><h3>No hindsight</h3><p>Every pick is saved before the draw and never changed. A pick saved late doesn't count. In the past-draw test, each method saw only the draws before the one it was picking for.</p></div>
     <div><h3>Data</h3><p>Results: <a href="https://github.com/TheEverestLab/TOTO-SG-Data">TOTO-SG-Data</a> and <a href="https://github.com/playingmeow/SingaporePools">SingaporePools dataset</a>, checked against each other. Solar data: <a href="https://kp.gfz.de/">GFZ Potsdam</a> (CC BY 4.0), sunspot numbers from WDC-SILSO (CC BY-NC 4.0).</p></div>
+    <div><h3>Malaysian Toto</h3><p>Star 6/50, Power 6/55 and Supreme 6/58 each have their own agent and record. The methods are the same, but learn only from that game's draws. A Star or Power ticket is RM1 and a Supreme ticket is RM2. Three matching numbers pay RM8, RM3 and RM8. The jackpots use each draw's published amount.</p></div>
+    <div><h3>Malaysian results</h3><p>A result is used only when two separate sources agree on every number: <a href="https://github.com/hackerworkingacc-glitch/4dnova">4dnova</a> and <a href="https://4dlivetoday.com">4dlivetoday.com</a> (CC BY 4.0). Always check with the operator. The Malaysian games are for people aged 21 and over, and not for Muslims. We aren't connected to any operator and take no bets.</p></div>
     <div><h3>Play safe</h3><p>This is an experiment, not betting advice, and it isn't connected to Singapore Pools. Always check results with the official source. If gambling is causing worry, the <a href="https://www.msf.gov.sg/ncpg/services/national-problem-gambling-helpline-and-webchat">National Problem Gambling Helpline</a> is open daily, 8am to 11pm.</p></div>
   </div>
   <h2 class="sub">Beyond the picks</h2>
@@ -143,11 +150,13 @@
 <footer class="band foot brief"><p>This is an experiment with simulated money. It isn't betting advice and isn't connected to Singapore Pools. If gambling is causing worry, the <a href="https://www.msf.gov.sg/ncpg/services/national-problem-gambling-helpline-and-webchat">National Problem Gambling Helpline</a> is open daily, 8am to 11pm.</p><p><a href="privacy.html">Privacy</a></p></footer>
 <script>Lang.page()</script>
 <script src="art.js"></script>
+<script src="games.js"></script>
 <script src="names.js"></script>
 <script src="bets.js"></script>
 <script src="crowd.js"></script>
 <script src="config.js"></script>
 <script src="members.js"></script>
+<script src="my-toto.js"></script>
 <script src="app.js"></script>
 <script src="training.js"></script>
 <script src="training-home.js"></script>

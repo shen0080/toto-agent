@@ -70,6 +70,7 @@ async function load() {
 }
 function drawCards() { $('mine').innerHTML = me.methods.map(card).join(''); }
 function card(m) {
+  if (Games.now.my) return malaysian(m, Games.now);
   const waiting = G.ready(next) && m.tickets[0]?.draw !== next.draw;        // no numbers saved for the next draw yet
   const done = m.tickets.filter(t => t.prize !== null), last = m.tickets[0], sum = k => done.reduce((s, t) => s + +t[k], 0);
   return `<article data-id="${+m.id}"><h3 tabindex="-1">${esc(m.name)}</h3>${m.id === fresh ? `<p class="saved">${waiting ? L('Saved. Press “Show my numbers now” to see its numbers for the next draw.', '已保存。按“立即显示我的号码”，即可看到它下一期的号码。') : L('Saved.', '已保存。')}</p>` : ''}<p class="small">${G.bet(m.rules)}${L(', simulated. ', '（模拟）。')}${esc(recipe(m.rules))}${L('.', '。')}</p>
@@ -78,6 +79,17 @@ function card(m) {
     ${G.ready(next) ? `<details class="all-bets"${open.has(m.id) ? ' open' : ''}><summary>${L('Numbers for every bet type', '每种投注类型的号码')}</summary><div>${open.has(m.id) ? everyBet(m) : ''}</div></details>` : ''}
     <dl><div><dt>${L('Net score', '净得分')}</dt><dd>${cash(sum('prize') - sum('cost')) }</dd></div><div><dt>${L('Draws', '期数')}</dt><dd>${done.length}</dd></div><div><dt>${L('Wins', '中奖')}</dt><dd>${done.filter(t => t.prize > 0).length}</dd></div></dl>
     <p class="small">${m.replay_wins === null ? L('A test on past draws is coming with the next update.', '过往开彩的测试会在下次更新时完成。') : G.past(m) + L(" Past draws don't count for the ranking.", '过往开彩不计入排名。')}</p>
+    <div class="acts"><button class="btn quiet" data-do="rename">${L('Rename', '改名')}</button><button class="btn quiet" data-do="retire">${L('Retire', '停用')}</button></div><div class="ask"></div></article>`;
+}
+// The same method on a Malaysian game's next draw. Shown only: a member's score and the top 3 count Singapore draws.
+function malaysian(m, g) {
+  const four = !!window.Methods4D, open = next && G.pick.closes(next) > Date.now(), t = open && G.pick.ticket(m.rules, next, me), b = m.rules.bet;
+  const bet = four ? Bets4D.title(b, g) : b > 6 ? L('System ', '系统 ') + b : L('Ordinary bet', '普通投注'), price = t && (four ? Bets4D.cost(b, t) : Games.cost(g, b)), odds = t && Math.round(1 / (four ? Bets4D.chance(b, t) : Games.chance(g, b)));
+  const words = four ? recipe(m.rules) : recipe(m.rules).replace(/24/g, g.balls >> 1).replace(/25/g, (g.balls >> 1) + 1).replace(/(–|至 )49/g, '$1' + g.balls);
+  return `<article data-id="${+m.id}"><h3 tabindex="-1">${esc(m.name)}</h3>${m.id === fresh ? `<p class="saved">${L('Saved.', '已保存。')}</p>` : ''}<p class="small">${esc(words)}${L('.', '。')}</p>
+    ${t ? `<p>${esc(g.name)}${L(', ', '，')}${esc(next.date)}</p>${four ? G.show(t) : `<span class="mini">${t.map(n => `<b>${+n}</b>`).join('')}</span>`}<p>${L(`${bet}, ${Games.money(price)}. About a 1 in ${Games.count(odds)} chance of any prize, by luck.`, `${bet}，${Games.money(price)}。单凭运气，中奖机会约为 ${Games.count(odds)} 分之 1。`)}</p>`
+      : open ? `<p>${L('None of its ingredients has numbers for this draw.', '它所用的成分在这一期都没有号码。')}</p>` : `<p>${L(`Its ${g.name} numbers for the next draw appear here after the latest result is in, usually by about 10:40pm.`, `最新开彩结果公布后，这里会显示它下一期的 ${g.name} 号码，通常在晚上 10 时 40 分左右。`)}</p>`}
+    <p class="small">${L("Malaysian draws don't count for its score or the top 3 yet. Those use Singapore draws.", '马来西亚开彩目前不计入它的得分和前三名，得分以新加坡开彩为准。')}</p>
     <div class="acts"><button class="btn quiet" data-do="rename">${L('Rename', '改名')}</button><button class="btn quiet" data-do="retire">${L('Retire', '停用')}</button></div><div class="ask"></div></article>`;
 }
 // The same numbers the next update will save, worked out here so the member doesn't have to wait.
@@ -114,7 +126,8 @@ const el = e => ELEMENTS[e], both = p => { const c = Bazi.cell(p); return `<b la
 // Names of the methods that use the saved 八字, on this side and the other: a change of 八字 retires them all.
 const usesBazi = () => [...me.methods.filter(m => m.rules.weights.my_bazi).map(m => m.name), ...(me.elsewhere || []).map(n => n + (window.Methods4D ? L(' (TOTO)', '（TOTO）') : L(' (4D)', '（4D）')))];
 let next = null;                                    // the next draw, {draw, date}
-const nextDraw = fetch(G.data, {cache: 'no-cache'}).then(r => r.json()).then(d => { next = d.next; if (me?.name) { drawCards(); drawBazi(); } }).catch(() => {});
+let loaded; const nextDraw = new Promise(done => { loaded = done; }), redraw = () => { loaded(); if (me?.name) { drawCards(); drawBazi(); } };
+Games.use(d => { next = d.next; redraw(); }, () => { next = null; redraw(); });
 $('born').max = new Date(Date.now() - 18 * 365.25 * 864e5).toISOString().slice(0, 10);
 function drawBazi() {
   const x = draft || (me?.bazi && {pillars: me.bazi, luck: me.luck}), w = $('w-bazi');
@@ -143,7 +156,7 @@ function fortune({pillars, luck}) {
   return `<div><h3>${L('大运, your ten-year periods', '大运')}</h3>
     ${eras ? strip(eras) + `<p class="small">${d.era ? L('The year each period starts. The one running now is marked.', '每步大运的起始年份，目前的大运已标出。') : L("Your first period hasn't started yet, so it isn't counted.", '您尚未起运，因此不计算大运。')}</p>` : `<p class="small">${L('Left out.', '未加入。')}</p>`}
     <h3>${L('流年, the pillar of each year', '流年')}</h3>${strip(Array.from({length: 8}, (_, n) => [flow + n, ((flow + n - 4) % 60 + 60) % 60, !n]))}<p class="small">${L('Each year starts at 立春, around 4 February.', '每年从立春（约 2 月 4 日）开始。')}</p></div>
-  <div class="versus"><h3>${next ? L(`Against draw ${+next.draw}`, `对照第 ${+next.draw} 期`) : L('Against today', '对照今日')}</h3>
+  <div class="versus"><h3>${next ? Games.now.my ? L(`Against the ${Games.now.name} draw on ${next.date}`, `对照 ${next.date} 的${Games.now.name}开彩`) : L(`Against draw ${+next.draw}`, `对照第 ${+next.draw} 期`) : L('Against today', '对照今日')}</h3>
     <p>${L(`${esc(date)}, 6.30pm: `, `${esc(date)} 傍晚 6 时 30 分：`)}<span class="theirs">${d.theirs.map(both).join(' ')}</span></p>
     ${d.events.length ? `<ul>${d.events.map(e => `<li>${line(e)}</li>`).join('')}</ul>` : `<p>${L('None of your characters clash or combine with this draw.', '您的八字与这一期没有相冲或相合。')}</p>`}
     <p>${L(`Counting everything together, your day master is ${d.strong ? 'strong' : 'weak'}, so this draw favours <strong class="${d.lucky}">${el(d.lucky)}</strong>. In the Hetu it owns ${G.hetu(p, q)}.`, `合并计算后，您的日主偏${d.strong ? '强' : '弱'}，这一期的喜用五行为<strong class="${d.lucky}">${el(d.lucky)}</strong>，河图中对应${G.hetu(p, q)}。`)}</p>

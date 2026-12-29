@@ -17,9 +17,10 @@ import ephem
 from lunar_python import Solar
 
 HOUR, MINUTE, UTC_OFFSET = 18, 30, 8
-wrap = lambda n: (int(n)-1) % 49+1
+BALLS = 49                                        # malaysia/lotto.py sets 50, 55 or 58; each of those is a new method with its own record
+wrap = lambda n: (int(n)-1) % BALLS+1
 root = lambda n: (int(n)-1) % 9+1                 # digital root
-near = lambda n, anchor: min((n-anchor) % 49, (anchor-n) % 49)
+near = lambda n, anchor: min((n-anchor) % BALLS, (anchor-n) % BALLS)
 
 
 def in_order(candidates):
@@ -34,7 +35,7 @@ def in_order(candidates):
 
 def by_value(value, anchor):
     """The 12 highest values; ties go to the number nearest the anchor."""
-    return sorted(range(1, 50), key=lambda n: (-value(n), near(n, anchor), n))[:12]
+    return sorted(range(1, BALLS+1), key=lambda n: (-value(n), near(n, anchor), n))[:12]
 
 
 def top_six(value, anchor): return sorted(by_value(value, anchor)[:6])
@@ -121,7 +122,7 @@ def longitudes(d):
 def western_astrology(d):
     """Sun to Jupiter, then Saturn: the zodiac circle is cut into 49 equal parts, one per ball."""
     lon = longitudes(d)
-    return in_order([int(lon[p]/360*49)+1 for p in ('Sun', 'Moon', 'Mercury', 'Venus', 'Mars', 'Jupiter', 'Saturn')])
+    return in_order([int(lon[p]/360*BALLS)+1 for p in ('Sun', 'Moon', 'Mercury', 'Venus', 'Mars', 'Jupiter', 'Saturn')])
 
 
 @method

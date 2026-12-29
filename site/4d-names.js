@@ -10,5 +10,7 @@ const OWN = {
 const GROUPS = [[L('Statistics', '统计'), ['hot_digits', 'hot_last_50', 'cold_last_50', 'recent_weighted', 'follows_last_draw', 'common_pairs', 'hot_number', 'overdue_number', 'learned_model', 'combined_vote']],
   [L('Metaphysics', '玄学'), ['chinese_bazi', 'chinese_iching', 'western_astrology', 'western_numerology', 'indian_vedic', 'egyptian_decans', 'metaphysical_vote']],
   [L('Sky and season', '天象与季节'), ['season', 'moon_phase', 'moon_direction', 'moon_distance', 'tidal_force', 'planet_pull_direction', 'planet_pull_strength', 'astrophysics_vote']]];
-return {GROUPS, about: k => OWN[k] || NAMES[k] || [k.startsWith('challenger_') ? L('Challenger ', '挑战者 ') + parseInt(k.slice(11)) : k, '']};
+const about = k => OWN[k] || NAMES[k] || [k.startsWith('challenger_') ? L('Challenger ', '挑战者 ') + parseInt(k.slice(11)) : k, ''];
+// since: the first year of the game's past results, for a game that doesn't start in 1991.
+return {GROUPS, about: (k, since = 1991) => about(k).map(t => t.replace('1991', since))};
 })();
