@@ -1,6 +1,6 @@
 {
  "game": "star",
- "updated": "2026-12-29T21:58:03+08:00",
+ "updated": "2026-12-29T23:02:52+08:00",
  "last_draw": 20261227,
  "last": {
   "date": "2026-12-27",
@@ -265,17 +265,17 @@
   "rich_by_luck": 0.5159427250333366
  },
  "training": {
-  "updated": "2026-12-29T21:54:45+08:00",
+  "updated": "2026-12-29T22:55:38+08:00",
   "blocks": 63,
-  "formulas": 465588,
+  "formulas": 591351,
   "chance": 0.72,
   "real": {
-   "replays": 18,
-   "average": 0.7032548881863949
+   "replays": 22,
+   "average": 0.704042532809656
   },
   "fake": {
-   "replays": 18,
-   "average": 0.7266713499590212
+   "replays": 22,
+   "average": 0.7246383753233069
   }
  },
  "live": {},
