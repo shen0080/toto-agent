@@ -1,0 +1,71 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Your bets at TOTO Prediction</title>
+<meta name="description" content="Record the TOTO and 4D bets you placed, check them against the real results and see your return for each method.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Host+Grotesk:wght@300..700&family=Noto+Sans+SC:wght@300;400;500;700&family=Noto+Serif+SC:wght@500&display=swap">
+<script src="lang.js"></script>
+<link rel="stylesheet" href="style.css">
+<link rel="stylesheet" href="scene.css">
+<link rel="stylesheet" href="methods.css">
+<link rel="stylesheet" href="4d.css">
+<link rel="stylesheet" href="tracker.css">
+</head>
+<body>
+<nav class="site" aria-label="Main menu"><a class="brand" href="index.html" aria-label="TOTO Prediction, home"><svg viewBox="-52 -52 104 104" aria-hidden="true"><g transform="rotate(28)" fill="currentColor"><circle r="8"/><path d="M-1.5-12L-5-52H5L1.5-12ZM-1.5 12L-5 52H5L1.5 12Z"/><g fill="none" stroke="currentColor" stroke-width="2.8"><ellipse rx="18" ry="11"/><ellipse rx="28.5" ry="17.5"/><ellipse rx="39" ry="24"/><ellipse rx="49.5" ry="30.5"/></g></g></svg><b><span class="toto">TOTO</span> Prediction</b></a><a class="switch" href="4d.html"><span class="words-only">Switch to </span>4D</a><div id="links"><div class="group"><button type="button" class="top" aria-expanded="false" aria-controls="drop5">Home</button><div class="drop" id="drop5"><a href="index.html#how"><b>How it works</b><small>Scoring, data and playing safe</small></a><a href="privacy.html"><b>Privacy</b><small>What we store and how to delete it</small></a></div></div>
+<div class="group"><button type="button" class="top" aria-expanded="false" aria-controls="drop0">Picks</button><div class="drop" id="drop0"><a href="index.html#picks"><b>All picks</b><small>The agent's six numbers, then every method's</small></a><a href="index.html#reading"><b>Reading</b><small>Hetu, Luoshu and I Ching behind the pick</small></a></div></div>
+<div class="group"><button type="button" class="top" aria-expanded="false" aria-controls="drop1">Results</button><div class="drop" id="drop1"><a href="index.html#test"><b>Test results</b><small>Every method against random picks</small></a><a href="index.html#live"><b>Live record</b><small>Real draws, win or lose</small></a><a href="index.html#versions"><b>Revisions</b><small>What changed in the agent and when</small></a><a href="training.html"><b>Hourly training</b><small>What it tried in the last hour</small></a></div></div>
+<div class="group"><button type="button" class="top here" aria-expanded="false" aria-controls="drop2">Members</button><div class="drop" id="drop2"><a href="methods.html"><b>Your methods</b><small>Your picks and scores</small></a><a href="tracker.html" aria-current="page"><b>Your bets</b><small>What you spent, won and your ROI</small></a><a href="methods.html#bazi"><b>Your 八字</b><small>Four Pillars, 大运 and 流年</small></a><a href="methods.html#maker"><b>Design a method</b><small>Up to 3 of your own</small></a><a href="gut.html"><b>Gut feeling test</b><small>Lock in six numbers you sense</small></a><a href="connect.html"><b>Connect your AI agent</b><small>Ask about TOTO and 4D in your own AI</small></a></div></div>
+<div class="group"><button type="button" class="top" aria-expanded="false" aria-controls="drop3"><span>Dream<span class="long"> numbers</span><span class="slim">s</span></span></button><div class="drop" id="drop3"><a href="dream.html"><b>Decipher a dream</b><small>Turn a dream into six numbers</small></a><a href="dream.html#dream-win"><b>Do they win?</b><small>What we checked</small></a><a href="dream.html#dream-sources"><b>Where they come from</b><small>The old books and number lists</small></a></div></div>
+<a class="top" href="forum.html">Forum</a>
+</div><div class="account" id="account"><a class="gold" href="methods.html#login">Log in</a></div></nav>
+<script src="side.js"></script>
+<div id="sky" data-shape="pillars" data-scene="gate" aria-hidden="true"></div>
+<header class="opening inner"><div class="words"><h1>Your bets</h1><p class="lead">Record the bets you placed. We check them against the real results and show your return on investment (ROI) for each method. Only you can see this page.</p></div></header>
+<main>
+<section class="band tight" id="closed" hidden><h2>Member accounts aren't open yet</h2></section>
+<section class="band tight" id="guest" hidden><h2>You're not logged in</h2><p>Log in to keep a record of your bets, or join for free.</p><a class="btn" id="enter" href="methods.html#login">Log in or join</a><p class="msg" id="guest-msg" role="status"></p></section>
+<div id="member" hidden>
+<section class="band tight" id="summary" hidden>
+  <div class="tabs" id="game-tabs" role="group" aria-label="Game"></div>
+  <div class="stats" id="stats"></div><p class="small" id="stats-note"></p>
+  <div class="tallies"><div><h2 class="sub">By method</h2><div id="by-method"></div></div><div><h2 class="sub">By bet type</h2><div id="by-bet"></div></div></div>
+</section>
+<section class="band tight ledger">
+  <form id="add"><h2 class="sub">Add a bet</h2>
+    <div class="tabs" id="game" role="group" aria-label="Game"></div>
+    <div><label for="draw">Draw</label><select id="draw"></select></div>
+    <div><label for="method">Method you used</label><select id="method"></select></div>
+    <div><label for="bet">Bet type</label><select id="bet"></select></div>
+    <div><label for="numbers" id="numbers-label"></label><input id="numbers" inputmode="numeric" autocomplete="off" required aria-describedby="numbers-note"><p class="small" id="numbers-note" aria-live="polite"></p></div>
+    <div><label for="units" id="units-label"></label><input id="units" type="number" inputmode="numeric" min="1" max="1000" step="1" value="1" required></div>
+    <p class="total" id="total" aria-live="polite"></p>
+    <button class="btn">Save this bet</button><p class="msg" id="add-msg" role="status"></p>
+    <p class="small">This only keeps your own record. It doesn't place a bet.</p></form>
+  <div><h2 class="sub">Your record</h2><div id="list"></div><p class="msg" id="list-msg" role="status"></p></div>
+</section>
+</div>
+</main>
+<footer class="band foot"><p>This page keeps your own record. It doesn't place bets, it isn't betting advice, and it isn't connected to Singapore Pools. If gambling is causing worry, the <a href="https://www.msf.gov.sg/ncpg/services/national-problem-gambling-helpline-and-webchat">National Problem Gambling Helpline</a> is open daily, 8am to 11pm.</p><p><a href="privacy.html">Privacy</a></p></footer>
+<script>Lang.page()</script>
+<script src="names.js"></script>
+<script src="4d-names.js"></script>
+<script src="bazi.js"></script>
+<script src="pick.js"></script>
+<script src="pick4d.js"></script>
+<script src="bets.js"></script>
+<script src="4d-bets.js"></script>
+<script src="prizes.js"></script>
+<script src="config.js"></script>
+<script src="supabase.js"></script>
+<script src="members.js"></script>
+<script src="member-ui.js"></script>
+<script src="tracker.js"></script>
+<script src="scene.js" defer></script>
+<script src="menu.js"></script>
+</body>
+</html>

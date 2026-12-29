@@ -58,7 +58,7 @@ async function load() {
   if (!me.name) return show('naming');
   let back = ''; try { back = sessionStorage.getItem('toto-back'); sessionStorage.removeItem('toto-back'); } catch {}
   try { const a = JSON.parse(localStorage.getItem('toto-allow')); localStorage.removeItem('toto-allow'); if (a?.until > Date.now()) back = 'allow#' + a.id; } catch {}      // an agent is waiting for their answer (allow.js)
-  if (/^(forum(#\w+)?|allow#[\w-]+|account|gut)$/.test(back)) return location.replace(back.replace(/^\w+/, '$&.html'));            // they came here from another page to log in
+  if (/^(forum(#\w+)?|allow#[\w-]+|account|gut|tracker)$/.test(back)) return location.replace(back.replace(/^\w+/, '$&.html'));            // they came here from another page to log in
   const first = $('member').hidden;
   show('member'); if (first && ['#maker', '#bazi'].includes(location.hash)) $(location.hash.slice(1)).scrollIntoView();
   $('hello').textContent = me.name + L("'s methods", ' 的方法');
@@ -78,7 +78,7 @@ function card(m) {
     ${G.ready(next) ? `<details class="all-bets"${open.has(m.id) ? ' open' : ''}><summary>${L('Numbers for every bet type', '每种投注类型的号码')}</summary><div>${open.has(m.id) ? everyBet(m) : ''}</div></details>` : ''}
     <dl><div><dt>${L('Net score', '净得分')}</dt><dd>${cash(sum('prize') - sum('cost')) }</dd></div><div><dt>${L('Draws', '期数')}</dt><dd>${done.length}</dd></div><div><dt>${L('Wins', '中奖')}</dt><dd>${done.filter(t => t.prize > 0).length}</dd></div></dl>
     <p class="small">${m.replay_wins === null ? L('A test on past draws is coming with the next update.', '过往开彩的测试会在下次更新时完成。') : G.past(m) + L(" Past draws don't count for the ranking.", '过往开彩不计入排名。')}</p>
-    <div class="acts"><button class="btn quiet" data-do="rename">${L('Rename', '改名')}</button><button class="btn quiet" data-do="retire">${L('Retire', '停用')}</button></div><div class="ask"></div></article>`;
+    <div class="acts"><a class="btn quiet" href="tracker.html#add-${+m.id}">${L('Record a bet', '记录投注')}</a><button class="btn quiet" data-do="rename">${L('Rename', '改名')}</button><button class="btn quiet" data-do="retire">${L('Retire', '停用')}</button></div><div class="ask"></div></article>`;
 }
 // The same numbers the next update will save, worked out here so the member doesn't have to wait.
 function numbersNow(m) {
