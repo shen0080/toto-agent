@@ -4,7 +4,7 @@
 2. Score every pick saved before the draw: the prize minus the cost, in RM.
 3. Learn, and save the picks for the next draw before it happens.
 4. Write site/my/GAME.json for the website.
-The three Toto games also train every hour (agent/train.py). The workflow copies what they found to training-GAME.json; without it the update goes on.
+Each game also trains every hour (agent/train.py). The workflow copies what it found to training-GAME.json, or training-4d-GAME.json; without it the update goes on.
 Each game has its own agent, record and revisions. One that fails doesn't stop the others.
 
 Usage: python malaysia/run.py            (needs network)
@@ -58,14 +58,14 @@ def new_draws(found, game, known, now):
 
 
 def training(game):
-    try: return load(os.path.join(ROOT, f'training-{game}.json'))
-    except (OSError, ValueError): return None
+    """What the hourly training of this game has saved, or None."""
+    from update import training as saved
+    return saved(os.path.join(ROOT, f"training-{'4d-' if game in FOUR else ''}{game}.json"))
 
 
 def training_data(game):
-    """The hourly training in short, for the Revisions page."""
-    t = None if game in FOUR else training(game)
-    return t and dict(updated=t['updated'], blocks=t['blocks'], formulas=t['formulas'], chance=36/TOTO[game]['balls'], **{k: dict(replays=t[k]['replays'], average=t[k]['total']/t[k]['replays']) for k in ('real', 'fake')})
+    from update import training_data as short
+    return short(training(game), .4 if game in FOUR else 36/TOTO[game]['balls'])
 
 
 def site_data(game, E, state, results, now):
@@ -104,7 +104,7 @@ def update_game(game, found, now, special):
         if new: G.learn(state, before)
         for k, x, n in fresh:
             f = at('picks', game, f'{k}.json'); res = E.score_draw(game, state, load(f) if os.path.exists(f) else None, k, x, n)
-            if res['counted']: state['learned'] += 1; res['notes'] = G.learn(state, k)+([] if game in FOUR else E.try_formula(state, k, training(game)))
+            if res['counted']: state['learned'] += 1; res['notes'] = G.learn(state, k)+E.try_formula(state, k, training(game))
             else: res['notes'] = ['No pick was saved before this draw, so it was not scored.']
             print(f"{game} {k}: {'scored' if res['counted'] else 'not scored'}")
         if due:

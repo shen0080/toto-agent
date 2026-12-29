@@ -1,6 +1,6 @@
 /* The Malaysian Toto games on the TOTO page's Picks, Results and Revisions, from my/GAME.json. Only one ticket of 6 numbers is played, so there are no bet types.
    app.js calls this when one of them is chosen, and passes its own helpers. */
-window.MyToto = (d, g, {$, esc, day, time, mini, often, tabs, sandbox}) => {
+window.MyToto = (d, g, {$, esc, day, time, mini, often, tabs}) => {
   const {money, cash, count} = Games, end = L('.', '。'), r = d.replay, n = d.next, one = Math.round(1 / Games.chance(g)), since = r.since;
   const about = k => (NAMES[k] || [k.startsWith('challenger_') ? L('Challenger ', '挑战者 ') + parseInt(k.slice(11)) : k, '']).map(t => t.replace('2014', since)), name = k => esc(about(k)[0]);
   // Picks
@@ -35,7 +35,7 @@ window.MyToto = (d, g, {$, esc, day, time, mini, often, tabs, sandbox}) => {
   Games.top3($('members-top'), b => b > 6 ? L('System ', '系统 ') + b : L('Ordinary bet', '普通投注'), 'methods.html');
   // Revisions
   const v = parseInt(d.champion.version);
-  $('recipes').innerHTML = `<div class="recipe"><h3>${L(`Published now: ${g.name} revision ${v}`, `现已发布：${g.name} 第 ${v} 修订版`)}</h3><p>${esc(Lang.tr(d.champion.recipe))}${end}</p></div>` + sandbox(d.training) + d.challengers.map(c => `<div class="recipe"><h3>${name('challenger_' + c.id)}</h3><p>${esc(Lang.tr(c.recipe))}${end} ${L(`${c.replay_wins} wins on ${count(c.replay_draws)} past draws, but it was picked because of those, so they don't count.`, `它在过往 ${count(c.replay_draws)} 期中赢了 ${c.replay_wins} 次，但它正是因此被选中，所以不算数。`)}
+  $('recipes').innerHTML = `<div class="recipe"><h3>${L(`Published now: ${g.name} revision ${v}`, `现已发布：${g.name} 第 ${v} 修订版`)}</h3><p>${esc(Lang.tr(d.champion.recipe))}${end}</p></div>` + Games.sandbox(d.training) + d.challengers.map(c => `<div class="recipe"><h3>${name('challenger_' + c.id)}</h3><p>${esc(Lang.tr(c.recipe))}${end} ${L(`${c.replay_wins} wins on ${count(c.replay_draws)} past draws, but it was picked because of those, so they don't count.`, `它在过往 ${count(c.replay_draws)} 期中赢了 ${c.replay_wins} 次，但它正是因此被选中，所以不算数。`)}
     ${c.draws ? L(`Since then: ${c.wins} ${c.wins === 1 ? 'win' : 'wins'} in ${c.draws} ${c.draws === 1 ? 'draw' : 'draws'}, against ${c.champion_wins} for the current revision. Evidence ${c.evidence.toFixed(1)} of the ${c.needed} it needs.`, `此后：${c.draws} 期中赢 ${c.wins} 次，现有修订版赢 ${c.champion_wins} 次。证据值 ${c.evidence.toFixed(1)}，需达到 ${c.needed}。`) : L('Its real test starts with the next draw.', '真正的考验从下一期开始。')}</p></div>`).join('')
     + `<p class="small">${L('Each game has its own agent, which learns from every draw of that game. The revision number goes up only when a challenger earns its place.', '每种游戏各有自己的智能体，从该游戏的每期开彩中学习。只有挑战者赢得位置时，修订版号码才会增加。')}</p>`;
   $('updated').textContent = L(`Last updated ${time(d.updated)}, Singapore time.`, `最后更新：新加坡时间 ${time(d.updated)}。`);

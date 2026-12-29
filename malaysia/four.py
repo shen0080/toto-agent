@@ -4,6 +4,7 @@ import numpy as np
 HERE = os.path.dirname(os.path.abspath(__file__)); ROOT = os.path.dirname(HERE)
 sys.path.insert(0, os.path.join(ROOT, 'fourd'))
 import agent as A, replay as R, update as U
+from own_formula import formulas
 from bets import BETS, cost, prize
 from member_methods import ties
 from methods import METHODS, VOTES, sky
@@ -38,13 +39,13 @@ class Game:
     def tickets(self, state, key, day):
         methods = self.past.picks(day, sky(day)); X = A.onehot(methods); good = self.record(key).good; tie = key*10+FOUR[self.game]['seed']
         mine = lambda r: A.combine(A.weights(r, good)[-1], X, tie)
-        return {'agent': mine(state['champion']['recipe']), **{f"challenger_{c['id']}": mine(c['recipe']) for c in state['challengers']}, 'random_rival': rival(self.game, key), **methods}
+        return {**U.lock_picks(state, mine, lambda f: formulas('ticket', key, day, '4d-'+self.game, formula=f), self.game), 'random_rival': rival(self.game, key), **methods}
 
     @staticmethod
     def extra(game, key): return dict(ties=ties(key))                       # settles equal votes for a member's method, as in Singapore 4D
 
 
-fresh = U.fresh
+fresh, try_formula = U.fresh, U.try_formula
 score_draw = lambda game, state, saved, key, result, sources: U.score_draw(state, saved, key, result, sources, PRIZES_4D)
 describe = A.describe
 

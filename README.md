@@ -22,6 +22,8 @@ The site calls this recursive self-improvement training, and version 1.x "revisi
 
 The Malaysian Toto games (6/50, 6/55 and 6/58) train the same way, each in its own job and with its own file on the `training` branch (`training-star.json`, `training-power.json`, `training-supreme.json`), so nothing learned in one game reaches another. Games without a bonus ball have 61 ingredients. The draws set aside in `malaysia/games.py` are never trained on. After each scored draw, `malaysia/lotto.py` puts the best new formula on trial under the same rules as in Singapore.
 
+The four 4D games train too (`fourd/formula4d.py`, files `training-4d-GAME.json`). A 4D formula gives each digit a value in each of the four places, and the highest digit in each place makes the number. It is scored on digits in the right place, 0.4 of the 4 by luck, because exact wins are too rare to learn from. It has 57 ingredients. The page is `site/4d-training.html`, and the trial rules are in `fourd/update.py`.
+
 ## Where things are
 
 | Path | What it holds |

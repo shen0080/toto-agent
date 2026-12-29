@@ -70,6 +70,7 @@ class Update(unittest.TestCase):
         with open(os.path.join(t, 'results.csv'), 'w') as f: f.write('\n'.join(lines[:251])+'\n')
         shutil.copy(os.path.join(R.HERE, 'scores.json'), t); shutil.copy(os.path.join(R.HERE, 'schedule.json'), t)
         self.old = (U.HERE, U.SITE, R.FIRST_LIVE, R.SEALED); U.HERE, U.SITE, R.FIRST_LIVE, R.SEALED = t, os.path.join(t, '4d.json'), self.nxt[0], 20
+        kept = U.TRAINING, U.formulas; U.TRAINING, U.formulas = os.path.join(t, 'none.json'), lambda *a, formula: self.own(formula); self.addCleanup(lambda: (setattr(U, 'TRAINING', kept[0]), setattr(U, 'formulas', kept[1])))
         self.addCleanup(lambda: (setattr(U, 'HERE', self.old[0]), setattr(U, 'SITE', self.old[1]), setattr(R, 'FIRST_LIVE', self.old[2]), setattr(R, 'SEALED', self.old[3])))
     def load(self, *a):
         with open(os.path.join(self.tmp.name, *a)) as f: return json.load(f)
@@ -86,6 +87,18 @@ class Update(unittest.TestCase):
                 for b in B.BETS: self.assertEqual(r['prizes'][b][m], B.prize(x, b, self.all[d]))
         U.update([one, one], self.at(d, 23)); self.assertEqual(len(self.load('state.json')['results']), 3)                # running again changes nothing
         page = self.load('4d.json'); self.assertEqual(page['live']['big']['agent']['draws'], 3); self.assertEqual(page['next']['draw'], n[3])
+
+    def own(self, formula):
+        if formula == ['neg', 'hot_20']: raise RuntimeError('a formula that fails')
+        return '0123'
+    def test_formulas_from_the_hourly_training(self):
+        n = self.nxt; U.TRAINING = os.path.join(self.tmp.name, 'tr.json'); side = dict(replays=2, total=.8)
+        with open(U.TRAINING, 'w') as f: json.dump(dict(updated='x', blocks=57, formulas=9, real=side, fake=side, best=[dict(formula=x, wins=5, draws=90) for x in (['add', 'hot_20', 'size'], ['neg', 'hot_20'])]), f)
+        U.update([], self.at(n[0]-1, 23))
+        for d in n[:3]: one = {d: self.all[d]}; U.update([one, one], self.at(d, 23))
+        c = [x for x in self.load('state.json')['challengers'] if 'formula' in x['recipe']]; self.assertEqual([x['draws'] for x in c], [2, 0]); self.assertGreater(c[0]['expected'], 0)
+        T = self.load('picks', f'{n[3]}.json')['tickets']; self.assertEqual(T[f"challenger_{c[0]['id']}"], '0123'); self.assertNotIn(f"challenger_{c[1]['id']}", T)      # one that fails leaves the others alone
+        page = self.load('4d.json'); self.assertEqual(page['training']['formulas'], 9); self.assertIn('Own formula: add(hot_20, size)', [x['recipe'] for x in page['challengers']])
 
     def test_a_late_pick_does_not_count(self):
         n = self.nxt; U.update([], self.at(n[0]-1, 23)); path = os.path.join(self.tmp.name, 'picks', f'{n[0]}.json')

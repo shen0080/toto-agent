@@ -1,0 +1,60 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Hourly training at 4D Prediction</title>
+<meta name="description" content="See how the agent trains every hour on past 4D draws, its best 3 formulas and how they compare with made-up draws.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Host+Grotesk:wght@300..700&family=Noto+Sans+SC:wght@300;400;500;700&family=Noto+Serif+SC:wght@500&display=swap">
+<script src="lang.js"></script>
+<link rel="stylesheet" href="style.css">
+<link rel="stylesheet" href="scene.css">
+<link rel="stylesheet" href="training.css">
+</head>
+<body>
+<nav class="site" aria-label="Main menu"><a class="brand" href="4d.html" aria-label="4D Prediction, home"><svg viewBox="-52 -52 104 104" aria-hidden="true"><g transform="rotate(28)" fill="currentColor"><circle r="8"/><path d="M-1.5-12L-5-52H5L1.5-12ZM-1.5 12L-5 52H5L1.5 12Z"/><g fill="none" stroke="currentColor" stroke-width="2.8"><ellipse rx="18" ry="11"/><ellipse rx="28.5" ry="17.5"/><ellipse rx="39" ry="24"/><ellipse rx="49.5" ry="30.5"/></g></g></svg><b>4D Prediction</b></a><a class="switch" href="index.html"><span class="words-only">Switch to </span><span class="toto">TOTO</span></a><div id="links"><div class="group"><button type="button" class="top" aria-expanded="false" aria-controls="drop5">Home</button><div class="drop" id="drop5"><a href="4d.html#how"><b>How it works</b><small>Scoring, data and playing safe</small></a><a href="privacy.html"><b>Privacy</b><small>What we store and how to delete it</small></a></div></div>
+<div class="group"><button type="button" class="top" aria-expanded="false" aria-controls="drop0">Picks</button><div class="drop" id="drop0"><a href="4d.html#picks"><b>All picks</b><small>The agent's 4D number, then every method's</small></a></div></div>
+<div class="group"><button type="button" class="top here" aria-expanded="false" aria-controls="drop1">Results</button><div class="drop" id="drop1"><a href="4d.html#test"><b>Test results</b><small>Every method against random picks</small></a><a href="4d.html#live"><b>Live record</b><small>Real draws, win or lose</small></a><a href="4d.html#versions"><b>Revisions</b><small>What changed in the agent and when</small></a><a href="4d-training.html" aria-current="page"><b>Hourly training</b><small>What it tried in the last hour</small></a></div></div>
+<div class="group"><button type="button" class="top" aria-expanded="false" aria-controls="drop2">Members</button><div class="drop" id="drop2"><a href="4d-methods.html"><b>Your methods</b><small>Your picks and scores</small></a><a href="tracker.html"><b>Your bets</b><small>What you spent, won and your ROI</small></a><a href="4d-methods.html#bazi"><b>Your 八字</b><small>Four Pillars, 大运 and 流年</small></a><a href="4d-methods.html#maker"><b>Design a method</b><small>Up to 3 of your own</small></a><a href="connect.html"><b>Connect your AI agent</b><small>Ask about TOTO and 4D in your own AI</small></a></div></div>
+<div class="group"><button type="button" class="top" aria-expanded="false" aria-controls="drop3"><span>Dream<span class="long"> numbers</span><span class="slim">s</span></span></button><div class="drop" id="drop3"><a href="4d-dream.html"><b>Decipher a dream</b><small>Turn a dream into 4D numbers</small></a><a href="4d-dream.html#dream-win"><b>Do they win?</b><small>What we checked</small></a><a href="4d-dream.html#dream-sources"><b>Where they come from</b><small>The old books and number lists</small></a></div></div>
+<a class="top" href="forum.html">Forum</a>
+</div><div class="account" id="account"><a class="gold" href="4d-methods.html#login">Log in</a></div></nav>
+<script src="side.js"></script>
+<div id="sky" data-shape="tesseract" data-scene="fire" aria-hidden="true"></div>
+<header class="opening inner">
+  <div class="words"><h1>Watch the agent train, hour by hour</h1>
+  <p class="lead">Every hour it replays past draws with the results hidden, using formulas it writes itself. It does the same on made-up random draws, to see what luck alone can do. <strong>No formula has shown it can beat chance.</strong></p>
+  <div class="games"></div></div>
+  <aside class="next" id="next" aria-live="polite"><p>Loading the latest training…</p></aside>
+</header>
+<main id="training" data-from="https://raw.githubusercontent.com/shen0080/toto-agent/training/">
+<section class="band" id="last" hidden><h2 id="last-title">The last training</h2><p id="last-text"></p><div class="numbers" id="last-numbers"></div>
+  <div class="race"><div class="race-head"><h3>Every replay in one picture</h3><button type="button" class="btn quiet" id="again">Play again</button></div>
+  <p class="small">Each dot is one replay. The score is how many of a winning number's four digits it had in the right place, averaged over all 23 winning numbers of every draw. Luck gives 0.4. The best 3 on each side carry their place.</p>
+  <div class="plotbox" id="race"></div></div>
+</section>
+<section class="band" id="best" hidden><h2>The best 3 of that hour</h2><p id="best-text"></p><div class="duel" id="duel"></div></section>
+<section class="band" id="hours" hidden><h2>Hour by hour</h2><p id="hours-text"></p><p class="key" id="hours-key"></p><div class="plotbox" id="hours-plot"></div><details class="table"><summary>Show as a table</summary><div id="hours-table"></div></details></section>
+<section class="band" id="loop"><h2>What happens in one replay</h2><div class="loop"><div id="ring" aria-hidden="true"></div>
+  <ol id="steps">
+    <li><b>Invent</b><span>It writes and tests 1,000 formulas, using only the draws before this point.</span></li>
+    <li><b>Lock</b><span>It locks in the best one.</span></li>
+    <li><b>Play blind</b><span>That formula picks a 4D number for each of the next 100 to 400 draws, with the results hidden.</span></li>
+    <li><b>Reveal</b><span>The results open and the digits in the right place are counted.</span></li>
+    <li><b>Learn</b><span>It favours the ingredients that did better, then goes round again until the past draws run out.</span></li>
+  </ol></div>
+  <p class="small">Doing well here proves nothing yet, because the best of many tries always looks good. A formula becomes a new revision only by winning on future draws. <a href="4d.html#versions">See the revisions</a></p>
+</section>
+<section class="band" id="ingredients"><h2>What the formulas are made of</h2><p id="ingredients-text"></p><div id="shelf"></div></section>
+</main>
+<footer class="band foot"><p>This is an experiment with simulated money. It isn't betting advice and isn't connected to Singapore Pools. If gambling is causing worry, the <a href="https://www.msf.gov.sg/ncpg/services/national-problem-gambling-helpline-and-webchat">National Problem Gambling Helpline</a> is open daily, 8am to 11pm.</p><p><a href="privacy.html">Privacy</a></p></footer>
+<script>Lang.page()</script>
+<script src="games.js"></script>
+<script src="training-names.js"></script>
+<script src="training.js"></script>
+<script src="scene.js" defer></script>
+<script src="menu.js"></script>
+</body>
+</html>

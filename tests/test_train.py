@@ -27,7 +27,7 @@ def life(M, X):
 # No block may see a later result, and that includes the twelve invented ones.
 names, _, F1 = features.build(M, X, days, ids, extra=True); assert set(c.__name__ for c in invented.ALL) <= set(names) and len(names) == 63 and np.isfinite(F1).all()
 shown = open(os.path.join(os.path.dirname(os.path.dirname(os.path.abspath(__file__))), 'site', 'training-names.js')).read()      # the page explains every one
-shelf, steps = shown.split('const STEPS'); assert all(f'{x}: [' in shelf for x in names) and shelf.count(': [') == len(names) and all(f'{x}: [' in steps for x in (*rsi.ONE, *rsi.TWO))
+shelf, steps = shown.split('/* The 57')[0], shown.split('const STEPS')[1]; assert all(f'{x}: [' in shelf for x in names) and shelf.count(': [') == len(names) and all(f'{x}: [' in steps for x in (*rsi.ONE, *rsi.TWO))
 for t in (150, 700, len(M)-1):
     a, b = M.copy(), X.copy(); a[t:], b[t:] = train.fake((len(M)-t, 49), np.random.default_rng(t)); F2 = features.build(a, b, days, ids, extra=True)[2]
     assert (F1[:t+1] == F2[:t+1]).all(), 'a block sees a later result'

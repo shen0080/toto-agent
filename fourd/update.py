@@ -11,15 +11,18 @@ Usage: python fourd/update.py            (needs network)
 """
 import csv, datetime as dt, json, os, sys, urllib.request
 import agent as A, replay as R
+from own_formula import formulas
 from bets import BETS, SINGAPORE, chance, cost, prize
 from methods import METHODS, VOTES, rival, sky
 from member_methods import ties
 
 HERE = R.HERE
+TRAINING = os.path.join(os.path.dirname(HERE), 'training-4d-singapore.json')      # the workflow copies it here from the training branch; without it the update goes on
 SITE = os.path.join(os.path.dirname(HERE), 'site', '4d.json')
 SGT = dt.timezone(dt.timedelta(hours=8))
 RAW = 'https://raw.githubusercontent.com/'
 MAX_CHALLENGERS = 5
+MAX_FORMULAS, FORMULA_TRIAL = 5, 26              # own formulas on trial at once, and the draws before one that is behind can be replaced, as in agent/update.py
 
 
 def load(path):
@@ -123,6 +126,47 @@ def ready(state):
     return max(ok, key=lambda c: c['evidence']/bar(c), default=None)
 
 
+def challenger(i, recipe, draw, wins, draws):
+    return dict(id=i, recipe=recipe, from_draw=draw+1, replay_wins=wins, replay_draws=draws, draws=0, wins=0, expected=0.0, champion_wins=0, champion_expected=0.0, evidence=1.0)
+
+
+def try_formula(state, draw, trained):
+    """After a scored draw, the best new formula from this game's hourly training (agent/train.py) goes on trial. trained is
+    what that training has saved, or None. The rules are those of learn_formulas in agent/update.py. All Malaysian games use this too."""
+    if not trained: return []
+    trial = [c for c in state['challengers'] if 'formula' in c['recipe']]; notes = []
+    known = [state['champion']['recipe']]+[c['recipe'] for c in state['challengers']+state['retired']]
+    b = next((b for b in trained['best'] if dict(formula=b['formula']) not in known), None)
+    if not b: return ['Tested more formulas of its own. None was new enough to try.']
+    if len(trial) >= MAX_FORMULAS:
+        behind = [c for c in trial if c['draws'] >= FORMULA_TRIAL and c['evidence'] < 1]
+        if not behind: return ['Tested more formulas of its own. The ones on trial keep their places.']
+        out = min(behind, key=lambda c: c['evidence']); state['challengers'].remove(out); state['retired'].append(dict(kind='challenger', **out, after_draw=draw))
+        notes.append(f"Challenger {out['id']} was dropped: {out['wins']} wins in {out['draws']} unseen draws.")
+    i = state['next_challenger']; state['next_challenger'] += 1
+    state['challengers'].append(challenger(i, dict(formula=b['formula']), draw, b['wins'], b['draws']))
+    return notes+[f'Tested more formulas of its own. The best became challenger {i} and now has to prove itself on future draws.']
+
+
+def training(path):
+    try: return load(path)
+    except (OSError, ValueError): return None
+
+
+def training_data(t, chance):
+    """The hourly training in short, for the Revisions page. t: what training() read, or None."""
+    return t and dict(updated=t['updated'], blocks=t['blocks'], formulas=t['formulas'], chance=chance, **{k: dict(replays=t[k]['replays'], average=t[k]['total']/t[k]['replays']) for k in ('real', 'fake')})
+
+
+def lock_picks(state, combined, own, game):
+    """The agent's and the challengers' numbers. combined(recipe): from the methods; own(formula): from a formula of its own."""
+    mine = lambda r: own(r['formula']) if 'formula' in r else combined(r); out = {'agent': mine(state['champion']['recipe'])}
+    for c in state['challengers']:
+        try: out[f"challenger_{c['id']}"] = mine(c['recipe'])
+        except RuntimeError as e: print(f"{game}: no pick for challenger {c['id']}: {e}")       # one formula that fails must not stop the other picks
+    return out
+
+
 def learn(state, rec, draw):
     notes, c = [], ready(state)
     if c:
@@ -131,13 +175,13 @@ def learn(state, rec, draw):
         notes.append(f"Challenger {c['id']} became version {v}: {c['wins']} wins in {c['draws']} unseen draws against {c['champion_wins']}.")
     known = [state['champion']['recipe']]+[x['recipe'] for x in state['challengers']+state['retired']]
     key, wins, recipe = max(((*A.replay(r, rec), r) for r in A.ideas(draw) if r not in known), key=lambda x: x[0])
-    now = state['challengers']; mark = max(A.replay(x['recipe'], rec)[0] for x in now or [state['champion']])
+    now = [c for c in state['challengers'] if 'formula' not in c['recipe']]; mark = max([A.replay(x['recipe'], rec)[0] for x in now or [state['champion']] if 'formula' not in x['recipe']], default=(0, 0))
     if key <= mark: return notes+['Tried 20 new recipes. None beat the current challengers on past draws.']
     if len(now) >= MAX_CHALLENGERS:
-        out = min(now, key=lambda c: c['evidence']); now.remove(out); state['retired'].append(dict(kind='challenger', **out, after_draw=draw))
+        out = min(now, key=lambda c: c['evidence']); state['challengers'].remove(out); state['retired'].append(dict(kind='challenger', **out, after_draw=draw))
         notes.append(f"Challenger {out['id']} was dropped: {out['wins']} wins in {out['draws']} unseen draws.")
     i = state['next_challenger']; state['next_challenger'] += 1
-    now.append(dict(id=i, recipe=recipe, from_draw=draw+1, replay_wins=wins, replay_draws=len(rec.draws), draws=0, wins=0, expected=0.0, champion_wins=0, champion_expected=0.0, evidence=1.0))
+    state['challengers'].append(challenger(i, recipe, draw, wins, len(rec.draws)))
     return notes+[f'Tried 20 new recipes. The best became challenger {i} and now has to prove itself on future draws.']
 
 
@@ -145,7 +189,7 @@ def learn(state, rec, draw):
 def lock(state, rec, past, n, day, now):
     methods = past.picks(day, sky(day)); X = A.onehot(methods)
     mine = lambda r: A.combine(A.weights(r, rec.good)[-1], X, n)
-    t = {'agent': mine(state['champion']['recipe']), **{f"challenger_{c['id']}": mine(c['recipe']) for c in state['challengers']}, 'random_rival': rival(n)}
+    t = {**lock_picks(state, mine, lambda f: formulas('ticket', n, day, '4d-singapore', formula=f), '4D'), 'random_rival': rival(n)}
     x = dict(draw=n, date=str(day), locked_at=now.isoformat(timespec='seconds'), version=f"{state['champion']['version']}.{state['learned']}", tickets={**t, **methods})
     save(os.path.join(HERE, 'picks', f'{n}.json'), x)
     return x
@@ -170,7 +214,7 @@ def site_data(state, known, now):
         history.append(x)
     who = lambda c: {**c, 'recipe': A.describe(c['recipe'])}
     last = max(known)
-    return dict(updated=now.isoformat(timespec='seconds'), last_draw=last, last=known[last], next={**load(path), 'ties': ties(last+1)} if os.path.exists(path) else None, replay=s, live=live, history=history,
+    return dict(updated=now.isoformat(timespec='seconds'), last_draw=last, last=known[last], next={**load(path), 'ties': ties(last+1)} if os.path.exists(path) else None, replay=s, training=training_data(training(TRAINING), .4), live=live, history=history,
                 champion=who(state['champion']), challengers=[{**who(c), 'needed': bar(c)} for c in state['challengers']])
 
 
@@ -187,7 +231,7 @@ def update(found, now):
         if not new: learn(state, record(last), last)
         for d, r, k in fresh_draws:
             s = os.path.join(HERE, 'picks', f'{d}.json'); res = score_draw(state, load(s) if os.path.exists(s) else None, d, r, k)
-            if res['counted']: state['learned'] += 1; res['notes'] = learn(state, record(d), d)
+            if res['counted']: state['learned'] += 1; res['notes'] = learn(state, record(d), d)+try_formula(state, d, training(TRAINING))
             else: res['notes'] = ['No pick was saved before this draw, so it was not scored.']
             print(f"draw {d}: {'scored' if res['counted'] else 'not scored'}")
         if due: print(f"saved picks for draw {n} on {day}: agent {lock(state, record(max(known)), past, n, day, now)['tickets']['agent']}")

@@ -1,9 +1,10 @@
-/* The Hourly training page. The numbers come from training.json on the repository's training branch, or training-GAME.json for a Malaysian game. agent/train.py rewrites them after every run,
+/* The Hourly training page. The numbers come from training.json on the repository's training branch, or training-GAME.json for another game. 4d-training.html is the same page for 4D. agent/train.py rewrites them after every run,
    so the page is up to date without publishing the site again. tests/test_training.js checks the timing and the wording of formulas. */
 const Training = (() => {
   const CHANCE = 36 / 49;                                      // average matches by luck in Singapore's 6/49
   // How much the average of one replay varies by luck, in a game with n balls.
   const spread = (n, draws) => Math.sqrt(36 / n * (n - 6) / n * (n - 6) / (n - 1) / draws);
+  const SPREAD_4D = draws => Math.sqrt(4 * .09 / 23 / draws);           // the same for 4D: digits in the right place, over 23 numbers
   const MIN = 6e4, TEN = 10 * MIN;
   // The database looks every 10 minutes, at 3, 13, 23... past, and starts a run once the last one began 55 minutes ago (supabase/functions/update-timer).
   const next = started => Math.ceil((started + 55 * MIN - 3 * MIN) / TEN) * TEN + 3 * MIN;
@@ -21,7 +22,7 @@ const Training = (() => {
   const swarm = (xs, r) => { const put = []; return xs.map((x, i) => [x, i]).sort((a, b) => a[0] - b[0]).map(([x, i]) => {
     let y = 0; for (let k = 0; put.some(p => (p[0] - x) ** 2 + (p[1] - y) ** 2 < (2 * r) ** 2); k++) y = (k % 2 ? 1 : -1) * Math.ceil((k + 1) / 2) * r * .5;
     put.push([x, y]); return {i, x, y}; }).sort((a, b) => a.i - b.i); };
-  return {CHANCE, spread, next, state, parts, words, mean, swarm};
+  return {CHANCE, spread, SPREAD_4D, next, state, parts, words, mean, swarm};
 })();
 if (typeof module !== 'undefined') module.exports = Training;
 else if (document.getElementById('training')) {                    // the home page borrows only the part above
@@ -29,7 +30,10 @@ const $ = i => document.getElementById(i), main = $('training'), esc = s => Stri
 const LOCALE = L('en-SG', 'zh-CN'), still = matchMedia('(prefers-reduced-motion: reduce)').matches;
 let game = Games.now, chance = Training.CHANCE, shelves = SHELF, INFO = {};
 const name = k => INFO[k] ? INFO[k][0] : k;
-const many = n => Number(n).toLocaleString('en-SG'), avg = x => Number(x).toFixed(3), when = (s, o) => new Intl.DateTimeFormat(LOCALE, {timeZone: 'Asia/Singapore', ...o}).format(new Date(s));
+// 4D is scored on digits in the right place, not on matches, and its scores vary about ten times less.
+const say = (en, zh) => game.digits ? L(en.replace(/matches a draw/g, 'digits right per number').replace(/\bmatches\b/g, 'digits right'), zh.replace(/每期平均对中/g, '每个号码平均对位').replace(/每期对中/g, '每个号码对位').replace(/平均对中/g, '平均对位')) : L(en, zh);
+const fine = () => game.digits ? .1 : 1, title = () => game.digits ? game.my ? game.name : '4D' : game.my ? game.name : 'TOTO', file = () => game.digits ? `training-4d-${game.id}.json` : game.my ? `training-${game.id}.json` : 'training.json';
+const many = n => Number(n).toLocaleString('en-SG'), avg = x => Number(x).toFixed(game.digits ? 4 : 3), when = (s, o) => new Intl.DateTimeFormat(LOCALE, {timeZone: 'Asia/Singapore', ...o}).format(new Date(s));
 const clock = s => when(s, {hour: 'numeric', minute: '2-digit'}), day = s => when(s, {day: 'numeric', month: 'short'}), cash = Games.cash;
 const SIDES = [['real', L('Real draws', '真实开彩')], ['fake', L('Made-up draws', '虚构开彩')]], tag = k => `<i class="tag is-${k}"></i>`;
 let data = null, started = 0, asked = 0;
@@ -54,9 +58,9 @@ function tick() {
 // ---------- the last run ----------
 function last(d) {
   const r = d.last, R = Training.mean(r.real.scores), F = Training.mean(r.fake.scores), gap = R - F, n = r.real.scores.length, mins = Math.max(1, Math.round((new Date(r.ended) - new Date(r.started)) / 6e4));
-  $('last-title').innerHTML = Math.abs(gap) < .002 ? L('Last training: real and <span class="whole">made-up</span> draws finished level', '上次训练：真实与虚构开彩不分上下') : gap > 0 ? L('Last training: real draws finished slightly ahead', '上次训练：真实开彩略为领先') : L('Last training: <span class="whole">made-up</span> draws finished slightly ahead', '上次训练：虚构开彩略为领先');
-  $('last-text').textContent = L(`It ended on ${day(r.ended)} at ${clock(r.ended)} and took ${mins} ${mins === 1 ? 'minute' : 'minutes'}. If ${game.my ? game.name : 'TOTO'} held a pattern the agent could use, real draws would stay ahead hour after hour. One hour proves nothing, because luck moves both sides too.`, `训练于 ${day(r.ended)} ${clock(r.ended)} 结束，用时 ${mins} 分钟。如果 ${game.my ? game.name : 'TOTO'} 有智能体能利用的规律，真实开彩会一小时接一小时地保持领先。单单一小时不能证明什么，因为运气也会让两边有高有低。`);
-  $('last-numbers').innerHTML = [[many(r.formulas), L('formulas tried on real past draws', '个公式在真实过往开彩上试过')], [avg(R), tag('real') + L('matches a draw on real draws', '真实开彩每期平均对中')], [avg(F), tag('fake') + L('matches a draw on made-up draws', '虚构开彩每期平均对中')], [avg(chance), L('matches a draw by pure chance', '纯凭运气每期平均对中')]].map(([b, s]) => `<div><b>${b}</b><span>${s}</span></div>`).join('');
+  $('last-title').innerHTML = Math.abs(gap) < .002 * fine() ? L('Last training: real and <span class="whole">made-up</span> draws finished level', '上次训练：真实与虚构开彩不分上下') : gap > 0 ? L('Last training: real draws finished slightly ahead', '上次训练：真实开彩略为领先') : L('Last training: <span class="whole">made-up</span> draws finished slightly ahead', '上次训练：虚构开彩略为领先');
+  $('last-text').textContent = L(`It ended on ${day(r.ended)} at ${clock(r.ended)} and took ${mins} ${mins === 1 ? 'minute' : 'minutes'}. If ${title()} held a pattern the agent could use, real draws would stay ahead hour after hour. One hour proves nothing, because luck moves both sides too.`, `训练于 ${day(r.ended)} ${clock(r.ended)} 结束，用时 ${mins} 分钟。如果 ${title()} 有智能体能利用的规律，真实开彩会一小时接一小时地保持领先。单单一小时不能证明什么，因为运气也会让两边有高有低。`);
+  $('last-numbers').innerHTML = [[many(r.formulas), L('formulas tried on real past draws', '个公式在真实过往开彩上试过')], [avg(R), tag('real') + say('matches a draw on real draws', '真实开彩每期平均对中')], [avg(F), tag('fake') + say('matches a draw on made-up draws', '虚构开彩每期平均对中')], [avg(chance), say('matches a draw by pure chance', '纯凭运气每期平均对中')]].map(([b, s]) => `<div><b>${b}</b><span>${s}</span></div>`).join('');
   $('last').hidden = false; race(r, true);
   $('best-text').textContent = L(`Each side ran ${n} replays, and these scored highest. Three always come out on top, even on made-up draws where there is nothing to find. So a place here isn't a prediction.`, `每边各进行 ${n} 次重演，以下得分最高。即使在毫无规律的虚构开彩上，也总有三个名列前茅，所以上榜并不是预测。`);
   $('duel').innerHTML = SIDES.map(([k, t]) => `<h3>${tag(k)}${t}</h3>`).join('') + [0, 1, 2].flatMap(i => SIDES.map(([k, t]) => r[k].top[i] ? entry(r[k].top[i], i, k, t) : '<div></div>')).join('');
@@ -64,21 +68,26 @@ function last(d) {
 }
 // A Malaysian draw is named by its date, 20261230.
 const drawn = k => when(String(k).replace(/(....)(..)(..)/, '$1-$2-$3T12:00:00+08:00'), {day: 'numeric', month: 'short', year: 'numeric'});
+// 4D: the number it picked on its best day, and the winning number that came closest.
+function moment4d(m) {
+  const hits = [...m.ticket].filter((x, i) => x === m.win[i]).length, at = m.draw && (game.my ? drawn(m.draw) : L(`draw ${+m.draw}`, `第 ${+m.draw} 期`));
+  return `<p>${L(`Its best moment: ${hits} of 4 digits in place against ${esc(m.win)}, ${at ? `${game.my ? 'on' : 'in'} ${at}` : 'in a made-up draw'}.`, `最佳一刻：${at || '一期虚构开彩'}，与 ${esc(m.win)} 有 ${hits} 位相同。`)}</p><span class="mini">${[...m.ticket].map((x, i) => `<b class="${x === m.win[i] ? 'hit' : ''}">${+x}</b>`).join('')}</span>`;
+}
 function entry(e, i, k, side) {
-  const p = Training.parts(e.formula), m = e.moment, hits = m.ticket.filter(x => m.win.includes(x)).length, luck = Math.round(e.draws * Games.chance(game));
-  return `<article class="entry is-${k}"><header><i>${i + 1}</i><div><span class="versus">${side}</span><b>${avg(e.average)}</b><span>${L('matches a draw, on average', '每期平均对中')}</span></div></header>
+  const p = Training.parts(e.formula), m = e.moment, hits = game.digits ? 0 : m.ticket.filter(x => m.win.includes(x)).length, luck = Math.round(e.luck ?? e.draws * Games.chance(game));
+  return `<article class="entry is-${k}"><header><i>${i + 1}</i><div><span class="versus">${side}</span><b>${avg(e.average)}</b><span>${say('matches a draw, on average', '每期平均对中')}</span></div></header>
     <canvas data-hits="${esc(e.hits)}" data-side="${k}" role="img" aria-label="${L(`${+e.wins} wins in ${+e.draws} past draws`, `${+e.draws} 期中赢 ${+e.wins} 次`)}"></canvas>
-    <p>${L(`<strong>${+e.wins} wins</strong> in ${many(e.draws)} draws. Luck gives about ${luck}. Simulated money: ${cash(e.money)}.`, `${many(e.draws)} 期中<strong>赢 ${+e.wins} 次</strong>，单凭运气约 ${luck} 次。模拟金额：${cash(e.money)}。`)}</p>
+    <p>${L(`<strong>${+e.wins} ${game.digits ? 'any-order wins' : 'wins'}</strong> in ${many(e.draws)} draws. Luck gives about ${luck}. Simulated money${game.digits ? ' on Big' : ''}: ${cash(e.money)}.`, `${many(e.draws)} 期中<strong>${game.digits ? '不计顺序' : ''}赢 ${+e.wins} 次</strong>，单凭运气约 ${luck} 次。模拟金额${game.digits ? '（大）' : ''}：${cash(e.money)}。`)}</p>
     <p>${L(p.length === 1 ? 'Its latest formula looks at one thing:' : `Its latest formula looks at ${p.length} things:`, `它最新的公式参考 ${p.length} 项：`)}</p>
     <ul class="uses">${p.map(x => `<li><b>${esc(name(x))}</b>${INFO[x] ? `<span>${L(', ', '，')}${esc(INFO[x][1])}</span>` : ''}</li>`).join('')}</ul>
     <details><summary>${L('See the exact formula', '查看完整公式')}</summary><code>${esc(Training.words(e.formula, name, STEPS))}</code></details>
-    <div class="luck"><p>${m.draw && game.my ? L(`Its best moment: ${hits} matches on ${drawn(m.draw)}.`, `最佳一刻：${drawn(m.draw)}对中 ${hits} 个。`) : m.draw ? L(`Its best moment: ${hits} matches in draw ${+m.draw}.`, `最佳一刻：第 ${+m.draw} 期对中 ${hits} 个。`) : L(`Its best moment: ${hits} matches in a made-up draw.`, `最佳一刻：在一期虚构开彩中对中 ${hits} 个。`)}</p><span class="mini">${m.ticket.map(x => `<b class="${m.win.includes(x) ? 'hit' : ''}">${+x}</b>`).join('')}</span></div></article>`;
+    <div class="luck">${game.digits ? moment4d(m) : `<p>${m.draw && game.my ? L(`Its best moment: ${hits} matches on ${drawn(m.draw)}.`, `最佳一刻：${drawn(m.draw)}对中 ${hits} 个。`) : m.draw ? L(`Its best moment: ${hits} matches in draw ${+m.draw}.`, `最佳一刻：第 ${+m.draw} 期对中 ${hits} 个。`) : L(`Its best moment: ${hits} matches in a made-up draw.`, `最佳一刻：在一期虚构开彩中对中 ${hits} 个。`)}</p><span class="mini">${m.ticket.map(x => `<b class="${m.win.includes(x) ? 'hit' : ''}">${+x}</b>`).join('')}</span>`}</div></article>`;
 }
 
 // One light for each draw the replay played, in order. Wins glow.
 function lights() {
   const paint = (cv, upto) => {
-    const hits = cv.dataset.hits, w = cv.clientWidth, cols = Math.max(30, Math.floor(w / 11)), s = w / cols, h = Math.ceil(hits.length / cols) * s, dpr = Math.min(devicePixelRatio || 1, 2);
+    const hits = cv.dataset.hits, w = cv.clientWidth, cols = Math.max(30, Math.floor(w / (hits.length > 1500 ? 7 : 11))), s = w / cols, h = Math.ceil(hits.length / cols) * s, dpr = Math.min(devicePixelRatio || 1, 2);
     if (!w) return;
     if (cv.width !== Math.round(w * dpr) || cv.height !== Math.round(h * dpr)) { cv.width = Math.round(w * dpr); cv.height = Math.round(h * dpr); cv.style.height = h + 'px'; }
     const c = cv.getContext('2d'), col = getComputedStyle(cv).getPropertyValue('--c').trim(); c.setTransform(dpr, 0, 0, dpr, 0, 0); c.clearRect(0, 0, w, h);
@@ -104,7 +113,7 @@ function hint(box, x, y, html) {
 let raceSeen = false;
 function race(r, fresh) {
   const box = $('race'), w = box.clientWidth; if (!w) return;
-  const all = [...r.real.scores, ...r.fake.scores], off = Math.max(.035, ...all.map(x => Math.abs(x - chance))) * 1.12, small = w < 560, left = small ? 6 : 140, right = 14, X = v => left + (v - chance + off) / (2 * off) * (w - left - right);
+  const all = [...r.real.scores, ...r.fake.scores], off = Math.max(.035 * fine(), ...all.map(x => Math.abs(x - chance))) * 1.12, small = w < 560, left = small ? 6 : 140, right = 14, X = v => left + (v - chance + off) / (2 * off) * (w - left - right);
   const rad = Math.min(small ? 6.5 : 9, Math.max(3, 60 / Math.sqrt(r.real.scores.length))), top = 34, put = SIDES.map(([k]) => Training.swarm(r[k].scores.map(X), rad + .8)), H = Math.min(200, Math.max(small ? 100 : 96, 2 * (Math.max(...put.flat().map(p => Math.abs(p.y))) + Math.max(rad, 10)) + (small ? 48 : 24))), laneY = i => top + i * (H + 12) + (small ? 22 : 0) / 2, C = X(chance);
   let svg = '';
   SIDES.forEach(([k, t], lane) => {
@@ -114,8 +123,8 @@ function race(r, fresh) {
       return `<g class="${first ? 'top' : ''}" data-v="${s[p.i]}" data-p="${place + 1}" data-x="${p.x}" data-y="${y}" style="transform:translate(${p.x}px,${y}px);--home:translate(${C}px,${mid}px);--w:${(p.i % 26) * 28}ms"><circle r="${first ? Math.max(rad, 10) : rad}"/>${first ? `<text y="4.5">${place + 1}</text>` : ''}</g>`; }).join('') + '</g>';
   });
   const end = laneY(1) + H, marks = [-1, 1].map(s => chance + s * off * .8);
-  svg += `<line class="chance" x1="${C}" x2="${C}" y1="${top - 8}" y2="${end + 6}"/><text class="strong" x="${C}" y="${top - 15}" text-anchor="middle">${L('chance', '运气')} ${avg(chance)}</text>` + marks.map(v => `<text x="${X(v)}" y="${end + 22}" text-anchor="middle">${avg(v)}</text>`).join('') + `<text x="${C}" y="${end + 22}" text-anchor="middle">${small ? L('matches a draw', '每期对中') : L('average matches a draw', '每期平均对中')}</text>`;
-  box.innerHTML = `<svg height="${end + 30}" viewBox="0 0 ${w} ${end + 30}" role="img" aria-label="${esc(L(`${r.real.scores.length} replays on real draws averaged ${avg(Training.mean(r.real.scores))} matches, and ${r.fake.scores.length} on made-up draws averaged ${avg(Training.mean(r.fake.scores))}. Chance is ${avg(chance)}.`, `真实开彩 ${r.real.scores.length} 次重演平均对中 ${avg(Training.mean(r.real.scores))} 个，虚构开彩 ${r.fake.scores.length} 次平均 ${avg(Training.mean(r.fake.scores))} 个。运气为 ${avg(chance)}。`))}">${svg}</svg>`;
+  svg += `<line class="chance" x1="${C}" x2="${C}" y1="${top - 8}" y2="${end + 6}"/><text class="strong" x="${C}" y="${top - 15}" text-anchor="middle">${L('chance', '运气')} ${avg(chance)}</text>` + marks.map(v => `<text x="${X(v)}" y="${end + 22}" text-anchor="middle">${avg(v)}</text>`).join('') + `<text x="${C}" y="${end + 22}" text-anchor="middle">${small ? say('matches a draw', '每期对中') : say('average matches a draw', '每期平均对中')}</text>`;
+  box.innerHTML = `<svg height="${end + 30}" viewBox="0 0 ${w} ${end + 30}" role="img" aria-label="${esc(say(`${r.real.scores.length} replays on real draws averaged ${avg(Training.mean(r.real.scores))} matches, and ${r.fake.scores.length} on made-up draws averaged ${avg(Training.mean(r.fake.scores))}. Chance is ${avg(chance)}.`, `真实开彩 ${r.real.scores.length} 次重演平均对中 ${avg(Training.mean(r.real.scores))} 个，虚构开彩 ${r.fake.scores.length} 次平均 ${avg(Training.mean(r.fake.scores))} 个。运气为 ${avg(chance)}。`))}">${svg}</svg>`;
   const go = () => { box.getBoundingClientRect(); requestAnimationFrame(() => box.querySelectorAll('.dots').forEach(g => g.classList.remove('start'))); };
   if (still || (raceSeen && !fresh)) return void box.querySelectorAll('.dots').forEach(g => g.classList.remove('start'));
   if (raceSeen) return go();
@@ -126,7 +135,7 @@ if (still) $('again').hidden = true;
 $('race').addEventListener('pointermove', e => {
   const box = $('race'), b = box.getBoundingClientRect(), x = e.clientX - b.left, y = e.clientY - b.top; let best = null, far = 26 ** 2;
   box.querySelectorAll('.dots g').forEach(g => { const d = (g.dataset.x - x) ** 2 + (g.dataset.y - y) ** 2; if (d < far) { far = d; best = g; } });
-  hint(box, best && +best.dataset.x, best && +best.dataset.y, best && `<b>${avg(best.dataset.v)}</b> ${L('matches a draw', '每期对中')}<br>${L(`place ${+best.dataset.p} on this side`, `本边第 ${+best.dataset.p} 名`)}`);
+  hint(box, best && +best.dataset.x, best && +best.dataset.y, best && `<b>${avg(best.dataset.v)}</b> ${say('matches a draw', '每期对中')}<br>${L(`place ${+best.dataset.p} on this side`, `本边第 ${+best.dataset.p} 名`)}`);
 });
 $('race').addEventListener('pointerleave', () => hint($('race')));
 
@@ -135,7 +144,7 @@ function hours(d) {
   const u = d.runs || []; if (!u.length) return;
   $('hours').hidden = false;
   const tot = k => d[k].total / d[k].replays;
-  $('hours-text').textContent = L(`Over all ${many(d.real.replays)} replays since these ingredients were set: ${avg(tot('real'))} matches a draw on real draws, ${avg(tot('fake'))} on made-up draws and ${avg(chance)} by chance. Every real replay goes through the same past draws, so their scores move together and a small lead there isn't evidence.`,
+  $('hours-text').textContent = say(`Over all ${many(d.real.replays)} replays since these ingredients were set: ${avg(tot('real'))} matches a draw on real draws, ${avg(tot('fake'))} on made-up draws and ${avg(chance)} by chance. Every real replay goes through the same past draws, so their scores move together and a small lead there isn't evidence.`,
     `自采用现有材料以来共 ${many(d.real.replays)} 次重演：真实开彩每期平均对中 ${avg(tot('real'))} 个，虚构开彩 ${avg(tot('fake'))} 个，运气为 ${avg(chance)} 个。真实开彩的每次重演都经过同样的过往开彩，得分会一同变动，所以小幅领先不算证据。`);
   $('hours-key').innerHTML = SIDES.map(([k, t]) => `<span class="is-${k}">${tag(k)}${t}</span>`).join('') + `<span><i class="dash"></i>${L('chance', '运气')}</span><span><i class="zone"></i>${L('where luck usually lands', '运气通常的范围')}</span>`;
   $('hours-table').innerHTML = `<table><thead><tr>${[L('Run ended', '结束时间'), L('Formulas', '公式'), SIDES[0][1], SIDES[1][1]].map(t => `<th scope="col">${t}</th>`).join('')}</tr></thead><tbody>${[...u].reverse().map(x => `<tr><td>${day(x.ended)}, ${clock(x.ended)}</td><td>${many(x.formulas)}</td><td>${avg(x.real[1])}</td><td>${avg(x.fake[1])}</td></tr>`).join('')}</tbody></table>`;
@@ -144,14 +153,14 @@ function hours(d) {
 let draws = 749;                                                  // blind draws in one replay
 function chart(u) {
   const box = $('hours-plot'), w = box.clientWidth, H = 280, l = 48, r = 14, t = 14, b = 34; if (!w) return;
-  const T = u.map(x => +new Date(x.ended)), luck = x => 1.96 * Training.spread(game.balls, draws) / Math.sqrt(x.real[0]), span = Math.max(T[T.length - 1] - T[0], 36e5), off = Math.max(.012, ...u.flatMap(x => [Math.abs(x.real[1] - chance), Math.abs(x.fake[1] - chance), luck(x)])) * 1.1;
+  const T = u.map(x => +new Date(x.ended)), luck = x => 1.96 * (game.digits ? Training.SPREAD_4D(draws) : Training.spread(game.balls, draws)) / Math.sqrt(x.real[0]), span = Math.max(T[T.length - 1] - T[0], 36e5), off = Math.max(.012 * fine(), ...u.flatMap(x => [Math.abs(x.real[1] - chance), Math.abs(x.fake[1] - chance), luck(x)])) * 1.1;
   const X = v => u.length === 1 ? (l + w - r) / 2 : l + 8 + (v - T[0]) / span * (w - l - r - 16), Y = v => t + (chance + off - v) / (2 * off) * (H - t - b);
   const band = u.map((x, i) => `${X(T[i])},${Y(chance + luck(x))}`).concat(u.map((x, i) => `${X(T[i])},${Y(chance - luck(x))}`).reverse()).join(' ');
   let s = [-.8, .8].map(k => chance + k * off).map(v => `<line class="grid" x1="${l}" x2="${w - r}" y1="${Y(v)}" y2="${Y(v)}"/><text x="0" y="${Y(v) + 5}">${avg(v)}</text>`).join('') + `<polygon class="luckband" points="${band}"/><line class="chance" x1="${l}" x2="${w - r}" y1="${Y(chance)}" y2="${Y(chance)}"/><text x="0" y="${Y(chance) + 5}">${avg(chance)}</text>`;
   // A line joins runs that followed each other. A long gap means the timer missed some hours, so the line stops there.
   for (const [k] of [...SIDES].reverse()) s += `<path class="line is-${k}" d="${u.map((x, i) => `${i && T[i] - T[i - 1] < 2.5 * 36e5 ? 'L' : 'M'}${X(T[i])} ${Y(x[k][1])}`).join('')}"/>` + u.map((x, i) => `<circle class="spot is-${k}" cx="${X(T[i])}" cy="${Y(x[k][1])}" r="${u.length > 40 ? 3 : 5}"/>`).join('');
   let edge = -Infinity; u.forEach((x, i) => { const p = X(T[i]), lastOne = i === u.length - 1; if ((p - edge > 84 && (lastOne || X(T[u.length - 1]) - p > 84)) || lastOne) { s += `<text x="${p}" y="${H - 8}" text-anchor="${lastOne && u.length > 1 ? 'end' : i || u.length === 1 ? 'middle' : 'start'}">${clock(x.ended)}</text>`; edge = p; } });
-  box.innerHTML = `<svg height="${H}" viewBox="0 0 ${w} ${H}" role="img" aria-label="${L('Average matches a draw in each run, on real and made-up draws. The table below has the numbers.', '每次训练在真实与虚构开彩上的每期平均对中数，数字见下方表格。')}">${s}<line class="grid cross" y1="${t}" y2="${H - b}" visibility="hidden"/></svg>`;
+  box.innerHTML = `<svg height="${H}" viewBox="0 0 ${w} ${H}" role="img" aria-label="${say('Average matches a draw in each run, on real and made-up draws. The table below has the numbers.', '每次训练在真实与虚构开彩上的每期平均对中数，数字见下方表格。')}">${s}<line class="grid cross" y1="${t}" y2="${H - b}" visibility="hidden"/></svg>`;
   box.onpointermove = e => { const x = e.clientX - box.getBoundingClientRect().left, i = T.reduce((a, v, j) => Math.abs(X(v) - x) < Math.abs(X(T[a]) - x) ? j : a, 0), c = box.querySelector('.cross'), g = u[i];
     c.setAttribute('x1', X(T[i])); c.setAttribute('x2', X(T[i])); c.setAttribute('visibility', 'visible');
     hint(box, X(T[i]), Math.min(Y(g.real[1]), Y(g.fake[1])), `${day(g.ended)}, ${clock(g.ended)}<br>${SIDES.map(([k, n]) => `${tag(k)}<b>${avg(g[k][1])}</b> ${n}`).join('<br>')}`); };
@@ -171,14 +180,14 @@ function chart(u) {
 
 // ---------- the ingredients ----------
 function shelf(used) {
-  $('ingredients-text').textContent = L(`A formula mixes some of ${Object.keys(INFO).length} ingredients. Each one gives every number from 1 to ${game.balls} a value before a draw, and the six highest totals become the pick.${used.size ? ' An orange dot marks what the best 3 on real draws used.' : ''}`, `公式由 ${Object.keys(INFO).length} 种材料中的几种混合而成。每种材料在开彩前为 1 至 ${game.balls} 的每个号码给出一个数值，总值最高的六个就是选号。${used.size ? '橙色圆点标示真实开彩前三名所用的材料。' : ''}`);
+  $('ingredients-text').textContent = L(`A formula mixes some of ${Object.keys(INFO).length} ingredients. ${game.digits ? 'Before a draw, each one gives every digit from 0 to 9 a value in each of the four places. The highest total in each place becomes the pick.' : `Each one gives every number from 1 to ${game.balls} a value before a draw, and the six highest totals become the pick.`}${used.size ? ' An orange dot marks what the best 3 on real draws used.' : ''}`, `公式由 ${Object.keys(INFO).length} 种材料中的几种混合而成。${game.digits ? '每种材料在开彩前为四个位的每个数字 0 至 9 给出一个数值，每一位总值最高的数字就是选号。' : `每种材料在开彩前为 1 至 ${game.balls} 的每个号码给出一个数值，总值最高的六个就是选号。`}${used.size ? '橙色圆点标示真实开彩前三名所用的材料。' : ''}`);
   $('shelf').innerHTML = shelves.map(([t, x]) => `<details class="group-of"${innerWidth > 620 ? ' open' : ''}><summary>${t}</summary><ul class="uses">${Object.entries(x).map(([k, [n, why]]) => `<li class="${used.has(k) ? 'used' : ''}"><b>${n}</b><span>${L(', ', '，')}${why}</span></li>`).join('')}</ul></details>`).join('');
 }
 
 async function load() {
   asked = Date.now(); const g = game;
   try {
-    const r = await fetch(main.dataset.from + (g.my ? `training-${g.id}.json` : 'training.json'), {cache: 'no-cache'}); if (!r.ok) throw Error(r.status);
+    const r = await fetch(main.dataset.from + file(), {cache: 'no-cache'}); if (!r.ok) throw Error(r.status);
     const d = await r.json(); if (g !== game || data && data.updated === d.updated) return;
     data = d; started = +new Date(d.last ? d.last.started : d.updated); $('next').dataset.is = ''; tick();
     if (d.last) { draws = d.last.real.top[0].draws; $('ring-draws').textContent = many(draws); last(d); }
@@ -187,7 +196,7 @@ async function load() {
 }
 // Each game has its own training. The last game's numbers go before the next one's are loaded.
 Games.follow(g => {
-  game = g; chance = 36 / g.balls; shelves = shelfFor(g); INFO = Object.assign({}, ...shelves.map(s => s[1])); data = null; started = 0;
+  game = g; chance = g.digits ? .4 : 36 / g.balls; shelves = shelfFor(g); INFO = Object.assign({}, ...shelves.map(s => s[1])); data = null; started = 0;
   ['last', 'best', 'hours'].forEach(i => { $(i).hidden = true; }); $('ring-draws').textContent = ''; $('next').dataset.is = ''; $('next').innerHTML = `<p>${L('Loading the latest training…', '正在载入最新训练…')}</p>`;
   shelf(new Set()); load();
 });

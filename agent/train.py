@@ -2,6 +2,7 @@
 
     python3 agent/train.py training.json [seconds]              Singapore 6/49
     python3 agent/train.py training-star.json [seconds] star    a Malaysian game: star, power or supreme
+    python3 agent/train.py training-4d-magnum.json [seconds] 4d-magnum      4D: also 4d-singapore, 4d-sportstoto, 4d-damacai
 
 Each game trains on its own draws and keeps its own file, so nothing learned in one game reaches another.
 
@@ -13,7 +14,7 @@ gets as many tries as the real search does.
 
 From hour to hour the agent learns how to search: which settings gave better blind scores. Those settings and the best
 formulas were picked because of past draws, so they prove nothing. Only new draws can make a new revision (update.py).
-Draws 4143 to 4246 stay sealed: no formula is trained or scored on them. The Malaysian games have sealed draws too. This never touches saved picks or state.json.
+Draws 4143 to 4246 stay sealed: no formula is trained or scored on them. The other games have sealed draws too. 4D replays are in fourd/formula4d.py. This never touches saved picks or state.json.
 
 The site's Hourly training page (site/training.js) reads the saved file: "last" is the newest run with its 3 best replays
 on real and on fake draws, and "runs" has one line for each run.
@@ -22,7 +23,7 @@ import datetime as dt, json, os, sys, time
 import formulas                       # sets one thread for each process before numpy loads
 from multiprocessing import Pool
 import numpy as np
-import data, features, invented, rsi          # data and invented: for tests/test_train.py
+import data, features, formula4d, invented, rsi          # data and invented: for tests/test_train.py
 from games import TOTO, toto_prize
 from money_score import score
 
@@ -32,13 +33,13 @@ RUNS, TOP = 72, 3                     # runs kept for the page's chart, best rep
 SHARES = {int(k): v for k, v in json.load(open(os.path.join(os.path.dirname(os.path.dirname(os.path.abspath(__file__))), 'toto', 'money_scores.json')))['typical_share'].items()}
 
 
-def choose(learned, rng, average=formulas.AVERAGE):
+def choose(learned, rng, average=formulas.AVERAGE, settings=SETTINGS, spread=.03):
     """Settings for the next replay: each is drawn by how well it has done, with more chance for ones tried less."""
     out = {}
-    for k, options in SETTINGS.items():
+    for k, options in settings.items():
         def guess(o):
             n, total = learned.get(k, {}).get(str(o), [0, 0.])
-            return rng.normal((total+average)/(n+1), .03/(n+1)**.5)
+            return rng.normal((total+average)/(n+1), spread/(n+1)**.5)
         out[k] = max(options, key=guess)
     return out
 
@@ -57,6 +58,7 @@ def worth(game, ticket, win, extra):
 
 def replay(job):
     """One life in the sandbox. job: (seed, settings, real, game), Singapore without a game."""
+    if job[3:] and job[3] in formula4d.GAMES: return formula4d.replay(job, TESTS, formulas.named)
     seed, s, real, *game = job; g = formulas.lottery(*game); M, X = g.M, g.X
     if not real: M, X = fake(M.shape, np.random.default_rng([seed, 1])); X = X if g.X is not None else None
     names, _, F = features.build(M, X, g.days, g.ids, extra=True); tie = formulas.ties(g.ids, g.n); balls = lambda row: [int(x)+1 for x in np.flatnonzero(row)]
@@ -87,7 +89,7 @@ def add(t, r):
 def summary(began, ended, results):
     """What the page shows about one run: every replay's score, and the best few in full."""
     side = lambda real: [r for r in results if r['real'] == real]
-    show = lambda r: {k: r[k] for k in ('formula', 'average', 'wins', 'draws', 'money', 'hits', 'moment')}
+    show = lambda r: {k: r[k] for k in ('formula', 'average', 'wins', 'luck', 'draws', 'money', 'hits', 'moment') if k in r}
     return dict(started=began, ended=ended, formulas=sum(r['tested'] for r in side(True)),
                 **{k: dict(scores=[round(r['average'], 4) for r in side(real)], top=[show(r) for r in sorted(side(real), key=lambda r: -r['average'])[:TOP]]) for k, real in (('real', True), ('fake', False))})
 
@@ -106,7 +108,7 @@ def fresh(blocks, earlier=()):
 def start(path, game='singapore'):
     """What it has learned so far. With a new set of building blocks the scores start again from zero, for real and fake
     draws alike, because scores from different sets can't be compared. The old totals are kept under "earlier"."""
-    blocks = formulas.blocks_of(formulas.lottery(game))
+    blocks = formula4d.blocks_of(formula4d.lottery(game)) if game in formula4d.GAMES else formulas.blocks_of(formulas.lottery(game))
     if not os.path.exists(path): return fresh(blocks)
     t = json.load(open(path)); had = t.get('blocks', 51)
     return t if had == blocks else fresh(blocks, t.get('earlier', [])+[dict(blocks=had, formulas=t['formulas'], updated=t['updated'], real=t['real'], fake=t['fake'])])
@@ -114,12 +116,12 @@ def start(path, game='singapore'):
 
 def main(path, seconds, game='singapore'):
     began = now(); t = start(path, game); results = []; before = sum(e['real']['replays'] for e in t['earlier'])
-    stop = time.time()+seconds; least = 0 if game == 'singapore' else 2*WORKERS          # Malaysian replays are longer, and the page shows the best 3 of each side
-    average = 36/(49 if game == 'singapore' else TOTO[game]['balls'])
+    stop = time.time()+seconds; least = 0 if game == 'singapore' else 2*WORKERS          # their replays are longer, and the page shows the best 3 of each side
+    search = (formula4d.AVERAGE, formula4d.SETTINGS, formula4d.SPREAD) if game in formula4d.GAMES else (36/(49 if game == 'singapore' else TOTO[game]['balls']),)
     with Pool(WORKERS) as pool:
         while True:
             n = before+t['real']['replays']; round_ = time.time()
-            jobs = [(n+i, choose(t['learned'], np.random.default_rng([n+i, 2]), average), real, game) for i in range(WORKERS//2) for real in (True, False)]
+            jobs = [(n+i, choose(t['learned'], np.random.default_rng([n+i, 2]), *search), real, game) for i in range(WORKERS//2) for real in (True, False)]
             for r in pool.map(replay, jobs, 1): assert r.pop('blocks') == t['blocks']; add(t, r); results.append(r)
             if len(results) >= least and time.time()+(time.time()-round_) > stop: break
     t['updated'] = now(); t['last'] = summary(began, t['updated'], results); t['runs'] = (t.get('runs', [])+[line(t['last'])])[-RUNS:]

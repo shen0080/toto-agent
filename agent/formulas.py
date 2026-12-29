@@ -4,6 +4,7 @@ the sky modules it needs share file names with other methods. Building blocks an
     python3 agent/formulas.py search DRAW memory.json out.json    after a scored draw: test BUDGET new formulas on past draws
     python3 agent/formulas.py ticket DRAW DATE formula.json out.json    12 numbers for the next draw, best first
     python3 agent/formulas.py ticket DRAW DATE GAME formula.json out.json    the same for a Malaysian game: star, power or supreme
+                                                                  or for 4D, a 4-digit number: 4d-singapore, 4d-magnum, 4d-sportstoto or 4d-damacai
 
 A formula is a list such as ["add", "gap", ["mirror", "hot_20"]], never code. The memory it keeps between draws is
 its 60 best formulas, how much it favours each block, and which kinds of change have worked. Draws 4143 to 4246 are
@@ -18,6 +19,8 @@ ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 sys.path.insert(0, os.path.join(ROOT, 'toto', 'rsi')); sys.path.append(os.path.join(ROOT, 'malaysia'))
 import data, features, invented, rsi
 from games import FIRST_LIVE, TOTO
+sys.path.append(os.path.join(ROOT, 'fourd'))
+import formula4d
 
 BUDGET, SEALED = 5000, range(4143, 4247)
 np.seterr(all='ignore')                                       # some made-up formulas overflow; their tickets are still valid
@@ -68,6 +71,7 @@ def search(draw, memory):
 
 
 def ticket(draw, day, formula, game='singapore'):
+    if game in formula4d.GAMES: return formula4d.ticket(draw, day, formula, game, coded)
     g = lottery(game); z = np.zeros((1, g.n), np.int64)
     if game == 'singapore': assert draw == g.ids[-1]+1, 'an earlier result is missing'; new = draw
     else: assert draw > g.keys[-1], 'this draw has a result already'; new = day.toordinal()

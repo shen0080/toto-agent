@@ -15,13 +15,15 @@ TWO = dict(add=np.add, sub=np.subtract, mul=np.multiply, max=np.maximum, min=np.
 ONE = dict(neg=np.negative, abs=np.abs, square=np.square, bend=np.tanh, bell=lambda a: np.exp(-a*a),
            next_ball=lambda a: np.roll(a, 1, -1), previous_ball=lambda a: np.roll(a, -1, -1), mirror=lambda a: a[..., ::-1],
            spread=lambda a: (np.roll(a, 1, -1)+a+np.roll(a, -1, -1))/3)
+# Only for 4D (fourd/formula4d.py), where a value belongs to a digit in one of four places: the last axis is the digit, the one before it the place.
+PLACES = dict(place_before=lambda a: np.roll(a, 1, -2), all_places=lambda a: np.repeat(a.mean(-2, keepdims=True), a.shape[-2], -2))
 MOVES = ['fresh', 'swap_part', 'swap_block', 'cross', 'wrap']
 
 
 def size(f): return 1 if isinstance(f, int) else 1+sum(size(x) for x in f[1:])
 def values(f, F):
     if isinstance(f, int): return F[:, f]
-    return ONE[f[0]](values(f[1], F)) if len(f) == 2 else TWO[f[0]](values(f[1], F), values(f[2], F))
+    return (ONE.get(f[0]) or PLACES[f[0]])(values(f[1], F)) if len(f) == 2 else TWO[f[0]](values(f[1], F), values(f[2], F))
 def blocks(f): return [f] if isinstance(f, int) else [b for x in f[1:] for b in blocks(x)]
 def text(f, names): return names[f] if isinstance(f, int) else f'{f[0]}({", ".join(text(x, names) for x in f[1:])})'
 
@@ -32,14 +34,16 @@ def matches(tk, M): return np.take_along_axis(M, tk, 1).sum(1)
 
 
 class Agent:
+    ones, gain = list(ONE), 1.5                                  # changes a formula may use, and how strongly a blind score moves its favour for a block
+
     def __init__(self, nblocks, seed, balls=49):
-        self.balls = balls; self.rng = np.random.default_rng(seed); self.w = np.ones(nblocks); self.mv = np.ones(len(MOVES)); self.pop = []
+        self.base = 36/balls; self.rng = np.random.default_rng(seed); self.w = np.ones(nblocks); self.mv = np.ones(len(MOVES)); self.pop = []
 
     def block(self): return int(self.rng.choice(len(self.w), p=self.w/self.w.sum()))
     def fresh(self, depth=3):
         r = self.rng.random()
         if depth == 0 or r < .25: return self.block()
-        if r < .45: return (str(self.rng.choice(list(ONE))), self.fresh(depth-1))
+        if r < .45: return (str(self.rng.choice(self.ones)), self.fresh(depth-1))
         return (str(self.rng.choice(list(TWO))), self.fresh(depth-1), self.fresh(depth-1))
     def part(self, f):
         while not isinstance(f, int) and self.rng.random() < .7: f = f[self.rng.integers(1, len(f))]
@@ -53,12 +57,14 @@ class Agent:
         m = int(self.rng.choice(len(MOVES), p=self.mv/self.mv.sum())) if self.pop else 0; k = MOVES[m]
         f = (self.fresh() if k == 'fresh' else self.put(self.parent(), self.fresh(2)) if k == 'swap_part' else
              self.put(self.parent(), self.block()) if k == 'swap_block' else self.put(self.parent(), self.part(self.parent())) if k == 'cross' else
-             (str(self.rng.choice(list(ONE))), self.parent()))
+             (str(self.rng.choice(self.ones)), self.parent()))
         return m, f
+
+    def got(self, f, F, M, tie): return matches(tickets(f, F, tie), M)        # what the formula scores in each draw
 
     def revise(self, F, M, tie):
         """F, M, tie hold finished draws only. Returns the best formula, its average matches, and formulas tested."""
-        fit = lambda f: matches(tickets(f, F, tie), M).mean()-PRICE*size(f)
+        fit = lambda f: self.got(f, F, M, tie).mean()-PRICE*size(f)
         self.pop = sorted(((fit(f), f) for _, f in self.pop), key=lambda x: -x[0]); seen = {f for _, f in self.pop}
         tried = np.ones(len(MOVES)); good = np.ones(len(MOVES))*.2; n = 0
         while n < BUDGET:
@@ -68,13 +74,12 @@ class Agent:
             if len(self.pop) < POP or s > self.pop[-1][0]:
                 good[m] += 1; self.pop = sorted(self.pop+[(s, f)], key=lambda x: -x[0])[:POP]
         self.mv = .5*self.mv/self.mv.sum()+.5*(good/tried)/(good/tried).sum()+.03
-        f = self.pop[0][1]; return f, float(matches(tickets(f, F, tie), M).mean()), n
+        f = self.pop[0][1]; return f, float(self.got(f, F, M, tie).mean()), n
 
     def learn(self, blind):
         """blind: [(formula, average matches on draws it had not seen)] for the current top formulas."""
-        base = 36/self.balls
         for f, a in blind:
-            for b in set(blocks(f)): self.w[b] *= np.exp(np.clip((a-base)*1.5, -.4, .4))
+            for b in set(blocks(f)): self.w[b] *= np.exp(np.clip((a-self.base)*self.gain, -.4, .4))
         self.w = np.clip(self.w/self.w.mean(), .15, 8)
 
     def add_block(self): self.w = np.append(self.w, self.w.mean()*1.5)

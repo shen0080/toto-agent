@@ -27,7 +27,6 @@ METHODS, VOTES = STAT+META+SKY+SUN, ['combined_vote', 'metaphysical_vote', 'astr
 GROUP = np.array([0]*len(STAT)+[1]*len(META)+[2]*len(SKY+SUN))
 FIRST = dict(half_life=200, strength=0, signal='matches', groups=[1, 1, 1])           # revision 1: one method, one vote
 WARMUP, MAX_CHALLENGERS = 100, 5
-MAX_FORMULAS, FORMULA_TRIAL = 5, 26              # own formulas on trial at once, and the draws before one that is behind can be replaced, as in agent/update.py
 SOLAR = os.path.join(ROOT, 'solar_activity.txt')
 seen_sky = {}
 
@@ -110,28 +109,6 @@ def onehot(picks, n): return np.array([marks(picks[m], n) if m in picks else np.
 def shuffle(game, key): return np.random.default_rng([key, TOTO[game]['seed'], 1]).random(TOTO[game]['balls'])*1e-6       # breaks ties
 
 
-def challenger(i, recipe, draw, wins, draws):
-    return dict(id=i, recipe=recipe, from_draw=draw+1, replay_wins=wins, replay_draws=draws, draws=0, wins=0, expected=0.0, champion_wins=0, champion_expected=0.0, evidence=1.0)
-
-
-def try_formula(state, draw, trained):
-    """After a scored draw, the best new formula from this game's hourly training (agent/train.py) goes on trial. trained is
-    what that training has saved, or None. The rules are those of learn_formulas in agent/update.py."""
-    if not trained: return []
-    trial = [c for c in state['challengers'] if 'formula' in c['recipe']]; notes = []
-    known = [state['champion']['recipe']]+[c['recipe'] for c in state['challengers']+state['retired']]
-    b = next((b for b in trained['best'] if dict(formula=b['formula']) not in known), None)
-    if not b: return ['Tested more formulas of its own. None was new enough to try.']
-    if len(trial) >= MAX_FORMULAS:
-        behind = [c for c in trial if c['draws'] >= FORMULA_TRIAL and c['evidence'] < 1]
-        if not behind: return ['Tested more formulas of its own. The ones on trial keep their places.']
-        out = min(behind, key=lambda c: c['evidence']); state['challengers'].remove(out); state['retired'].append(dict(kind='challenger', **out, after_draw=draw))
-        notes.append(f"Challenger {out['id']} was dropped: {out['wins']} wins in {out['draws']} unseen draws.")
-    i = state['next_challenger']; state['next_challenger'] += 1
-    state['challengers'].append(challenger(i, dict(formula=b['formula']), draw, b['wins'], b['draws']))
-    return notes+[f'Tested more formulas of its own. The best became challenger {i} and now has to prove itself on future draws.']
-
-
 class Game:
     def __init__(self, game, results):
         streams.BALLS = self.n = TOTO[game]['balls']
@@ -176,20 +153,16 @@ class Game:
             out = min(now, key=lambda c: c['evidence']); state['challengers'].remove(out); state['retired'].append(dict(kind='challenger', **out, after_draw=draw))
             notes.append(f"Challenger {out['id']} was dropped: {out['wins']} wins in {out['draws']} unseen draws.")
         i = state['next_challenger']; state['next_challenger'] += 1
-        state['challengers'].append(challenger(i, best, draw, rec.replay(best)[0], len(rec.draws)))
+        state['challengers'].append(U.challenger(i, best, draw, rec.replay(best)[0], len(rec.draws)))
         return notes+[f'Tried 20 new recipes. The best became challenger {i} and now has to prove itself on future draws.']
 
     def tickets(self, state, key, day):
         i = len(self.keys); M = np.vstack([self.M, np.zeros(self.n, np.int64)]); methods = pick_numbers(self.game, self.factors(self.days+[day]), i, M, day, self.fns)
         rec = self.record(key); X = onehot(methods, self.n)
         def mine(r):
-            if 'formula' in r: return sorted(formulas('ticket', key, day, self.game, formula=r['formula'])[:6])
             v = replay_weights(r, rec.hits, rec.there, self.n)[-1] @ X
             return sorted(int(x)+1 for x in np.argsort(-(v/max(v.max(), 1e-12)+shuffle(self.game, key)))[:6])
-        own = {'agent': mine(state['champion']['recipe'])}
-        for c in state['challengers']:
-            try: own[f"challenger_{c['id']}"] = mine(c['recipe'])
-            except RuntimeError as e: print(f"{self.game}: no ticket for challenger {c['id']}: {e}")       # one formula that fails must not stop the other picks
+        own = U.lock_picks(state, mine, lambda f: sorted(formulas('ticket', key, day, self.game, formula=f)[:6]), self.game)
         return {**own, 'random_rival': rival(self.game, key), **methods}
 
     @staticmethod
@@ -198,6 +171,9 @@ class Game:
         n = streams.BALLS = TOTO[game]['balls']; day = dt.date(key//10000, key//100%100, key%100); count, lucky = day_values(day)
         return dict(parts=dict(ties=[int(i)+1 for i in np.argsort(-np.random.default_rng([key, TOTO[game]['seed']]).random(n))], count=int(count), lucky=lucky,
                                elements={e: element_ticket.__wrapped__(e, day) for e in streams.CYCLE}))        # not the cached copy: another game has other balls
+
+
+try_formula = U.try_formula
 
 
 def fresh(): return dict(champion=dict(version=1, recipe=FIRST, since_draw=FIRST_LIVE), learned=0, next_challenger=1, challengers=[], retired=[], results=[])

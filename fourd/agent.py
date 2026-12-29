@@ -4,9 +4,13 @@ Each method votes for its digit in each place, and the agent takes the digit wit
   half_life  draws after which a result counts half as much
   strength   how strongly better-scoring methods are favoured (0 = every method equal)
   groups     extra weight for statistics, metaphysics and sky
+A recipe can also be {'formula': ...}: a formula of the agent's own, found by the hourly training (formula4d.py). It ignores the methods.
 Methods are scored on digits in the right place, because exact 4D wins are too rare to learn from.
 """
+import os, sys
 import numpy as np
+sys.path.append(os.path.join(os.path.dirname(os.path.dirname(os.path.abspath(__file__))), 'agent'))
+from own_formula import spell
 from bets import chance, hits, orders
 from methods import META, METHODS, SKY, STAT, digits_of
 
@@ -76,5 +80,6 @@ def ideas(draw, n=20):
 
 
 def describe(r):
+    if 'formula' in r: return 'Own formula: '+spell(r['formula'])
     learn = 'All methods weighted equally' if r['strength'] == 0 else f"Favours methods that match more digits, memory of about {r['half_life']} draws, strength {r['strength']:g}"
     return learn+('' if len(set(r['groups'])) == 1 else '; family weights: '+', '.join(f'{n} {x:g}' for n, x in zip(('statistics', 'metaphysics', 'sky'), r['groups'])))
