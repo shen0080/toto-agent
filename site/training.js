@@ -22,7 +22,7 @@ const Training = (() => {
   return {CHANCE, WIN, SPREAD, next, state, parts, words, mean, swarm};
 })();
 if (typeof module !== 'undefined') module.exports = Training;
-else {
+else if (document.getElementById('training')) {                    // the home page borrows only the part above
 const $ = i => document.getElementById(i), main = $('training'), esc = s => String(s).replace(/[&<>"']/g, c => `&#${c.charCodeAt()};`);
 const LOCALE = L('en-SG', 'zh-CN'), still = matchMedia('(prefers-reduced-motion: reduce)').matches;
 const INFO = Object.assign({}, ...SHELF.map(s => s[1])), name = k => INFO[k] ? INFO[k][0] : k;

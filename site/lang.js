@@ -94,6 +94,11 @@ const Lang = (() => {
     "What happens when you connect an AI agent": "连接 AI 智能体时会怎样",
     "Your agent reads only what this site already shows to everyone. It sends us its requests, such as a draw number or the numbers you want checked, and we don't save them. Requests pass through Cloudflare to Supabase, which runs the connector. These companies may keep technical logs for a short time, such as the network address a request came from. Your AI company handles your questions and our answers under its own terms.": "您的智能体只能读取本站已向所有人公开的内容。它会把请求发给我们，例如期数或您想核对的号码，我们不会保存。请求经 Cloudflare 传到运行连接器的 Supabase，这两家公司可能会短期保留技术日志，例如请求来自哪个网络地址。您的问题和我们的回答，由您所用的 AI 公司按其条款处理。",
     // hourly training
+    "It trains itself every hour": "它每小时自我训练",
+    "The agent writes its own formulas and tries them on past draws with the results hidden. It does the same on made-up draws, to see what luck alone can do.": "智能体自己写公式，在隐藏结果的过往开彩上试用；同时也在虚构开彩上做同样的事，看看单凭运气能做到什么。",
+    "until the next training": "后进行下次训练",
+    "formulas tried in the last run": "个公式在上次训练中试过",
+    "See the last training and its best 3": "查看上次训练与前三名",
     "Hourly training": "每小时训练",
     "What it tried in the last hour": "过去一小时试了什么",
     "See the hourly training": "查看每小时训练",
