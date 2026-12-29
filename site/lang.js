@@ -89,7 +89,7 @@ const Lang = (() => {
     "Your AI company's rules": "AI 公司的规定",
     "What you ask, and what your agent reads here, is handled under your AI company's own terms.": "您提出的问题，以及智能体在本站读取的内容，均按您所用 AI 公司的条款处理。",
     "What happens when you connect an AI agent": "连接 AI 智能体时会怎样",
-    "Your agent reads only what this site already shows to everyone. It sends us its requests, such as a draw number or the numbers you want checked, and we don't save them. Supabase, which runs the connector, keeps technical logs for a short time, such as the network address a request came from. Your AI company handles your questions and our answers under its own terms.": "您的智能体只能读取本站已向所有人公开的内容。它会把请求发给我们，例如期数或您想核对的号码，我们不会保存。连接器由 Supabase 运行，它会短期保留技术日志，例如请求来自哪个网络地址。您的问题和我们的回答，由您所用的 AI 公司按其条款处理。",
+    "Your agent reads only what this site already shows to everyone. It sends us its requests, such as a draw number or the numbers you want checked, and we don't save them. Requests pass through Cloudflare to Supabase, which runs the connector. These companies may keep technical logs for a short time, such as the network address a request came from. Your AI company handles your questions and our answers under its own terms.": "您的智能体只能读取本站已向所有人公开的内容。它会把请求发给我们，例如期数或您想核对的号码，我们不会保存。请求经 Cloudflare 传到运行连接器的 Supabase，这两家公司可能会短期保留技术日志，例如请求来自哪个网络地址。您的问题和我们的回答，由您所用的 AI 公司按其条款处理。",
     // gut feeling test
     "Gut feeling test": "直觉测试",
     "Lock in six numbers you sense": "锁定您感应到的六个号码",

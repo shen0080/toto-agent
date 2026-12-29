@@ -33,6 +33,7 @@ Mail to `support@tiobehpio.com` is forwarded by Cloudflare Email Routing. Replie
 | TXT | resend._domainkey | the key Resend added | proves that Resend's mail is ours |
 | CNAME | send | `send.forge.rmta.net`, DNS only | bounces, run by Resend |
 | CNAME | rsend | `rsend-apne1.forge.rmta.net`, DNS only | bounces, run by Resend |
+| Worker | mcp | `toto-connector`, added by Cloudflare | the connector for AI agents; see README.md |
 | TXT | _dmarc | `v=DMARC1; p=reject; sp=reject; adkim=s; aspf=s` | unchanged |
 | TXT | *._domainkey | `v=DKIM1; p=` | unchanged; says every other key is invalid |
 
