@@ -38,12 +38,22 @@
   <div class="tabs" role="group" aria-label="Choose your agent" id="which" hidden></div>
 <div class="tray steps" id="for-grok" data-name="Grok"><h3>Grok</h3><ol><li>On a computer, open <a href="https://grok.com/connectors">grok.com/connectors</a>.</li><li>Choose New Connector, then Custom.</li><li>Paste the address and finish adding it.</li><li>Start a chat and ask your question.</li></ol><p class="small">On a business plan, your team's admin has to add it first. We haven't tested Grok yet.</p></div>
 <div class="tray steps" id="for-grokbot" data-name="Grok Bot"><h3>Grok Bot</h3><ol><li>Send your bot the message below.</li><li>Check that the name and address it shows are right, then press Add it.</li><li>Type @ in the chat, choose TOTO Prediction and ask your question.</li></ol><div class="copy"><code>Add a custom server called TOTO Prediction with this address: https://mcp.tiobehpio.com/mcp</code><button type="button" class="btn quiet" data-copy>Copy</button></div><p class="small">The words "custom server" matter. Without them the bot may add something else. We haven't tested Grok Bot yet.</p></div>
-<div class="tray steps" id="for-muse" data-name="Muse"><h3>Muse</h3><ol><li>Send Muse the message below.</li><li>If it asks, say the server uses streamable HTTP and needs no login or key.</li><li>When it's saved, start a new chat and ask your question.</li></ol><div class="copy"><code>Connect to this remote MCP server and save it as a skill called TOTO Prediction: https://mcp.tiobehpio.com/mcp Then list its tools.</code><button type="button" class="btn quiet" data-copy>Copy</button></div><p class="small">Muse launched in the US only, so it may not be available to you yet. We haven't tested Muse yet.</p></div>
+<div class="tray steps" id="for-muse" data-name="Muse"><h3>Muse</h3><ol><li>Send Muse the message below.</li><li>If it asks, say the server uses streamable HTTP and needs no login or key.</li><li>When it's saved, start a new chat and ask your question.</li></ol><div class="copy"><code>Connect to this remote MCP server and save it as a skill called TOTO Prediction: https://mcp.tiobehpio.com/mcp Then list its tools.</code><button type="button" class="btn quiet" data-copy>Copy</button></div><p class="small">Tested with Muse on 29 December 2026.</p></div>
 <div class="tray steps" id="for-openclaw" data-name="OpenClaw"><h3>OpenClaw</h3><ol><li>Run the command below where OpenClaw is installed.</li><li>Run <code>openclaw mcp probe toto</code>. It should find 4 tools.</li><li>Ask your question.</li></ol><div class="copy"><code>openclaw mcp set toto '{"url":"https://mcp.tiobehpio.com/mcp","transport":"streamable-http"}'</code><button type="button" class="btn quiet" data-copy>Copy</button></div><p class="small">Tested with OpenClaw on 29 December 2026.</p></div>
 <div class="tray steps" id="for-claude" data-name="Claude"><h3>Claude</h3><ol><li>Open the <a href="https://claude.ai/customize/connectors">connectors page</a>.</li><li>Choose Add, then Add custom connector.</li><li>Paste the address, choose Continue, then Add.</li><li>Start a chat and ask your question.</li></ol><p class="small">The Free plan allows one custom connector. Tested with Claude Code on 29 December 2026, but not yet in the Claude app.</p></div>
 <div class="tray steps" id="for-chatgpt" data-name="ChatGPT"><h3>ChatGPT</h3><ol><li>Open ChatGPT on the web and go to Plugins.</li><li>Press the plus button, then choose Add custom MCP server.</li><li>Paste the address and choose no authentication.</li><li>Choose Create as a plugin, then ask your question in a new chat.</li></ol><p class="small">OpenAI lists this for Business, Enterprise and Edu plans only. We haven't tested ChatGPT yet.</p></div>
 <div class="tray steps" id="for-other" data-name="Another agent"><h3>Another agent</h3><ol><li>Look in its settings for connectors, plugins or MCP servers.</li><li>Add a remote MCP server and paste the address.</li><li>If it asks, choose streamable HTTP and no login.</li></ol><p class="small">An agent without MCP support can't connect.</p></div>
   <p class="small">Apps change their menus, so the names may differ a little from these steps.</p>
+</section>
+<section class="band" id="own"><h2>Add your own methods from your agent</h2>
+  <p>Members can use this address instead. It does everything above, and your agent can also show your methods and save new ones for TOTO and 4D.</p>
+  <div class="copy"><code>https://mcp.tiobehpio.com/member</code><button type="button" class="btn quiet" data-copy>Copy address</button></div>
+  <ol class="how"><li>Add it the same way as above. If your agent asks how to log in, choose OAuth.</li><li>Your agent opens this site. Log in, check the agent's name and press Allow.</li><li>Ask for a method in your own words, then check the settings before your agent saves it.</li></ol>
+  <p>If you use Muse, it will ask for a client ID. Paste this one. It isn't a password, and every member's Muse uses the same one.</p>
+  <div class="copy"><code>a35e0a46-7ebc-4ce6-a2a2-02beec3f7684</code><button type="button" class="btn quiet" data-copy>Copy client ID</button></div>
+  <p>Once it's connected, try this:</p>
+  <div class="copy"><code>Make me a TOTO method that follows the Moon, always uses 8 and avoids 4. Show me the settings before you save it.</code><button type="button" class="btn quiet" data-copy>Copy</button></div>
+  <p class="small">You can run 3 methods at a time for each game. Methods that use your 八字 can only be made on this site. You can disconnect an agent at any time on <a href="account.html">your account page</a>.</p>
 </section>
 <section class="band" id="tutorial"><h2>Try it with five questions</h2>
   <p>Once your agent is connected, copy a question and send it. The facts in these examples came from the connector on 29 December 2026. Your agent will use its own words and the newest draws.</p>
@@ -58,8 +68,8 @@
 </section>
 <section class="band"><h2>What your agent can see</h2>
   <div class="cols">
-    <div><h3>Only what's public</h3><p>It reads the same results, picks and records that anyone can see on this site.</p></div>
-    <div><h3>Nothing about you</h3><p>It can't see or change your account, your methods or your 八字, and it can't buy tickets.</p></div>
+    <div><h3>Without a login</h3><p>It reads the same results, picks and records that anyone can see on this site, and nothing about you.</p></div>
+    <div><h3>With a login</h3><p>It can also see your methods, their scores and your email address, and save new methods. It can't see your 八字, change or delete anything, post in the forum or buy tickets.</p></div>
     <div><h3>Your AI company's rules</h3><p>What you ask, and what your agent reads here, is handled under your AI company's own terms.</p></div>
   </div>
 </section>
