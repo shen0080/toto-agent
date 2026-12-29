@@ -31,4 +31,13 @@ const SHELF = [
     quantum_walk: [L('Quantum walk', '量子漫步'), L('a quantum particle moving round the numbers', '在号码间游走的量子粒子')], wind: [L('Wind', '风'), L('pressure from recent draws blows sideways', '近期开彩的气压向两旁吹')], ball_diary: [L('Ball diary', '球的日记'), L("what followed each number's last 8 draws", '每个号码近 8 期之后发生的事')], parallel_worlds: [L('Parallel worlds', '平行世界'), L('3,000 random worlds, keeping the closest', '3,000 个随机世界，留下最接近的')]}]];
 const STEPS = {add: ['+'], sub: ['−'], mul: ['×'], max: [L('the higher of', '取较大值')], min: [L('the lower of', '取较小值')], neg: [L('opposite of', '相反')], abs: [L('distance from average of', '与平均的距离')], square: [L('square of', '平方')], bend: [L('softened', '压缩')], bell: [L('closeness to average of', '接近平均的程度')],
   next_ball: [L('value one number below', '前一个号码的值')], previous_ball: [L('value one number above', '后一个号码的值')], mirror: [L('mirror image of', '镜像')], spread: [L('shared with neighbours', '与邻号平均')]};
-if (typeof module !== 'undefined') module.exports = {SHELF, STEPS};
+// The same list for a game with another number of balls. Without a bonus ball, two ingredients are left out.
+const shelfFor = ({balls: n = 49, bonus = true, my} = {}) => {
+  if (!my) return SHELF;
+  const other = {size: [L('Size of the number', '号码大小'), L(`${n} is the highest`, `${n} 最大`)], middle: [L('Close to the middle', '接近中间'), L('the middle of the range', '号码范围的中间')],
+    square_edge: [L('Near the edge', '靠近边缘'), L('its distance from the middle of a grid 7 numbers wide', '在每行 7 个号码的方格上离中心的距离')], magic_square_flow: [L('Magic square', '九阶幻方'), L('shares a row or column with the last numbers', '与上期号码同行或同列')],
+    power_residue: [L('Clock arithmetic', '模运算'), L(`powers of the number, counted round ${n < 53 ? 47 : 53}`, `号码的幂除以 ${n < 53 ? 47 : 53} 的余数`)], mirror_of_last: [L('Mirror', '镜像'), L(`the last draw flipped, 1 for ${n}`, `上期翻转，1 换 ${n}`)],
+    magic_deck: [L('Magic deck', '魔术牌'), L(`a deck of ${n} cards, shuffled by each draw`, `${n} 张牌，由每期结果洗牌`)], extra_ball_heat: [L('Hot bonus numbers', '热门附加号码'), L('often the bonus number lately', '近期常为附加号码')], extra_ball_last: [L('Last bonus number', '上期附加号码'), L("the previous draw's bonus ball", '上一期的附加号码')]};
+  return SHELF.map(([t, x]) => [t, Object.fromEntries(Object.entries(x).filter(([k]) => bonus || !k.startsWith('extra_ball')).map(([k, v]) => [k, other[k] || v]))]);
+};
+if (typeof module !== 'undefined') module.exports = {SHELF, STEPS, shelfFor};

@@ -32,8 +32,8 @@ def matches(tk, M): return np.take_along_axis(M, tk, 1).sum(1)
 
 
 class Agent:
-    def __init__(self, nblocks, seed):
-        self.rng = np.random.default_rng(seed); self.w = np.ones(nblocks); self.mv = np.ones(len(MOVES)); self.pop = []
+    def __init__(self, nblocks, seed, balls=49):
+        self.balls = balls; self.rng = np.random.default_rng(seed); self.w = np.ones(nblocks); self.mv = np.ones(len(MOVES)); self.pop = []
 
     def block(self): return int(self.rng.choice(len(self.w), p=self.w/self.w.sum()))
     def fresh(self, depth=3):
@@ -72,7 +72,7 @@ class Agent:
 
     def learn(self, blind):
         """blind: [(formula, average matches on draws it had not seen)] for the current top formulas."""
-        base = 36/49
+        base = 36/self.balls
         for f, a in blind:
             for b in set(blocks(f)): self.w[b] *= np.exp(np.clip((a-base)*1.5, -.4, .4))
         self.w = np.clip(self.w/self.w.mean(), .15, 8)

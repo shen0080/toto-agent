@@ -12,10 +12,11 @@ recipe stays the same.
 
 A recipe can also be {'formula': ...}: a formula of the agent's own, found by agent/formulas.py. It ignores the methods.
 """
-import csv, datetime as dt, json, os, subprocess, sys, tempfile
+import csv, datetime as dt, os, sys
 import numpy as np
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 sys.path[:0] = [os.path.join(ROOT, 'toto', p) for p in ('divination', 'metaphysical', '')]
+from own_formula import formulas, spell
 from checks import CHECKS, checked_ranked
 from toto_agent import P_WIN
 
@@ -85,18 +86,6 @@ def replay(recipe, rec):
     return wins, total
 
 
-def formulas(*args, **files):
-    """Run agent/formulas.py. files are written as JSON and passed after args."""
-    with tempfile.TemporaryDirectory() as t:
-        paths = [os.path.join(t, k) for k in files]
-        for q, x in zip(paths, files.values()):
-            with open(q, 'w') as f: json.dump(x, f)
-        out = os.path.join(t, 'out.json')
-        r = subprocess.run([sys.executable, os.path.join(ROOT, 'agent', 'formulas.py'), *map(str, args), *paths, out], capture_output=True, text=True)
-        if r.returncode: raise RuntimeError(f'formulas.py {args[0]} failed:\n{r.stderr}')
-        with open(out) as f: return json.load(f)
-
-
 def next_ranked(recipe, rec, tickets, draw, date):
     if 'formula' in recipe: return formulas('ticket', draw, date, formula=recipe['formula'])
     return make_ranked(recipe, weights(recipe, rec.hits, rec.there)[-1], onehot(tickets), draw, date)
@@ -111,9 +100,6 @@ def ideas(draw, n=20):
                  signal=str(r.choice(['matches', 'wins'])), groups=g, check=[None, 'plum_blossom', 'bazi_element'][r.integers(3)])
         if any(g): out.append(x)
     return out
-
-
-def spell(f): return f if isinstance(f, str) else f"{f[0]}({', '.join(map(spell, f[1:]))})"
 
 
 def describe(r):

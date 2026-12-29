@@ -25,10 +25,11 @@
 <div id="sky" data-shape="helix" data-scene="fire" aria-hidden="true"></div>
 <header class="opening inner">
   <div class="words"><h1>Watch the agent train, hour by hour</h1>
-  <p class="lead">Every hour it replays past draws with the results hidden, using formulas it writes itself. It does the same on made-up random draws, to see what luck alone can do. <strong>No formula has shown it can beat chance.</strong></p></div>
+  <p class="lead">Every hour it replays past draws with the results hidden, using formulas it writes itself. It does the same on made-up random draws, to see what luck alone can do. <strong>No formula has shown it can beat chance.</strong></p>
+  <div class="games"></div></div>
   <aside class="next" id="next" aria-live="polite"><p>Loading the latest training…</p></aside>
 </header>
-<main id="training" data-from="https://raw.githubusercontent.com/shen0080/toto-agent/training/training.json">
+<main id="training" data-from="https://raw.githubusercontent.com/shen0080/toto-agent/training/">
 <section class="band" id="last" hidden><h2 id="last-title">The last training</h2><p id="last-text"></p><div class="numbers" id="last-numbers"></div>
   <div class="race"><div class="race-head"><h3>Every replay in one picture</h3><button type="button" class="btn quiet" id="again">Play again</button></div>
   <p class="small">Each dot is one replay. The further right it lands, the more numbers it matched. The best 3 on each side carry their place.</p>
@@ -50,6 +51,7 @@
 </main>
 <footer class="band foot"><p>This is an experiment with simulated money. It isn't betting advice and isn't connected to Singapore Pools. If gambling is causing worry, the <a href="https://www.msf.gov.sg/ncpg/services/national-problem-gambling-helpline-and-webchat">National Problem Gambling Helpline</a> is open daily, 8am to 11pm.</p><p><a href="privacy.html">Privacy</a></p></footer>
 <script>Lang.page()</script>
+<script src="games.js"></script>
 <script src="training-names.js"></script>
 <script src="training.js"></script>
 <script src="scene.js" defer></script>

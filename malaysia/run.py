@@ -4,6 +4,7 @@
 2. Score every pick saved before the draw: the prize minus the cost, in RM.
 3. Learn, and save the picks for the next draw before it happens.
 4. Write site/my/GAME.json for the website.
+The three Toto games also train every hour (agent/train.py). The workflow copies what they found to training-GAME.json; without it the update goes on.
 Each game has its own agent, record and revisions. One that fails doesn't stop the others.
 
 Usage: python malaysia/run.py            (needs network)
@@ -13,7 +14,7 @@ Usage: python malaysia/run.py            (needs network)
 import datetime as dt, json, os, sys, urllib.request
 from concurrent.futures import ProcessPoolExecutor
 import build_results as B, sources as S
-from games import FIRST_LIVE, FOUR, GAMES
+from games import FIRST_LIVE, FOUR, GAMES, TOTO
 HERE = os.path.dirname(os.path.abspath(__file__)); ROOT = os.path.dirname(HERE)
 SGT = dt.timezone(dt.timedelta(hours=8))                       # Malaysia keeps the same time as Singapore
 SOLAR = 'https://kp.gfz.de/app/files/Kp_ap_Ap_SN_F107_since_1932.txt'
@@ -56,6 +57,17 @@ def new_draws(found, game, known, now):
     return fresh, late
 
 
+def training(game):
+    try: return load(os.path.join(ROOT, f'training-{game}.json'))
+    except (OSError, ValueError): return None
+
+
+def training_data(game):
+    """The hourly training in short, for the Revisions page."""
+    t = None if game in FOUR else training(game)
+    return t and dict(updated=t['updated'], blocks=t['blocks'], formulas=t['formulas'], chance=36/TOTO[game]['balls'], **{k: dict(replays=t[k]['replays'], average=t[k]['total']/t[k]['replays']) for k in ('real', 'fake')})
+
+
 def site_data(game, E, state, results, now):
     last = max(results); picks = lambda k: load(at('picks', game, f'{k}.json')); four = game in FOUR; live, history = {}, []
     done = [r for r in state['results'] if r['counted']]
@@ -76,7 +88,7 @@ def site_data(game, E, state, results, now):
     if nxt: nxt.update(E.Game.extra(game, nxt['draw']), **({} if four else dict(any_win=E.any_win(game, nxt['tickets'].values()))))
     who = lambda c: {**c, 'recipe': E.describe(c['recipe'])}; bar = lambda c: 20*c['id']*(c['id']+1)
     return dict(game=game, updated=now.isoformat(timespec='seconds'), last_draw=last, last=results[last], next=nxt, replay=E.tested_for_site(load(at('scores', game+'.json'))),
-                live={b: live.get(b, {}) for b in E.BET_NAMES} if four else live.get('one', {}), history=history, champion=who(state['champion']), challengers=[{**who(c), 'needed': bar(c)} for c in state['challengers']])
+                training=training_data(game), live={b: live.get(b, {}) for b in E.BET_NAMES} if four else live.get('one', {}), history=history, champion=who(state['champion']), challengers=[{**who(c), 'needed': bar(c)} for c in state['challengers']])
 
 
 def update_game(game, found, now, special):
@@ -92,7 +104,7 @@ def update_game(game, found, now, special):
         if new: G.learn(state, before)
         for k, x, n in fresh:
             f = at('picks', game, f'{k}.json'); res = E.score_draw(game, state, load(f) if os.path.exists(f) else None, k, x, n)
-            if res['counted']: state['learned'] += 1; res['notes'] = G.learn(state, k)
+            if res['counted']: state['learned'] += 1; res['notes'] = G.learn(state, k)+([] if game in FOUR else E.try_formula(state, k, training(game)))
             else: res['notes'] = ['No pick was saved before this draw, so it was not scored.']
             print(f"{game} {k}: {'scored' if res['counted'] else 'not scored'}")
         if due:

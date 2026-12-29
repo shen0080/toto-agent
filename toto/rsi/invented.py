@@ -16,7 +16,7 @@ class Base:
 
 
 class sandpile(Base):
-    def setup(s): s.g = np.full((7, 7), 2)
+    def setup(s): s.g = np.full((-(-s.n//7), 7), 2)
     def step(s, d, x):
         for b in d: s.g[b//7, b % 7] += 1
         while (s.g >= 4).any():
@@ -120,11 +120,11 @@ ALL = [sandpile, magic_deck, chord, slime_mould, frozen_magnet, children, time_m
 
 
 def history(M, X):
-    """{name: draws x 49}. Row t is each method's view before draw t. Row t itself is only learned after it is scored."""
+    """{name: draws x balls}. Row t is each method's view before draw t. Row t itself is only learned after it is scored."""
     out = {}
     for c in ALL:
-        m = c(49); v = out[c.__name__] = np.zeros((len(M), 49))
+        m = c(M.shape[1]); v = out[c.__name__] = np.zeros(M.shape)
         for t in range(len(M)):
             if t >= 5: v[t] = m.score()
-            if t+1 < len(M): m.learn(np.flatnonzero(M[t]), int(X[t].argmax()))
+            if t+1 < len(M): m.learn(np.flatnonzero(M[t]), 0 if X is None else int(X[t].argmax()))
     return out

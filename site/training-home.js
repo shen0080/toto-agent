@@ -7,7 +7,7 @@ function draw() {
   const r = data.last; if (!r) return;
   const C = Training.CHANCE, all = [...r.real.scores, ...r.fake.scores], off = Math.max(.035, ...all.map(x => Math.abs(x - C))) * 1.06, X = v => (50 + (v - C) / off * 48).toFixed(2) + '%';
   const sides = [['real', L('Real draws', '真实开彩')], ['fake', L('Made-up draws', '虚构开彩')]];
-  $('trains-race').innerHTML = sides.map(([k, t]) => `<div class="is-${k}"><p><span>${t}</span><b>${avg(Training.mean(r[k].scores))}</b></p><div class="track" aria-hidden="true">${r[k].scores.map((v, i) => `<i style="--x:${X(v)};--w:${i % 30 * 25}ms"></i>`).join('')}</div></div>`).join('') + `<p class="small">${L(`Each dot is one replay in the last run. The line is chance, ${avg(C)} matches a draw.`, `每个圆点是上次训练的一次重演，竖线是运气：每期平均对中 ${avg(C)} 个。`)}</p>`;
+  $('trains-race').innerHTML = sides.map(([k, t]) => `<div class="is-${k}"><p><span>${t}</span><b>${avg(Training.mean(r[k].scores))}</b></p><div class="track" aria-hidden="true">${r[k].scores.map((v, i) => `<i style="--x:${X(v)};--w:${i % 30 * 25}ms"></i>`).join('')}</div></div>`).join('') + `<p class="small">${L(`Each dot is one replay in the last Singapore run. The line is chance, ${avg(C)} matches a draw.`, `每个圆点是上次新加坡 TOTO 训练的一次重演，竖线是运气：每期平均对中 ${avg(C)} 个。`)}</p>`;
   $('trains-tried').textContent = r.formulas.toLocaleString('en-SG');
   $('trains-race').hidden = false; $('trains-tried').parentElement.hidden = false;
   requestAnimationFrame(() => requestAnimationFrame(() => $('trains-race').classList.add('go')));

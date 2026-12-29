@@ -3,16 +3,21 @@ the sky modules it needs share file names with other methods. Building blocks an
 
     python3 agent/formulas.py search DRAW memory.json out.json    after a scored draw: test BUDGET new formulas on past draws
     python3 agent/formulas.py ticket DRAW DATE formula.json out.json    12 numbers for the next draw, best first
+    python3 agent/formulas.py ticket DRAW DATE GAME formula.json out.json    the same for a Malaysian game: star, power or supreme
 
 A formula is a list such as ["add", "gap", ["mirror", "hot_20"]], never code. The memory it keeps between draws is
 its 60 best formulas, how much it favours each block, and which kinds of change have worked. Draws 4143 to 4246 are
-set aside for the final check: they count as history for later draws, but no formula is ever scored on them.
+set aside for the final check: they count as history for later draws, but no formula is ever scored on them. Each
+Malaysian game has its own such draws (malaysia/games.py), its own results and its own formulas.
 """
 import datetime as dt, json, os, sys
+from types import SimpleNamespace
 os.environ.setdefault('OMP_NUM_THREADS', '1'); os.environ.setdefault('OPENBLAS_NUM_THREADS', '1')
 import numpy as np
-sys.path.insert(0, os.path.join(os.path.dirname(os.path.dirname(os.path.abspath(__file__))), 'toto', 'rsi'))
-import data, features, rsi
+ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+sys.path.insert(0, os.path.join(ROOT, 'toto', 'rsi')); sys.path.append(os.path.join(ROOT, 'malaysia'))
+import data, features, invented, rsi
+from games import FIRST_LIVE, TOTO
 
 BUDGET, SEALED = 5000, range(4143, 4247)
 np.seterr(all='ignore')                                       # some made-up formulas overflow; their tickets are still valid
@@ -21,7 +26,28 @@ AVERAGE = 36/49
 
 def named(f, names): return names[f] if isinstance(f, int) else [f[0], *(named(x, names) for x in f[1:])]
 def coded(f, names): return names.index(f) if isinstance(f, str) else (f[0], *(coded(x, names) for x in f[1:]))
-def ties(ids): return np.array([np.random.default_rng([i, 6]).random(49) for i in ids], np.float32)*1e-3
+def ties(ids, n=49): return np.array([np.random.default_rng([i, 6] if n == 49 else [i, 6, n]).random(n) for i in ids], np.float32)*1e-3
+
+
+def lottery(game='singapore'):
+    """One game's results, oldest first. ids number the draws: Singapore's own numbers, or for a Malaysian game the day it
+    was drawn, counted in days. keys are how the site names a draw. X is None for a game without a bonus ball."""
+    if game == 'singapore':
+        ids, days, M, X = data.load(0); keys, sealed = ids, np.array([i in SEALED for i in ids])
+    else:
+        from build_results import read
+        r = read(game); keys = sorted(r); days = [dt.date.fromisoformat(r[k]['date']) for k in keys]; ids = [d.toordinal() for d in days]
+        M = np.zeros((len(keys), TOTO[game]['balls']), np.int64); X = M.copy() if TOTO[game]['bonus'] else None
+        for i, k in enumerate(keys):
+            M[i, np.array(r[k]['win'])-1] = 1
+            if X is not None: X[i, r[k]['bonus']-1] = 1
+        sealed = np.array([TOTO[game]['tested_to'] < k < FIRST_LIVE for k in keys])
+    return SimpleNamespace(game=game, n=M.shape[1], ids=ids, days=days, keys=keys, M=M, X=X, sealed=sealed)
+
+
+def blocks_of(g):
+    """How many building blocks the formulas of a game have."""
+    return len(features.FAMILY)-(len(features.BONUS) if g.X is None else 0)+len(features.calendar(g.days[:3], g.ids[:3], g.n))+len(invented.ALL)
 
 
 def search(draw, memory):
@@ -41,15 +67,17 @@ def search(draw, memory):
         dict(formula=named(f, names), wins=int((got >= 3).sum()), draws=len(got), average=average)
 
 
-def ticket(draw, day, formula):
-    ids, days, M, X = data.load(0); assert draw == ids[-1]+1, 'an earlier result is missing'
-    z = np.zeros((1, 49), np.int64); names, _, F = features.build(np.r_[M, z], np.r_[X, z], days+[day], ids+[draw], extra=True)
-    v = rsi.values(coded(formula, names), F[-1:])[0]+ties([draw])[0]
+def ticket(draw, day, formula, game='singapore'):
+    g = lottery(game); z = np.zeros((1, g.n), np.int64)
+    if game == 'singapore': assert draw == g.ids[-1]+1, 'an earlier result is missing'; new = draw
+    else: assert draw > g.keys[-1], 'this draw has a result already'; new = day.toordinal()
+    names, _, F = features.build(np.r_[g.M, z], None if g.X is None else np.r_[g.X, z], g.days+[day], g.ids+[new], extra=True)
+    v = rsi.values(coded(formula, names), F[-1:])[0]+ties([new], g.n)[0]
     return [int(i)+1 for i in np.argsort(-v)[:12]]
 
 
 if __name__ == '__main__':
     read = lambda p: json.load(open(p))
     if sys.argv[1] == 'search': m, b = search(int(sys.argv[2]), read(sys.argv[3])); out = dict(memory=m, found=b)
-    else: out = ticket(int(sys.argv[2]), dt.date.fromisoformat(sys.argv[3]), read(sys.argv[4]))
+    else: out = ticket(int(sys.argv[2]), dt.date.fromisoformat(sys.argv[3]), read(sys.argv[-2]), *sys.argv[4:-2])
     with open(sys.argv[-1], 'w') as f: json.dump(out, f)

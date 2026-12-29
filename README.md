@@ -20,6 +20,8 @@ The site calls this recursive self-improvement training, and version 1.x "revisi
 
 `.github/workflows/train.yml` runs `agent/train.py`. The agent replays past draws in a sandbox, sees each result only after its pick is locked, and plays the same number of fake random histories as a luck check. What it learns is saved on the `training` branch, never on `main`. After each draw, the best formula from this training joins the challengers (at most 5 formulas at a time). Its formulas are built from 63 ingredients, 12 of them invented for this project (`toto/rsi/invented.py`). The hourly scores never promote anything: only new draws can. The site's Hourly training page (`site/training.html`) reads `training.json` straight from the `training` branch, so it shows a new run without a new release of the site. Its words for the ingredients are in `site/training-names.js`.
 
+The Malaysian Toto games (6/50, 6/55 and 6/58) train the same way, each in its own job and with its own file on the `training` branch (`training-star.json`, `training-power.json`, `training-supreme.json`), so nothing learned in one game reaches another. Games without a bonus ball have 61 ingredients. The draws set aside in `malaysia/games.py` are never trained on. After each scored draw, `malaysia/lotto.py` puts the best new formula on trial under the same rules as in Singapore.
+
 ## Where things are
 
 | Path | What it holds |

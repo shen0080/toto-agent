@@ -12,7 +12,7 @@ window.Games = (() => {
     '4d': [{id: 'singapore', data: '4d.json', currency: 'S$', name: 'SG Pools', by: L('Singapore Pools', '新加坡博彩公司')},
       my('magnum', 'Magnum', '万能', 'Magnum', {any: 'mBox'}), my('sportstoto', 'Sports Toto 4D', '多多 4D', 'Sports Toto', {any: 'i-Perm'}), my('damacai', 'Da Ma Cai', '大马彩', 'Da Ma Cai', {any: 'iBox'})],
     toto: [{id: 'singapore', data: 'data.json', currency: 'S$', balls: 49, name: 'SG TOTO 6/49', by: L('Singapore Pools', '新加坡博彩公司')},
-      my('star', 'Star 6/50', 'Star 6/50', 'Sports Toto', {balls: 50, cost: 1, small: [8, 28]}), my('power', 'Power 6/55', 'Power 6/55', 'Sports Toto', {balls: 55, cost: 1, small: [3, 40]}), my('supreme', 'Supreme 6/58', 'Supreme 6/58', 'Sports Toto', {balls: 58, cost: 2, small: [8, 80]})]
+      my('star', 'Star 6/50', 'Star 6/50', 'Sports Toto', {balls: 50, bonus: true, cost: 1, small: [8, 28]}), my('power', 'Power 6/55', 'Power 6/55', 'Sports Toto', {balls: 55, bonus: false, cost: 1, small: [3, 40]}), my('supreme', 'Supreme 6/58', 'Supreme 6/58', 'Sports Toto', {balls: 58, bonus: false, cost: 2, small: [8, 80]})]
   };
   // The page's own side, from its name, as in side.js.
   const side = /^4d/.test(location.pathname.split('/').pop()) ? '4d' : 'toto', list = LIST[side], key = 'toto-game-' + side;
@@ -54,11 +54,13 @@ window.Games = (() => {
   /* Calls show(data, game) with the chosen game's data now and after every change, or fail(error). A slow answer for a game that is no longer chosen is dropped. */
   const loaded = {};
   const blank = () => ['picks-table', 'picks-text', 'families', 'test-text', 'money-text', 'test-note', 'chart', 'live-body', 'recipes'].forEach(i => { const e = document.getElementById(i); if (e) e.innerHTML = ''; });      // never the last game's numbers under this one's name
-  function use(show, fail = () => {}) {
-    change = g => {
-      loaded[g.id] ||= fetch(g.data, {cache: 'no-cache'}).then(r => { if (!r.ok) throw Error(r.status); return r.json(); });
-      loaded[g.id].then(d => { if (g === now) show(d, g); }).catch(e => { delete loaded[g.id]; console.error(e); if (g === now) { blank(); fail(e); } });
-    };
+  const use = (show, fail = () => {}) => follow(g => {
+    loaded[g.id] ||= fetch(g.data, {cache: 'no-cache'}).then(r => { if (!r.ok) throw Error(r.status); return r.json(); });
+    loaded[g.id].then(d => { if (g === now) show(d, g); }).catch(e => { delete loaded[g.id]; console.error(e); if (g === now) { blank(); fail(e); } });
+  });
+  /* Calls picked(game) now and after every change, for a page that loads its own data (training.js). */
+  function follow(fn) {
+    change = fn;
     if (picked) { draw(); return change(now); }
     draw(); from.then(c => { if (!picked) { now = list.find(g => g.country === c) || list[0]; draw(); change(now); } });
   }
@@ -73,5 +75,5 @@ window.Games = (() => {
         : `<p>${L('Nobody ranks yet. A method needs 5 scored draws and a win.', '还没有人上榜。须有 5 期得分并至少中一次。')} <a href="${page}">${L('Test your own method', '测试我的方法')}</a></p>`;
     }).catch(e => { console.error(e); if (g === now) box.hidden = true; });
   }
-  return {use, top3, list, all: LIST, country: COUNTRY, money, cash, count, chance, cost, get now() { return now; }};
+  return {use, follow, top3, list, all: LIST, country: COUNTRY, money, cash, count, chance, cost, get now() { return now; }};
 })();

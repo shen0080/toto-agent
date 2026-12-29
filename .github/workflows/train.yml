@@ -2,6 +2,7 @@ name: Hourly sandbox training
 # Replays past draws with the results hidden (agent/train.py) and saves what it learns to the training branch.
 # It never writes to main, so it can't clash with the after-draw update or change saved picks. Don't put it in the
 # same concurrency group as update.yml: a waiting training run could then cancel a waiting update.
+# Each game trains in a job of its own and keeps its own file, so one that fails doesn't stop the others.
 # GitHub's timer often starts runs late or drops them, so it gets six chances an hour. A run that comes within 30 minutes
 # of the last training stops at once, however it was started, unless it is forced, and one that comes late trains longer: 3 minutes for each hour missed, up to 5 hours.
 on:
@@ -17,6 +18,14 @@ jobs:
     if: github.ref == 'refs/heads/main'
     runs-on: ubuntu-latest
     timeout-minutes: 25
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - {game: singapore, file: training.json}
+          - {game: star, file: training-star.json}
+          - {game: power, file: training-power.json}
+          - {game: supreme, file: training-supreme.json}
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-python@v5
@@ -31,22 +40,29 @@ jobs:
           fi
       - name: How long to train
         id: time
-        env: {FORCE: '${{ inputs.force }}'}
+        env: {FORCE: '${{ inputs.force }}', FILE: '${{ matrix.file }}'}
         run: |
           python - >> "$GITHUB_OUTPUT" <<'END'
           import datetime as dt, json, os
-          try: last = dt.datetime.fromisoformat(json.load(open('../training/training.json'))['updated'])
+          try: last = dt.datetime.fromisoformat(json.load(open('../training/'+os.environ['FILE']))['updated'])
           except FileNotFoundError: last = dt.datetime.now(dt.timezone.utc)-dt.timedelta(hours=1)
           hours = (dt.datetime.now(dt.timezone.utc)-last).total_seconds()/3600
           early = hours < .5 and os.environ['FORCE'] != 'true'
           print('seconds=' + ('0' if early else str(180*min(5, max(1, round(hours))))))
           END
       - if: steps.time.outputs.seconds != '0'
-        run: python agent/train.py ../training/training.json ${{ steps.time.outputs.seconds }}
+        run: python agent/train.py ../training/${{ matrix.file }} ${{ steps.time.outputs.seconds }} ${{ matrix.game }}
       - name: Save to the training branch
         if: steps.time.outputs.seconds != '0'
+        env: {GAME: '${{ matrix.game }}', FILE: '${{ matrix.file }}'}
         run: |
           cd ../training
           git config user.name 'github-actions[bot]'
           git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
-          git add training.json && git commit -m "Training after $(python -c "import json; t=json.load(open('training.json')); print(t['real']['replays'], 'replays')")" && git push origin training
+          git add "$FILE" && git commit -m "Training, $GAME, after $(python -c "import json,os; t=json.load(open(os.environ['FILE'])); print(t['real']['replays'], 'replays')")"
+          # Another game may have saved meanwhile. Its file is a different one, so putting this commit on top never clashes.
+          for i in 1 2 3 4 5 6; do
+            git push origin training && exit 0
+            sleep $((RANDOM % 8 + 2)); git fetch -q --unshallow origin training || git fetch -q origin training; git rebase -q FETCH_HEAD
+          done
+          exit 1

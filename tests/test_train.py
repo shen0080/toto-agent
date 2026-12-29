@@ -1,6 +1,6 @@
 """The sandbox must hide each result until the pick is locked, and must never use the sealed draws.
 Usage: python3 tests/test_train.py"""
-import json, os, sys, tempfile
+import datetime as dt, json, os, re, sys, tempfile, types
 sys.path.insert(0, os.path.join(os.path.dirname(os.path.dirname(os.path.abspath(__file__))), 'agent'))
 import formulas, train
 import numpy as np
@@ -62,4 +62,23 @@ with tempfile.TemporaryDirectory() as t:
 with tempfile.TemporaryDirectory() as t:                                           # a new set of blocks starts the scores again
     q = os.path.join(t, 'training.json'); json.dump(dict(formulas=7, updated='x', learned={'size': {'6': [1, .7]}}, best=[1], real=dict(replays=2, total=1., best=.8), fake=dict(replays=2, total=1., best=.8)), open(q, 'w'))
     x = train.start(q); assert x['blocks'] == 63 and x['formulas'] == x['real']['replays'] == 0 and x['earlier'][0]['blocks'] == 51 and not x['best'] and not x['learned']
+
+# The Malaysian games: the same promises, with their own balls, sealed draws, prizes and files.
+for game, bonus in (('star', True), ('power', False), ('supreme', False)):
+    g = formulas.lottery(game); assert (g.X is not None) == bonus and (g.M.sum(1) == 6).all() and g.M.shape[1] == formulas.TOTO[game]['balls'] and len(g.keys) == len(set(g.ids)) and sorted(g.ids) == g.ids
+    first = next(i for i, x in enumerate(g.sealed) if x); assert g.sealed.sum() > 100 and g.keys[first-1] == formulas.TOTO[game]['tested_to'] and not any(x for x, k in zip(g.sealed, g.keys) if k >= formulas.FIRST_LIVE)
+    c = first-650; g.M, g.X, g.ids, g.days, g.keys, g.sealed = g.M[c:], g.X[c:] if bonus else None, g.ids[c:], g.days[c:], g.keys[c:], g.sealed[c:]          # the newest ones, to be quick
+    names, _, F1 = features.build(g.M, g.X, g.days, g.ids, extra=True); assert len(names) == formulas.blocks_of(g) == 63-2*(not bonus) and set(names) <= set(re.findall(r'(\w+): \[', shelf)) and np.isfinite(F1).all()
+    a, b = g.M.copy(), g.X.copy() if bonus else None; m, x = train.fake((len(a)-300, g.n), np.random.default_rng(1)); a[300:] = m
+    if bonus: b[300:] = x
+    F2 = features.build(a, b, g.days, g.ids, extra=True)[2]; assert (F1[:301] == F2[:301]).all() and not (F1[301:] == F2[301:]).all(), 'a block sees a later result'
+    lot = formulas.lottery; s = np.flatnonzero(g.sealed)
+    def with_(M): g2 = types.SimpleNamespace(**{**vars(g), 'M': M}); formulas.lottery = lambda *a: g2; calls.clear(); r = train.replay((5, S, True, game)); return r, [c.copy() for c in calls]
+    M4 = g.M.copy(); M4[s] = train.fake((len(s), g.n), np.random.default_rng(3))[0]; r, seen = with_(g.M); r4, seen4 = with_(M4)
+    k = len(g.M)-1; M5 = g.M.copy(); M5[s[0]-60:s[0]] = train.fake((60, g.n), np.random.default_rng(4))[0]; r5, seen5 = with_(M5); formulas.lottery = lot
+    assert r['draws'] == 650-rsi.FIRST and r['hits'] == r4['hits'] and all((p == q).all() for p, q in zip(seen, seen4)), 'a sealed draw was used'
+    assert r['hits'][:150] == r5['hits'][:150] and len(r['hits']) == len(r5['hits'])                                      # results changed later move no earlier pick
+    assert r['moment']['win'] == [int(i)+1 for i in np.flatnonzero(g.M[g.keys.index(r['moment']['draw'])])] and all(1 <= n <= g.n for n in r['moment']['ticket'])
+assert train.worth('supreme', [1, 2, 3, 4, 50, 51], [1, 2, 3, 4, 5, 6], None) == 78 and train.worth('star', [1, 2, 3, 7, 50, 49], [1, 2, 3, 4, 5, 6], 7) == 17 and train.worth('singapore', [1, 2, 3, 40, 41, 42], [1, 2, 3, 4, 5, 6], 7) == 9
+t6 = formulas.ticket(formulas.lottery('power').keys[-1]+100, dt.date(2027, 3, 3), ['add', 'gap', ['mirror', 'sandpile']], 'power'); assert len(set(t6)) == 12 and max(t6) <= 55
 print('train: no result seen early, sealed draws untouched')

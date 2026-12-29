@@ -31,3 +31,4 @@
 @media(max-width:700px){.duel{grid-template-columns:minmax(0,1fr)}.duel>h3{display:none}.entry header .versus{display:block}.entry{padding:18px}}
 @media(max-width:620px){#shelf{columns:1}#shelf details{margin-bottom:0;border-top:1px solid var(--line)}#shelf summary{margin:0;padding:10px 0;font-size:17px}.table{font-size:14px}}
 @media(prefers-reduced-motion:reduce){.dots g{transition:none}}
+.opening .games{margin:22px 0 0}

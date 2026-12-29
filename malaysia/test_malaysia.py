@@ -36,7 +36,7 @@ def whole(game, E):
     with tempfile.TemporaryDirectory() as tmp:
         for f in ('state', 'picks', 'results', 'site/my'): os.makedirs(os.path.join(tmp, f))
         real, root, old = B.read(game), R.ROOT, R.HERE; past = {k: real[k] for k in sorted(real) if k < 20260101}; past = {k: past[k] for k in sorted(past)[-260:]}
-        B.write(game, past, os.path.join(tmp, 'results')); os.symlink(os.path.join(old, 'scores'), os.path.join(tmp, 'scores')); read = B.read; last = max(past); R.HERE = R.ROOT = tmp; R.B.read = lambda g: read(g, os.path.join(tmp, 'results'))
+        B.write(game, past, os.path.join(tmp, 'results')); os.symlink(os.path.join(old, 'scores'), os.path.join(tmp, 'scores')); read = B.read; last = max(past); R.HERE = R.ROOT = tmp; game in FOUR or R.save(os.path.join(tmp, f'training-{game}.json'), dict(updated='x', blocks=63, formulas=1, best=[dict(formula=['mul', 'gap', 'moon_phase'], wins=9, draws=400)], real=dict(replays=1, total=.7), fake=dict(replays=1, total=.7))); R.B.read = lambda g: read(g, os.path.join(tmp, 'results'))
         try:
             now = at(30, 9); day = '2026-12-30'; k = S.key(day); get = lambda *p: R.load(os.path.join(tmp, *p))
             R.update_game(game, {}, now, []); saved = get('picks', game, f'{k}.json') ; assert saved['date'] == day and get('site', 'my', game+'.json')['next']['draw'] == k
@@ -45,11 +45,20 @@ def whole(game, E):
             one = {game: {day: res}}; R.update_game(game, dict(a=one), at(30, 23), []); assert not get('state', game+'.json')['results']                                   # one source isn't enough
             R.update_game(game, dict(a=one, b=one), at(30, 23), []); st, site = get('state', game+'.json'), get('site', 'my', game+'.json')
             assert st['learned'] == 1 and site['last_draw'] == k and site['history'][0]['counted'] and site['next']['date'] == '2027-01-02' and get('picks', game, f'{k}.json') == saved
+            if game not in FOUR: own = next(c for c in st['challengers'] if 'formula' in c['recipe']); mine = site['next']['tickets'][f"challenger_{own['id']}"]; assert own['draws'] == 0 and len(set(mine)) == 6 and max(mine) <= TOTO[game]['balls'] and site['training']['formulas'] == 1
             top = site['live']['big']['agent'] if game in FOUR else site['live']['agent']; assert top['wins'] == 1 and top['prizes'] >= (2500 if game in FOUR else 1e6), top
             os.remove(os.path.join(tmp, 'picks', game, '20270102.json')); two = {game: {'2027-01-02': dict(res, date='2027-01-02')}}                                     # a draw without a saved pick is shown, not scored
             R.update_game(game, dict(a=two, b=two), dt.datetime(2027, 1, 2, 23, tzinfo=R.SGT), []); assert get('state', game+'.json')['learned'] == 1 and not get('site', 'my', game+'.json')['history'][0]['counted']
         finally: R.HERE, R.ROOT, R.B.read = old, root, read
 if '--quick' not in sys.argv: whole('magnum', four); whole('star', lotto)
+
+# the hourly training: its best new formula goes on trial, at most 5 at once, and only one that fell behind over 26 draws makes room
+st = lotto.fresh(); found = dict(best=[dict(formula=['add', 'gap', x], wins=9, draws=400) for x in ('hot_20', 'hot_50', 'prime', 'size', 'momentum', 'wind', 'chord')]); add = lambda: lotto.try_formula(st, 20261230, found)
+assert lotto.try_formula(st, 20261230, None) == [] and not st['challengers']
+for _ in range(5): add()
+assert [c['id'] for c in st['challengers']] == [1, 2, 3, 4, 5] and 'keep their places' in add()[0] and lotto.describe(st['challengers'][0]['recipe']) == 'Own formula: add(gap, hot_20)'
+st['challengers'][2].update(draws=26, evidence=.5); add(); assert [c['id'] for c in st['challengers']] == [1, 2, 4, 5, 6] and st['retired'][0]['id'] == 3 and st['challengers'][-1]['recipe']['formula'][2] == 'wind'
+t = dict(updated='x', blocks=61, formulas=5, real=dict(replays=2, total=1.3), fake=dict(replays=2, total=1.2)); keep = R.training; R.training = lambda g: t; assert R.training_data('power')['real']['average'] == .65 and abs(R.training_data('power')['chance']-36/55) < 1e-12 and R.training_data('magnum') is None; R.training = keep
 
 # nothing scores the draws set aside, and the past-test files belong to these games
 for g in GAMES:
