@@ -172,7 +172,7 @@ const Lang = (() => {
     "Your bets": "我的投注", "What you spent, won and your ROI": "投注额、奖金与回报率", "Your bets at TOTO Prediction": "TOTO 预测的投注记录",
     "Record the bets you placed. We check them against the real results and show your return on investment (ROI) for each method. Only you can see this page.": "记录您实际投注的号码，我们会与真实开彩结果核对，并显示每种方法的投资回报率（ROI）。只有您能看到此页。",
     "Log in to keep a record of your bets, or join for free.": "登录即可保存投注记录，也可以免费加入。",
-    "By method": "按方法", "By bet type": "按投注类型", "Add a bet": "加入投注", "Game": "游戏", "Draw": "期号", "Method you used": "使用的方法", "Save this bet": "保存这注投注",
+    "By method": "按方法", "By bet type": "按投注类型", "Add a bet": "加入投注", "Game": "游戏", "Draw date": "开彩日期", "Method you used": "使用的方法", "Save this bet": "保存这注投注",
     "This only keeps your own record. It doesn't place a bet.": "这里只保存您自己的记录，不会替您投注。",
     [`This page keeps your own record. It doesn't place bets, it isn't betting advice, and it isn't connected to Singapore Pools. ${helpEn}`]: `此页只保存您自己的记录，不会替您投注，不构成投注建议，也与新加坡博彩公司（Singapore Pools）无关。${helpZh}`,
     // gut feeling test

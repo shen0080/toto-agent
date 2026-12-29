@@ -39,6 +39,9 @@ const methodName = b => b.method.startsWith('mine:') ? me.methods[b.game].find(m
 const tabs = (box, list, at, pick) => { box.innerHTML = list.map(([k, n]) => `<button type="button" data-k="${k}" aria-pressed="${k === at}">${n}</button>`).join(''); box.onclick = e => { const k = e.target.dataset.k; if (!k) return; pick(k); box.querySelector(`[data-k="${k}"]`).focus({preventScroll: true}); }; };
 const percent = x => (x < 0 ? '−' : x > 0 ? '+' : '') + Math.abs(x * 100).toLocaleString('en-SG', {maximumFractionDigits: Math.abs(x) < .1 ? 1 : 0}) + '%';
 
+// Draw dates are always the day in Singapore, such as Fri 1 Jan 2027.
+const day = d => new Date(d + 'T00:00:00Z').toLocaleDateString(L('en-GB', 'zh-CN'), {timeZone: 'UTC', weekday: 'short', day: 'numeric', month: L('short', 'long'), year: 'numeric'}).replace(',', '');
+
 // ---------- the record ----------
 const checked = () => me.bets.map(b => { const r = results[b.game][b.draw]; return {...b, r, s: r ? Prizes.score(b, r) : null}; });
 const sum = list => { const done = list.filter(b => b.s && b.s.prize !== null), open = list.filter(b => !done.includes(b)), spent = done.reduce((t, b) => t + +b.cost, 0), won = done.reduce((t, b) => t + b.s.prize, 0); return {bets: list.length, done: done.length, spent, won, roi: spent ? (won - spent) / spent : null, open, waiting: open.reduce((t, b) => t + +b.cost, 0)}; };
@@ -66,7 +69,8 @@ function one(b) {
   const g = GAMES[b.game], s = b.s, late = Date.parse(b.created_at) >= Date.parse(b.date + 'T18:30:00+08:00'), net = s?.prize != null && s.prize - b.cost;
   const end = !s ? L('Waiting for the result', '等待开彩结果') : s.prize === null ? L('Won, but the prize amount isn\'t out yet', '已中奖，奖金数额尚未公布') : s.prize ? L(`Won ${sgd(s.prize)}`, `中奖 ${sgd(s.prize)}`) + L(', ', '，') + `ROI ${percent(net / b.cost)}` : L('No prize, ROI −100%', '没有中奖，ROI −100%');
   return `<article class="one" data-id="${+b.id}"><div class="top-line"><h3>${esc(methodName(b))}</h3><span class="end${s?.prize > 0 ? ' up' : ''}">${end}</span></div>
-    <p class="small">${g.name}${L(` draw ${+b.draw}, `, ` 第 ${+b.draw} 期，`)}${esc(b.date)}${L('. ', '。')}${g.type(b.bet)}${b.units > 1 ? ` × ${+b.units}` : ''}${L(', bet ', '，投注 ')}${sgd(+b.cost)}${L('.', '。')}${b.changed ? L(' You changed the method\'s numbers.', '您修改过此方法的号码。') : ''}</p>
+    <p class="when">${L('Draw date: ', '开彩日期：')}<b>${esc(day(b.date))}</b></p>
+    <p class="small">${g.name}${L(` draw ${+b.draw}. `, ` 第 ${+b.draw} 期。`)}${g.type(b.bet)}${b.units > 1 ? ` × ${+b.units}` : ''}${L(', bet ', '，投注 ')}${sgd(+b.cost)}${L('.', '。')}${b.changed ? L(' You changed the method\'s numbers.', '您修改过此方法的号码。') : ''}</p>
     <div class="num-line"><span>${g.show(b, b.r)}</span><span class="ask"><button type="button" class="text" data-do="remove">${L('Remove', '删除')}</button></span></div>
     ${s ? `<p class="small">${g.hit(s)}${L('. ', '。')}${g.result(b.r)}${L('.', '。')}</p>` : ''}${late ? `<p class="small">${L('Added after the draw.', '开彩后才加入。')}</p>` : ''}</article>`;
 }
@@ -84,7 +88,7 @@ const upcoming = () => next[game] && !results[game][next[game].draw] ? next[game
 function setGame(k) {
   game = k; const g = GAMES[k], n = upcoming(), past = Object.values(results[k]).sort((a, b) => b.draw - a.draw).slice(0, 60);
   tabs($('game'), Object.entries(GAMES).map(([x, y]) => [x, y.name]), k, setGame);
-  $('draw').innerHTML = (n ? `<option value="${+n.draw}">${L(`Next: ${+n.draw}, ${esc(n.date)}`, `下一期：${+n.draw}，${esc(n.date)}`)}</option>` : '') + past.map(r => `<option value="${+r.draw}">${+r.draw}${L(', ', '，')}${esc(r.date)}</option>`).join('');
+  $('draw').innerHTML = (n ? `<option value="${+n.draw}">${L(`${esc(day(n.date))}, draw ${+n.draw} (next)`, `${esc(day(n.date))}，第 ${+n.draw} 期（下一期）`)}</option>` : '') + past.map(r => `<option value="${+r.draw}">${L(`${esc(day(r.date))}, draw ${+r.draw}`, `${esc(day(r.date))}，第 ${+r.draw} 期`)}</option>`).join('');
   $('bet').innerHTML = g.types.map(t => `<option value="${t}">${g.type(t)}</option>`).join('');
   const opt = (v, t) => `<option value="${v}">${esc(t)}</option>`, group = (n, list) => list.length ? `<optgroup label="${n}">${list.join('')}</optgroup>` : '';
   $('method').innerHTML = group(L('Your methods', '我的方法'), me.methods[k].filter(m => !m.retired_at).map(m => opt('mine:' + m.id, m.name))) + group(L('Without a method', '没有使用方法'), Object.entries(FIXED).map(([v, t]) => opt(v, t)))
@@ -131,7 +135,7 @@ else {
   $('add').addEventListener('submit', act('add-msg', async () => {
     const x = entry(), d = +$('draw').value, date = (isNext() ? upcoming() : results[game][d]).date, method = $('method').value, changed = !!given && GAMES[game].write(given) !== GAMES[game].write(x.numbers);
     await M.bets.add({game, draw: d, date, method, changed, ...x}); me = await M.bets.mine(); view = view === 'all' ? view : game; draw();
-    $('units').value = 1; $('numbers').value = ''; given = null; offer(); tell('add-msg', L(`Saved: ${sgd(x.cost)} on draw ${d}.`, `已保存：第 ${d} 期，投注 ${sgd(x.cost)}。`));
+    $('units').value = 1; $('numbers').value = ''; given = null; offer(); tell('add-msg', L(`Saved: ${sgd(x.cost)} on draw ${d}, ${day(date)}.`, `已保存：${day(date)}第 ${d} 期，投注 ${sgd(x.cost)}。`));
   }));
   const start = () => load().catch(e => { console.error(e); show('guest'); tell('guest-msg', L("Your bets didn't load. Please refresh the page.", '您的投注记录未能载入，请刷新页面。'), true); });
   M.onChange?.(start); start();
