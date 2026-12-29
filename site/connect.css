@@ -3,3 +3,7 @@
 .copy code{flex:1;font:400 15px/1.5 ui-monospace,Consolas,monospace;overflow-wrap:anywhere;word-break:normal}.copy .btn{flex:none;min-width:104px}
 .steps{max-width:860px}.steps ol{margin:14px 0;padding-left:1.4em}.steps li{padding:4px 0 4px 4px}.steps li::marker{color:var(--el)}.steps li code{font:400 .92em ui-monospace,Consolas,monospace}
 @media(max-width:560px){.copy{display:grid;padding:16px}}
+/* The tutorial: a question to copy, then what the agent answers. */
+.lesson{list-style:none;counter-reset:q;margin:28px 0 24px;padding:0;display:grid;gap:44px;max-width:860px}.lesson li{counter-increment:q}
+.lesson h3::before{content:counter(q) ". ";color:var(--el)}.lesson .copy{margin:14px 0}.lesson .copy code{font-family:inherit;font-size:17px}
+.lesson .reply{margin:0 0 8px;padding:4px 0 4px 20px;border-left:2px solid var(--el)}.lesson .small code{font:400 .95em ui-monospace,Consolas,monospace}

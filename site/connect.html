@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Connect your AI agent to TOTO Prediction</title>
-<meta name="description" content="Lock in the six TOTO numbers you sense before each draw and see how you do against luck.">
+<meta name="description" content="Connect your own AI agent to TOTO Prediction and ask it about Singapore TOTO and 4D results, picks and track records.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Host+Grotesk:wght@300..700&family=Noto+Sans+SC:wght@300;400;500;700&family=Noto+Serif+SC:wght@500&display=swap">
@@ -27,7 +27,7 @@
 <header class="opening inner">
   <div class="words"><h1>Connect your own AI agent</h1>
   <p class="lead">Ask about TOTO and 4D in the AI you already use. It can read our results, saved picks and track record. <strong>It's free, with no login.</strong></p>
-  <p class="do"><a class="btn" href="#agents">Choose your agent</a></p></div>
+  <p class="do"><a class="btn" href="#agents">Choose your agent</a> <a class="btn line" href="#tutorial">See the tutorial</a></p></div>
 </header>
 <main id="connect">
 <section class="band"><h2>Give your agent this address</h2>
@@ -45,13 +45,15 @@
 <div class="tray steps" id="for-other" data-name="Another agent"><h3>Another agent</h3><ol><li>Look in its settings for connectors, plugins or MCP servers.</li><li>Add a remote MCP server and paste the address.</li><li>If it asks, choose streamable HTTP and no login.</li></ol><p class="small">An agent without MCP support can't connect.</p></div>
   <p class="small">Apps change their menus, so the names may differ a little from these steps.</p>
 </section>
-<section class="band"><h2>What you can ask</h2>
-  <div class="cols">
-    <div><h3>Winning numbers</h3><p>"What were the last five TOTO draws?" "What won first prize in 4D last Sunday?"</p></div>
-    <div><h3>The next pick</h3><p>"What does TOTO Prediction pick for the next draw?" "What does its I Ching method say for 4D?"</p></div>
-    <div><h3>The track record</h3><p>"Has any TOTO Prediction method done better than luck?"</p></div>
-    <div><h3>Your own numbers</h3><p>"Did 3 17 20 24 26 29 win anything in TOTO draw 4247?"</p></div>
-  </div>
+<section class="band" id="tutorial"><h2>Try it with five questions</h2>
+  <p>Once your agent is connected, copy a question and send it. The facts in these examples came from the connector on 29 December 2026. Your agent will use its own words and the newest draws.</p>
+  <ol class="lesson">
+    <li><h3>Look up a result</h3><div class="copy"><code>What were the last TOTO numbers, and what won first prize in 4D?</code><button type="button" class="btn quiet" data-copy>Copy</button></div><p class="reply">TOTO draw 4247 on 28 December 2026 was 3, 17, 20, 24, 26 and 29, with 32 as the additional number. In 4D draw 5580 on 27 December, 0361 won first prize.</p><p class="small"><span>Function used:</span> <code>get_results</code></p></li>
+    <li><h3>See the next pick</h3><div class="copy"><code>What does TOTO Prediction pick for the next TOTO and 4D draws, and what are the odds?</code><button type="button" class="btn quiet" data-copy>Copy</button></div><p class="reply">For TOTO draw 4248 on 1 January 2027 it picks 1, 4, 9, 28, 40 and 46. For 4D draw 5581 on 30 December it picks 2727. Draws are random: a TOTO ticket has about a 1 in 54 chance of matching 3 or more numbers, and a 4D Big bet about 1 in 435 of any prize.</p><p class="small"><span>Function used:</span> <code>get_prediction</code></p></li>
+    <li><h3>Check your own numbers</h3><div class="copy"><code>Did 3 17 20 24 31 40 win in TOTO draw 4247? And did 3610 win in 4D draw 5580?</code><button type="button" class="btn quiet" data-copy>Copy</button></div><p class="reply">Your TOTO numbers matched four, 3, 17, 20 and 24, which is Group 5 and pays S$50. In 4D, 3610 has the same digits as the first prize, 0361, in another order. A S$1 Big bet wins nothing, but a S$1 iBet Big pays S$83.</p><p class="small"><span>Function used:</span> <code>check_numbers</code></p></li>
+    <li><h3>Ask if a method really works</h3><div class="copy"><code>Has TOTO Prediction's I Ching method done better than luck in TOTO and 4D?</code><button type="button" class="btn quiet" data-copy>Copy</button></div><p class="reply">Not clearly. Over 1,048 past TOTO draws it won 28 times. Luck alone gives about 20, and anywhere from 11 to 29 is usual. In 4D it won 11 times in 4,818 draws, the same as luck. It lost simulated money in both.</p><p class="small"><span>Function used:</span> <code>get_track_record</code></p></li>
+    <li><h3>Let it keep watch for you</h3><div class="copy"><code>The morning after every TOTO draw, check 3 17 20 24 31 40 with TOTO Prediction and tell me if they won.</code><button type="button" class="btn quiet" data-copy>Copy</button></div><p>If your agent can run tasks on a schedule, it checks the new result each time and sends you the answer. If it can't, ask the question yourself after the draw. Results reach us a few hours after each draw.</p><p class="small"><span>Function used:</span> <code>check_numbers</code></p></li>
+  </ol>
   <p class="small">Draws are random, and no method here has beaten random picks. One TOTO ticket has about a 1 in 54 chance of matching 3 or more numbers.</p>
 </section>
 <section class="band"><h2>What your agent can see</h2>
