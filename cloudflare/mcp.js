@@ -5,7 +5,11 @@ const PATHS = {'/': '', '/mcp': '', '/member': '/member', '/.well-known/oauth-pr
 
 export default {
   async fetch(request) {
-    const path = PATHS[new URL(request.url).pathname.replace(/(.)\/$/, '$1')];
+    const page = new URL(request.url).pathname.replace(/(.)\/$/, '$1');
+    // The site asks which country a visitor is in, to open that country's games first (site/games.js). Cloudflare knows it from the connection.
+    // Only the two letters go back. Nothing is kept, and nothing is passed on.
+    if (page === '/where') return Response.json({country: request.cf?.country ?? null}, {headers: {'access-control-allow-origin': '*', 'cache-control': 'no-store'}});
+    const path = PATHS[page];
     if (path === undefined) return new Response('Not found\n', {status: 404});                            // also how agents learn that /mcp needs no login
     const headers = new Headers(request.headers);
     for (const h of path ? ['host', 'cookie'] : ['host', 'cookie', 'authorization']) headers.delete(h);    // only the member address gets the agent's token

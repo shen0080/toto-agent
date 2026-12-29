@@ -1,41 +1,50 @@
-/* Members' own bets on TOTO and 4D: add one, check it against the real result (prizes.js) and see the return for each method and bet type. */
+/* Members' own bets on TOTO and 4D, in Singapore and Malaysia: add one, check it against the real result (prizes.js) and see the return for each method and bet type. */
 {
-const {$, cash, tell, act, remember} = MemberUI, M = window.Members, esc = s => String(s).replace(/[&<>"']/g, c => `&#${c.charCodeAt()};`);
-const sgd = x => 'S$' + x.toLocaleString('en-SG', {maximumFractionDigits: 2}), comma = L(', ', '、');
-// What differs between the games. A new game needs an entry here, its results in results.json, its prizes in prizes.js and its costs in the database's bet_cost.
-const GAMES = {
-  toto: {
-    name: 'TOTO', types: Bets.TYPES, type: Bets.name, methods: ['agent', 'random_rival'], groups: FAMILIES, about: k => NAMES[k]?.[0] || k,
-    ask: t => t === 'roll' ? L('Your 5 numbers', '您的 5 个号码') : L(`Your ${t} numbers`, `您的 ${t} 个号码`), units: L('How many of this ticket?', '同样的彩票买了几张？'),
-    site: (k, t) => next.toto?.lists?.[k] && Bets.numbers(next.toto.lists[k], t), mine: (m, t) => { const r = next.toto?.parts && Pick.ranked(m.rules, next.toto, me); return r && Bets.numbers(r, t); },
-    write: n => n.join(', '),
-    read(text, t) {
-      const n = text.split(/[\s,，、]+/).filter(Boolean).map(Number), want = Bets.SIZE[t];
-      if (n.some(x => !Number.isInteger(x) || x < 1 || x > 49)) throw Error(L('Use numbers from 1 to 49, with commas between them.', '请输入 1 至 49 的号码，并用逗号隔开。'));
-      if (new Set(n).size !== n.length || n.length !== want) throw Error(L(`Enter ${want} different numbers for ${Bets.name(t)}.`, `${Bets.name(t)}需要 ${want} 个不同的号码。`));
-      return n.sort((a, b) => a - b).map(String);
-    },
-    show: (b, r) => `<span class="mini">${Bets.balls(b.numbers.map(Number), b.bet, r?.win)}</span>`,
-    result: r => L(`Drawn: ${r.win.join(comma)}, additional ${r.extra}`, `开彩号码：${r.win.join(comma)}，特别号码 ${r.extra}`),
-    hit: s => L(`Matched ${s.matches}${s.extra ? ' and the additional number' : ''}`, `对中 ${s.matches} 个${s.extra ? '，另中特别号码' : ''}`)
+const {$, tell, act, remember} = MemberUI, M = window.Members, esc = s => String(s).replace(/[&<>"']/g, c => `&#${c.charCodeAt()};`);
+const money = (x, cur) => cur + x.toLocaleString('en-SG', {maximumFractionDigits: 2}), cash = (x, cur) => (x < 0 ? '−' : x > 0 ? '+' : '') + money(Math.abs(x), cur), comma = L(', ', '、');
+// What differs between the games. A new game needs its line in games.js, its results in a results.json, its prizes in prizes.js and its costs in the database's bet_cost.
+// lotto: numbers from 1 to balls. four: one number of 4 digits. g is the game's own line in games.js.
+const lotto = (id, g) => ({
+  types: g.my ? Bets.TYPES.filter(t => t !== 'roll') : Bets.TYPES, type: Bets.name, methods: ['agent', 'random_rival'], groups: FAMILIES, about: k => NAMES[k]?.[0] || k,
+  ask: t => t === 'roll' ? L('Your 5 numbers', '您的 5 个号码') : L(`Your ${t} numbers`, `您的 ${t} 个号码`), units: L('How many of this ticket?', '同样的彩票买了几张？'),
+  // Malaysian picks have six numbers, so only an Ordinary bet can be filled in from them.
+  site: (k, t) => { const n = next[id], list = n?.lists?.[k] || (t === '6' && n?.tickets?.[k]); return list && Bets.numbers(list, t); }, mine: (m, t) => { const x = next[id]?.parts && Pick.ranked(m.rules, next[id], me); return x && Bets.numbers(x, t); },
+  write: n => n.join(', '),
+  read(text, t) {
+    const n = text.split(/[\s,，、]+/).filter(Boolean).map(Number), want = Bets.SIZE[t];
+    if (n.some(x => !Number.isInteger(x) || x < 1 || x > g.balls)) throw Error(L(`Use numbers from 1 to ${g.balls}, with commas between them.`, `请输入 1 至 ${g.balls} 的号码，并用逗号隔开。`));
+    if (new Set(n).size !== n.length || n.length !== want) throw Error(L(`Enter ${want} different numbers for ${Bets.name(t)}.`, `${Bets.name(t)}需要 ${want} 个不同的号码。`));
+    return n.sort((a, b) => a - b).map(String);
   },
-  '4d': {
-    name: '4D', types: Object.keys(Bets4D.BETS), type: Bets4D.title, methods: ['agent', 'random_rival'], groups: Names4D.GROUPS, about: k => Names4D.about(k)[0],
-    ask: () => L('Your 4D number', '您的 4D 号码'), units: L('Stake, in S$ for each number bought', '每个号码投注多少（S$）'),
-    site: k => next['4d']?.tickets?.[k] && [next['4d'].tickets[k]], mine: m => { const n = next['4d']?.ties && Pick4D.ticket(m.rules, next['4d'], me); return n && [n]; },
-    write: n => n[0],
-    read(text) { const n = text.trim(); if (!/^\d{4}$/.test(n)) throw Error(L('Enter a number with 4 digits, such as 0361.', '请输入 4 位数字，例如 0361。')); return [n]; },
-    show: b => `<b class="num">${esc(b.numbers[0])}</b>`,
-    result: r => L(`Top three: ${r.first}, ${r.second}, ${r.third}`, `头三奖：${r.first}、${r.second}、${r.third}`),
-    hit: s => { const T = {first: L('first prize', '头奖'), second: L('second prize', '二奖'), third: L('third prize', '三奖'), starter: L('starter prize', '入围奖'), consolation: L('consolation prize', '安慰奖')}, h = Object.entries(s.hits);
-      return h.length ? L('Won ', '中') + h.map(([t, n]) => T[t] + (n > 1 ? ` × ${n}` : '')).join(comma) : L('No match', '没有对中'); }
-  }
-};
+  show: (b, r) => `<span class="mini">${Bets.balls(b.numbers.map(Number), b.bet, r?.win)}</span>`,
+  result: r => L('Drawn: ', '开彩号码：') + r.win.join(comma) + (r.extra ? L(`, additional ${r.extra}`, `，特别号码 ${r.extra}`) : r.bonus ? L(`, bonus ${r.bonus}`, `，奖金号码 ${r.bonus}`) : ''),
+  hit: s => L(`Matched ${s.matches}${s.extra ? ` and the ${g.my ? 'bonus' : 'additional'} number` : ''}`, `对中 ${s.matches} 个${s.extra ? `，另中${g.my ? '奖金' : '特别'}号码` : ''}`)
+});
+const four = (id, g) => ({
+  types: Object.keys(Bets4D.BETS), type: t => Bets4D.title(t, g), methods: ['agent', 'random_rival'], groups: Names4D.GROUPS, about: k => Names4D.about(k)[0],
+  ask: () => L('Your 4D number', '您的 4D 号码'), units: L(`Stake, in ${g.currency} for each number bought`, `每个号码投注多少（${g.currency}）`),
+  site: k => next[id]?.tickets?.[k] && [next[id].tickets[k]], mine: m => { const n = next[id]?.ties && Pick4D.ticket(m.rules, next[id], me); return n && [n]; },
+  write: n => n[0],
+  read(text) { const n = text.trim(); if (!/^\d{4}$/.test(n)) throw Error(L('Enter a number with 4 digits, such as 0361.', '请输入 4 位数字，例如 0361。')); return [n]; },
+  show: b => `<b class="num">${esc(b.numbers[0])}</b>`,
+  result: r => L(`Top three: ${r.first}, ${r.second}, ${r.third}`, `头三奖：${r.first}、${r.second}、${r.third}`),
+  hit: s => { const T = {first: L('first prize', '头奖'), second: L('second prize', '二奖'), third: L('third prize', '三奖'), starter: g.my ? L('special prize', '特别奖') : L('starter prize', '入围奖'), consolation: L('consolation prize', '安慰奖')}, h = Object.entries(s.hits);
+    return h.length ? L('Won ', '中') + h.map(([t, n]) => T[t] + (n > 1 ? ` × ${n}` : '')).join(comma) : L('No match', '没有对中'); }
+});
+// kind: the side whose methods play the game. The ids are the ones in the database; Singapore's two are toto and 4d.
+const GAMES = {};
+for (const kind of ['toto', '4d']) for (const g of Games.all[kind]) {
+  const id = g.my ? g.id : kind;
+  GAMES[id] = {...(kind === '4d' ? four : lotto)(id, g), id, kind, my: g.my, country: g.country || 'SG', cur: g.currency, data: g.data, name: g.name + (kind === '4d' && !/4D/.test(g.name) ? ' 4D' : '')};
+}
+const COUNTRIES = {SG: L('Singapore', '新加坡'), MY: L('Malaysia', '马来西亚')};
 const FIXED = {own: L('My own numbers', '自选号码'), dream: L('Dream numbers', '解梦号码'), quick: L('Quick Pick', '电脑选号（Quick Pick）')};
 const SOME = 20;
-let me = null, next = {}, results = {toto: {}, '4d': {}}, game = window.SITE_SIDE === '4d' ? '4d' : 'toto', view = 'all', given = null, shown = SOME;
+// Starts with the game last chosen on this side of the site (games.js).
+const SIDE = window.SITE_SIDE === '4d' ? '4d' : 'toto'; let last = ''; try { last = localStorage.getItem('toto-game-' + SIDE); } catch {}
+let me = null, next = {}, special = [], results = Object.fromEntries(Object.keys(GAMES).map(k => [k, {}])), game = GAMES[last]?.kind === SIDE ? last : SIDE, view = '', given = null, shown = SOME;
 function show(id) { for (const s of ['closed', 'guest', 'member']) $(s).hidden = s !== id; }
-const methodName = b => b.method.startsWith('mine:') ? me.methods[b.game].find(m => 'mine:' + m.id === b.method)?.name || b.method_name : b.method.startsWith('site:') ? GAMES[b.game].about(b.method.slice(5)) : FIXED[b.method];
+const methodName = b => b.method.startsWith('mine:') ? me.methods[GAMES[b.game].kind].find(m => 'mine:' + m.id === b.method)?.name || b.method_name : b.method.startsWith('site:') ? GAMES[b.game].about(b.method.slice(5)) : FIXED[b.method];
 const tabs = (box, list, at, pick) => { box.innerHTML = list.map(([k, n]) => `<button type="button" data-k="${k}" aria-pressed="${k === at}">${n}</button>`).join(''); box.onclick = e => { const k = e.target.dataset.k; if (!k) return; pick(k); box.querySelector(`[data-k="${k}"]`).focus({preventScroll: true}); }; };
 const percent = x => (x < 0 ? '−' : x > 0 ? '+' : '') + Math.abs(x * 100).toLocaleString('en-SG', {maximumFractionDigits: Math.abs(x) < .1 ? 1 : 0}) + '%';
 
@@ -45,32 +54,34 @@ const day = d => new Date(d + 'T00:00:00Z').toLocaleDateString(L('en-GB', 'zh-CN
 // ---------- the record ----------
 const checked = () => me.bets.map(b => { const r = results[b.game][b.draw]; return {...b, r, s: r ? Prizes.score(b, r) : null}; });
 const sum = list => { const done = list.filter(b => b.s && b.s.prize !== null), open = list.filter(b => !done.includes(b)), spent = done.reduce((t, b) => t + +b.cost, 0), won = done.reduce((t, b) => t + b.s.prize, 0); return {bets: list.length, done: done.length, spent, won, roi: spent ? (won - spent) / spent : null, open, waiting: open.reduce((t, b) => t + +b.cost, 0)}; };
-function tally(list, key, name, head) {
+function tally(list, key, name, head, cur) {
   const groups = new Map(); for (const b of list) { const k = key(b); if (!groups.has(k)) groups.set(k, []); groups.get(k).push(b); }
   const rows = [...groups.values()].map(g => ({...sum(g), name: name(g[0])})).sort((a, b) => b.spent - a.spent || b.bets - a.bets);
   const cell = (x, role = 'cell') => `<span role="${role}">${x}</span>`;
-  return `<div role="table"><div class="tally head" role="row">${[head, L('Bets', '注数'), L('Spent', '投注额'), L('Won', '奖金'), 'ROI'].map(x => cell(x, 'columnheader')).join('')}</div>${rows.map(r => `<div class="tally" role="row">${[esc(r.name) + (r.open.length ? `<small>${L(`${sgd(r.waiting)} waiting for a result`, `${sgd(r.waiting)} 等待结果`)}</small>` : ''), r.bets, ...(r.done ? [sgd(r.spent), sgd(r.won)] : ['–', '–']), r.roi === null ? '–' : percent(r.roi)].map(x => cell(x)).join('')}</div>`).join('')}</div>`;
+  return `<div role="table"><div class="tally head" role="row">${[head, L('Bets', '注数'), L('Spent', '投注额'), L('Won', '奖金'), 'ROI'].map(x => cell(x, 'columnheader')).join('')}</div>${rows.map(r => `<div class="tally" role="row">${[esc(r.name) + (r.open.length ? `<small>${L(`${money(r.waiting, cur)} waiting for a result`, `${money(r.waiting, cur)} 等待结果`)}</small>` : ''), r.bets, ...(r.done ? [money(r.spent, cur), money(r.won, cur)] : ['–', '–']), r.roi === null ? '–' : percent(r.roi)].map(x => cell(x)).join('')}</div>`).join('')}</div>`;
 }
 function draw() {
-  const all = checked(), both = new Set(all.map(b => b.game)).size > 1; if (!both) view = 'all';
-  const list = all.filter(b => view === 'all' || b.game === view), t = sum(list), prefix = b => both && view === 'all' ? GAMES[b.game].name + L(': ', '：') : '';
-  $('summary').hidden = !all.length; $('game-tabs').hidden = !both;
-  tabs($('game-tabs'), [['all', L('Both games', '两种游戏')], ...Object.entries(GAMES).map(([k, g]) => [k, g.name])], view, k => { view = k; shown = SOME; draw(); });
-  $('stats').innerHTML = [[sgd(t.spent), L('Spent', '投注额')], [sgd(t.won), L('Won', '奖金')], [cash(t.won - t.spent), L('Net', '净得')], [t.roi === null ? '–' : percent(t.roi), L('ROI', '投资回报率（ROI）')]].map(([a, b]) => `<div><b>${a}</b><small>${b}</small></div>`).join('');
+  // One view for each game with a bet, and one for a country's games together. S$ and RM are never added up.
+  const all = checked().sort((a, b) => b.date.localeCompare(a.date) || b.id - a.id), used = Object.values(GAMES).filter(g => all.some(b => b.game === g.id)), views = [];
+  for (const c in COUNTRIES) { const g = used.filter(x => x.country === c); if (g.length > 1) views.push([c, `${COUNTRIES[c]}${L(', ', '，')}${g[0].cur}`]); views.push(...g.map(x => [x.id, x.name])); }
+  if (!views.some(v => v[0] === view)) { const b = all[0]; view = !b ? '' : views.some(v => v[0] === GAMES[b.game].country) ? GAMES[b.game].country : b.game; }
+  const list = all.filter(b => b.game === view || GAMES[b.game].country === view), t = sum(list), cur = list.length ? GAMES[list[0].game].cur : '', prefix = b => view in COUNTRIES ? GAMES[b.game].name + L(': ', '：') : '';
+  $('summary').hidden = !all.length; $('game-tabs').hidden = views.length < 2;
+  tabs($('game-tabs'), views, view, k => { view = k; shown = SOME; draw(); });
+  $('stats').innerHTML = [[money(t.spent, cur), L('Spent', '投注额')], [money(t.won, cur), L('Won', '奖金')], [cash(t.won - t.spent, cur), L('Net', '净得')], [t.roi === null ? '–' : percent(t.roi), L('ROI', '投资回报率（ROI）')]].map(([a, b]) => `<div><b>${a}</b><small>${b}</small></div>`).join('');
   $('stats-note').textContent = (t.done ? L(`From ${t.done} ${t.done === 1 ? 'bet' : 'bets'} with a result. ROI is what you won minus what you spent, divided by what you spent. One lucky draw can change it a lot.`, `根据 ${t.done} 注已有结果的投注计算。投资回报率 =（奖金 − 投注额）÷ 投注额，一次幸运中奖就可能大幅改变它。`) : L('Your return appears after the first result.', '首次开彩结果公布后，就会显示您的回报。'))
-    + (t.open.length ? L(` ${t.open.length} more, ${sgd(t.waiting)} in all, still waiting.`, `另有 ${t.open.length} 注仍在等待结果，共 ${sgd(t.waiting)}。`) : '');
-  $('by-method').innerHTML = tally(list, b => b.game + b.method, b => prefix(b) + methodName(b), L('Method', '方法'));
-  $('by-bet').innerHTML = tally(list, b => b.game + b.bet, b => prefix(b) + GAMES[b.game].type(b.bet), L('Bet type', '投注类型'));
-  list.sort((a, b) => b.date.localeCompare(a.date) || b.id - a.id);
+    + (t.open.length ? L(` ${t.open.length} more, ${money(t.waiting, cur)} in all, still waiting.`, `另有 ${t.open.length} 注仍在等待结果，共 ${money(t.waiting, cur)}。`) : '');
+  $('by-method').innerHTML = tally(list, b => b.game + b.method, b => prefix(b) + methodName(b), L('Method', '方法'), cur);
+  $('by-bet').innerHTML = tally(list, b => b.game + b.bet, b => prefix(b) + GAMES[b.game].type(b.bet), L('Bet type', '投注类型'), cur);
   $('list').innerHTML = !list.length ? `<p class="none">${L('No bets yet. Add your first one, and it will be checked when the result is in.', '还没有投注记录。加入第一注，开彩结果公布后就会自动核对。')}</p>`
     : list.slice(0, shown).map(one).join('') + (list.length > shown ? `<button type="button" class="btn quiet" data-do="more">${L('Show more', '显示更多')}</button>` : '');
 }
 function one(b) {
   const g = GAMES[b.game], s = b.s, late = Date.parse(b.created_at) >= Date.parse(b.date + 'T18:30:00+08:00'), net = s?.prize != null && s.prize - b.cost;
-  const end = !s ? L('Waiting for the result', '等待开彩结果') : s.prize === null ? L('Won, but the prize amount isn\'t out yet', '已中奖，奖金数额尚未公布') : s.prize ? L(`Won ${sgd(s.prize)}`, `中奖 ${sgd(s.prize)}`) + L(', ', '，') + `ROI ${percent(net / b.cost)}` : L('No prize, ROI −100%', '没有中奖，ROI −100%');
+  const end = !s ? L('Waiting for the result', '等待开彩结果') : s.prize === null ? L('Won, but the prize amount isn\'t out yet', '已中奖，奖金数额尚未公布') : s.prize ? L(`Won ${money(s.prize, g.cur)}`, `中奖 ${money(s.prize, g.cur)}`) + L(', ', '，') + `ROI ${percent(net / b.cost)}` : L('No prize, ROI −100%', '没有中奖，ROI −100%');
   return `<article class="one" data-id="${+b.id}"><div class="top-line"><h3>${esc(methodName(b))}</h3><span class="end${s?.prize > 0 ? ' up' : ''}">${end}</span></div>
     <p class="when">${L('Draw date: ', '开彩日期：')}<b>${esc(day(b.date))}</b></p>
-    <p class="small">${g.name}${L(` draw ${+b.draw}. `, ` 第 ${+b.draw} 期。`)}${g.type(b.bet)}${b.units > 1 ? ` × ${+b.units}` : ''}${L(', bet ', '，投注 ')}${sgd(+b.cost)}${L('.', '。')}${b.changed ? L(' You changed the method\'s numbers.', '您修改过此方法的号码。') : ''}</p>
+    <p class="small">${g.name}${g.my ? L('. ', '。') : L(` draw ${+b.draw}. `, ` 第 ${+b.draw} 期。`)}${g.type(b.bet)}${b.units > 1 ? ` × ${+b.units}` : ''}${L(', bet ', '，投注 ')}${money(+b.cost, g.cur)}${L('.', '。')}${b.changed ? L(' You changed the method\'s numbers.', '您修改过此方法的号码。') : ''}</p>
     <div class="num-line"><span>${g.show(b, b.r)}</span><span class="ask"><button type="button" class="text" data-do="remove">${L('Remove', '删除')}</button></span></div>
     ${s ? `<p class="small">${g.hit(s)}${L('. ', '。')}${g.result(b.r)}${L('.', '。')}</p>` : ''}${late ? `<p class="small">${L('Added after the draw.', '开彩后才加入。')}</p>` : ''}</article>`;
 }
@@ -84,14 +95,25 @@ $('list').addEventListener('click', e => {
 });
 
 // ---------- the form ----------
-const upcoming = () => next[game] && !results[game][next[game].draw] ? next[game] : null, isNext = () => +$('draw').value === upcoming()?.draw;
+const isKnown = () => next[game] && +$('draw').value === next[game].draw && !results[game][next[game].draw];         // a draw the methods have numbers for
+const open = d => Date.now() < Date.parse(d + 'T18:30:00+08:00');
+/* Draws without a result yet, soonest open one first. Singapore's next draw comes from its own data file. Malaysian draws are on Wednesdays, Saturdays, Sundays and
+   the special days in my/results.json: those since the last result, up to the next one that is still open. */
+function coming(k) {
+  if (!GAMES[k].my) return next[k] && !results[k][next[k].draw] ? [next[k]] : [];
+  const out = [], d = new Date(Object.values(results[k]).reduce((a, r) => r.date > a ? r.date : a, '2026-12-27') + 'T00:00:00Z');
+  for (let i = 0; i < 60 && !(out.length && open(out.at(-1).date)); i++) { d.setUTCDate(d.getUTCDate() + 1); const date = d.toISOString().slice(0, 10); if ([0, 3, 6].includes(d.getUTCDay()) || special.includes(date)) out.push({draw: +date.replace(/-/g, ''), date}); }
+  return out.reverse();
+}
+let choices = {};
 function setGame(k) {
-  game = k; const g = GAMES[k], n = upcoming(), past = Object.values(results[k]).sort((a, b) => b.draw - a.draw).slice(0, 60);
-  tabs($('game'), Object.entries(GAMES).map(([x, y]) => [x, y.name]), k, setGame);
-  $('draw').innerHTML = (n ? `<option value="${+n.draw}">${L(`${esc(day(n.date))}, draw ${+n.draw} (next)`, `${esc(day(n.date))}，第 ${+n.draw} 期（下一期）`)}</option>` : '') + past.map(r => `<option value="${+r.draw}">${L(`${esc(day(r.date))}, draw ${+r.draw}`, `${esc(day(r.date))}，第 ${+r.draw} 期`)}</option>`).join('');
+  game = k; $('game').value = k;
+  const g = GAMES[k], soon = coming(k), past = Object.values(results[k]).sort((a, b) => b.draw - a.draw).slice(0, 60); choices = Object.fromEntries([...past, ...soon].map(r => [r.draw, r.date]));
+  $('draw').innerHTML = [...soon, ...past].map(r => `<option value="${+r.draw}">${esc(day(r.date))}${g.my ? '' : L(`, draw ${+r.draw}`, `，第 ${+r.draw} 期`)}${r === soon[0] && open(r.date) ? L(' (next)', '（下一期）') : ''}</option>`).join('');
+  $('game-note').textContent = g.my ? L('In Malaysian ringgit (RM), kept apart from Singapore dollars. For people aged 21 and over, and not for Muslims.', '以马来西亚令吉（RM）计算，与新元分开。只供 21 岁或以上的非穆斯林使用。') : '';
   $('bet').innerHTML = g.types.map(t => `<option value="${t}">${g.type(t)}</option>`).join('');
   const opt = (v, t) => `<option value="${v}">${esc(t)}</option>`, group = (n, list) => list.length ? `<optgroup label="${n}">${list.join('')}</optgroup>` : '';
-  $('method').innerHTML = group(L('Your methods', '我的方法'), me.methods[k].filter(m => !m.retired_at).map(m => opt('mine:' + m.id, m.name))) + group(L('Without a method', '没有使用方法'), Object.entries(FIXED).map(([v, t]) => opt(v, t)))
+  $('method').innerHTML = group(L('Your methods', '我的方法'), me.methods[g.kind].filter(m => !m.retired_at).map(m => opt('mine:' + m.id, m.name))) + group(L('Without a method', '没有使用方法'), Object.entries(FIXED).map(([v, t]) => opt(v, t)))
     + group(L("This site's methods", '本站的方法'), g.methods.map(m => opt('site:' + m, g.about(m)))) + g.groups.map(([n, ms]) => group(n, ms.map(m => opt('site:' + m, g.about(m))))).join('');
   $('units-label').textContent = g.units; $('numbers').value = ''; given = null; useSaved(); offer();
 }
@@ -99,23 +121,25 @@ function setGame(k) {
 function offer() {
   const g = GAMES[game], t = $('bet').value, m = $('method').value, kept = given && $('numbers').value !== g.write(given);
   $('numbers-label').textContent = g.ask(t);
-  const list = !isNext() ? null : m.startsWith('site:') ? g.site(m.slice(5), t) : m.startsWith('mine:') ? g.mine(me.methods[game].find(x => 'mine:' + x.id === m), t) : null;
+  const list = !isKnown() ? null : m.startsWith('site:') ? g.site(m.slice(5), t) : m.startsWith('mine:') ? g.mine(me.methods[GAMES[game].kind].find(x => 'mine:' + x.id === m), t) : null;
   if (given && !kept || list) $('numbers').value = '';
   given = list || null; if (given) $('numbers').value = g.write(given);
   note(); total();
 }
 // One of the member's methods starts with the bet type it was saved with.
-function useSaved() { const m = me.methods[game].find(x => 'mine:' + x.id === $('method').value); if (m) $('bet').value = m.rules.bet; }
+function useSaved() { const m = me.methods[GAMES[game].kind].find(x => 'mine:' + x.id === $('method').value); if (m) $('bet').value = m.rules.bet; }
 function note() {
   const m = $('method').value, chosen = m.includes(':');
   const same = given && $('numbers').value.trim() === GAMES[game].write(given);
   $('numbers-note').textContent = given ? (same ? L("These are this method's numbers for the next draw. Change them if you bet something else.", '这是此方法下一期的号码。如果您投注的不同，请修改。') : L("You've changed this method's numbers, and your record will say so.", '您修改了此方法的号码，记录中会注明。'))
-    : chosen ? (isNext() ? L('This method has no numbers for the next draw yet. Type the ones you bet.', '此方法还没有下一期的号码，请输入您投注的号码。') : L('Type the numbers you bet in this draw.', '请输入您在这一期投注的号码。')) : '';
+    : chosen ? (!results[game][+$('draw').value] ? L("This method's numbers for this bet aren't available here. Type the ones you bet.", '这里没有此方法适用于这注投注的号码，请输入您投注的号码。') : L('Type the numbers you bet in this draw.', '请输入您在这一期投注的号码。')) : '';
 }
 function entry() { const t = $('bet').value, u = +$('units').value; const numbers = GAMES[game].read($('numbers').value, t); if (!Number.isInteger(u) || u < 1 || u > 1000) throw Error(L('Use a whole number from 1 to 1,000.', '请输入 1 至 1,000 的整数。')); return {bet: t, numbers, units: u, cost: Prizes.cost(game, t, numbers) * u}; }
-function total() { let x = null; try { x = entry(); } catch {} $('total').textContent = x ? L(`You bet ${sgd(x.cost)}`, `您投注了 ${sgd(x.cost)}`) : ''; }
+function total() { let x = null; try { x = entry(); } catch {} $('total').textContent = x ? L(`You bet ${money(x.cost, GAMES[game].cur)}`, `您投注了 ${money(x.cost, GAMES[game].cur)}`) : ''; }
 for (const id of ['draw', 'bet']) $(id).addEventListener('change', offer);
 $('method').addEventListener('change', () => { useSaved(); offer(); });
+$('game').innerHTML = Object.entries(COUNTRIES).map(([c, n]) => `<optgroup label="${n}">${Object.values(GAMES).filter(g => g.country === c).map(g => `<option value="${g.id}">${g.name}</option>`).join('')}</optgroup>`).join('');
+$('game').addEventListener('change', () => setGame($('game').value));
 $('numbers').addEventListener('input', () => { note(); total(); }); $('units').addEventListener('input', total);
 
 async function load() {
@@ -124,18 +148,21 @@ async function load() {
   if (!me.name) return location.replace(window.SITE_SIDE === '4d' ? '4d-methods.html' : 'methods.html');            // a new member chooses a username there first
   show('member'); draw(); setGame(game);
   // "Record a bet with this method" on the methods page leads here.
-  const from = location.hash.match(/^#add-(\d+)$/); if (from && me.methods[game].some(m => m.id === +from[1])) { $('method').value = 'mine:' + from[1]; useSaved(); offer(); $('add').scrollIntoView({behavior: 'instant'}); }
+  const from = location.hash.match(/^#add-(\d+)$/); if (from && me.methods[GAMES[game].kind].some(m => m.id === +from[1])) { $('method').value = 'mine:' + from[1]; useSaved(); offer(); $('add').scrollIntoView({behavior: 'instant'}); }
 }
 const get = f => fetch(f, {cache: 'no-cache'}).then(r => { if (!r.ok) throw Error(f + ' ' + r.status); return r.json(); });
-const ready = Promise.all([get('results.json'), get('data.json').catch(() => ({})), get('4d.json').catch(() => ({}))]).then(([r, a, b]) => { for (const k in results) results[k] = Object.fromEntries((r[k] || []).map(x => [x.draw, x])); next = {toto: a.next, '4d': b.next}; });
+const ready = Promise.all([get('results.json'), get('my/results.json'), ...Object.values(GAMES).map(g => get(g.data).catch(() => ({})))]).then(([sg, my, ...data]) => {
+  for (const k in results) results[k] = Object.fromEntries((sg[k] || my[k] || []).map(x => [x.draw, x]));
+  special = my.special; next = Object.fromEntries(Object.keys(GAMES).map((k, i) => [k, data[i].next]));
+});
 ready.catch(() => {});                                                 // load() reports it
 if (!M?.bets) show('closed');
 else {
   $('enter').addEventListener('click', () => { try { sessionStorage.setItem('toto-back', 'tracker'); } catch {} });     // methods.js brings them back
   $('add').addEventListener('submit', act('add-msg', async () => {
-    const x = entry(), d = +$('draw').value, date = (isNext() ? upcoming() : results[game][d]).date, method = $('method').value, changed = !!given && GAMES[game].write(given) !== GAMES[game].write(x.numbers);
-    await M.bets.add({game, draw: d, date, method, changed, ...x}); me = await M.bets.mine(); view = view === 'all' ? view : game; draw();
-    $('units').value = 1; $('numbers').value = ''; given = null; offer(); tell('add-msg', L(`Saved: ${sgd(x.cost)} on draw ${d}, ${day(date)}.`, `已保存：${day(date)}第 ${d} 期，投注 ${sgd(x.cost)}。`));
+    const x = entry(), d = +$('draw').value, date = choices[d], method = $('method').value, changed = !!given && GAMES[game].write(given) !== GAMES[game].write(x.numbers);
+    await M.bets.add({game, draw: d, date, method, changed, ...x}); me = await M.bets.mine(); if (view !== game && view !== GAMES[game].country) view = ''; if (!view) view = GAMES[game].country; draw();
+    $('units').value = 1; $('numbers').value = ''; given = null; offer(); tell('add-msg', L(`Saved: ${money(x.cost, GAMES[game].cur)} on ${GAMES[game].name}, ${day(date)}.`, `已保存：${day(date)}，${GAMES[game].name}，投注 ${money(x.cost, GAMES[game].cur)}。`));
   }));
   const start = () => load().catch(e => { console.error(e); show('guest'); tell('guest-msg', L("Your bets didn't load. Please refresh the page.", '您的投注记录未能载入，请刷新页面。'), true); });
   M.onChange?.(start); start();

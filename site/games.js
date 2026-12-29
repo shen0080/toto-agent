@@ -1,5 +1,6 @@
 /* The games on each side: Singapore's own and the Malaysian ones, with the row of buttons that switches between them.
    The choice stays in this browser, one for 4D and one for TOTO. ?game=magnum in an address opens that game.
+   Someone who hasn't chosen yet sees the first game of the country they are in, or Singapore's if we have none for it or can't tell.
    Malaysian games get their data from my/GAME.json, written by malaysia/run.py; prizes are in malaysia/games.py. */
 window.Games = (() => {
   const C = (n, k) => { let r = 1; for (let i = 0; i < k; i++) r = r * (n - i) / (i + 1); return r; };
@@ -17,7 +18,19 @@ window.Games = (() => {
   const side = /^4d/.test(location.pathname.split('/').pop()) ? '4d' : 'toto', list = LIST[side], key = 'toto-game-' + side;
   const find = id => list.find(g => g.id === id);
   let kept = ''; try { kept = localStorage.getItem(key); } catch {}
-  let now = find(new URLSearchParams(location.search).get('game')) || find(kept) || list[0], change = () => {};
+  const chosen = find(new URLSearchParams(location.search).get('game')) || find(kept);
+  let now = chosen || list[0], change = () => {}, picked = !!chosen;
+  // The country, as two letters, from cloudflare/mcp.js. If that doesn't answer within a second, the device's time zone decides. Kept for this visit only.
+  const ZONES = {'Asia/Kuala_Lumpur': 'MY', 'Asia/Kuching': 'MY'};
+  async function country() {
+    try { const c = sessionStorage.getItem('toto-country'); if (c) return c; } catch {}
+    try {
+      const c = (await (await fetch('https://mcp.tiobehpio.com/where', {signal: AbortSignal.timeout(1000)})).json()).country;
+      if (/^[A-Z]{2}$/.test(c)) { try { sessionStorage.setItem('toto-country', c); } catch {} return c; }
+    } catch {}
+    try { return ZONES[Intl.DateTimeFormat().resolvedOptions().timeZone]; } catch {}
+  }
+  const from = chosen || !document.querySelector('.games') ? null : country();     // asked early, so the page waits less
   const count = n => n.toLocaleString('en-SG'), money = x => now.currency + count(x), cash = x => (x < 0 ? '−' : x > 0 ? '+' : '') + money(Math.abs(x));
   // Chance of 3 or more matches with b numbers, and what they cost.
   const chance = (g, b = 6) => { let s = 0; for (let k = 3; k <= 6; k++) s += C(6, k) * C(g.balls - 6, b - k); return s / C(g.balls, b); }, cost = (g, b = 6) => C(b, 6) * g.cost;
@@ -35,7 +48,7 @@ window.Games = (() => {
   document.addEventListener('click', e => {
     const b = e.target.closest('.games [data-game]'); if (!b) return;
     const boxes = [...document.querySelectorAll('.games')], at = boxes.indexOf(b.closest('.games'));
-    now = find(b.dataset.game); try { localStorage.setItem(key, now.id); } catch {}
+    now = find(b.dataset.game); picked = true; try { localStorage.setItem(key, now.id); } catch {}
     draw(); boxes[at].querySelector(`[data-game="${now.id}"]`).focus({preventScroll: true}); change(now);
   });
   /* Calls show(data, game) with the chosen game's data now and after every change, or fail(error). A slow answer for a game that is no longer chosen is dropped. */
@@ -46,7 +59,8 @@ window.Games = (() => {
       loaded[g.id] ||= fetch(g.data, {cache: 'no-cache'}).then(r => { if (!r.ok) throw Error(r.status); return r.json(); });
       loaded[g.id].then(d => { if (g === now) show(d, g); }).catch(e => { delete loaded[g.id]; console.error(e); if (g === now) { blank(); fail(e); } });
     };
-    draw(); change(now);
+    if (picked) { draw(); return change(now); }
+    draw(); from.then(c => { if (!picked) { now = list.find(g => g.country === c) || list[0]; draw(); change(now); } });
   }
   /* The top 3 members in the chosen game, under its live record. title(bet) names a bet type; page is where a member makes a method. */
   function top3(box, title, page) {
@@ -59,5 +73,5 @@ window.Games = (() => {
         : `<p>${L('Nobody ranks yet. A method needs 5 scored draws and a win.', '还没有人上榜。须有 5 期得分并至少中一次。')} <a href="${page}">${L('Test your own method', '测试我的方法')}</a></p>`;
     }).catch(e => { console.error(e); if (g === now) box.hidden = true; });
   }
-  return {use, top3, list, money, cash, count, chance, cost, get now() { return now; }};
+  return {use, top3, list, all: LIST, country: COUNTRY, money, cash, count, chance, cost, get now() { return now; }};
 })();

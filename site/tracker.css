@@ -14,3 +14,4 @@
 .one .when b{font-weight:600}.one .when+.small{margin-top:2px}.one .end{font-weight:500;font-variant-numeric:lining-nums tabular-nums}.one .up{color:var(--el)}.tally small{display:block;color:var(--soft);font-size:14px}.one .num-line{margin-top:8px}.one .num{font-size:26px;font-weight:400;letter-spacing:.08em}.one .num-line{display:flex;flex-wrap:wrap;gap:6px 16px;align-items:center;justify-content:space-between}
 .text{border:0;background:none;color:var(--soft);font:400 15px var(--head);text-decoration:underline;text-underline-offset:4px;min-height:44px;padding:0 4px;cursor:pointer}.text:hover{color:var(--ink)}
 .none{border-radius:var(--round);box-shadow:inset 0 0 0 1px var(--line);padding:28px 24px;color:var(--soft);max-width:none}
+#game-note:empty{display:none}
