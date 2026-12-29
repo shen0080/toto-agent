@@ -1,0 +1,185 @@
+/* The Hourly training page. The numbers come from training.json on the repository's training branch, which agent/train.py rewrites after every run,
+   so the page is up to date without publishing the site again. tests/test_training.js checks the timing and the wording of formulas. */
+const Training = (() => {
+  const CHANCE = 36 / 49, WIN = 0.018638, SPREAD = .0278;       // average matches by luck, odds of 3 or more, and how much one 749-draw replay varies by luck
+  const MIN = 6e4, TEN = 10 * MIN;
+  // The database looks every 10 minutes, at 3, 13, 23... past, and starts a run once the last one began 55 minutes ago (supabase/functions/update-timer).
+  const next = started => Math.ceil((started + 55 * MIN - 3 * MIN) / TEN) * TEN + 3 * MIN;
+  // before: waiting. running: due, and results take about 5 minutes. late: nothing has come 20 minutes after it was due.
+  const state = (started, now) => { const due = next(started); return {due, is: now < due ? 'before' : now < due + 20 * MIN ? 'running' : 'late'}; };
+  const parts = f => [...new Set(typeof f === 'string' ? [f] : f.slice(1).flatMap(parts))];
+  // A formula in words. names(ingredient) and steps are passed in, so the test can use them too.
+  const words = (f, names, steps) => {
+    if (typeof f === 'string') return names(f);
+    const [word] = steps[f[0]], x = f.slice(1).map(p => words(p, names, steps));
+    return x.length === 1 ? `${word} (${x[0]})` : /^[+−×]$/.test(word) ? f.slice(1).map((p, i) => typeof p === 'string' ? x[i] : `(${x[i]})`).join(` ${word} `) : `${word} (${x.join(', ')})`;
+  };
+  const mean = a => a.reduce((s, x) => s + x, 0) / a.length;
+  // Places the dots of one lane so that none overlap: each goes as near the middle line as it can.
+  const swarm = (xs, r) => { const put = []; return xs.map((x, i) => [x, i]).sort((a, b) => a[0] - b[0]).map(([x, i]) => {
+    let y = 0; for (let k = 0; put.some(p => (p[0] - x) ** 2 + (p[1] - y) ** 2 < (2 * r) ** 2); k++) y = (k % 2 ? 1 : -1) * Math.ceil((k + 1) / 2) * r * .5;
+    put.push([x, y]); return {i, x, y}; }).sort((a, b) => a.i - b.i); };
+  return {CHANCE, WIN, SPREAD, next, state, parts, words, mean, swarm};
+})();
+if (typeof module !== 'undefined') module.exports = Training;
+else {
+const $ = i => document.getElementById(i), main = $('training'), esc = s => String(s).replace(/[&<>"']/g, c => `&#${c.charCodeAt()};`);
+const LOCALE = L('en-SG', 'zh-CN'), still = matchMedia('(prefers-reduced-motion: reduce)').matches;
+const INFO = Object.assign({}, ...SHELF.map(s => s[1])), name = k => INFO[k] ? INFO[k][0] : k;
+const many = n => Number(n).toLocaleString('en-SG'), avg = x => Number(x).toFixed(3), when = (s, o) => new Intl.DateTimeFormat(LOCALE, {timeZone: 'Asia/Singapore', ...o}).format(new Date(s));
+const clock = s => when(s, {hour: 'numeric', minute: '2-digit'}), day = s => when(s, {day: 'numeric', month: 'short'}), cash = x => (x < 0 ? '−' : x > 0 ? '+' : '') + 'S$' + many(Math.abs(x));
+const SIDES = [['real', L('Real draws', '真实开彩')], ['fake', L('Made-up draws', '虚构开彩')]], tag = k => `<i class="tag is-${k}"></i>`;
+let data = null, started = 0, asked = 0;
+
+// ---------- the countdown ----------
+function tick() {
+  if (!started) return;
+  const now = Date.now(), {due, is} = Training.state(started, now), left = Math.max(0, Math.ceil((due - now) / 1000)), box = $('next');
+  const mode = box.dataset.is, clockText = `${Math.floor(left / 60)}:${String(left % 60).padStart(2, '0')}`;
+  if (mode !== is + due) {
+    box.dataset.is = is + due;
+    box.innerHTML = is === 'before' ? `<p>${L('Next training in', '距离下次训练')}</p><b aria-live="off"></b><p>${L(`At about ${clock(due)}, Singapore time. It trains every hour.`, `约新加坡时间 ${clock(due)} 开始，每小时训练一次。`)}</p><i></i><p class="small"></p>`
+      : is === 'running' ? `<p>${L('Next training', '下次训练')}</p><b class="word">${L('Should be running now', '应该正在进行')}</b><p>${L('Its results appear here by themselves, usually within 10 minutes.', '结果会自动显示在这里，通常在 10 分钟内。')}</p><i></i><p class="small"></p>`
+      : `<p>${L('Next training', '下次训练')}</p><b class="word">${L('Running late', '有所延迟')}</b><p>${L(`It was due at about ${clock(due)}. This page keeps checking.`, `原定约 ${clock(due)} 开始。本页会继续查看。`)}</p><i></i><p class="small"></p>`;
+    box.querySelector('.small').textContent = L(`Last trained ${day(data.updated)}, ${clock(data.updated)}`, `上次训练：${day(data.updated)} ${clock(data.updated)}`);
+  }
+  if (is === 'before') box.querySelector('b').textContent = clockText;
+  box.style.setProperty('--done', Math.min(100, (now - started) / (due - started) * 100) + '%');
+  if (is !== 'before' && !document.hidden && now - asked > 6e4) load();
+}
+
+// ---------- the last run ----------
+function last(d) {
+  const r = d.last, R = Training.mean(r.real.scores), F = Training.mean(r.fake.scores), gap = R - F, n = r.real.scores.length, mins = Math.max(1, Math.round((new Date(r.ended) - new Date(r.started)) / 6e4));
+  $('last-title').innerHTML = Math.abs(gap) < .002 ? L('Last training: real and <span class="whole">made-up</span> draws finished level', '上次训练：真实与虚构开彩不分上下') : gap > 0 ? L('Last training: real draws finished slightly ahead', '上次训练：真实开彩略为领先') : L('Last training: <span class="whole">made-up</span> draws finished slightly ahead', '上次训练：虚构开彩略为领先');
+  $('last-text').textContent = L(`It ended on ${day(r.ended)} at ${clock(r.ended)} and took ${mins} ${mins === 1 ? 'minute' : 'minutes'}. If TOTO held a pattern the agent could use, real draws would stay ahead hour after hour. One hour proves nothing, because luck moves both sides too.`, `训练于 ${day(r.ended)} ${clock(r.ended)} 结束，用时 ${mins} 分钟。如果 TOTO 有智能体能利用的规律，真实开彩会一小时接一小时地保持领先。单单一小时不能证明什么，因为运气也会让两边有高有低。`);
+  $('last-numbers').innerHTML = [[many(r.formulas), L('formulas tried on real past draws', '个公式在真实过往开彩上试过')], [avg(R), tag('real') + L('matches a draw on real draws', '真实开彩每期平均对中')], [avg(F), tag('fake') + L('matches a draw on made-up draws', '虚构开彩每期平均对中')], [avg(Training.CHANCE), L('matches a draw by pure chance', '纯凭运气每期平均对中')]].map(([b, s]) => `<div><b>${b}</b><span>${s}</span></div>`).join('');
+  $('last').hidden = false; race(r, true);
+  $('best-text').textContent = L(`Each side ran ${n} replays, and these scored highest. Three always come out on top, even on made-up draws where there is nothing to find. So a place here isn't a prediction.`, `每边各进行 ${n} 次重演，以下得分最高。即使在毫无规律的虚构开彩上，也总有三个名列前茅，所以上榜并不是预测。`);
+  $('duel').innerHTML = SIDES.map(([k, t]) => `<h3>${tag(k)}${t}</h3>`).join('') + [0, 1, 2].flatMap(i => SIDES.map(([k, t]) => r[k].top[i] ? entry(r[k].top[i], i, k, t) : '<div></div>')).join('');
+  $('best').hidden = false; lights();
+}
+function entry(e, i, k, side) {
+  const p = Training.parts(e.formula), m = e.moment, hits = m.ticket.filter(x => m.win.includes(x)).length, luck = Math.round(e.draws * Training.WIN);
+  return `<article class="entry is-${k}"><header><i>${i + 1}</i><div><span class="versus">${side}</span><b>${avg(e.average)}</b><span>${L('matches a draw, on average', '每期平均对中')}</span></div></header>
+    <canvas data-hits="${esc(e.hits)}" data-side="${k}" role="img" aria-label="${L(`${+e.wins} wins in ${+e.draws} past draws`, `${+e.draws} 期中赢 ${+e.wins} 次`)}"></canvas>
+    <p>${L(`<strong>${+e.wins} wins</strong> in ${+e.draws} draws. Luck gives about ${luck}. Simulated money: ${cash(e.money)}.`, `${+e.draws} 期中<strong>赢 ${+e.wins} 次</strong>，单凭运气约 ${luck} 次。模拟金额：${cash(e.money)}。`)}</p>
+    <p>${L(p.length === 1 ? 'Its latest formula looks at one thing:' : `Its latest formula looks at ${p.length} things:`, `它最新的公式参考 ${p.length} 项：`)}</p>
+    <ul class="uses">${p.map(x => `<li><b>${esc(name(x))}</b>${INFO[x] ? `<span>${L(', ', '，')}${esc(INFO[x][1])}</span>` : ''}</li>`).join('')}</ul>
+    <details><summary>${L('See the exact formula', '查看完整公式')}</summary><code>${esc(Training.words(e.formula, name, STEPS))}</code></details>
+    <div class="luck"><p>${m.draw ? L(`Its best moment: ${hits} matches in draw ${+m.draw}.`, `最佳一刻：第 ${+m.draw} 期对中 ${hits} 个。`) : L(`Its best moment: ${hits} matches in a made-up draw.`, `最佳一刻：在一期虚构开彩中对中 ${hits} 个。`)}</p><span class="mini">${m.ticket.map(x => `<b class="${m.win.includes(x) ? 'hit' : ''}">${+x}</b>`).join('')}</span></div></article>`;
+}
+
+// One light for each draw the replay played, in order. Wins glow.
+function lights() {
+  const paint = (cv, upto) => {
+    const hits = cv.dataset.hits, w = cv.clientWidth, cols = Math.max(30, Math.floor(w / 11)), s = w / cols, h = Math.ceil(hits.length / cols) * s, dpr = Math.min(devicePixelRatio || 1, 2);
+    if (!w) return;
+    if (cv.width !== Math.round(w * dpr) || cv.height !== Math.round(h * dpr)) { cv.width = Math.round(w * dpr); cv.height = Math.round(h * dpr); cv.style.height = h + 'px'; }
+    const c = cv.getContext('2d'), col = getComputedStyle(cv).getPropertyValue('--c').trim(); c.setTransform(dpr, 0, 0, dpr, 0, 0); c.clearRect(0, 0, w, h);
+    for (let i = 0; i < hits.length; i++) {
+      const x = (i % cols + .5) * s, y = (Math.floor(i / cols) + .5) * s, n = +hits[i], on = i < upto, win = n >= 3 && on;
+      c.globalAlpha = on ? [.13, .26, .46, 1][Math.min(3, n)] : .07; c.fillStyle = win ? col : '#c9d0ea'; c.shadowColor = col; c.shadowBlur = win ? 9 * dpr : 0;
+      c.beginPath(); c.arc(x, y, s * (win ? .42 : .24), 0, 7); c.fill();
+    }
+  };
+  const seen = new IntersectionObserver(es => es.forEach(e => { if (!e.isIntersecting) return; seen.unobserve(e.target);
+    const cv = e.target, n = cv.dataset.hits.length; if (still) return; const t0 = performance.now();
+    (function run(t) { const u = Math.min(1, (t - t0) / 1800); cv.dataset.done = u; paint(cv, u * n); if (u < 1 && cv.isConnected) requestAnimationFrame(run); })(t0); }), {threshold: .4});
+  const sized = new ResizeObserver(es => es.forEach(e => paint(e.target, (still ? 1 : +e.target.dataset.done || 0) * e.target.dataset.hits.length)));
+  document.querySelectorAll('#duel canvas').forEach(cv => { sized.observe(cv); seen.observe(cv); });
+}
+
+// ---------- the race ----------
+function hint(box, x, y, html) {
+  let t = box.querySelector('.tip'); if (!html) return void t?.remove();
+  if (!t) { t = document.createElement('div'); t.className = 'tip'; box.append(t); }
+  t.innerHTML = html; const half = t.offsetWidth / 2; t.style.left = Math.max(half, Math.min(box.clientWidth - half, x)) + 'px'; t.style.top = y + 'px';
+}
+let raceSeen = false;
+function race(r, fresh) {
+  const box = $('race'), w = box.clientWidth; if (!w) return;
+  const all = [...r.real.scores, ...r.fake.scores], off = Math.max(.035, ...all.map(x => Math.abs(x - Training.CHANCE))) * 1.12, small = w < 560, left = small ? 6 : 140, right = 14, X = v => left + (v - Training.CHANCE + off) / (2 * off) * (w - left - right);
+  const rad = Math.min(small ? 6.5 : 9, Math.max(3, 60 / Math.sqrt(r.real.scores.length))), top = 34, put = SIDES.map(([k]) => Training.swarm(r[k].scores.map(X), rad + .8)), H = Math.min(200, Math.max(small ? 100 : 96, 2 * (Math.max(...put.flat().map(p => Math.abs(p.y))) + Math.max(rad, 10)) + (small ? 48 : 24))), laneY = i => top + i * (H + 12) + (small ? 22 : 0) / 2, C = X(Training.CHANCE);
+  let svg = '';
+  SIDES.forEach(([k, t], lane) => {
+    const s = r[k].scores, y0 = laneY(lane), mid = y0 + H / 2, order = s.map((v, i) => [v, i]).sort((a, b) => b[0] - a[0]).map(x => x[1]);
+    svg += `<rect class="lane" x="0" y="${y0}" width="${w}" height="${H}" rx="14"/><text class="strong" x="${small ? 12 : 16}" y="${small ? y0 + 20 : mid - 4}">${t}</text><text x="${small ? w - 12 : 16}" y="${small ? y0 + 20 : mid + 16}" ${small ? 'text-anchor="end"' : ''}>${L('average ', '平均 ')}${avg(Training.mean(s))}</text>`;
+    svg += `<g class="dots start is-${k}">` + put[lane].sort((a, b) => order.indexOf(b.i) - order.indexOf(a.i)).map(p => { const place = order.indexOf(p.i), first = place < 3, y = mid + (small ? 8 : 0) + Math.max(-H / 2 + rad, Math.min(H / 2 - rad - 8, p.y));
+      return `<g class="${first ? 'top' : ''}" data-v="${s[p.i]}" data-p="${place + 1}" data-x="${p.x}" data-y="${y}" style="transform:translate(${p.x}px,${y}px);--home:translate(${C}px,${mid}px);--w:${(p.i % 26) * 28}ms"><circle r="${first ? Math.max(rad, 10) : rad}"/>${first ? `<text y="4.5">${place + 1}</text>` : ''}</g>`; }).join('') + '</g>';
+  });
+  const end = laneY(1) + H, marks = [-1, 1].map(s => Training.CHANCE + s * off * .8);
+  svg += `<line class="chance" x1="${C}" x2="${C}" y1="${top - 8}" y2="${end + 6}"/><text class="strong" x="${C}" y="${top - 15}" text-anchor="middle">${L('chance', '运气')} ${avg(Training.CHANCE)}</text>` + marks.map(v => `<text x="${X(v)}" y="${end + 22}" text-anchor="middle">${avg(v)}</text>`).join('') + `<text x="${C}" y="${end + 22}" text-anchor="middle">${small ? L('matches a draw', '每期对中') : L('average matches a draw', '每期平均对中')}</text>`;
+  box.innerHTML = `<svg height="${end + 30}" viewBox="0 0 ${w} ${end + 30}" role="img" aria-label="${esc(L(`${r.real.scores.length} replays on real draws averaged ${avg(Training.mean(r.real.scores))} matches, and ${r.fake.scores.length} on made-up draws averaged ${avg(Training.mean(r.fake.scores))}. Chance is ${avg(Training.CHANCE)}.`, `真实开彩 ${r.real.scores.length} 次重演平均对中 ${avg(Training.mean(r.real.scores))} 个，虚构开彩 ${r.fake.scores.length} 次平均 ${avg(Training.mean(r.fake.scores))} 个。运气为 ${avg(Training.CHANCE)}。`))}">${svg}</svg>`;
+  const go = () => { box.getBoundingClientRect(); requestAnimationFrame(() => box.querySelectorAll('.dots').forEach(g => g.classList.remove('start'))); };
+  if (still || (raceSeen && !fresh)) return void box.querySelectorAll('.dots').forEach(g => g.classList.remove('start'));
+  if (raceSeen) return go();
+  new IntersectionObserver((es, o) => { if (es.some(e => e.isIntersecting)) { o.disconnect(); raceSeen = true; go(); } }, {threshold: .35}).observe(box);
+}
+$('again').addEventListener('click', () => { raceSeen = true; race(data.last, true); });
+if (still) $('again').hidden = true;
+$('race').addEventListener('pointermove', e => {
+  const box = $('race'), b = box.getBoundingClientRect(), x = e.clientX - b.left, y = e.clientY - b.top; let best = null, far = 26 ** 2;
+  box.querySelectorAll('.dots g').forEach(g => { const d = (g.dataset.x - x) ** 2 + (g.dataset.y - y) ** 2; if (d < far) { far = d; best = g; } });
+  hint(box, best && +best.dataset.x, best && +best.dataset.y, best && `<b>${avg(best.dataset.v)}</b> ${L('matches a draw', '每期对中')}<br>${L(`place ${+best.dataset.p} on this side`, `本边第 ${+best.dataset.p} 名`)}`);
+});
+$('race').addEventListener('pointerleave', () => hint($('race')));
+
+// ---------- hour by hour ----------
+function hours(d) {
+  const u = d.runs || []; if (!u.length) return;
+  $('hours').hidden = false;
+  const tot = k => d[k].total / d[k].replays;
+  $('hours-text').textContent = L(`Over all ${many(d.real.replays)} replays since these ingredients were set: ${avg(tot('real'))} matches a draw on real draws, ${avg(tot('fake'))} on made-up draws and ${avg(Training.CHANCE)} by chance. Every real replay goes through the same past draws, so their scores move together and a small lead there isn't evidence.`,
+    `自采用现有材料以来共 ${many(d.real.replays)} 次重演：真实开彩每期平均对中 ${avg(tot('real'))} 个，虚构开彩 ${avg(tot('fake'))} 个，运气为 ${avg(Training.CHANCE)} 个。真实开彩的每次重演都经过同样的过往开彩，得分会一同变动，所以小幅领先不算证据。`);
+  $('hours-key').innerHTML = SIDES.map(([k, t]) => `<span class="is-${k}">${tag(k)}${t}</span>`).join('') + `<span><i class="dash"></i>${L('chance', '运气')}</span><span><i class="zone"></i>${L('where luck usually lands', '运气通常的范围')}</span>`;
+  $('hours-table').innerHTML = `<table><thead><tr>${[L('Run ended', '结束时间'), L('Formulas', '公式'), SIDES[0][1], SIDES[1][1]].map(t => `<th scope="col">${t}</th>`).join('')}</tr></thead><tbody>${[...u].reverse().map(x => `<tr><td>${day(x.ended)}, ${clock(x.ended)}</td><td>${many(x.formulas)}</td><td>${avg(x.real[1])}</td><td>${avg(x.fake[1])}</td></tr>`).join('')}</tbody></table>`;
+  chart(u);
+}
+function chart(u) {
+  const box = $('hours-plot'), w = box.clientWidth, H = 280, l = 48, r = 14, t = 14, b = 34; if (!w) return;
+  const T = u.map(x => +new Date(x.ended)), luck = x => 1.96 * Training.SPREAD / Math.sqrt(x.real[0]), span = Math.max(T[T.length - 1] - T[0], 36e5), off = Math.max(.012, ...u.flatMap(x => [Math.abs(x.real[1] - Training.CHANCE), Math.abs(x.fake[1] - Training.CHANCE), luck(x)])) * 1.1;
+  const X = v => u.length === 1 ? (l + w - r) / 2 : l + 8 + (v - T[0]) / span * (w - l - r - 16), Y = v => t + (Training.CHANCE + off - v) / (2 * off) * (H - t - b);
+  const band = u.map((x, i) => `${X(T[i])},${Y(Training.CHANCE + luck(x))}`).concat(u.map((x, i) => `${X(T[i])},${Y(Training.CHANCE - luck(x))}`).reverse()).join(' ');
+  let s = [-.8, .8].map(k => Training.CHANCE + k * off).map(v => `<line class="grid" x1="${l}" x2="${w - r}" y1="${Y(v)}" y2="${Y(v)}"/><text x="0" y="${Y(v) + 5}">${avg(v)}</text>`).join('') + `<polygon class="luckband" points="${band}"/><line class="chance" x1="${l}" x2="${w - r}" y1="${Y(Training.CHANCE)}" y2="${Y(Training.CHANCE)}"/><text x="0" y="${Y(Training.CHANCE) + 5}">${avg(Training.CHANCE)}</text>`;
+  // A line joins runs that followed each other. A long gap means the timer missed some hours, so the line stops there.
+  for (const [k] of [...SIDES].reverse()) s += `<path class="line is-${k}" d="${u.map((x, i) => `${i && T[i] - T[i - 1] < 2.5 * 36e5 ? 'L' : 'M'}${X(T[i])} ${Y(x[k][1])}`).join('')}"/>` + u.map((x, i) => `<circle class="spot is-${k}" cx="${X(T[i])}" cy="${Y(x[k][1])}" r="${u.length > 40 ? 3 : 5}"/>`).join('');
+  let edge = -Infinity; u.forEach((x, i) => { const p = X(T[i]), lastOne = i === u.length - 1; if ((p - edge > 84 && (lastOne || X(T[u.length - 1]) - p > 84)) || lastOne) { s += `<text x="${p}" y="${H - 8}" text-anchor="${lastOne && u.length > 1 ? 'end' : i || u.length === 1 ? 'middle' : 'start'}">${clock(x.ended)}</text>`; edge = p; } });
+  box.innerHTML = `<svg height="${H}" viewBox="0 0 ${w} ${H}" role="img" aria-label="${L('Average matches a draw in each run, on real and made-up draws. The table below has the numbers.', '每次训练在真实与虚构开彩上的每期平均对中数，数字见下方表格。')}">${s}<line class="grid cross" y1="${t}" y2="${H - b}" visibility="hidden"/></svg>`;
+  box.onpointermove = e => { const x = e.clientX - box.getBoundingClientRect().left, i = T.reduce((a, v, j) => Math.abs(X(v) - x) < Math.abs(X(T[a]) - x) ? j : a, 0), c = box.querySelector('.cross'), g = u[i];
+    c.setAttribute('x1', X(T[i])); c.setAttribute('x2', X(T[i])); c.setAttribute('visibility', 'visible');
+    hint(box, X(T[i]), Math.min(Y(g.real[1]), Y(g.fake[1])), `${day(g.ended)}, ${clock(g.ended)}<br>${SIDES.map(([k, n]) => `${tag(k)}<b>${avg(g[k][1])}</b> ${n}`).join('<br>')}`); };
+  box.onpointerleave = () => { hint(box); box.querySelector('.cross')?.setAttribute('visibility', 'hidden'); };
+}
+
+// ---------- the loop: a light goes round the five steps, and the list beside it follows ----------
+{
+  const C = 190, Rr = 142, at = u => [C + Rr * Math.sin(u * 2 * Math.PI), C - Rr * Math.cos(u * 2 * Math.PI)], len = 2 * Math.PI * Rr, steps = [...$('steps').children];
+  $('ring').innerHTML = `<svg viewBox="0 0 380 380"><circle class="orbit" cx="${C}" cy="${C}" r="${Rr}"/><circle class="trail" cx="${C}" cy="${C}" r="${Rr}" stroke-dasharray="${len * .16} ${len}" transform="rotate(-90 ${C} ${C})"/><circle class="light" r="7"/>${steps.map((_, i) => { const [x, y] = at(i / 5); return `<g class="node"><circle cx="${x}" cy="${y}" r="27"/><text x="${x}" y="${y + 7}">${i + 1}</text></g>`; }).join('')}<text class="core" x="${C}" y="${C + 4}">749</text><text class="core sub" x="${C}" y="${C + 28}">${L('past draws, replayed', '期过往开彩重演')}</text></svg>`;
+  const nodes = [...document.querySelectorAll('#ring .node')], light = document.querySelector('#ring .light'), trail = document.querySelector('#ring .trail'); let on = -1, t0 = 0, seen = false;
+  const show = u => { const [x, y] = at(u), i = Math.floor(u * 5 + .12) % 5; light.setAttribute('cx', x); light.setAttribute('cy', y); trail.setAttribute('transform', `rotate(${u * 360 - 90 - 57.6} ${C} ${C})`); if (i !== on) { on = i; [nodes, steps].forEach(a => a.forEach((n, j) => n.classList.toggle('on', j === i))); } };
+  // It rests a while at each step, so there is time to read.
+  const frame = t => { if (!seen) return; t0 ||= t; const p = (t - t0) / 3400 % 5, i = Math.floor(p), k = Math.max(0, (p - i - .68) / .32); show(((i + k * k * (3 - 2 * k)) / 5) % 1); requestAnimationFrame(frame); };
+  show(0); if (!still) new IntersectionObserver(es => { const now = es[es.length - 1].isIntersecting; if (now && !seen) { seen = true; requestAnimationFrame(frame); } seen = now; }).observe($('ring'));
+}
+
+// ---------- the ingredients ----------
+function shelf(used) {
+  $('ingredients-text').textContent = L(`A formula mixes some of ${Object.keys(INFO).length} ingredients. Each one gives every number from 1 to 49 a value before a draw, and the six highest totals become the pick.${used.size ? ' An orange dot marks what the best 3 on real draws used.' : ''}`, `公式由 ${Object.keys(INFO).length} 种材料中的几种混合而成。每种材料在开彩前为 1 至 49 的每个号码给出一个数值，总值最高的六个就是选号。${used.size ? '橙色圆点标示真实开彩前三名所用的材料。' : ''}`);
+  $('shelf').innerHTML = SHELF.map(([t, x]) => `<details class="group-of"${innerWidth > 620 ? ' open' : ''}><summary>${t}</summary><ul class="uses">${Object.entries(x).map(([k, [n, why]]) => `<li class="${used.has(k) ? 'used' : ''}"><b>${n}</b><span>${L(', ', '，')}${why}</span></li>`).join('')}</ul></details>`).join('');
+}
+
+async function load() {
+  asked = Date.now();
+  try {
+    const r = await fetch(main.dataset.from, {cache: 'no-cache'}); if (!r.ok) throw Error(r.status);
+    const d = await r.json(); if (data && data.updated === d.updated) return;
+    data = d; started = +new Date(d.last ? d.last.started : d.updated) ; $('next').dataset.is = ''; tick();
+    if (d.last) last(d);
+    hours(d); shelf(new Set(d.last ? d.last.real.top.flatMap(e => Training.parts(e.formula)) : []));
+  } catch (e) { console.error(e); if (!data) $('next').innerHTML = `<p>${L("The latest training didn't load. This page tries again every minute.", '最新的训练未能载入，本页每分钟会再试一次。')}</p>`; }
+}
+shelf(new Set()); load(); setInterval(() => data ? tick() : Date.now() - asked > 6e4 && load(), 1000);
+document.addEventListener('visibilitychange', () => { if (!document.hidden) tick(); });
+let width = innerWidth; addEventListener('resize', () => { if (innerWidth === width || !data) return; width = innerWidth; if (data.last) race(data.last); if (data.runs?.length) chart(data.runs); });
+}
