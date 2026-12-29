@@ -18,7 +18,7 @@ The site calls this recursive self-improvement training, and version 1.x "revisi
 
 ## Every hour
 
-`.github/workflows/train.yml` runs `agent/train.py`. The agent replays past draws in a sandbox, sees each result only after its pick is locked, and plays the same number of fake random histories as a luck check. What it learns is saved on the `training` branch, never on `main`. After each draw, the best formula from this training joins the challengers (at most 5 formulas at a time). Its formulas are built from 63 ingredients, 12 of them invented for this project (`toto/rsi/invented.py`). The hourly scores never promote anything: only new draws can.
+`.github/workflows/train.yml` runs `agent/train.py`. The agent replays past draws in a sandbox, sees each result only after its pick is locked, and plays the same number of fake random histories as a luck check. What it learns is saved on the `training` branch, never on `main`. After each draw, the best formula from this training joins the challengers (at most 5 formulas at a time). Its formulas are built from 63 ingredients, 12 of them invented for this project (`toto/rsi/invented.py`). The hourly scores never promote anything: only new draws can. The site's Hourly training page (`site/training.html`) reads `training.json` straight from the `training` branch, so it shows a new run without a new release of the site. Its words for the ingredients are in `site/training-names.js`.
 
 ## Where things are
 

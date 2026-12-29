@@ -26,6 +26,8 @@ def life(M, X):
 
 # No block may see a later result, and that includes the twelve invented ones.
 names, _, F1 = features.build(M, X, days, ids, extra=True); assert set(c.__name__ for c in invented.ALL) <= set(names) and len(names) == 63 and np.isfinite(F1).all()
+shown = open(os.path.join(os.path.dirname(os.path.dirname(os.path.abspath(__file__))), 'site', 'training-names.js')).read()      # the page explains every one
+shelf, steps = shown.split('const STEPS'); assert all(f'{x}: [' in shelf for x in names) and shelf.count(': [') == len(names) and all(f'{x}: [' in steps for x in (*rsi.ONE, *rsi.TWO))
 for t in (150, 700, len(M)-1):
     a, b = M.copy(), X.copy(); a[t:], b[t:] = train.fake((len(M)-t, 49), np.random.default_rng(t)); F2 = features.build(a, b, days, ids, extra=True)[2]
     assert (F1[:t+1] == F2[:t+1]).all(), 'a block sees a later result'
@@ -49,6 +51,14 @@ assert train.choose({'size': {'6': [400, 400*.70], '12': [400, 400*.70], '18': [
 with tempfile.TemporaryDirectory() as t:
     q = os.path.join(t, 'training.json'); train.main(q, 0); train.main(q, 0); x = json.load(open(q))
     assert x['real']['replays'] == x['fake']['replays'] == 4 and x['best'][0]['average'] == x['real']['best'] and x['formulas'] == sum(b['tested'] for b in x['best'])
+    l = x['last']; assert len(x['runs']) == 2 and x['runs'][-1]['ended'] == l['ended'] == x['updated'] and l['started'] <= l['ended'] and sum(u['formulas'] for u in x['runs']) == x['formulas']
+    for k in ('real', 'fake'):                                                     # what the Hourly training page shows
+        assert x['runs'][-1][k][0] == len(l[k]['scores']) == 2 and len(l[k]['top']) == 2 and l[k]['top'][0]['average'] >= l[k]['top'][1]['average']
+        for r in l[k]['top']:
+            h = [int(c) for c in r['hits']]; m = r['moment']
+            assert len(h) == r['draws'] and abs(sum(h)/len(h)-r['average']) < 1e-9 and sum(c >= 3 for c in h) == r['wins'] and max(h) == len(set(m['ticket']) & set(m['win'])) and len(m['ticket']) == len(m['win']) == 6
+            assert (m['draw'] is None) == (k == 'fake') and (k == 'fake' or m['win'] == [int(i)+1 for i in np.flatnonzero(M[ids.index(m['draw'])])] and m['draw'] not in formulas.SEALED)
+    assert not any('hits' in b or 'moment' in b for b in x['best'])
 with tempfile.TemporaryDirectory() as t:                                           # a new set of blocks starts the scores again
     q = os.path.join(t, 'training.json'); json.dump(dict(formulas=7, updated='x', learned={'size': {'6': [1, .7]}}, best=[1], real=dict(replays=2, total=1., best=.8), fake=dict(replays=2, total=1., best=.8)), open(q, 'w'))
     x = train.start(q); assert x['blocks'] == 63 and x['formulas'] == x['real']['replays'] == 0 and x['earlier'][0]['blocks'] == 51 and not x['best'] and not x['learned']

@@ -11,6 +11,9 @@ gets as many tries as the real search does.
 From hour to hour the agent learns how to search: which settings gave better blind scores. Those settings and the best
 formulas were picked because of past draws, so they prove nothing. Only new draws can make a new revision (update.py).
 Draws 4143 to 4246 stay sealed: no formula is trained or scored on them. This never touches saved picks or state.json.
+
+The site's Hourly training page (site/training.js) reads the saved file: "last" is the newest run with its 3 best replays
+on real and on fake draws, and "runs" has one line for each run.
 """
 import datetime as dt, json, os, sys, time
 import formulas                       # sets one thread for each process before numpy loads
@@ -21,6 +24,7 @@ from money_score import score
 
 SETTINGS = dict(block=[25, 50, 100], memory=[300, 600, 10000], size=[6, 12, 18], price=[.0005, .001, .003])
 TESTS, KEEP, WORKERS = 1000, 20, 4    # formulas for each block, best replays kept, replays at once
+RUNS, TOP = 72, 3                     # runs kept for the page's chart, best replays shown for the last run
 SHARES = {int(k): v for k, v in json.load(open(os.path.join(os.path.dirname(os.path.dirname(os.path.abspath(__file__))), 'toto', 'money_scores.json')))['typical_share'].items()}
 
 
@@ -47,16 +51,18 @@ def replay(job):
     if not real: M, X = fake(M.shape, np.random.default_rng([seed, 1]))
     names, _, F = features.build(M, X, days, ids, extra=True); tie = formulas.ties(ids)
     use = np.array([k for k, i in enumerate(ids) if k >= rsi.WARMUP and i not in formulas.SEALED]); start = rsi.FIRST-rsi.WARMUP
-    rsi.BUDGET, rsi.MAXSIZE, rsi.PRICE = TESTS, s['size'], s['price']; a = rsi.Agent(len(names), seed); hits, money, n = [], 0, 0
+    rsi.BUDGET, rsi.MAXSIZE, rsi.PRICE = TESTS, s['size'], s['price']; a = rsi.Agent(len(names), seed); hits, picked, money, n = [], [], 0, 0
     for e in range(start, len(use), s['block']):
         past, block = use[max(0, e-s['memory']):e], use[e:e+s['block']]
         f, _, k = a.revise(F[past], M[past], tie[past]); n += k                      # only finished draws go in
         t = rsi.tickets(f, F[block], tie[block])                                     # locked
-        got = rsi.matches(t, M[block]); hits += got.tolist()                         # results opened
+        got = rsi.matches(t, M[block]); hits += got.tolist(); picked += t.tolist()                         # results opened
         money += sum(score([int(x)+1 for x in q], [int(x)+1 for x in np.flatnonzero(M[d])], int(X[d].argmax())+1, SHARES) for q, d in zip(t, block))
         a.learn([(g, float(rsi.matches(rsi.tickets(g, F[block], tie[block]), M[block]).mean())) for _, g in a.pop[:20]])
     past = use[-s['memory']:]; f, _, k = a.revise(F[past], M[past], tie[past])         # the formula it would play next
-    return dict(real=real, seed=seed, settings=s, formula=formulas.named(f, names), average=float(np.mean(hits)), blocks=len(names), wins=sum(h >= 3 for h in hits), draws=len(hits), money=money, tested=n+k)
+    k = max(range(len(hits)), key=lambda i: (hits[i], i)); d = use[start+k]              # its best draw, the latest if several tie
+    moment = dict(draw=int(ids[d]) if real else None, ticket=sorted(int(x)+1 for x in picked[k]), win=[int(x)+1 for x in np.flatnonzero(M[d])])
+    return dict(real=real, hits=''.join(map(str, hits)), moment=moment, seed=seed, settings=s, formula=formulas.named(f, names), average=float(np.mean(hits)), blocks=len(names), wins=sum(h >= 3 for h in hits), draws=len(hits), money=money, tested=n+k)
 
 
 def add(t, r):
@@ -65,7 +71,22 @@ def add(t, r):
     if not r['real']: return
     for k, v in r['settings'].items():
         x = t['learned'].setdefault(k, {}).setdefault(str(v), [0, 0.]); x[0] += 1; x[1] += r['average']
-    t['best'] = sorted([b for b in t['best'] if b['formula'] != r['formula']]+[{k: v for k, v in r.items() if k != 'real'}], key=lambda b: -b['average'])[:KEEP]
+    t['best'] = sorted([b for b in t['best'] if b['formula'] != r['formula']]+[{k: v for k, v in r.items() if k not in ('real', 'hits', 'moment')}], key=lambda b: -b['average'])[:KEEP]
+
+
+def summary(began, ended, results):
+    """What the page shows about one run: every replay's score, and the best few in full."""
+    side = lambda real: [r for r in results if r['real'] == real]
+    show = lambda r: {k: r[k] for k in ('formula', 'average', 'wins', 'draws', 'money', 'hits', 'moment')}
+    return dict(started=began, ended=ended, formulas=sum(r['tested'] for r in side(True)),
+                **{k: dict(scores=[round(r['average'], 4) for r in side(real)], top=[show(r) for r in sorted(side(real), key=lambda r: -r['average'])[:TOP]]) for k, real in (('real', True), ('fake', False))})
+
+
+def line(run):
+    return dict(ended=run['ended'], formulas=run['formulas'], **{k: [len(run[k]['scores']), round(sum(run[k]['scores'])/len(run[k]['scores']), 5)] for k in ('real', 'fake')})
+
+
+def now(): return dt.datetime.now(dt.timezone(dt.timedelta(hours=8))).isoformat(timespec='seconds')
 
 
 def fresh(blocks, earlier=()):
@@ -82,15 +103,15 @@ def start(path):
 
 
 def main(path, seconds):
-    t = start(path); before = sum(e['real']['replays'] for e in t['earlier'])
+    began = now(); t = start(path); results = []; before = sum(e['real']['replays'] for e in t['earlier'])
     stop = time.time()+seconds
     with Pool(WORKERS) as pool:
         while True:
-            n = before+t['real']['replays']; began = time.time()
+            n = before+t['real']['replays']; round_ = time.time()
             jobs = [(n+i, choose(t['learned'], np.random.default_rng([n+i, 2])), real) for i in range(WORKERS//2) for real in (True, False)]
-            for r in pool.map(replay, jobs, 1): assert r.pop('blocks') == t['blocks']; add(t, r)
-            if time.time()+(time.time()-began) > stop: break
-    t['updated'] = dt.datetime.now(dt.timezone(dt.timedelta(hours=8))).isoformat(timespec='seconds')
+            for r in pool.map(replay, jobs, 1): assert r.pop('blocks') == t['blocks']; add(t, r); results.append(r)
+            if time.time()+(time.time()-round_) > stop: break
+    t['updated'] = now(); t['last'] = summary(began, t['updated'], results); t['runs'] = (t.get('runs', [])+[line(t['last'])])[-RUNS:]
     with open(path+'.new', 'w') as f: json.dump(t, f, indent=1)
     os.replace(path+'.new', path)
     print(f"{t['formulas']:,} formulas so far. Real draws: {t['real']}. Fake draws: {t['fake']}")
