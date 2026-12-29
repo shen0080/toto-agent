@@ -8,6 +8,10 @@
 .inner{min-height:72svh}.short{min-height:46svh}.inner h1{max-width:13ch}
 
 /* Home: a headline beside the globe, and the top 3 along the foot of the first screen. */
+/* The first screen's way in to connect.html. */
+.own{display:block;width:fit-content;max-width:29em;margin-top:16px;padding:14px 20px;border-radius:18px;background:var(--glass);box-shadow:inset 0 0 0 1px var(--el);color:var(--ink);text-decoration:none}
+@media(min-aspect-ratio:19/20) and (max-height:700px){.own{margin-top:10px;padding:10px 20px}.own span{display:none!important}}
+.own b{display:block;font:500 18px/1.3 var(--head)}.own b::after{content:' →'}.own span{display:block;margin-top:2px;font-size:15px;color:var(--lead)}.own:hover b{color:var(--el)}
 .opening[data-view=home]{grid-template-rows:1fr auto}.opening[data-view=home] .words{align-self:center}
 .top3{border-radius:var(--round);background:var(--panel);padding:14px 24px}.top3 h2{font-size:18px;font-weight:500;letter-spacing:-.01em;margin:0}.top3 h2 span{color:var(--el);font-family:'Noto Serif SC',serif;margin-right:4px}
 .top3 ol{list-style:none;margin:0;padding:0;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:0 28px}
@@ -20,6 +24,8 @@
 .more{display:inline-flex;align-items:center;gap:10px;min-height:44px;color:var(--ink);font-weight:500;text-decoration:none}.more::after{content:'';width:34px;height:34px;border-radius:50%;background:rgb(var(--wash)/.11) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23fff' stroke-width='1.8'%3E%3Cpath d='M6 12h12M13 7l5 5-5 5'/%3E%3C/svg%3E") center/20px no-repeat;transition:transform .3s,background-color .3s}.more:hover::after{transform:translateX(5px);background-color:rgb(var(--wash)/.23)}
 .facts{margin:26px 0 18px;display:grid}.facts div{display:flex;flex-direction:row-reverse;justify-content:flex-end;align-items:baseline;gap:18px;border-top:1px solid var(--line);padding:12px 0}.facts dd{margin:0;flex:none;min-width:3.4em;font-size:clamp(28px,2.8vw,38px);font-weight:300;letter-spacing:-.04em;line-height:1.1;white-space:nowrap}.facts dt{color:var(--soft);font-size:16px;line-height:1.35}
 @media(max-aspect-ratio:19/20){
+  /* On a phone it sits above the headline, so it shows without scrolling. */
+  .opening[data-view=home] .words{position:relative}.own{position:absolute;bottom:calc(100% + 22px);margin:0;padding:11px 16px;-webkit-backdrop-filter:blur(8px);backdrop-filter:blur(8px)}.own span{font-size:14px}
   .opening[data-view=home]{grid-template-rows:auto auto;align-content:end}.opening[data-view=home] .words{margin-top:44svh}.opening[data-view=home] h1{font-size:clamp(34px,8.6vw,62px)}
   .chapter{align-items:end;padding-bottom:9svh}.chapter[data-side=left]>div{margin-left:0}.chapter>div{max-width:560px;padding-top:44svh}
   .chapter>div::before,.opening[data-view=home] .words::before{content:'';position:absolute;z-index:-1;inset:auto 0 0;height:62svh;pointer-events:none;background:linear-gradient(rgb(var(--veil)/0),rgb(var(--veil)/.86) 42%)}.chapter{position:relative}}
@@ -38,3 +44,11 @@ main.band h2{font-size:clamp(22px,2.1vw,28px);margin-top:36px}main.band h2:first
 @media(max-width:800px){.inner.dream.opening{padding-top:208px}}
 @media(min-aspect-ratio:19/20) and (max-width:1000px){.opening[data-view=home] .lead{max-width:21em}}
 :lang(zh-Hans) .chapter h2{max-width:9em}
+/* Home: the hourly training. Each dot is one replay, orange on real draws and blue on made-up ones, as on training.html. */
+#trains .facts{margin:16px 0 14px;grid-template-columns:repeat(2,minmax(0,1fr));gap:0 24px}#trains .facts div{display:block}#trains .facts dd{min-width:0;font-variant-numeric:tabular-nums lining-nums}#trains .facts dd+dt,#trains .facts dt{font-size:15px}#trains .facts div{display:flex;flex-direction:column-reverse;gap:3px}
+#trains-race{margin:0 0 8px}#trains-race .is-real{--c:#f0703f}#trains-race .is-fake{--c:#5b8def}#trains-race p{max-width:none;display:flex;justify-content:space-between;margin:0;font-size:15px;color:var(--ink)}#trains-race b{font-weight:500}#trains-race .small{display:block;color:var(--soft);font-size:14px;margin-top:8px}
+.track{position:relative;height:26px;margin:3px 0 8px;border-radius:13px;background:rgb(var(--wash)/.07)}.track::after{content:'';position:absolute;left:50%;top:-2px;bottom:-2px;border-left:1.5px dashed var(--ink);opacity:.7}
+.track i{position:absolute;left:50%;top:50%;width:11px;height:11px;margin:-5.5px;border-radius:50%;background:var(--c);opacity:.72;transition:left 1.2s cubic-bezier(.2,.75,.25,1) var(--w)}.go .track i{left:var(--x)}
+@media(prefers-reduced-motion:reduce){.track i{transition:none}}
+@media(min-aspect-ratio:19/20) and (max-height:700px){#trains h2{font-size:38px;max-width:none;margin-bottom:10px}#trains p{margin-block:8px}#trains .facts{margin:12px 0 8px}#trains .facts div{padding:8px 0}#trains-race .small{margin:4px 0 0}}
+@media(max-aspect-ratio:19/20){#trains{overflow-x:clip}#trains>div{position:relative}#trains>div::before{inset:calc(44svh - 64px) -60vw -9svh -5vw;height:auto;background:linear-gradient(rgb(var(--veil)/0),rgb(var(--veil)/.93) 64px)}}
