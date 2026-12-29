@@ -1,0 +1,71 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Connect your AI agent to TOTO Prediction</title>
+<meta name="description" content="Lock in the six TOTO numbers you sense before each draw and see how you do against luck.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Host+Grotesk:wght@300..700&family=Noto+Sans+SC:wght@300;400;500;700&family=Noto+Serif+SC:wght@500&display=swap">
+<script src="lang.js"></script>
+<link rel="stylesheet" href="style.css">
+<link rel="stylesheet" href="scene.css">
+<link rel="stylesheet" href="methods.css">
+<link rel="stylesheet" href="connect.css">
+</head>
+<body>
+<nav class="site" aria-label="Main menu"><a class="brand" href="index.html" aria-label="TOTO Prediction, home"><svg viewBox="-52 -52 104 104" aria-hidden="true"><g transform="rotate(28)" fill="currentColor"><circle r="8"/><path d="M-1.5-12L-5-52H5L1.5-12ZM-1.5 12L-5 52H5L1.5 12Z"/><g fill="none" stroke="currentColor" stroke-width="2.8"><ellipse rx="18" ry="11"/><ellipse rx="28.5" ry="17.5"/><ellipse rx="39" ry="24"/><ellipse rx="49.5" ry="30.5"/></g></g></svg><b><span class="toto">TOTO</span> Prediction</b></a><a class="switch" href="4d.html"><span class="words-only">Switch to </span>4D</a><div id="links"><div class="group"><button type="button" class="top" aria-expanded="false" aria-controls="drop5">Home</button><div class="drop" id="drop5"><a href="index.html#how"><b>How it works</b><small>Scoring, data and playing safe</small></a><a href="privacy.html"><b>Privacy</b><small>What we store and how to delete it</small></a></div></div>
+<div class="group"><button type="button" class="top" aria-expanded="false" aria-controls="drop0">Picks</button><div class="drop" id="drop0"><a href="index.html#picks"><b>All picks</b><small>The agent's six numbers, then every method's</small></a><a href="index.html#reading"><b>Reading</b><small>Hetu, Luoshu and I Ching behind the pick</small></a></div></div>
+<div class="group"><button type="button" class="top" aria-expanded="false" aria-controls="drop1">Results</button><div class="drop" id="drop1"><a href="index.html#test"><b>Test results</b><small>Every method against random picks</small></a><a href="index.html#live"><b>Live record</b><small>Real draws, win or lose</small></a><a href="index.html#versions"><b>Revisions</b><small>What changed in the agent and when</small></a></div></div>
+<div class="group"><button type="button" class="top here" aria-expanded="false" aria-controls="drop2">Members</button><div class="drop" id="drop2"><a href="methods.html"><b>Your methods</b><small>Your picks and scores</small></a><a href="methods.html#bazi"><b>Your 八字</b><small>Four Pillars, 大运 and 流年</small></a><a href="methods.html#maker"><b>Design a method</b><small>Up to 3 of your own</small></a><a href="gut.html"><b>Gut feeling test</b><small>Lock in six numbers you sense</small></a><a href="connect.html" aria-current="page"><b>Connect your AI agent</b><small>Ask about TOTO and 4D in your own AI</small></a></div></div>
+<div class="group"><button type="button" class="top" aria-expanded="false" aria-controls="drop3"><span>Dream<span class="long"> numbers</span><span class="slim">s</span></span></button><div class="drop" id="drop3"><a href="dream.html"><b>Decipher a dream</b><small>Turn a dream into six numbers</small></a><a href="dream.html#dream-win"><b>Do they win?</b><small>What we checked</small></a><a href="dream.html#dream-sources"><b>Where they come from</b><small>The old books and number lists</small></a></div></div>
+<a class="top" href="forum.html">Forum</a>
+</div><div class="account" id="account"><a class="gold" href="methods.html#login">Log in</a></div></nav>
+<script src="side.js"></script>
+<div id="sky" data-shape="tesseract" data-scene="gate" aria-hidden="true"></div>
+<header class="opening inner">
+  <div class="words"><h1>Connect your own AI agent</h1>
+  <p class="lead">Ask about TOTO and 4D in the AI you already use. It can read our results, saved picks and track record. <strong>It's free, with no login.</strong></p>
+  <p class="do"><a class="btn" href="#agents">Choose your agent</a></p></div>
+</header>
+<main id="connect">
+<section class="band"><h2>Give your agent this address</h2>
+  <p>The connector uses MCP, a shared standard for AI agents. Any agent that accepts a remote MCP server can use this one address.</p>
+  <div class="copy"><code>https://jhmzlsohbsyhvolkijru.supabase.co/functions/v1/mcp</code><button type="button" class="btn quiet" data-copy>Copy address</button></div>
+</section>
+<section class="band" id="agents"><h2>Choose your agent</h2>
+  <div class="tabs" role="group" aria-label="Choose your agent" id="which" hidden></div>
+<div class="tray steps" id="for-grok" data-name="Grok"><h3>Grok</h3><ol><li>On a computer, open <a href="https://grok.com/connectors">grok.com/connectors</a>.</li><li>Choose New Connector, then Custom.</li><li>Paste the address and finish adding it.</li><li>Start a chat and ask your question.</li></ol><p class="small">On a business plan, your team's admin has to add it first. We haven't tested Grok yet.</p></div>
+<div class="tray steps" id="for-grokbot" data-name="Grok Bot"><h3>Grok Bot</h3><ol><li>Send your bot the message below.</li><li>Check that the name and address it shows are right, then press Add it.</li><li>Type @ in the chat, choose TOTO Prediction and ask your question.</li></ol><div class="copy"><code>Add a custom server called TOTO Prediction with this address: https://jhmzlsohbsyhvolkijru.supabase.co/functions/v1/mcp</code><button type="button" class="btn quiet" data-copy>Copy</button></div><p class="small">The words "custom server" matter. Without them the bot may add something else. We haven't tested Grok Bot yet.</p></div>
+<div class="tray steps" id="for-muse" data-name="Muse"><h3>Muse</h3><ol><li>Send Muse the message below.</li><li>If it asks, say the server uses streamable HTTP and needs no login or key.</li><li>When it's saved, start a new chat and ask your question.</li></ol><div class="copy"><code>Connect to this remote MCP server and save it as a skill called TOTO Prediction: https://jhmzlsohbsyhvolkijru.supabase.co/functions/v1/mcp Then list its tools.</code><button type="button" class="btn quiet" data-copy>Copy</button></div><p class="small">Muse launched in the US only, so it may not be available to you yet. We haven't tested Muse yet.</p></div>
+<div class="tray steps" id="for-openclaw" data-name="OpenClaw"><h3>OpenClaw</h3><ol><li>Run the command below where OpenClaw is installed.</li><li>Run <code>openclaw mcp probe toto</code>. It should find 4 tools.</li><li>Ask your question.</li></ol><div class="copy"><code>openclaw mcp set toto '{"url":"https://jhmzlsohbsyhvolkijru.supabase.co/functions/v1/mcp","transport":"streamable-http"}'</code><button type="button" class="btn quiet" data-copy>Copy</button></div><p class="small">Tested with OpenClaw on 29 December 2026.</p></div>
+<div class="tray steps" id="for-claude" data-name="Claude"><h3>Claude</h3><ol><li>Open the <a href="https://claude.ai/customize/connectors">connectors page</a>.</li><li>Choose Add, then Add custom connector.</li><li>Paste the address, choose Continue, then Add.</li><li>Start a chat and ask your question.</li></ol><p class="small">The Free plan allows one custom connector. Tested with Claude Code on 29 December 2026, but not yet in the Claude app.</p></div>
+<div class="tray steps" id="for-chatgpt" data-name="ChatGPT"><h3>ChatGPT</h3><ol><li>Open ChatGPT on the web and go to Plugins.</li><li>Press the plus button, then choose Add custom MCP server.</li><li>Paste the address and choose no authentication.</li><li>Choose Create as a plugin, then ask your question in a new chat.</li></ol><p class="small">OpenAI lists this for Business, Enterprise and Edu plans only. We haven't tested ChatGPT yet.</p></div>
+<div class="tray steps" id="for-other" data-name="Another agent"><h3>Another agent</h3><ol><li>Look in its settings for connectors, plugins or MCP servers.</li><li>Add a remote MCP server and paste the address.</li><li>If it asks, choose streamable HTTP and no login.</li></ol><p class="small">An agent without MCP support can't connect.</p></div>
+  <p class="small">Apps change their menus, so the names may differ a little from these steps.</p>
+</section>
+<section class="band"><h2>What you can ask</h2>
+  <div class="cols">
+    <div><h3>Winning numbers</h3><p>"What were the last five TOTO draws?" "What won first prize in 4D last Sunday?"</p></div>
+    <div><h3>The next pick</h3><p>"What does TOTO Prediction pick for the next draw?" "What does its I Ching method say for 4D?"</p></div>
+    <div><h3>The track record</h3><p>"Has any TOTO Prediction method done better than luck?"</p></div>
+    <div><h3>Your own numbers</h3><p>"Did 3 17 20 24 26 29 win anything in TOTO draw 4247?"</p></div>
+  </div>
+  <p class="small">Draws are random, and no method here has beaten random picks. One TOTO ticket has about a 1 in 54 chance of matching 3 or more numbers.</p>
+</section>
+<section class="band"><h2>What your agent can see</h2>
+  <div class="cols">
+    <div><h3>Only what's public</h3><p>It reads the same results, picks and records that anyone can see on this site.</p></div>
+    <div><h3>Nothing about you</h3><p>It can't see or change your account, your methods or your 八字, and it can't buy tickets.</p></div>
+    <div><h3>Your AI company's rules</h3><p>What you ask, and what your agent reads here, is handled under your AI company's own terms.</p></div>
+  </div>
+</section>
+</main>
+<footer class="band foot"><p>This is an experiment with simulated money. It isn't betting advice and isn't connected to Singapore Pools. If gambling is causing worry, the <a href="https://www.msf.gov.sg/ncpg/services/national-problem-gambling-helpline-and-webchat">National Problem Gambling Helpline</a> is open daily, 8am to 11pm.</p><p><a href="privacy.html">Privacy</a></p></footer>
+<script>Lang.page()</script>
+<script src="connect.js"></script>
+<script src="scene.js" defer></script>
+<script src="menu.js"></script>
+</body>
+</html>
