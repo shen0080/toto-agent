@@ -29,6 +29,11 @@ const Lang = (() => {
     'How it works': '运作方式', 'Scoring, data and playing safe': '计分、数据与理性投注', 'What we store and how to delete it': '我们保存什么、如何删除',
     [`This is an experiment with simulated money. It isn't betting advice and isn't connected to Singapore Pools. ${helpEn}`]: `这是一项使用模拟金额的实验，不是投注建议，也与新加坡博彩公司（Singapore Pools）无关。${helpZh}`,
     // hourly training
+    "It trains itself every hour": "它每小时自我训练",
+    "The agent writes its own formulas and tries them on past draws with the results hidden. It does the same on made-up draws, to see what luck alone can do.": "智能体自己写公式，在隐藏结果的过往开彩上试用；同时也在虚构开彩上做同样的事，看看单凭运气能做到什么。",
+    "until the next training": "后进行下次训练",
+    "formulas tried in the last run": "个公式在上次训练中试过",
+    "See the last training and its best 3": "查看上次训练与前三名",
     "Hourly training": "每小时训练",
     "What it tried in the last hour": "过去一小时试了什么",
     "See the hourly training": "查看每小时训练",

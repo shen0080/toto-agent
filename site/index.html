@@ -34,6 +34,13 @@
   </section>
 </header>
 <main>
+<section class="chapter" data-view="home" data-shape="helix" data-side="right" id="trains">
+  <div><h2>It trains itself every hour</h2>
+  <p>The agent writes its own formulas and tries them on past draws with the results hidden. It does the same on made-up draws, to see what luck alone can do.</p>
+  <dl class="facts" id="trains-facts" hidden><div><dt>until the next training</dt><dd id="trains-next"></dd></div><div hidden><dt>formulas tried in the last run</dt><dd id="trains-tried"></dd></div></dl>
+  <div id="trains-race" hidden></div>
+  <p><a class="more" href="training.html">See the last training and its best 3</a></p></div>
+</section>
 <section class="chapter" data-view="home" data-shape="bagua" data-side="left" id="old">
   <div><h2>Some methods read the old books</h2>
   <p>BaZi, the I Ching, Western and Vedic astrology, numerology and the Egyptian decans each choose their own six numbers. The figure here is the bagua, the eight trigrams around the taiji.</p>
@@ -128,6 +135,8 @@
 <script src="config.js"></script>
 <script src="members.js"></script>
 <script src="app.js"></script>
+<script src="training.js"></script>
+<script src="training-home.js"></script>
 <script src="scene.js" defer></script>
 <script src="menu.js"></script>
 </body>

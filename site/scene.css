@@ -38,3 +38,11 @@ main.band h2{font-size:clamp(22px,2.1vw,28px);margin-top:36px}main.band h2:first
 @media(max-width:800px){.inner.dream.opening{padding-top:208px}}
 @media(min-aspect-ratio:19/20) and (max-width:1000px){.opening[data-view=home] .lead{max-width:21em}}
 :lang(zh-Hans) .chapter h2{max-width:9em}
+/* Home: the hourly training. Each dot is one replay, orange on real draws and blue on made-up ones, as on training.html. */
+#trains .facts{margin:16px 0 14px;grid-template-columns:repeat(2,minmax(0,1fr));gap:0 24px}#trains .facts div{display:block}#trains .facts dd{min-width:0;font-variant-numeric:tabular-nums lining-nums}#trains .facts dd+dt,#trains .facts dt{font-size:15px}#trains .facts div{display:flex;flex-direction:column-reverse;gap:3px}
+#trains-race{margin:0 0 8px}#trains-race .is-real{--c:#f0703f}#trains-race .is-fake{--c:#5b8def}#trains-race p{max-width:none;display:flex;justify-content:space-between;margin:0;font-size:15px;color:var(--ink)}#trains-race b{font-weight:500}#trains-race .small{display:block;color:var(--soft);font-size:14px;margin-top:8px}
+.track{position:relative;height:26px;margin:3px 0 8px;border-radius:13px;background:rgb(var(--wash)/.07)}.track::after{content:'';position:absolute;left:50%;top:-2px;bottom:-2px;border-left:1.5px dashed var(--ink);opacity:.7}
+.track i{position:absolute;left:50%;top:50%;width:11px;height:11px;margin:-5.5px;border-radius:50%;background:var(--c);opacity:.72;transition:left 1.2s cubic-bezier(.2,.75,.25,1) var(--w)}.go .track i{left:var(--x)}
+@media(prefers-reduced-motion:reduce){.track i{transition:none}}
+@media(min-aspect-ratio:19/20) and (max-height:700px){#trains h2{font-size:38px;max-width:none;margin-bottom:10px}#trains p{margin-block:8px}#trains .facts{margin:12px 0 8px}#trains .facts div{padding:8px 0}#trains-race .small{margin:4px 0 0}}
+@media(max-aspect-ratio:19/20){#trains>div{position:relative}#trains>div::before{inset:calc(44svh - 64px) -60vw -9svh -5vw;height:auto;background:linear-gradient(rgb(var(--veil)/0),rgb(var(--veil)/.93) 64px)}}
