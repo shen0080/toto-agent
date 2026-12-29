@@ -45,4 +45,4 @@ main.band h2{font-size:clamp(22px,2.1vw,28px);margin-top:36px}main.band h2:first
 .track i{position:absolute;left:50%;top:50%;width:11px;height:11px;margin:-5.5px;border-radius:50%;background:var(--c);opacity:.72;transition:left 1.2s cubic-bezier(.2,.75,.25,1) var(--w)}.go .track i{left:var(--x)}
 @media(prefers-reduced-motion:reduce){.track i{transition:none}}
 @media(min-aspect-ratio:19/20) and (max-height:700px){#trains h2{font-size:38px;max-width:none;margin-bottom:10px}#trains p{margin-block:8px}#trains .facts{margin:12px 0 8px}#trains .facts div{padding:8px 0}#trains-race .small{margin:4px 0 0}}
-@media(max-aspect-ratio:19/20){#trains>div{position:relative}#trains>div::before{inset:calc(44svh - 64px) -60vw -9svh -5vw;height:auto;background:linear-gradient(rgb(var(--veil)/0),rgb(var(--veil)/.93) 64px)}}
+@media(max-aspect-ratio:19/20){#trains{overflow-x:clip}#trains>div{position:relative}#trains>div::before{inset:calc(44svh - 64px) -60vw -9svh -5vw;height:auto;background:linear-gradient(rgb(var(--veil)/0),rgb(var(--veil)/.93) 64px)}}
