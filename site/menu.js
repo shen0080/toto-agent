@@ -3,14 +3,19 @@
 const nav = document.querySelector('.site'), box = document.getElementById('links');
 const links = [...box.querySelectorAll('.drop a')], home = nav.querySelector('.brand'), groups = [...box.querySelectorAll('.group')];
 const drop = one => groups.forEach(g => { g.classList.toggle('open', g === one); g.firstElementChild.setAttribute('aria-expanded', g === one); });
+// Safari on iPhones and iPads can call the click of a tap a "mouse" click (WebKit bug 282988), which made a tap on the member's name
+// leave for the methods page instead of opening the list. So an event counts as a mouse only on a screen that can hover, and not just after a touch.
+let touched = -Infinity;
+for (const t of ['touchstart', 'touchend']) addEventListener(t, () => { touched = performance.now(); }, {capture: true, passive: true});
+const canHover = matchMedia('(any-hover: hover)'), byMouse = e => e.pointerType === 'mouse' && canHover.matches && performance.now() - touched > 1000;
 const goHome = () => { if (location.pathname !== home.pathname) location.href = home.href; else if (location.hash.length > 1 && location.hash !== '#home') location.hash = 'home'; else scrollTo({top: 0}); };
 let timer;
 groups.forEach(g => {
-  g.addEventListener('pointerenter', e => { if (e.pointerType === 'mouse') { clearTimeout(timer); drop(g); } });
-  g.addEventListener('pointerleave', e => { if (e.pointerType === 'mouse') timer = setTimeout(drop, 180); });
+  g.addEventListener('pointerenter', e => { if (byMouse(e)) { clearTimeout(timer); drop(g); } });
+  g.addEventListener('pointerleave', e => { if (byMouse(e)) timer = setTimeout(drop, 180); });
   // The mouse has already opened the list by hovering, so its click must not close it again.
   // Home is a page as well as a list: a mouse click goes there, and with touch or keyboard the second press does.
-  g.firstElementChild.addEventListener('click', e => g === groups[0] && (e.pointerType === 'mouse' || g.classList.contains('open')) ? (drop(), goHome()) : drop(g.classList.contains('open') && e.pointerType !== 'mouse' ? null : g));
+  g.firstElementChild.addEventListener('click', e => g === groups[0] && (byMouse(e) || g.classList.contains('open')) ? (drop(), goHome()) : drop(g.classList.contains('open') && !byMouse(e) ? null : g));
   g.addEventListener('focusout', e => { if (e.relatedTarget && !g.contains(e.relatedTarget)) drop(); });
 });
 addEventListener('keydown', e => {
@@ -40,10 +45,10 @@ function who() {
     <button type="button">${L('Log out', '退出登录')}</button><p role="status"></p></div></div>`;
   const g = account.firstElementChild, link = g.firstElementChild, out = g.querySelector('button'); let timer;
   if (open) unfold(true);
-  g.addEventListener('pointerenter', e => { if (e.pointerType === 'mouse') { clearTimeout(timer); drop(); unfold(true); } });
-  g.addEventListener('pointerleave', e => { if (e.pointerType === 'mouse') timer = setTimeout(unfold, 180, false); });
+  g.addEventListener('pointerenter', e => { if (byMouse(e)) { clearTimeout(timer); drop(); unfold(true); } });
+  g.addEventListener('pointerleave', e => { if (byMouse(e)) timer = setTimeout(unfold, 180, false); });
   // A mouse click opens the methods page. With touch or keyboard the first press opens the list and the second goes there.
-  link.addEventListener('click', e => { if (e.pointerType !== 'mouse' && !g.classList.contains('open')) { e.preventDefault(); drop(); unfold(true); } });
+  link.addEventListener('click', e => { if (!byMouse(e) && !g.classList.contains('open')) { e.preventDefault(); drop(); unfold(true); } });
   g.addEventListener('focusout', e => { if (e.relatedTarget && !g.contains(e.relatedTarget)) unfold(false); });
   g.addEventListener('keydown', e => { if (e.key === 'Escape') { link.focus(); unfold(false); } });
   out.addEventListener('click', async () => {
