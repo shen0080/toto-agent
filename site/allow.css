@@ -1,0 +1,6 @@
+/* The page where a member allows an AI agent, and the list of allowed agents on the account page. */
+.allow{margin:22px 0}.allow ul{margin:10px 0 0;padding-left:1.2em}.allow li{padding:3px 0}.allow li::marker{color:var(--el)}
+#ask .acts{display:flex;flex-wrap:wrap;gap:10px;margin-top:18px}
+#who,#where{overflow-wrap:anywhere}#ask>p{max-width:44em}
+.agents{list-style:none;margin:14px 0 0;padding:0}.agents li{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:10px 0;border-top:1px solid var(--line)}.agents span{overflow-wrap:anywhere;min-width:0}
+@media(min-width:700px){.mine:has(#agents:not([hidden])){grid-template-columns:repeat(2,minmax(0,1fr))}}

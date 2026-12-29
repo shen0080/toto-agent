@@ -47,6 +47,8 @@ Members' 4D methods are on `site/4d-methods.html`. `member_methods.py` has the r
 ## Connector for people's own AI agents
 `supabase/functions/mcp/` is a remote MCP server: any agent that accepts one can read results, the saved picks, every method's record, and check numbers against a past draw. Address: `https://mcp.tiobehpio.com/mcp`, a Cloudflare Worker (`cloudflare/mcp.js`, named `toto-connector`) that passes requests on to the Supabase function. No login. It reads only the files this repository and the site already publish, and has no keys and no access to member data. Every prediction carries its odds. `site/connect.html` shows visitors how to add it to each brand of agent; the address stands there four times. When a method, a name or a prize rule changes, run `deno run -A tests/mcp_test.ts`, then deploy the function again with JWT checking off.
 
+A second address, `https://mcp.tiobehpio.com/member`, asks the member to log in and press Allow (`site/allow.html`). Their agent can then also list their methods and save new ones (`supabase/functions/mcp/member.ts`). An agent's token would otherwise open everything its member can, so the migration `agents` refuses it all but two database functions. Setup and rules for later changes: `docs/accounts.md`, section 7. When a pick rule changes in `site/pick.js` or `site/pick4d.js`, copy it into `supabase/functions/mcp/pick.js`; the test says so.
+
 ## Rules worth keeping
 
 - Don't change a method's rules. A changed rule is a new method and has to be judged on draws it hasn't seen.

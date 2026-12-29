@@ -8,7 +8,18 @@ async function load() {
   me = await M.me();
   if (!me.name) return location.replace(window.SITE_SIDE === '4d' ? '4d-methods.html' : 'methods.html');            // a new member chooses a username there first
   remember(me.name, me); $('display').value = me.name; $('email').textContent = me.email || ''; $('count').textContent = L(`${me.methods.length} of 3`, `${me.methods.length} / 3`); $('net').textContent = cash(score(me));
-  show('member');
+  show('member'); drawAgents().catch(() => {});                       // the rest of the page works without the list
+}
+// The agents this member has allowed. The box stays hidden while there are none.
+async function drawAgents() {
+  const list = await M.agents.list(); $('agents').hidden = !list.length;
+  $('agent-list').replaceChildren(...list.map(g => {
+    const li = document.createElement('li'), words = document.createElement('span'), b = document.createElement('button'), name = g.client.name || L('An agent', '某个智能体');
+    words.textContent = name + L(`, since ${g.granted_at.slice(0, 10)}`, `，连接于 ${g.granted_at.slice(0, 10)}`);
+    b.className = 'btn quiet'; b.textContent = L('Disconnect', '断开'); b.setAttribute('aria-label', L('Disconnect ', '断开 ') + name);
+    b.addEventListener('click', act('agent-msg', async () => { await M.agents.disconnect(g.client.id); await drawAgents(); $('agents').hidden = false; tell('agent-msg', L(`${name} is disconnected.`, `已断开 ${name}。`)); }));
+    li.append(words, b); return li;
+  }));
 }
 if (!M) show('closed');
 else {

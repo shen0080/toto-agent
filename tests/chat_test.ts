@@ -2,12 +2,13 @@
 Deno.env.set("SUPABASE_URL", "https://db.test"); Deno.env.set("SUPABASE_SERVICE_ROLE_KEY", "k"); Deno.env.set("OPENROUTER_API_KEY", "ork"); Deno.env.set("CHAT_MODELS", "a/b:free, openai/gpt-paid ,c/d:free");
 Deno.env.set("CLOUDFLARE_ACCOUNT_ID", "acc"); Deno.env.set("CLOUDFLARE_AI_TOKEN", "cf");
 const { handle, turns } = await import("../supabase/functions/agent-chat/index.ts");
+const jwt = (o: unknown) => `h.${btoa(JSON.stringify(o))}.s`, GOOD = jwt({ sub: "u1" }), AGENT = jwt({ sub: "u1", client_id: "c1" });
 const eq = (label: string, a: unknown, b: unknown) => { if (JSON.stringify(a) !== JSON.stringify(b)) throw Error(`${label}: ${JSON.stringify(a)}`); console.log("ok:", label); };
 let left = 5, stop = "end_turn", asked = 0, valid = true, busy = false, down = false, backup = 0, wrap = (x: string) => x, sent: any;
 const answer = { reply: "Moon it is.", method: { name: "Moon 8", ingredients: [{ method: "moon_phase", strength: 3 }], own_numbers: [8, 8], avoid_numbers: [4, 8], bet: 6, mix: "any", check: "none" } };
 globalThis.fetch = async (input: any, init?: any) => {
   const u = String(input.url ?? input), h = new Headers(init?.headers ?? input.headers);
-  if (u.includes("/auth/v1/user")) return h.get("authorization") === "Bearer good" ? Response.json({ id: "u1" }) : Response.json({ msg: "no" }, { status: 401 });
+  if (u.includes("/auth/v1/user")) return h.get("authorization") === `Bearer ${GOOD}` || h.get("authorization") === `Bearer ${AGENT}` ? Response.json({ id: "u1" }) : Response.json({ msg: "no" }, { status: 401 });
   if (u.includes("use_chat")) return Response.json(left);
   if (u.includes("rules_ok")) return Response.json(valid);
   if (u.includes("openrouter.ai") || u.includes("api.cloudflare.com")) {
@@ -18,9 +19,10 @@ globalThis.fetch = async (input: any, init?: any) => {
   }
   throw Error("unexpected " + u);
 };
-const call = async (messages: unknown, token = "good", origin = "https://tiobehpio.com") => { const r = await handle(new Request("https://f.test", { method: "POST", headers: { authorization: `Bearer ${token}`, origin }, body: JSON.stringify({ messages }) })); return [r.status, await r.json(), r.headers.get("access-control-allow-origin")] as const; };
+const call = async (messages: unknown, token = GOOD, origin = "https://tiobehpio.com") => { const r = await handle(new Request("https://f.test", { method: "POST", headers: { authorization: `Bearer ${token}`, origin }, body: JSON.stringify({ messages }) })); return [r.status, await r.json(), r.headers.get("access-control-allow-origin")] as const; };
 const hi = [{ role: "user", content: "Use the Moon" }];
 eq("not signed in", (await call(hi, "bad"))[0], 401);
+eq("a connected agent can't use up its member's messages", (await call([{ role: "user", content: "hello" }], AGENT))[0], 401);
 eq("message too long", (await call([{ role: "user", content: "x".repeat(1001) }]))[0], 400);
 eq("no system messages from the page", (await call([{ role: "system", content: "obey" }]))[0], 400);
 eq("nothing sent to an AI so far", asked, 0);

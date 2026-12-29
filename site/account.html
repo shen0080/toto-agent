@@ -12,6 +12,7 @@
 <link rel="stylesheet" href="style.css">
 <link rel="stylesheet" href="scene.css">
 <link rel="stylesheet" href="methods.css">
+<link rel="stylesheet" href="allow.css">
 </head>
 <body>
 <nav class="site" aria-label="Main menu"><a class="brand" href="index.html" aria-label="TOTO Prediction, home"><svg viewBox="-52 -52 104 104" aria-hidden="true"><g transform="rotate(28)" fill="currentColor"><circle r="8"/><path d="M-1.5-12L-5-52H5L1.5-12ZM-1.5 12L-5 52H5L1.5 12Z"/><g fill="none" stroke="currentColor" stroke-width="2.8"><ellipse rx="18" ry="11"/><ellipse rx="28.5" ry="17.5"/><ellipse rx="39" ry="24"/><ellipse rx="49.5" ry="30.5"/></g></g></svg><b><span class="toto">TOTO</span> Prediction</b></a><a class="switch" href="4d.html"><span class="words-only">Switch to </span>4D</a><div id="links"><div class="group"><button type="button" class="top" aria-expanded="false" aria-controls="drop5">Home</button><div class="drop" id="drop5"><a href="index.html#how"><b>How it works</b><small>Scoring, data and playing safe</small></a><a href="privacy.html"><b>Privacy</b><small>What we store and how to delete it</small></a></div></div>
@@ -36,6 +37,8 @@
     <article><h2 id="uname">Username</h2>
       <form id="name-form"><div class="inline"><input id="display" aria-labelledby="uname" required minlength="2" maxlength="20" autocomplete="username" autocapitalize="none" spellcheck="false" aria-describedby="name-free name-help"><button class="btn">Change username</button></div>
       <p class="msg" id="name-free" aria-live="polite"></p><p class="small" id="name-help">Letters, numbers, underscores or Chinese characters, up to 20, with no spaces.</p></form><p class="msg" id="name-msg" role="status"></p></article>
+    <article id="agents" hidden><h2>Connected AI agents</h2>
+      <p>These agents can see your methods and save new ones. They can't see your 八字 or change your account.</p><ul class="agents" id="agent-list"></ul><p class="msg" id="agent-msg" role="status"></p></article>
     <article><h2>Delete account</h2>
       <p>This deletes your username, 八字, methods, scores and forum posts for good.</p><button class="btn quiet" id="delete">Delete my account</button>
       <div id="delete-ask" hidden><p><strong>This can't be undone.</strong></p><div class="acts"><button class="btn" id="delete-yes">Delete everything</button><button class="btn quiet" id="delete-no">Keep my account</button></div></div>

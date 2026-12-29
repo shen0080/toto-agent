@@ -50,6 +50,13 @@ if (window.TOTO_ACCOUNTS) {
         },
         save: async (draw, numbers) => got(await db.rpc('save_gut', {p_draw: draw, p_numbers: numbers}))
       },
+      // Members' own AI agents: the Allow page (allow.js) and the list on the account page.
+      agents: {
+        asks: async id => got(await db.auth.oauth.getAuthorizationDetails(id)),
+        answer: async (id, yes) => got(await db.auth.oauth[yes ? 'approveAuthorization' : 'denyAuthorization'](id, {skipBrowserRedirect: true})),
+        list: async () => got(await db.auth.oauth.listGrants()),
+        disconnect: async clientId => got(await db.auth.oauth.revokeGrant({clientId}))
+      },
       deleteMe: async () => { got(await db.rpc('delete_me')); await db.auth.signOut({scope: 'local'}); },
       chat: chat && (async messages => {
         const {data, error} = await db.functions.invoke('agent-chat', {body: {messages}});

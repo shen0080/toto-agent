@@ -49,6 +49,16 @@ The `transcribe` function sends a recording to Cloudflare's `whisper-large-v3-tu
 ## 6. Switch on
 `site/config.js` holds the project's address, its publishable key, the ways to sign in and whether the chat is on.
 
+## 7. Members' own AI agents
+An agent logs in through Supabase's OAuth server, and the member allows it on `site/allow.html`. The order matters: the locks go in before the server is switched on.
+1. Apply the migration `agents`, then deploy the functions `mcp` and `agent-chat` and the Cloudflare Worker `cloudflare/mcp.js`, then publish the site.
+2. [URL Configuration](https://supabase.com/dashboard/project/jhmzlsohbsyhvolkijru/auth/url-configuration): change the Site URL to `https://tiobehpio.com`, because Supabase adds the Allow page's address to it. Keep `https://tiobehpio.com/methods.html` in the list of redirect URLs.
+3. [OAuth Server](https://supabase.com/dashboard/project/jhmzlsohbsyhvolkijru/auth/oauth-server): switch it on, set the authorization path to `/allow.html`, and allow dynamic registration, which is how agents introduce themselves.
+4. To stop all agents at once, switch the OAuth server off and run `delete from auth.sessions where oauth_client_id is not null`.
+
+Rules for later changes: a connected agent's token carries a `client_id`. The API refuses it everything except `/rpc/agent_methods` and `/rpc/agent_save_method`, new tables and functions included. Give each new table the policy `not_agents` as well. Any new Edge Function that accepts a member's token must refuse one with a `client_id`, as `agent-chat` does.
+Checks: start a private copy with `tests/agent_stack.sh`, then `deno run -A tests/agent_login_test.ts`.
+
 ## Running it
 - Hide someone from the ranking: in `profiles`, set `hidden` to true.
 - A prize amount the source has wrong: add it to `toto/prize_shares.json`, such as `{"4198": {"3": 1234}}`.
