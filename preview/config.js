@@ -54,6 +54,16 @@
     mine: () => wait({name, picks: [...felt]}),
     save: async (draw, numbers) => { felt.unshift({draw, date: soon, numbers: [...numbers].sort((a, b) => a - b), locked_at: new Date().toISOString(), matches: null}); }
   };
+  // The sample bets: made-up stakes on real past draws, so the prizes and returns are worked out for real.
+  let betId = 1; const bet = (game, draw, date, method, kind, numbers, units, cost, more = {}) => ({id: betId++, game, draw, date, method, method_name: null, changed: false, bet: kind, numbers: numbers.split(' '), units, cost, created_at: date + 'T10:00:00+08:00', ...more});
+  let sampleBets = [bet('toto', 4247, '2026-12-28', 'mine:2', '7', '3 11 17 21 26 38 45', 1, 7), bet('toto', 4247, '2026-12-28', 'site:chinese_iching', '6', '5 12 24 26 33 47', 2, 2), bet('toto', 4246, '2026-12-24', 'mine:1', '6', '2 8 18 25 33 41', 1, 1),
+    bet('toto', 4246, '2026-12-24', 'dream', 'roll', '3 8 13 18 33', 1, 44), bet('toto', 4245, '2026-12-21', 'mine:1', '6', '8 14 18 27 36 41', 1, 1, {changed: true}), bet('4d', 5580, '2026-12-27', 'site:moon_phase', 'ibet', '2043', 1, 1), bet('4d', 5580, '2026-12-27', 'own', 'big', '1234', 40, 40),
+    bet('4d', 5579, '2026-12-26', 'own', 'small', '8888', 10, 10, {created_at: '2026-12-28T10:00:00+08:00'}), bet('toto', 4248, '2027-01-01', 'site:agent', '8', '1 4 9 22 26 28 40 46', 1, 28)];
+  const bothSides = {toto: FOUR ? [{id: 1, name: 'Moon over Bedok', rules: {...base, weights: {moon_phase: 4}}}, {id: 2, name: 'Dragon in balance', rules: {...base, weights: {chinese_iching: 5}, bet: 7}}] : methods, '4d': FOUR ? methods : [{id: 1, name: 'Moon over Bedok 4D', rules: {weights: {moon_phase: 4}, own: '8___', avoid: '4', bet: 'big'}}]};
+  const bets = {
+    mine: () => wait({name, bazi, luck, methods: bothSides, bets: [...sampleBets]}),
+    add: async b => { sampleBets.push({...b, id: betId++, method_name: null, created_at: new Date().toISOString()}); return wait(betId - 1); }, remove: async id => { sampleBets = sampleBets.filter(b => b.id !== id); }
+  };
   window.Members = {
     providers: ['google', 'facebook', 'email'],
     top: () => wait(FOUR ? [{display_name: 'SampleMei', method: 'Moon over Bedok 4D', bet: 'big', draws: 9, wins: 1, net: 51}, {display_name: 'SampleTan', method: 'Lucky 8s', bet: 'ibet', draws: 12, wins: 1, net: -2}] : [{display_name: 'SampleWei', method: 'Overdue and patient', bet: 6, draws: 7, wins: 1, net: 3}, {display_name: 'SampleMei', method: 'Moon over Bedok', bet: 6, draws: 9, wins: 1, net: 1}, {display_name: 'SampleRavi', method: 'Lunar mansions System 7', bet: 7, draws: 12, wins: 1, net: -44}]),
@@ -62,7 +72,7 @@
     me: () => wait({email: 'mei@example.com', name, bazi, luck, methods: [...methods]}), setName: async n => { username(n); if (taken(n)) throw Error('That name is taken.'); name = n; }, setBazi: async (p, l) => { bazi = p; luck = l; try { localStorage.setItem('toto-sample-bazi', JSON.stringify([p, l])); } catch {} methods = methods.filter(m => !m.rules.weights.my_bazi); },
     add: async (n, rules) => { methods.push({id: next++, name: n, rules, replay_wins: null, tickets: []}); },
     rename: async (id, n) => { methods.find(m => m.id === id).name = n; }, retire: async id => { methods = methods.filter(m => m.id !== id); },
-    usernameFree: n => wait(username(n) && !taken(n)), forum, gut,
+    usernameFree: n => wait(username(n) && !taken(n)), forum, gut, bets,
     chat: () => wait({reply: 'This is a sample answer, because the real agent isn\'t connected in this preview.\n\nI\'d mix the Moon\'s phase at strength 4 with the Vedic lunar mansion at strength 2, add your 8 and 18, and avoid 4. No method has beaten random picks so far, so treat it as an experiment.',
       method: {name: 'Full Moon 8 and 18', rules: {...base, weights: {moon_phase: 4, indian_vedic: 2}, own: [8, 18], avoid: [4]}}, left: 19})
   };

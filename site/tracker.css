@@ -1,0 +1,16 @@
+/* The bet tracker only; forms come from methods.css, colours and basics from style.css. */
+.opening{min-height:0;padding-top:113px;padding-bottom:22px;align-content:center;gap:0}.opening h1{font-size:clamp(32px,min(4vw,8vh),56px);max-width:none}.opening .lead{margin:6px 0 0;max-width:70ch}
+@media(max-width:1139px){.opening{padding-top:136px}}
+.stats{grid-template-columns:repeat(4,minmax(0,1fr));margin-bottom:10px}.stats small{color:var(--soft);font-size:16px}.stats b{font-size:clamp(30px,4vw,54px)}
+@media(max-width:640px){.stats{grid-template-columns:repeat(2,minmax(0,1fr));gap:14px 18px}}
+.tallies{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,420px),1fr));gap:28px 56px;margin-top:30px}.tallies h2{margin-bottom:8px}
+.tally{display:grid;grid-template-columns:minmax(0,1fr) 44px 82px 82px 74px;gap:4px 12px;align-items:baseline;border-top:1px solid var(--line);padding:10px 0;font-variant-numeric:lining-nums tabular-nums}.tally>:nth-child(n+2){text-align:right}.tally>:first-child{overflow-wrap:anywhere;line-height:1.35}
+.tally.head{border:0;color:var(--soft);font-size:15px;padding-bottom:6px}
+@media(max-width:520px){.tally{grid-template-columns:minmax(0,1fr) 36px 66px 66px 62px;gap:4px 6px;font-size:15px}.tally.head{font-size:14px}}
+.ledger{display:grid;grid-template-columns:minmax(0,5fr) minmax(0,7fr);gap:32px 56px;align-items:start}@media(max-width:900px){.ledger{grid-template-columns:minmax(0,1fr)}}
+#add{display:grid;gap:16px}#add>*{margin-block:0}#add .btn{justify-self:start}#add .msg:empty{display:none}#add .small{margin:6px 0 0}#add .total{font-weight:500}
+@media(min-width:901px){#add{position:sticky;top:96px}}
+.one{border-radius:var(--round);background:var(--panel);padding:18px 22px;margin-bottom:12px}.one p{margin:6px 0 0}.one .top-line{display:flex;flex-wrap:wrap;justify-content:space-between;gap:2px 18px;margin:0}.one h3{margin:0;overflow-wrap:anywhere}
+.one .when b{font-weight:600}.one .when+.small{margin-top:2px}.one .end{font-weight:500;font-variant-numeric:lining-nums tabular-nums}.one .up{color:var(--el)}.tally small{display:block;color:var(--soft);font-size:14px}.one .num-line{margin-top:8px}.one .num{font-size:26px;font-weight:400;letter-spacing:.08em}.one .num-line{display:flex;flex-wrap:wrap;gap:6px 16px;align-items:center;justify-content:space-between}
+.text{border:0;background:none;color:var(--soft);font:400 15px var(--head);text-decoration:underline;text-underline-offset:4px;min-height:44px;padding:0 4px;cursor:pointer}.text:hover{color:var(--ink)}
+.none{border-radius:var(--round);box-shadow:inset 0 0 0 1px var(--line);padding:28px 24px;color:var(--soft);max-width:none}

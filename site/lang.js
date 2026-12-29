@@ -70,14 +70,14 @@ const Lang = (() => {
     "Don't allow": "不允许",
     "Connected AI agents": "已连接的 AI 智能体",
     "These agents can see your methods and save new ones. They can't see your 八字 or change your account.": "这些智能体可以查看您的方法并保存新方法，但看不到您的八字，也不能更改您的账户。",
-    "Ask about TOTO and 4D in your own AI. Free, no login.": "在您自己的 AI 里询问 TOTO 与 4D。免费，无需登录。",
+    "Ask about TOTO and 4D in your own AI. It's free.": "在您自己的 AI 里询问 TOTO 与 4D。完全免费。",
     "Try asking: \"Has any TOTO Prediction method done better than luck?\"": "可以这样问：“TOTO Prediction 有没有哪种方法胜过运气？”",
     "See how to connect": "查看连接方法",
     "Connect your AI agent to TOTO Prediction": "把您的 AI 智能体连接到 TOTO 预测",
     "Connect your AI agent": "连接您的 AI 智能体",
     "Ask about TOTO and 4D in your own AI": "在您自己的 AI 里询问 TOTO 与 4D",
     "Connect your own AI agent": "连接您自己的 AI 智能体",
-    "Ask about TOTO and 4D in the AI you already use. It can read our results, saved picks and track record. <strong>It's free, with no login.</strong>": "在您常用的 AI 里询问 TOTO 与 4D。它可以读取本站的开彩成绩、已保存的选号和过往记录。<strong>完全免费，无需登录。</strong>",
+    "Ask about TOTO and 4D in the AI you already use. It can read our results, saved picks and track record. <strong>It's free.</strong>": "在您常用的 AI 里询问 TOTO 与 4D。它可以读取本站的开彩成绩、已保存的选号和过往记录。<strong>完全免费。</strong>",
     "Choose your agent": "选择您的智能体",
     "Give your agent this address": "把这个地址交给您的智能体",
     "The connector uses MCP, a shared standard for AI agents. Any agent that accepts a remote MCP server can use this one address.": "连接器采用 MCP，这是 AI 智能体通用的标准。凡是支持远程 MCP 服务器的智能体，都可以使用这一个地址。",
@@ -143,7 +143,7 @@ const Lang = (() => {
     "Your AI company's rules": "AI 公司的规定",
     "What you ask, and what your agent reads here, is handled under your AI company's own terms.": "您提出的问题，以及智能体在本站读取的内容，均按您所用 AI 公司的条款处理。",
     "What happens when you connect an AI agent": "连接 AI 智能体时会怎样",
-    "Without a login, your agent reads only what this site already shows to everyone. If you log in and press Allow, it can also see your methods, their scores and your email address, and save new methods. It can't see your 八字. We keep the agent's name and the date you allowed it until you delete your account. It sends us its requests, such as a draw number or the numbers you want checked, and we save only the methods. Requests pass through Cloudflare to Supabase, which runs the connector. These companies may keep technical logs for a short time, such as the network address a request came from. Your AI company handles your questions and our answers under its own terms.": "若不登录，您的智能体只能读取本站已向所有人公开的内容。若您登录并按“允许”，它还可以看到您的方法、得分和电邮地址，并保存新方法，但看不到您的八字。我们会保留该智能体的名称和您允许它的日期，直到您删除账户。它会把请求发给我们，例如期数或您想核对的号码，我们只保存其中的方法。请求经 Cloudflare 传到运行连接器的 Supabase，这两家公司可能会短期保留技术日志，例如请求来自哪个网络地址。您的问题和我们的回答，由您所用的 AI 公司按其条款处理。",
+    "Without a login, your agent reads only what this site already shows to everyone. If you log in and press Allow, it can also see your methods, their scores and your email address, and save new methods. It can't see your 八字 or the bets you record. We keep the agent's name and the date you allowed it until you delete your account. It sends us its requests, such as a draw number or the numbers you want checked, and we save only the methods. Requests pass through Cloudflare to Supabase, which runs the connector. These companies may keep technical logs for a short time, such as the network address a request came from. Your AI company handles your questions and our answers under its own terms.": "若不登录，您的智能体只能读取本站已向所有人公开的内容。若您登录并按“允许”，它还可以看到您的方法、得分和电邮地址，并保存新方法，但看不到您的八字和投注记录。我们会保留该智能体的名称和您允许它的日期，直到您删除账户。它会把请求发给我们，例如期数或您想核对的号码，我们只保存其中的方法。请求经 Cloudflare 传到运行连接器的 Supabase，这两家公司可能会短期保留技术日志，例如请求来自哪个网络地址。您的问题和我们的回答，由您所用的 AI 公司按其条款处理。",
     // hourly training
     "It trains itself every hour": "它每小时自我训练",
     "The agent writes its own formulas and tries them on past draws with the results hidden. It does the same on made-up draws, to see what luck alone can do.": "智能体自己写公式，在隐藏结果的过往开彩上试用；同时也在虚构开彩上做同样的事，看看单凭运气能做到什么。",
@@ -177,6 +177,13 @@ const Lang = (() => {
     "It favours the ingredients that did better, then goes round again until the past draws run out.": "偏重表现较好的材料，然后再来一轮，直到过往开彩用完。",
     "Doing well here proves nothing yet, because the best of many tries always looks good. A formula becomes a new revision only by winning on future draws. <a href=\"index.html#versions\">See the revisions</a>": "在这里表现好还不能证明什么，因为多次尝试中最好的总会好看。公式只有在未来的开彩中获胜，才会成为新的修订版。<a href=\"index.html#versions\">查看修订版</a>",
     "What the formulas are made of": "公式由什么组成",
+    // bet tracker
+    "Your bets": "我的投注", "What you spent, won and your ROI": "投注额、奖金与回报率", "Your bets at TOTO Prediction": "TOTO 预测的投注记录",
+    "Record the bets you placed. We check them against the real results and show your return on investment (ROI) for each method. Only you can see this page.": "记录您实际投注的号码，我们会与真实开彩结果核对，并显示每种方法的投资回报率（ROI）。只有您能看到此页。",
+    "Log in to keep a record of your bets, or join for free.": "登录即可保存投注记录，也可以免费加入。",
+    "By method": "按方法", "By bet type": "按投注类型", "Add a bet": "加入投注", "Game": "游戏", "Draw date": "开彩日期", "Method you used": "使用的方法", "Save this bet": "保存这注投注",
+    "This only keeps your own record. It doesn't place a bet.": "这里只保存您自己的记录，不会替您投注。",
+    [`This page keeps your own record. It doesn't place bets, it isn't betting advice, and it isn't connected to Singapore Pools. ${helpEn}`]: `此页只保存您自己的记录，不会替您投注，不构成投注建议，也与新加坡博彩公司（Singapore Pools）无关。${helpZh}`,
     // gut feeling test
     "Gut feeling test": "直觉测试",
     "Lock in six numbers you sense": "锁定您感应到的六个号码",
@@ -242,7 +249,7 @@ const Lang = (() => {
     // How it works: the key functions
     'Beyond the picks': '不只是每期选号',
     'Your own AI agent': '您自己的 AI 智能体',
-    'Connect the AI you already use to our results, saved picks and track record. It can only read them, and it needs no login. <a href="connect.html">Connect your agent</a>': '让您常用的 AI 连接我们的开彩成绩、已保存的选号和往绩。它只能读取，无需登录。<a href="connect.html">连接您的智能体</a>',
+    'Connect the AI you already use to our results, saved picks and track record. Members can save their own methods from it too. <a href="connect.html">Connect your agent</a>': '让您常用的 AI 连接我们的开彩成绩、已保存的选号和往绩。会员还可以用它保存自己的方法。<a href="connect.html">连接您的智能体</a>',
     'Between draws, the agent practises on past ones with the results hidden. It trains about once an hour. A formula it finds has to win on future draws before it can replace the current version. <a href="training.html">See the training</a>': '在两期开彩之间，智能体用过去的开彩练习，结果先隐藏，大约每小时训练一次。它找到的公式必须在今后的开彩中胜出，才能取代现有版本。<a href="training.html">查看训练</a>',
     'Your own methods': '您自己的方法',
     'Members can design up to 3 methods, from their 八字, the Moon or their lucky numbers. They\'re scored in simulated money, like the agent. <a href="methods.html">Design a method</a>': '会员最多可设计 3 个方法，可用自己的八字、月亮或幸运号码。计分方式与智能体相同，用模拟金钱。<a href="methods.html">设计方法</a>',
@@ -331,13 +338,13 @@ const Lang = (() => {
     // privacy
     'What happens to forum posts': '论坛帖子如何处理', "To keep out advertising and off-topic posts, a bot reads each forum post. The post, with its topic, goes through our Supabase service to a Gemma AI model at OpenRouter and Google, or at Cloudflare if they are busy. Those companies may keep it for a while under their own terms. Your username, email address and 八字 are not sent. We store the bot's decision and any ban on your account.": '为防止广告和离题内容，机器人会检查每则论坛帖子。帖子连同所属话题会经我们的 Supabase 服务传给 OpenRouter 和 Google 的 Gemma AI 模型，繁忙时则传给 Cloudflare。这些公司可能按各自条款保留一段时间。您的用户名、电邮地址和八字不会传送。我们会保存机器人的判断，以及您账户的禁言记录。',
     "You only need an account to add methods. Reading the site and using the dream page don't need one.": '只有加入自己的方法才需要账户，浏览网站和使用解梦页面都不需要。', 'What we store': '我们保存什么',
-    'Your email address, how you signed in, and, if you use Google or Facebook, the basic profile they share, such as your name and picture. We also store your username, your methods with their numbers and scores, your gut feeling picks, your 八字 if you save it, your forum posts and reports, and how many chat messages you sent each day.': '您的电邮地址、登录方式；如果您使用 Google 或 Facebook 登录，还包括它们提供的基本资料，例如姓名和头像。我们也保存您的用户名、您的方法及其号码和得分、您的直觉选号、您选择保存的八字、您在论坛的帖子和举报，以及您每天发送的聊天信息数量。',
+    'Your email address, how you signed in, and, if you use Google or Facebook, the basic profile they share, such as your name and picture. We also store your username, your methods with their numbers and scores, your gut feeling picks, any bets you record, your 八字 if you save it, your forum posts and reports, and how many chat messages you sent each day.': '您的电邮地址、登录方式；如果您使用 Google 或 Facebook 登录，还包括它们提供的基本资料，例如姓名和头像。我们也保存您的用户名、您的方法及其号码和得分、您的直觉选号、您记录的投注、您选择保存的八字、您在论坛的帖子和举报，以及您每天发送的聊天信息数量。',
     'While you are logged in, your browser keeps your login, username, email address and net score, to show under your name. Logging out removes them. It also remembers the language you choose.': '登录期间，您的浏览器会保留登录状态、用户名、电邮地址和净得分，退出登录后便会移除。浏览器也会记住您选择的语言。',
-    'What others can see': '其他人能看到什么', "If you reach the top 3, everyone sees your username, the method's name and its score. Anyone can read the forum, with the username of whoever wrote each post. Nobody else sees your email address, your 八字, your gut feeling picks or your method's settings. The gut feeling test shows only totals, without names.": '如果您进入前三名，所有人都会看到您的用户名、方法名称和得分。任何人都可以阅读论坛，并看到每则帖子作者的用户名。其他人看不到您的电邮地址、八字、直觉选号或方法设定。直觉测试只显示总数，不显示姓名。',
+    'What others can see': '其他人能看到什么', "If you reach the top 3, everyone sees your username, the method's name and its score. Anyone can read the forum, with the username of whoever wrote each post. Nobody else sees your email address, your 八字, your gut feeling picks, your recorded bets or your method's settings. The gut feeling test shows only totals, without names.": '如果您进入前三名，所有人都会看到您的用户名、方法名称和得分。任何人都可以阅读论坛，并看到每则帖子作者的用户名。其他人看不到您的电邮地址、八字、直觉选号、投注记录或方法设定。直觉测试只显示总数，不显示姓名。',
     'What happens to chat messages': '聊天信息如何处理', "An AI model called Gemma writes the agent's replies. Your messages go through our Supabase service to OpenRouter and Google, or to Cloudflare if they are busy. We don't save them, but those companies may keep them for a while under their own terms. We don't send your name, email address or 八字. Please don't include personal details.": '智能体的回复由名为 Gemma 的 AI 模型撰写。您的信息会经我们的 Supabase 服务传给 OpenRouter 和 Google；如果它们繁忙，则传给 Cloudflare。我们不保存这些信息，但这些公司可能按各自条款保留一段时间。我们不会传送您的名称、电邮地址或八字。请勿填写个人资料。',
     'What happens when you speak a dream': '语音说梦如何处理', "Your browser asks before it uses the microphone. The recording passes through our Supabase service to Cloudflare, whose Whisper model turns it into text, and the text comes back to your page. We don't save the recording or the text. Typed dreams never leave your browser. If you combine a dream with your saved 八字, that happens in your browser too.": '浏览器会先征求您同意才使用麦克风。录音经我们的 Supabase 服务传给 Cloudflare，由其 Whisper 模型转成文字后送回您的页面。我们不保存录音或文字。打字描述的梦不会离开您的浏览器。梦境与您已保存的八字结合，也只在浏览器中进行。',
     'Who handles the data': '谁处理这些数据', "Supabase stores accounts, scores and forum posts. Resend delivers sign-in emails. GitHub hosts the pages, and Google supplies the fonts. We use your data only to run this site. We don't sell it or show adverts.": 'Supabase 保存账户、得分和论坛帖子，Resend 发送登录电邮，GitHub 托管网页，Google 提供字体。我们只为运营本网站使用您的数据，不会出售，也不展示广告。',
-    'Deleting your data': '删除您的数据', 'Press Delete my account on the <a href="account.html">Your account</a> page. That removes your account, 八字, methods, scores, gut feeling picks, forum posts and message counts from our database straight away. Totals in the gut feeling test still count your past matches, without your name or numbers. If others replied to a topic you started, their replies stay, without your words or username. Backups and email delivery logs at the companies above can take longer to clear.': '在<a href="account.html">我的账户</a>页面按“删除我的账户”，您的账户、八字、方法、得分、直觉选号、论坛帖子和信息数量会立即从我们的数据库删除。直觉测试的总数仍会计入您过去对中的个数，但不含您的姓名或号码。如果有人回复过您发起的话题，他们的回复会保留，但不会再有您的文字或用户名。上述公司的备份和电邮发送记录可能需要更长时间才能清除。',
+    'Deleting your data': '删除您的数据', 'Press Delete my account on the <a href="account.html">Your account</a> page. That removes your account, 八字, methods, scores, gut feeling picks, recorded bets, forum posts and message counts from our database straight away. Totals in the gut feeling test still count your past matches, without your name or numbers. If others replied to a topic you started, their replies stay, without your words or username. Backups and email delivery logs at the companies above can take longer to clear.': '在<a href="account.html">我的账户</a>页面按“删除我的账户”，您的账户、八字、方法、得分、直觉选号、投注记录、论坛帖子和信息数量会立即从我们的数据库删除。直觉测试的总数仍会计入您过去对中的个数，但不含您的姓名或号码。如果有人回复过您发起的话题，他们的回复会保留，但不会再有您的文字或用户名。上述公司的备份和电邮发送记录可能需要更长时间才能清除。',
     'Questions about your data': '关于您的数据', 'To ask a question, or to get a copy or a correction of your data, write to <a href="mailto:support@tiobehpio.com">support@tiobehpio.com</a>.': '如有疑问，或想索取、更正您的数据，请电邮至 <a href="mailto:support@tiobehpio.com">support@tiobehpio.com</a>。'
   };
   // Sentences written by the agent (agent/recipes.py, agent/update.py) and by the member database.
@@ -356,6 +363,8 @@ const Lang = (() => {
     [/^Post not found\.$/, '找不到这则帖子。'], [/^You can't report more posts today\.$/, '您今天不能再举报帖子。'], [/^Only a moderator can do this\.$/, '只有版主可以这样做。'], [/^This account can't be banned\.$/, '不能禁言此账户，或它已被禁言。'],
     [/^The agent is busy\. .*/, '智能体正忙，请一分钟后再试，或直接用表格设定。'],
     [/^Choose 6 different numbers from 1 to 49\.$/, '请从 1 至 49 选 6 个不同的号码。'], [/^This draw is closed\.$/, '这一期已截止。'], [/^Your numbers for this draw are already locked\.$/, '您这一期的号码已经锁定。'],
+    [/^These numbers don't fit this bet type\.$/, '这些号码不符合此投注类型。'], [/^Use a whole number from 1 to 1,000\.$/, '请输入 1 至 1,000 的整数。'], [/^We can't record a bet for this draw\.$/, '无法为这一期记录投注。'], [/^Bet not found\.$/, '找不到这注投注。'],
+    [/^That's 200 bets in a day.*$/, '您一天内已记录 200 注，请稍后再试。'], [/^You've reached 5,000 bets.*$/, '您已达到 5,000 注的上限。'],
     [/^Please save your 八字 first\.$/, '请先保存您的八字。'], [/^These pillars aren't valid\.$/, '这组四柱无效。'], [/^Please choose a display name first\.$/, '请先选一个显示名称。'], [/^This method has a setting we don't recognise\.$/, '这个方法有我们无法识别的设定。'], [/^You already have 3 methods\. Retire one first\.$/, '您已有 3 个方法，请先停用一个。'], [/^That's 10 new methods this week.*$/, '您本周已新增 10 个方法，请稍后再试。'], [/^Method not found\.$/, '找不到这个方法。'],
     [/^Please keep each message under 1,000 characters\.$/, '每条信息请少于 1,000 个字符。'], [/^The agent can't answer right now\..*$/, '智能体暂时无法回答，您仍可用表格设计方法。'], [/^That's all the messages for today.*$/, '今天的信息数量已用完，您仍可用表格设计方法。'],
     [/^Token has expired or is invalid$/, '验证码错误或已过期。'], [/^For security purposes, you can only request this after (\d+) seconds?\.?$/, '为安全起见，请在 $1 秒后再试。'], [/^email rate limit exceeded$/i, '发送的电邮过多，请稍后再试。']];
