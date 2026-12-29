@@ -183,7 +183,7 @@ const Lang = (() => {
     "Log in to keep a record of your bets, or join for free.": "登录即可保存投注记录，也可以免费加入。",
     "By method": "按方法", "By bet type": "按投注类型", "Add a bet": "加入投注", "Game": "游戏", "Draw date": "开彩日期", "Method you used": "使用的方法", "Save this bet": "保存这注投注",
     "This only keeps your own record. It doesn't place a bet.": "这里只保存您自己的记录，不会替您投注。",
-    [`This page keeps your own record. It doesn't place bets, it isn't betting advice, and it isn't connected to Singapore Pools. ${helpEn}`]: `此页只保存您自己的记录，不会替您投注，不构成投注建议，也与新加坡博彩公司（Singapore Pools）无关。${helpZh}`,
+    [`This page keeps your own record. It doesn't place bets, it isn't betting advice, and it isn't connected to any lottery operator. ${helpEn}`]: `此页只保存您自己的记录，不会替您投注，不构成投注建议，也与任何开彩公司无关。${helpZh}`,
     // gut feeling test
     "Gut feeling test": "直觉测试",
     "Lock in six numbers you sense": "锁定您感应到的六个号码",

@@ -48,5 +48,5 @@ window.Games = (() => {
     };
     draw(); change(now);
   }
-  return {use, list, money, cash, count, chance, cost, get now() { return now; }};
+  return {use, list, all: LIST, country: COUNTRY, money, cash, count, chance, cost, get now() { return now; }};
 })();
