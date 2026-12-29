@@ -6,7 +6,7 @@ An automatic agent that picks Singapore TOTO numbers before every draw, scores i
 
 ## After every draw
 
-`.github/workflows/update.yml` runs `agent/update.py` four times a day, Singapore time. GitHub's timer often runs late, so `clock.yml` looks every 10 minutes and starts any update that is owed, and `agent/check_picks.py` stops a late run from saving picks after a draw has closed. When there is a new result it:
+`.github/workflows/update.yml` runs `agent/update.py` four times a day, Singapore time. GitHub's timer often runs late, so the database starts `clock.yml` every 10 minutes (`supabase/functions/update-timer`), which starts any update that is owed, and `agent/check_picks.py` stops a late run from saving picks after a draw has closed. When there is a new result it:
 
 1. fetches the result from two public sources, and stops if they disagree
 2. scores every saved pick: prize money minus the S$1 bet, with 3 or more matches counted as a win (2 plus the additional number is -1)
