@@ -89,7 +89,7 @@ function setGame(k) {
   const opt = (v, t) => `<option value="${v}">${esc(t)}</option>`, group = (n, list) => list.length ? `<optgroup label="${n}">${list.join('')}</optgroup>` : '';
   $('method').innerHTML = group(L('Your methods', '我的方法'), me.methods[k].filter(m => !m.retired_at).map(m => opt('mine:' + m.id, m.name))) + group(L('Without a method', '没有使用方法'), Object.entries(FIXED).map(([v, t]) => opt(v, t)))
     + group(L("This site's methods", '本站的方法'), g.methods.map(m => opt('site:' + m, g.about(m)))) + g.groups.map(([n, ms]) => group(n, ms.map(m => opt('site:' + m, g.about(m))))).join('');
-  $('units-label').textContent = g.units; $('numbers').value = ''; given = null; offer();
+  $('units-label').textContent = g.units; $('numbers').value = ''; given = null; useSaved(); offer();
 }
 // The method's own numbers can be worked out only for the next draw. For earlier draws the member types what they played.
 function offer() {
@@ -100,6 +100,8 @@ function offer() {
   given = list || null; if (given) $('numbers').value = g.write(given);
   note(); total();
 }
+// One of the member's methods starts with the bet type it was saved with.
+function useSaved() { const m = me.methods[game].find(x => 'mine:' + x.id === $('method').value); if (m) $('bet').value = m.rules.bet; }
 function note() {
   const m = $('method').value, chosen = m.includes(':');
   const same = given && $('numbers').value.trim() === GAMES[game].write(given);
@@ -108,7 +110,8 @@ function note() {
 }
 function entry() { const t = $('bet').value, u = +$('units').value; const numbers = GAMES[game].read($('numbers').value, t); if (!Number.isInteger(u) || u < 1 || u > 1000) throw Error(L('Use a whole number from 1 to 1,000.', '请输入 1 至 1,000 的整数。')); return {bet: t, numbers, units: u, cost: Prizes.cost(game, t, numbers) * u}; }
 function total() { let x = null; try { x = entry(); } catch {} $('total').textContent = x ? L(`You bet ${sgd(x.cost)}`, `您投注了 ${sgd(x.cost)}`) : ''; }
-for (const id of ['draw', 'bet', 'method']) $(id).addEventListener('change', offer);
+for (const id of ['draw', 'bet']) $(id).addEventListener('change', offer);
+$('method').addEventListener('change', () => { useSaved(); offer(); });
 $('numbers').addEventListener('input', () => { note(); total(); }); $('units').addEventListener('input', total);
 
 async function load() {
@@ -117,7 +120,7 @@ async function load() {
   if (!me.name) return location.replace(window.SITE_SIDE === '4d' ? '4d-methods.html' : 'methods.html');            // a new member chooses a username there first
   show('member'); draw(); setGame(game);
   // "Record a bet with this method" on the methods page leads here.
-  const from = location.hash.match(/^#add-(\d+)$/); if (from && me.methods[game].some(m => m.id === +from[1])) { $('method').value = 'mine:' + from[1]; const m = me.methods[game].find(x => x.id === +from[1]); $('bet').value = m.rules.bet; offer(); $('add').scrollIntoView({behavior: 'instant'}); }
+  const from = location.hash.match(/^#add-(\d+)$/); if (from && me.methods[game].some(m => m.id === +from[1])) { $('method').value = 'mine:' + from[1]; useSaved(); offer(); $('add').scrollIntoView({behavior: 'instant'}); }
 }
 const get = f => fetch(f, {cache: 'no-cache'}).then(r => { if (!r.ok) throw Error(f + ' ' + r.status); return r.json(); });
 const ready = Promise.all([get('results.json'), get('data.json').catch(() => ({})), get('4d.json').catch(() => ({}))]).then(([r, a, b]) => { for (const k in results) results[k] = Object.fromEntries((r[k] || []).map(x => [x.draw, x])); next = {toto: a.next, '4d': b.next}; });
