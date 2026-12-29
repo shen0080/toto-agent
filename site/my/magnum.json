@@ -1,6 +1,6 @@
 {
  "game": "magnum",
- "updated": "2026-12-29T21:08:03+08:00",
+ "updated": "2026-12-29T21:58:03+08:00",
  "last_draw": 20261227,
  "last": {
   "date": "2026-12-27",
@@ -1206,7 +1206,20 @@
    }
   }
  },
- "training": null,
+ "training": {
+  "updated": "2026-12-29T21:54:35+08:00",
+  "blocks": 57,
+  "formulas": 484000,
+  "chance": 0.4,
+  "real": {
+   "replays": 22,
+   "average": 0.4019287263261132
+  },
+  "fake": {
+   "replays": 22,
+   "average": 0.4000844215982761
+  }
+ },
  "live": {
   "big": {},
   "small": {},
