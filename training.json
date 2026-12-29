@@ -17,34 +17,34 @@
    }
   }
  ],
- "formulas": 2436000,
+ "formulas": 2762000,
  "learned": {
   "block": {
    "25": [
-    36,
-    26.53538050734312
+    42,
+    31.105473965287047
    ],
    "50": [
-    24,
-    17.469959946595456
+    26,
+    18.994659546061413
    ],
    "100": [
-    104,
-    77.1014686248331
+    116,
+    85.9252336448598
    ]
   },
   "memory": {
    "300": [
-    17,
-    12.307076101468626
+    18,
+    13.057409879839787
    ],
    "10000": [
-    94,
-    69.63284379172231
+    105,
+    77.79572763684914
    ],
    "600": [
-    53,
-    39.16688918558077
+    61,
+    45.17222963951936
    ]
   },
   "size": {
@@ -53,26 +53,26 @@
     10.88384512683578
    ],
    "18": [
-    36,
-    26.602136181575435
+    45,
+    33.359145527369826
    ],
    "12": [
-    113,
-    83.62082777036046
+    124,
+    91.78237650200265
    ]
   },
   "price": {
    "0.003": [
-    48,
-    35.36849132176235
+    52,
+    38.35781041388518
    ],
    "0.001": [
-    43,
-    31.78237650200267
+    53,
+    39.276368491321776
    ],
    "0.0005": [
-    73,
-    53.95594125500667
+    79,
+    58.39118825100133
    ]
   }
  },
@@ -128,6 +128,58 @@
    "wins": 10,
    "draws": 749,
    "money": -634,
+   "tested": 31000
+  },
+  {
+   "seed": 361,
+   "settings": {
+    "block": 25,
+    "memory": 10000,
+    "size": 18,
+    "price": 0.0005
+   },
+   "formula": [
+    "add",
+    [
+     "add",
+     [
+      "add",
+      [
+       "mul",
+       "extra_ball_last",
+       "season"
+      ],
+      [
+       "bell",
+       [
+        "sub",
+        "weekday_wave",
+        "square_edge"
+       ]
+      ]
+     ],
+     [
+      "bell",
+      [
+       "sub",
+       "weekday_wave",
+       "square_edge"
+      ]
+     ]
+    ],
+    [
+     "bell",
+     [
+      "mul",
+      "extra_ball_last",
+      "time_mirror"
+     ]
+    ]
+   ],
+   "average": 0.7970627503337784,
+   "wins": 19,
+   "draws": 749,
+   "money": -504,
    "tested": 31000
   },
   {
@@ -322,6 +374,58 @@
    "tested": 31000
   },
   {
+   "seed": 366,
+   "settings": {
+    "block": 25,
+    "memory": 600,
+    "size": 18,
+    "price": 0.0005
+   },
+   "formula": [
+    "bend",
+    [
+     "next_ball",
+     [
+      "max",
+      [
+       "max",
+       [
+        "max",
+        [
+         "mirror",
+         [
+          "max",
+          "extra_ball_heat",
+          [
+           "sub",
+           [
+            "add",
+            "prime",
+            "square_edge"
+           ],
+           [
+            "mul",
+            "momentum",
+            "day_digits"
+           ]
+          ]
+         ]
+        ],
+        "slime_mould"
+       ],
+       "echo_network"
+      ],
+      "extra_ball_last"
+     ]
+    ]
+   ],
+   "average": 0.7837116154873164,
+   "wins": 16,
+   "draws": 749,
+   "money": -519,
+   "tested": 31000
+  },
+  {
    "seed": 320,
    "settings": {
     "block": 100,
@@ -349,6 +453,46 @@
    "wins": 20,
    "draws": 749,
    "money": -479,
+   "tested": 9000
+  },
+  {
+   "seed": 365,
+   "settings": {
+    "block": 100,
+    "memory": 10000,
+    "size": 18,
+    "price": 0.001
+   },
+   "formula": [
+    "square",
+    [
+     "square",
+     [
+      "spread",
+      [
+       "square",
+       [
+        "spread",
+        [
+         "bend",
+         [
+          "previous_ball",
+          [
+           "mul",
+           "parallel_worlds",
+           "magic_deck"
+          ]
+         ]
+        ]
+       ]
+      ]
+     ]
+    ]
+   ],
+   "average": 0.7823765020026703,
+   "wins": 14,
+   "draws": 749,
+   "money": -514,
    "tested": 9000
   },
   {
@@ -419,6 +563,50 @@
    "draws": 749,
    "money": -404,
    "tested": 31000
+  },
+  {
+   "seed": 362,
+   "settings": {
+    "block": 50,
+    "memory": 600,
+    "size": 12,
+    "price": 0.001
+   },
+   "formula": [
+    "square",
+    [
+     "square",
+     [
+      "square",
+      [
+       "next_ball",
+       [
+        "square",
+        [
+         "spread",
+         [
+          "add",
+          [
+           "mirror",
+           "rule110"
+          ],
+          [
+           "max",
+           "hot_20",
+           "prime"
+          ]
+         ]
+        ]
+       ]
+      ]
+     ]
+    ]
+   ],
+   "average": 0.7783711615487316,
+   "wins": 17,
+   "draws": 749,
+   "money": -579,
+   "tested": 16000
   },
   {
    "seed": 289,
@@ -653,158 +841,17 @@
    "draws": 749,
    "money": -639,
    "tested": 9000
-  },
-  {
-   "seed": 323,
-   "settings": {
-    "block": 100,
-    "memory": 10000,
-    "size": 12,
-    "price": 0.001
-   },
-   "formula": [
-    "min",
-    [
-     "max",
-     [
-      "max",
-      "magic_square_flow",
-      "step_repeat"
-     ],
-     "machine_wear"
-    ],
-    [
-     "sub",
-     [
-      "min",
-      "body_28_day",
-      "acceleration"
-     ],
-     "gap"
-    ]
-   ],
-   "average": 0.7716955941255007,
-   "wins": 13,
-   "draws": 749,
-   "money": -604,
-   "tested": 9000
-  },
-  {
-   "seed": 224,
-   "settings": {
-    "block": 100,
-    "memory": 600,
-    "size": 12,
-    "price": 0.003
-   },
-   "formula": [
-    "next_ball",
-    [
-     "add",
-     [
-      "min",
-      [
-       "bell",
-       "golden_spiral"
-      ],
-      [
-       "add",
-       "extra_ball_last",
-       "golden_angle"
-      ]
-     ],
-     [
-      "abs",
-      [
-       "add",
-       "extra_ball_last",
-       "golden_spiral"
-      ]
-     ]
-    ]
-   ],
-   "average": 0.7703604806408545,
-   "wins": 19,
-   "draws": 749,
-   "money": -489,
-   "tested": 9000
-  },
-  {
-   "seed": 322,
-   "settings": {
-    "block": 25,
-    "memory": 10000,
-    "size": 18,
-    "price": 0.003
-   },
-   "formula": [
-    "bell",
-    [
-     "previous_ball",
-     [
-      "spread",
-      [
-       "min",
-       "hot_20",
-       "digit_drought"
-      ]
-     ]
-    ]
-   ],
-   "average": 0.7703604806408545,
-   "wins": 12,
-   "draws": 749,
-   "money": -614,
-   "tested": 31000
-  },
-  {
-   "seed": 297,
-   "settings": {
-    "block": 100,
-    "memory": 10000,
-    "size": 12,
-    "price": 0.0005
-   },
-   "formula": [
-    "mul",
-    [
-     "sub",
-     [
-      "min",
-      "digital_root",
-      "size"
-     ],
-     [
-      "mul",
-      "mirror_of_last",
-      "wind"
-     ]
-    ],
-    [
-     "spread",
-     [
-      "min",
-      "rule110",
-      "season"
-     ]
-    ]
-   ],
-   "average": 0.7690253671562083,
-   "wins": 18,
-   "draws": 749,
-   "money": -514,
-   "tested": 9000
   }
  ],
  "real": {
-  "replays": 164,
-  "total": 121.10680907877166,
+  "replays": 184,
+  "total": 136.02536715620823,
   "best": 0.8050734312416555
  },
  "fake": {
-  "replays": 164,
-  "total": 120.25367156208283,
+  "replays": 184,
+  "total": 134.98397863818437,
   "best": 0.8050734312416555
  },
- "updated": "2026-12-29T10:18:46+08:00"
+ "updated": "2026-12-29T11:16:23+08:00"
 }
