@@ -218,7 +218,7 @@ $('build').addEventListener('submit', act('build-msg', async () => {
 const bubble = (t, mine) => { const p = document.createElement('p'); p.textContent = t; if (mine) p.className = 'me'; $('log').append(p); $('log').scrollTop = 1e6; return p; };
 if ($('log')) bubble(L('What should your method go by? A lucky number, a sign, the Moon, a pattern in past draws? I can turn it into settings and suggest a name.', '您的方法要以什么为依据？幸运号码、生肖星座、月亮，还是过往开彩的规律？我可以把它化为设定，并建议一个名称。'));
 if ($('chat-form')) $('chat-form').addEventListener('submit', async e => {
-  e.preventDefault(); const t = $('say').value.trim(), b = e.submitter || $('chat-form').querySelector('button'); if (!t || b.disabled) return;
+  e.preventDefault(); const t = $('say').value.trim(), b = e.submitter || $('chat-form').querySelector('button:not([type=button])'); if (!t || b.disabled) return;
   b.disabled = true; $('say').value = ''; const mine = bubble(t, true), wait = bubble(L('Thinking…', '思考中…'));
   try {
     const a = await M.chat([...talk, {role: 'user', content: t}]);

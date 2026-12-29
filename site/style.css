@@ -154,3 +154,8 @@ button.top::after{content:'';width:9px;height:6px;background:currentColor;opacit
 .mine .mini+p{margin-top:12px}
 /* The top 3 members under a live record. */
 .members-top{margin-top:34px;max-width:860px}.members-top a{color:var(--gold)}
+/* The microphone on the dream and methods pages (speak.js). */
+.speak{display:flex;flex-wrap:wrap;align-items:center;gap:8px 14px;margin:0 0 12px}.speak[hidden]{display:none}.speak p{margin:0;font-size:17px;flex:1 1 230px}
+form .speak button{display:inline-flex;align-items:center;gap:10px;background:var(--field);color:var(--ink);box-shadow:inset 0 0 0 1px var(--el)}.speak svg{width:22px;height:22px;fill:currentColor}
+form .speak[data-mode=on] button{background:#c4274a;animation:hear 1.4s ease-in-out infinite}.speak[data-mode=busy] button{opacity:.75;cursor:wait}
+@keyframes hear{50%{box-shadow:0 0 0 9px #ff5a6e40}}@media(prefers-reduced-motion:reduce){form .speak[data-mode=on] button{animation:none}}

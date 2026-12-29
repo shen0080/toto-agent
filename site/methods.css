@@ -34,3 +34,4 @@ fieldset{border:0;padding:0}details{border-top:1px solid var(--line)}summary{pad
 .band.tight{padding-top:28px}.mine h2{font-size:25px;margin-bottom:6px}#member .mine #name-free{margin:6px 0}.mine #delete-ask{margin-top:14px}
 .all-bets{margin:14px 0 0;border-bottom:1px solid var(--line)}.all-bets summary{font-size:16px}.all-bets .bet-table{margin:4px 0 12px}
 .all-bets .bet-row{grid-template-columns:minmax(0,1fr) auto 98px}.all-bets .bet-row .mini{grid-column:1/-1}.all-bets .bet-row.head>:last-child{display:none}.all-bets .bet-row>:nth-child(3){text-align:right}.all-bets .mini{gap:4px}.all-bets .mini b:not(.roll){width:29px;height:29px;font-size:15px}
+#chat-form .speak .btn{margin:0}

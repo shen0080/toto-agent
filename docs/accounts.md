@@ -10,7 +10,7 @@ Accounts opened on 27 December 2026 with Google and email. The chat and Facebook
 | 2 | Google Cloud: "Continue with Google" | Free | OAuth client secret | Supabase, Authentication > Sign In / Providers > Google |
 | 3 | Resend: sign-in emails | Free up to 3,000 a month, 100 a day | API key | Supabase, Authentication > Emails > SMTP Settings |
 | 4 | Claude Console: the chat agent | Prepaid credit. Claude Haiku 5.5, very roughly US$0.50 for 1,000 messages | API key | Supabase, Edge Functions > Secrets |
-| 5 | Cloudflare Workers AI: the dream page's microphone | Free, about 200 minutes of speech a day. On the free Workers plan it stops for the day instead of charging | API token | Supabase, Edge Functions > Secrets |
+| 5 | Cloudflare Workers AI: the microphone on the dream and methods pages | Free, about 200 minutes of speech a day. On the free Workers plan it stops for the day instead of charging | API token | Supabase, Edge Functions > Secrets |
 | 6 | Meta for Developers: Facebook, later | Free, may need Meta's review | App secret | Supabase, Authentication > Sign In / Providers > Facebook |
 
 ## 1. Supabase

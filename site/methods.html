@@ -69,8 +69,8 @@
   <h2>Design a method</h2><p id="maker-lead">Tell the agent your idea and it fills in the settings, or set them yourself. Nothing is saved until you press Save.</p>
   <div class="make">
     <div class="chat"><h3>Ask the agent</h3><div class="log" id="log" aria-live="polite"></div>
-      <form id="chat-form"><label for="say">Your idea</label><textarea id="say" rows="3" maxlength="1000" required placeholder="For example: trust the Moon, include 8 and 18, avoid 4"></textarea><button class="btn">Send</button></form>
-      <p class="small">Your messages go to Gemma, a free AI model run by Google through OpenRouter, or by Cloudflare. We don't keep them, but those companies may for a while. Please leave out personal details.</p></div>
+      <form id="chat-form"><label for="say">Your idea</label><div class="speak" id="speak" hidden><button type="button" class="btn" id="speak-go"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2a3 3 0 0 0-3 3v6a3 3 0 0 0 6 0V5a3 3 0 0 0-3-3Z"/><path d="M5.5 10.5v.5a6.5 6.5 0 0 0 13 0v-.5M12 17.5V22M8 22h8" fill="none" stroke="currentColor" stroke-width="1.8"/></svg><span></span></button><p id="speak-note" role="status"></p></div><textarea id="say" rows="3" maxlength="1000" required placeholder="For example: trust the Moon, include 8 and 18, avoid 4"></textarea><button class="btn">Send</button></form>
+      <p class="small">Your messages go to Gemma, a free AI model run by Google through OpenRouter, or by Cloudflare. We don't keep them, but those companies may for a while. If you speak, the recording goes to Cloudflare to be turned into text, and we don't save it. Please leave out personal details.</p></div>
     <form id="build"><h3>Settings</h3>
       <label for="mname">Method name</label><div class="inline"><input id="mname" required minlength="3" maxlength="40"><button type="button" class="btn quiet" id="suggest">Suggest a name</button></div>
       <div class="grid2"><div><label for="bet">Bet type</label><select id="bet"></select></div><div><label for="mix">Balance</label><select id="mix"><option value="any">Any mix</option><option value="odd_even">Half odd, half even</option><option value="low_high">Half 1–24, half 25–49</option></select></div>
@@ -96,6 +96,7 @@
 <script src="members.js"></script>
 <script src="member-ui.js"></script>
 <script src="methods.js"></script>
+<script src="speak.js"></script>
 <script src="scene.js" defer></script>
 <script src="menu.js"></script>
 </body>
