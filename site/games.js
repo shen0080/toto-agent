@@ -3,11 +3,14 @@
    Malaysian games get their data from my/GAME.json, written by malaysia/run.py; prizes are in malaysia/games.py. */
 window.Games = (() => {
   const C = (n, k) => { let r = 1; for (let i = 0; i < k; i++) r = r * (n - i) / (i + 1); return r; };
-  const my = (id, name, zh, by, more) => ({id, my: true, data: `my/${id}.json`, currency: 'RM', name: L(name, zh), by, ...more});
+  // Every game's name starts with its country's code. note: the line under the buttons, for a country other than Singapore.
+  // Another country needs a line here, a folder of data named after its code, and its games in LIST.
+  const COUNTRY = {MY: {currency: 'RM', note: by => L(`Draws by ${by} in Malaysia (MY), scored in simulated ringgit (RM). For people aged 21 and over, and not for Muslims. We aren't connected to ${by} and take no bets.`, `由马来西亚（MY）${by} 开彩，以模拟令吉（RM）计分。只供 21 岁或以上的非穆斯林参考。本站与 ${by} 无关，也不接受投注。`)}};
+  const abroad = code => (id, name, zh, by, more) => ({id, my: true, country: code, data: `${code.toLowerCase()}/${id}.json`, currency: COUNTRY[code].currency, name: `${code} ${L(name, zh)}`, by, ...more}), my = abroad('MY');
   const LIST = {
-    '4d': [{id: 'singapore', data: '4d.json', currency: 'S$', name: L('Singapore', '新加坡'), by: L('Singapore Pools', '新加坡博彩公司')},
+    '4d': [{id: 'singapore', data: '4d.json', currency: 'S$', name: 'SG Pools', by: L('Singapore Pools', '新加坡博彩公司')},
       my('magnum', 'Magnum', '万能', 'Magnum', {any: 'mBox'}), my('sportstoto', 'Sports Toto', '多多', 'Sports Toto', {any: 'i-Perm'}), my('damacai', 'Da Ma Cai', '大马彩', 'Da Ma Cai', {any: 'iBox'})],
-    toto: [{id: 'singapore', data: 'data.json', currency: 'S$', balls: 49, name: L('Singapore 6/49', '新加坡 6/49'), by: L('Singapore Pools', '新加坡博彩公司')},
+    toto: [{id: 'singapore', data: 'data.json', currency: 'S$', balls: 49, name: 'SG TOTO 6/49', by: L('Singapore Pools', '新加坡博彩公司')},
       my('star', 'Star 6/50', 'Star 6/50', 'Sports Toto', {balls: 50, cost: 1, small: [8, 28]}), my('power', 'Power 6/55', 'Power 6/55', 'Sports Toto', {balls: 55, cost: 1, small: [3, 40]}), my('supreme', 'Supreme 6/58', 'Supreme 6/58', 'Sports Toto', {balls: 58, cost: 2, small: [8, 80]})]
   };
   // The page's own side, from its name, as in side.js.
@@ -23,7 +26,7 @@ window.Games = (() => {
     document.documentElement.dataset.game = now.my ? 'my' : 'sg';                     // style.css hides what only belongs to Singapore
     document.querySelectorAll('.games').forEach(box => {
       box.innerHTML = `<div class="tabs" role="group" aria-label="${label}">${list.map(g => `<button type="button" data-game="${g.id}" aria-pressed="${g === now}">${g.name}</button>`).join('')}</div>`
-        + (now.my ? `<p class="small">${L(`Draws by ${now.by} in Malaysia, scored in simulated ringgit (RM). For people aged 21 and over, and not for Muslims. We aren't connected to ${now.by} and take no bets.`, `由马来西亚 ${now.by} 开彩，以模拟令吉（RM）计分。只供 21 岁或以上的非穆斯林参考。本站与 ${now.by} 无关，也不接受投注。`)}</p>` : '');
+        + (now.my ? `<p class="small">${COUNTRY[now.country].note(now.by)}</p>` : '');
     });
   }
   // On some phones the menu wraps onto a third row, which would cover the buttons. scene.css leaves room for its real height.
