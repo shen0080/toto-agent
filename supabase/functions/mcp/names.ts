@@ -23,3 +23,6 @@ export function findMethod(game: Game, keys: string[], asked: string): string | 
   const plain = (s: string) => s.toLowerCase().replace(/[^a-z0-9]/g, "");
   return keys.find((k) => plain(k) === plain(asked) || plain(nameOf(game, k)) === plain(asked)) ?? null;
 }
+
+/** What a member's method can be made of: every method on the site except the agent, the votes and the member's own 八字. */
+export const ingredients = (game: Game): string[] => Object.keys(game === "toto" ? TOTO : FOUR_D).filter((k) => !/^(agent|random_rival)$|_vote$/.test(k));

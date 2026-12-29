@@ -19,6 +19,11 @@ export function turns(x: unknown): Turn[] | null {
   return ok && t.length % 2 ? t as Turn[] : null;
 }
 
+/** A connected AI agent's token carries a client_id. It must not use up its member's messages. getUser has already checked the signature. */
+export function fromAgent(req: Request): boolean {
+  try { return "client_id" in JSON.parse(atob(req.headers.get("authorization")!.split(".")[1].replace(/-/g, "+").replace(/_/g, "/"))); } catch { return true; }
+}
+
 export async function handle(req: Request): Promise<Response> {
   const origin = req.headers.get("origin") ?? "";
   const headers = { "Access-Control-Allow-Origin": ORIGINS.includes(origin) ? origin : ORIGINS[0], "Access-Control-Allow-Headers": "authorization, apikey, content-type, x-client-info", "Vary": "Origin" };
@@ -28,7 +33,7 @@ export async function handle(req: Request): Promise<Response> {
 
   const db = createClient(env("SUPABASE_URL"), secret(), { auth: { persistSession: false } });
   const { data: { user } } = await db.auth.getUser((req.headers.get("authorization") ?? "").replace(/^Bearer /, ""));
-  if (!user) return say(401, { error: "Please sign in." });
+  if (!user || fromAgent(req)) return say(401, { error: "Please sign in." });
   const text = await req.text();
   let messages: Turn[] | null = null;
   try { if (text.length < 40000) messages = turns(JSON.parse(text).messages); } catch { /* answered below */ }

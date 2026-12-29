@@ -40,6 +40,8 @@ eq("TOTO names", Object.keys(D.next.tickets).filter((k) => !/^challenger|\+/.tes
 eq("4D names", Object.keys(D4.next.tickets).filter((k) => nameOf("4d", k) !== N4.about(k)[0]), []);
 eq("lists start with the ticket", Object.keys(D.next.lists).filter((k) => String(D.next.lists[k].slice(0, 6).sort((a: number, b: number) => a - b)) !== String(D.next.tickets[k])), []);
 
+const copies = read("supabase/functions/mcp/pick.js"); eq("a new method's numbers follow the site's own rule", ["site/pick.js", "site/pick4d.js"].filter((p) => !copies.includes(read(p))), []);
+
 // ---------- through a real client ----------
 const server = Deno.serve({ port: 0, onListen() {} }, handle), url = new URL(`http://localhost:${server.addr.port}/functions/v1/mcp`);
 const client = new Client({ name: "test", version: "1" }); await client.connect(new StreamableHTTPClientTransport(url));

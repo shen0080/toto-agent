@@ -1,9 +1,11 @@
 // The connector (MCP server) that lets anyone's own AI agent read TOTO and 4D results and this site's predictions.
-// It only reads what the site already publishes. No login, no member data, no database, no keys. Works with any agent
-// that accepts a remote MCP server address: https://mcp.tiobehpio.com/mcp, which cloudflare/mcp.js passes on to /functions/v1/mcp
+// Works with any agent that accepts a remote MCP server address. cloudflare/mcp.js passes on two of them:
+//   https://mcp.tiobehpio.com/mcp     no login; it only reads what the site already publishes
+//   https://mcp.tiobehpio.com/member  the same, and after a login the member's own methods too (member.ts)
 import { createMcpHandler, McpServer } from "npm:@modelcontextprotocol/server@2.6.0";
 import { z } from "npm:zod@4.6.7";
 import { type Draw4D, fourD, site, toto, type TotoDraw } from "./data.ts";
+import { FourDMethod, metadata, mine, RESOURCE, save4D, saveToto, Tell, token, TotoMethod } from "./member.ts";
 import { findMethod, type Game, nameOf } from "./names.ts";
 import { bets4D, FIXED, totoCost, totoGroups } from "./rules.ts";
 
@@ -13,11 +15,12 @@ const ODDS = {
 };
 const ABOUT = `TOTO Prediction (https://tiobehpio.com) is a public experiment that saves picks for Singapore TOTO and 4D before each draw and scores them afterwards. It is not connected to Singapore Pools.
 When you share a prediction, also share its odds note. Never call a pick likely or guaranteed to win. For adults 18 and over. This connector can't buy tickets.`;
+const OPEN = ABOUT + "\nTo see or save a member's own methods, the member connects https://mcp.tiobehpio.com/member instead, which asks them to log in.";
+const MEMBER = ABOUT + "\nThe person is logged in as a member. Before you save a method, tell them its name and settings and ask them to confirm.";
 
 const game = z.enum(["toto", "4d"]).describe("Which game: toto or 4d");
 const drawNo = z.number().int().positive().describe("Draw number");
 const say = (body: unknown) => ({ content: [{ type: "text" as const, text: JSON.stringify(body) }] });
-class Tell extends Error {} // a problem the agent can fix; its words are sent as they are
 
 /** Draws are at 6:30pm Singapore time or later, so after that the saved pick is no longer for a coming draw. */
 const passed = (date: string, now = Date.now()) => now >= Date.parse(`${date}T18:30:00+08:00`);
@@ -95,11 +98,11 @@ export async function check(a: { game: Game; numbers: string; draw?: number }) {
   return { ...base, cost: `S$${totoCost(n)}`, prizes: groups, result: groups.length ? "This bet won." : "This bet won nothing.", note: "Check Singapore Pools before you claim a prize." };
 }
 
-function build() {
-  const server = new McpServer({ name: "toto-prediction", title: "TOTO Prediction", version: "1.0.0", websiteUrl: "https://tiobehpio.com" }, { instructions: ABOUT });
-  const add = <S extends z.ZodObject>(name: string, title: string, description: string, inputSchema: S, run: (a: z.infer<S>) => Promise<unknown>) =>
+function build(member: string | null) {
+  const server = new McpServer({ name: "toto-prediction", title: "TOTO Prediction", version: "1.0.0", websiteUrl: "https://tiobehpio.com" }, { instructions: member ? MEMBER : OPEN });
+  const add = <S extends z.ZodObject>(name: string, title: string, description: string, inputSchema: S, run: (a: z.infer<S>) => unknown, writes = false) =>
     // deno-lint-ignore no-explicit-any
-    server.registerTool(name, { title, description, inputSchema, annotations: { title, readOnlyHint: true, destructiveHint: false, idempotentHint: true, openWorldHint: false } } as any, async (a: any) => {
+    server.registerTool(name, { title, description, inputSchema, annotations: { title, readOnlyHint: !writes, destructiveHint: false, idempotentHint: !writes, openWorldHint: false } } as any, async (a: any) => {
       try { return say(await run(a)); } catch (e) {
         if (!(e instanceof Tell)) console.error(e instanceof Error ? e.message : "error");
         return { ...say({ error: e instanceof Tell || String(e).includes("can't be read") ? (e as Error).message : "Something went wrong. Please try again." }), isError: true };
@@ -113,9 +116,13 @@ function build() {
     z.object({ game, method: z.string().max(80).optional().describe("One method's name. Default: every method") }), record);
   add("check_numbers", "Check my numbers", "What a set of numbers matched and won in a TOTO or 4D draw that has already happened.",
     z.object({ game, numbers: z.string().max(80).describe('TOTO: 6 to 12 numbers, such as "3 17 20 24 26 29". 4D: four digits, such as "0361"'), draw: drawNo.optional().describe("Draw number. Default: the latest draw") }), check);
+  if (!member) return server;
+  add("my_methods", "My methods", "The member's own TOTO or 4D methods: settings, record and numbers for the next draw.", z.object({ game }), (a) => mine(member, a));
+  add("save_toto_method", "Save a TOTO method", "Saves a new TOTO method to the member's account, up to 3 at a time. It can't be edited afterwards. Confirm the settings with the member first.", TotoMethod, (a) => saveToto(member, a), true);
+  add("save_4d_method", "Save a 4D method", "Saves a new 4D method to the member's account, up to 3 at a time. It can't be edited afterwards. Confirm the settings with the member first.", FourDMethod, (a) => save4D(member, a), true);
   return server;
 }
-const mcp = createMcpHandler(build);
+const mcp = createMcpHandler(() => build(null));
 
 // Many people's agents call from the same company address, so the limit is generous. It is kept in memory only.
 const calls = new Map<string, number[]>();
@@ -131,13 +138,17 @@ export function tooMany(who: string, now = Date.now()): boolean {
 const CORS = { "Access-Control-Allow-Origin": "*", "Access-Control-Allow-Methods": "GET, POST, DELETE, OPTIONS", "Access-Control-Allow-Headers": "*", "Access-Control-Expose-Headers": "*" };
 export async function handle(req: Request): Promise<Response> {
   if (req.method === "OPTIONS") return new Response(null, { status: 204, headers: CORS });
+  const { pathname } = new URL(req.url), asMember = pathname.includes("/member");
+  if (pathname.endsWith("/member/metadata")) return Response.json(metadata(), { headers: CORS });
   if (req.method === "GET" && !(req.headers.get("accept") ?? "").includes("text/event-stream")) {
-    return new Response("This is the TOTO Prediction connector for AI agents. Add this page's address to your agent as a custom connector (remote MCP server). No login or key is needed.\nhttps://tiobehpio.com\n", { headers: { ...CORS, "Content-Type": "text/plain; charset=utf-8" } });
+    return new Response("This is the TOTO Prediction connector for AI agents. Add this page's address to your agent as a custom connector (remote MCP server). " + (asMember ? "It will ask you to log in." : "No login or key is needed.") + "\nhttps://tiobehpio.com\n", { headers: { ...CORS, "Content-Type": "text/plain; charset=utf-8" } });
   }
   const caller = req.headers.get("x-mcp-caller") || (req.headers.get("x-forwarded-for") ?? "").split(",")[0].trim(); // the first is set by cloudflare/mcp.js
   if (tooMany(caller.slice(0, 64))) return Response.json({ error: "Too many requests. Please wait a minute." }, { status: 429, headers: { ...CORS, "Retry-After": "60" } });
   if (Number(req.headers.get("content-length") ?? 0) > 100_000) return Response.json({ error: "Request too large." }, { status: 413, headers: CORS });
-  const res = await mcp.fetch(req), headers = new Headers(res.headers);
+  const member = asMember ? await token(req) : null;
+  if (asMember && !member) return Response.json({ error: "Please log in." }, { status: 401, headers: { ...CORS, "WWW-Authenticate": `Bearer resource_metadata="${RESOURCE.replace("/member", "/.well-known/oauth-protected-resource/member")}", scope="email"${req.headers.has("authorization") ? ', error="invalid_token"' : ""}` } });
+  const res = await (member ? createMcpHandler(() => build(member)) : mcp).fetch(req), headers = new Headers(res.headers);
   for (const [k, v] of Object.entries(CORS)) headers.set(k, v);
   return new Response(res.body, { status: res.status, headers });
 }

@@ -1,0 +1,56 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Allow an AI agent</title>
+<meta name="referrer" content="no-referrer">
+<meta name="robots" content="noindex">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Host+Grotesk:wght@300..700&family=Noto+Sans+SC:wght@300;400;500;700&family=Noto+Serif+SC:wght@500&display=swap">
+<script src="lang.js"></script>
+<link rel="stylesheet" href="style.css">
+<link rel="stylesheet" href="scene.css">
+<link rel="stylesheet" href="methods.css">
+<link rel="stylesheet" href="allow.css">
+</head>
+<body>
+<nav class="site" aria-label="Main menu"><a class="brand" href="index.html" aria-label="TOTO Prediction, home"><svg viewBox="-52 -52 104 104" aria-hidden="true"><g transform="rotate(28)" fill="currentColor"><circle r="8"/><path d="M-1.5-12L-5-52H5L1.5-12ZM-1.5 12L-5 52H5L1.5 12Z"/><g fill="none" stroke="currentColor" stroke-width="2.8"><ellipse rx="18" ry="11"/><ellipse rx="28.5" ry="17.5"/><ellipse rx="39" ry="24"/><ellipse rx="49.5" ry="30.5"/></g></g></svg><b><span class="toto">TOTO</span> Prediction</b></a><a class="switch" href="4d.html"><span class="words-only">Switch to </span>4D</a><div id="links"><div class="group"><button type="button" class="top" aria-expanded="false" aria-controls="drop5">Home</button><div class="drop" id="drop5"><a href="index.html#how"><b>How it works</b><small>Scoring, data and playing safe</small></a><a href="privacy.html"><b>Privacy</b><small>What we store and how to delete it</small></a></div></div>
+<div class="group"><button type="button" class="top" aria-expanded="false" aria-controls="drop0">Picks</button><div class="drop" id="drop0"><a href="index.html#picks"><b>All picks</b><small>The agent's six numbers, then every method's</small></a><a href="index.html#reading"><b>Reading</b><small>Hetu, Luoshu and I Ching behind the pick</small></a></div></div>
+<div class="group"><button type="button" class="top" aria-expanded="false" aria-controls="drop1">Results</button><div class="drop" id="drop1"><a href="index.html#test"><b>Test results</b><small>Every method against random picks</small></a><a href="index.html#live"><b>Live record</b><small>Real draws, win or lose</small></a><a href="index.html#versions"><b>Revisions</b><small>What changed in the agent and when</small></a><a href="training.html"><b>Hourly training</b><small>What it tried in the last hour</small></a></div></div>
+<div class="group"><button type="button" class="top here" aria-expanded="false" aria-controls="drop2">Members</button><div class="drop" id="drop2"><a href="methods.html"><b>Your methods</b><small>Your picks and scores</small></a><a href="methods.html#bazi"><b>Your 八字</b><small>Four Pillars, 大运 and 流年</small></a><a href="methods.html#maker"><b>Design a method</b><small>Up to 3 of your own</small></a><a href="gut.html"><b>Gut feeling test</b><small>Lock in six numbers you sense</small></a><a href="connect.html"><b>Connect your AI agent</b><small>Ask about TOTO and 4D in your own AI</small></a></div></div>
+<div class="group"><button type="button" class="top" aria-expanded="false" aria-controls="drop3"><span>Dream<span class="long"> numbers</span><span class="slim">s</span></span></button><div class="drop" id="drop3"><a href="dream.html"><b>Decipher a dream</b><small>Turn a dream into six numbers</small></a><a href="dream.html#dream-win"><b>Do they win?</b><small>What we checked</small></a><a href="dream.html#dream-sources"><b>Where they come from</b><small>The old books and number lists</small></a></div></div>
+<a class="top" href="forum.html">Forum</a>
+</div><div class="account" id="account"><a class="gold" href="methods.html#login">Log in</a></div></nav>
+<script src="side.js"></script>
+<div id="sky" data-shape="pillars" data-scene="gate" aria-hidden="true"></div>
+<header class="opening inner short"><div class="words"><h1>Allow an AI agent</h1></div></header>
+<main>
+<section class="band tight" id="wait"><p>Checking the request…</p></section>
+<section class="band tight" id="gone" hidden><h2>This request can't be used</h2><p id="why">It may have expired. Go back to your agent and connect again.</p></section>
+<section class="band tight" id="guest" hidden><h2>Log in first</h2><p>An AI agent wants to use your methods. Log in or join, and we'll bring you back here to decide.</p><a class="btn" id="enter" href="methods.html#login">Log in or join</a></section>
+<section class="band tight" id="ask" hidden>
+  <h2 id="who"></h2>
+  <p id="where"></p>
+  <div class="cols allow">
+    <div><h3>It can</h3><ul><li>See your TOTO and 4D methods, their numbers and scores</li><li>Save new methods, up to 3 at a time for each game</li><li>See your email address</li></ul></div>
+    <div><h3>It can't</h3><ul><li>See or change your 八字</li><li>Retire or rename your methods</li><li>Post in the forum</li><li>Change or delete your account</li><li>Buy tickets</li></ul></div>
+  </div>
+  <p><strong>Press Allow only if you've just asked your own agent to connect.</strong> What it reads goes to the company behind it, under that company's terms. You can disconnect it at any time on your account page.</p>
+  <p class="small" id="as"></p>
+  <div class="acts"><button class="btn" id="yes">Allow</button><button class="btn quiet" id="no">Don't allow</button></div>
+  <p class="msg" id="msg" role="status"></p>
+</section>
+</main>
+<footer class="band foot"><p>This is an experiment with simulated money. It isn't betting advice and isn't connected to Singapore Pools. If gambling is causing worry, the <a href="https://www.msf.gov.sg/ncpg/services/national-problem-gambling-helpline-and-webchat">National Problem Gambling Helpline</a> is open daily, 8am to 11pm.</p><p><a href="privacy.html">Privacy</a></p></footer>
+<script>Lang.page()</script>
+<script src="config.js"></script>
+<script src="supabase.js"></script>
+<script src="members.js"></script>
+<script src="member-ui.js"></script>
+<script src="allow.js"></script>
+<script src="scene.js" defer></script>
+<script src="menu.js"></script>
+</body>
+</html>
