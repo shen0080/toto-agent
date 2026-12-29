@@ -10,11 +10,13 @@ function place(to) {
   if (!/^https?:$/.test(u.protocol)) return here + L(` (${u.protocol.slice(0, -1)})`, `（${u.protocol.slice(0, -1)}）`);
   return /^(localhost|127\.0\.0\.1|\[::1\])$/.test(u.hostname) ? here : u.hostname;
 }
+// methods.js brings them back after the login, whichever Log in button they press and even if the login ends in another tab. Good for ten minutes.
+const remember = on => { try { if (on) localStorage.setItem('toto-allow', JSON.stringify({id, until: Date.now() + 6e5})); else localStorage.removeItem('toto-allow'); } catch {} };
 async function load() {
   if (!/^[\w-]+$/.test(id)) return show('gone');
-  if (!await M.ready()) return show('guest');
-  if (!(await M.me()).name) { try { sessionStorage.setItem('toto-back', 'allow#' + id); } catch {} return location.replace('methods.html'); }       // a new member chooses a username first
-  let a; try { a = await M.agents.asks(id); } catch { return show('gone'); }
+  if (!await M.ready()) { remember(true); return show('guest'); }
+  if (!(await M.me()).name) { remember(true); return location.replace('methods.html'); }       // a new member chooses a username first
+  remember(false); let a; try { a = await M.agents.asks(id); } catch { return show('gone'); }
   if (a.redirect_url) return go(a.redirect_url);                                    // they allowed this agent before
   const name = (a.client.name || L('An agent with no name', '未命名的智能体')).slice(0, 60);
   $('who').textContent = L(`Allow "${name}" to use your methods?`, `允许“${name}”使用您的方法吗？`);
@@ -24,7 +26,6 @@ async function load() {
 }
 if (!M?.agents) show('gone');
 else {
-  $('enter').addEventListener('click', () => { try { sessionStorage.setItem('toto-back', 'allow#' + id); } catch {} });     // methods.js brings them back
   for (const [b, yes] of [['yes', true], ['no', false]]) $(b).addEventListener('click', act('msg', async () => go((await M.agents.answer(id, yes)).redirect_url)));
   load().catch(e => { console.error(e); show('gone'); });
 }
