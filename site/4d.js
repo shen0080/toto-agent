@@ -68,18 +68,12 @@ function show(d, g) {
     $('picks-text').hidden = $('families').hidden = $('picks-table').hidden = false;
   } else { $('picks-title').textContent = L('Every pick for the next 4D draw', '下一期 4D 的全部选号'); $('tray').innerHTML = L('<h3>The next picks are on their way</h3><p>They appear here after the latest result is scored.</p>', '<h3>下一期选号即将出炉</h3><p>最新结果计分后便会显示在这里。</p>'); $('picks-text').hidden = $('families').hidden = $('picks-table').hidden = true; }
   results(d);
+  Games.top3($('members-top'), title, '4d-methods.html');
   const v = parseInt(d.champion.version), far = (w, e) => (w - e < 0 ? '−' : '+') + Math.abs(w - e).toFixed(1);
   $('recipes').innerHTML = `<div class="recipe"><h3>${L(`Published now: ${game.my ? game.name : '4D'} revision ${v}`, `现已发布：${game.my ? game.name : '4D'} 第 ${v} 修订版`)}</h3><p>${esc(Lang.tr(d.champion.recipe))}${end}</p></div>` + d.challengers.map(c => `<div class="recipe"><h3>${name('challenger_' + c.id)}</h3><p>${esc(Lang.tr(c.recipe))}${end} ${L(`${c.replay_wins} any-order wins on ${count(c.replay_draws)} past draws, but it was picked because of those, so they don't count.`, `它在过往 ${count(c.replay_draws)} 期中不计顺序赢了 ${c.replay_wins} 次，但它正是因此被选中，所以不算数。`)}
     ${c.draws ? L(`Since ${game.my ? 'then' : `draw ${c.from_draw}`}: ${c.wins} ${c.wins === 1 ? "win" : "wins"} in ${c.draws} ${c.draws === 1 ? "draw" : "draws"} (${far(c.wins, c.expected)} against luck), and ${c.champion_wins} for the current revision (${far(c.champion_wins, c.champion_expected)}). Evidence ${c.evidence.toFixed(1)} of the ${c.needed} it needs.`, `${game.my ? '此后' : `自第 ${c.from_draw} 期起`}：${c.draws} 期中赢 ${c.wins} 次（与运气相比 ${far(c.wins, c.expected)}），现有修订版赢 ${c.champion_wins} 次（${far(c.champion_wins, c.champion_expected)}）。证据值 ${c.evidence.toFixed(1)}，需达到 ${c.needed}。`) : game.my ? L('Its real test starts with the next draw.', '真正的考验从下一期开始。') : L(`Its real test starts with draw ${c.from_draw}.`, `真正的考验从第 ${c.from_draw} 期开始。`)}</p></div>`).join('') +
     `<p class="small">${L('The agent learns from every draw. The revision number goes up only when a challenger earns its place.', '智能体从每期开彩中学习，但只有挑战者赢得位置时，修订版号码才会增加。')}</p>`;
   $('updated').textContent = L(`Last updated ${time(d.updated)}, Singapore time.`, `最后更新：新加坡时间 ${time(d.updated)}。`);
 }
-// The top 3 members' 4D methods, by the same rule as the TOTO ranking.
-if (window.Members) Members.top().then(rows => {
-  $('members-top').hidden = false;
-  const title = b => Bets4D.title(b), cash = x => (x < 0 ? '−' : x > 0 ? '+' : '') + 'S$' + count(Math.abs(x));      // members are ranked on Singapore draws only
-  $('members-top').lastElementChild.innerHTML = rows.length ? `<ol>${rows.map((r, i) => `<li><i>${i + 1}</i><div><b>${esc(r.display_name)}</b><span>${esc(r.method)}</span><small>${title(r.bet)}${L(`, ${+r.wins} ${r.wins == 1 ? 'win' : 'wins'} in ${+r.draws} draws`, `，${+r.draws} 期中 ${+r.wins} 次`)}</small></div><strong>${cash(+r.net)}</strong></li>`).join('')}</ol>`
-    : `<p>${L('Nobody ranks yet. A method needs 5 scored draws and a win.', '还没有人上榜。须有 5 期得分并至少中一次。')} <a href="4d-methods.html">${L('Test your own method', '测试我的方法')}</a></p>`;
-}).catch(e => console.error(e));
 Games.use(show, () => { $('tray').innerHTML = L("<h3>The picks didn't load</h3><p>Please refresh the page.</p>", '<h3>选号未能载入</h3><p>请刷新页面。</p>'); });
 }

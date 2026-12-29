@@ -69,5 +69,6 @@ Checks: start a private copy with `tests/agent_stack.sh`, then `deno run -A test
 - Gut feeling test: needs the migration `gut`, applied before the page goes live.
 - Bet tracker (`site/tracker.html`): needs the migration `bets`, applied before the page goes live. Members record real bets there; the browser works out the prizes (`site/prizes.js`) from `site/results.json`, which the update writes.
 - 4D methods: needs the migration `members_4d`, applied before the page goes live.
-- Tests: `tests/members.sql`, then `tests/members_4d.sql`, `tests/forum.sql`, `tests/gut.sql` and `tests/bets.sql` on the same database (access rules, on a local Postgres), `tests/test_members.py`, `tests/chat_test.ts`.
+- Members' methods on Malaysian games: needs the migration `members_abroad`, applied before the page goes live. `malaysia/members.py` fills `tickets_abroad` and `tickets_4d_abroad`; another country's games use the same tables.
+- Tests: `tests/members.sql`, then `tests/members_4d.sql`, `tests/forum.sql`, `tests/gut.sql`, `tests/bets.sql` and `tests/members_abroad.sql` on the same database (access rules, on a local Postgres), `tests/test_members.py`, `tests/chat_test.ts`.
 - `preview/config.js` holds made-up members for looking at the design. Never copy it into `site/`.

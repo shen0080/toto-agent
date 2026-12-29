@@ -3,11 +3,11 @@ if (window.TOTO_ACCOUNTS) {
   const {url, key, providers, chat} = window.TOTO_ACCOUNTS;
   const FOUR = window.SITE_SIDE === '4d', tail = FOUR ? '_4d' : '';      // the 4D side has its own methods, tickets and ranking
   // The home page only needs the public ranking, so it doesn't load the sign-in library.
-  const open = name => fetch(`${url}/rest/v1/rpc/${name}`, {method: 'POST', headers: {apikey: key, 'Content-Type': 'application/json'}, body: '{}'}).then(r => { if (!r.ok) throw Error(r.status); return r.json(); });
+  const open = (name, ask = {}) => fetch(`${url}/rest/v1/rpc/${name}`, {method: 'POST', headers: {apikey: key, 'Content-Type': 'application/json'}, body: JSON.stringify(ask)}).then(r => { if (!r.ok) throw Error(r.status); return r.json(); });
   window.Members = {
     providers,
     gut: {stats: () => open('gut_stats')},
-    top: () => open('top_members' + tail)
+    top: game => game ? open('top_members' + tail + '_abroad', {p_game: game}) : open('top_members' + tail)      // game: one outside Singapore, by its id in games.js
   };
   if (window.supabase) {
     const db = supabase.createClient(url, key), page = new URL('methods.html', location.href).href;      // the one address sign-in providers may return to; side.js knows who started on the 4D side
@@ -26,6 +26,8 @@ if (window.TOTO_ACCOUNTS) {
         const email = (await db.auth.getSession()).data.session?.user.email;
         return {email, name: profile?.display_name, bazi: profile?.bazi, luck: profile?.luck, elsewhere: other.filter(m => m.rules.weights.my_bazi).map(m => m.name), methods: methods.map(m => ({...m, tickets: tickets.filter(t => t.method_id === m.id)}))};
       },
+      // The numbers and scores of the member's current methods in one game outside Singapore, newest first.
+      abroad: async (game, ids) => { const out = []; for (;;) { const page = got(await db.from('tickets' + tail + '_abroad').select('method_id,draw,date,cost,prize,' + (FOUR ? 'number,bet,hits' : 'numbers,matches')).eq('game', game).in('method_id', ids).order('draw', {ascending: false}).order('method_id').range(out.length, out.length + 999)); out.push(...page); if (page.length < 1000) return out; } },
       usernameFree: async name => got(await db.rpc('username_free', {p_name: name})),
       setName: async (name, adult) => got(await db.rpc('set_profile', {p_name: name, p_adult: adult})),
       add: async (name, rules) => got(await db.rpc('add_method' + tail, {p_name: name, p_rules: rules})),

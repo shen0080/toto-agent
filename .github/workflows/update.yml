@@ -28,7 +28,7 @@ jobs:
       - name: Test the 4D pages after a code change            # like the 4D step below, a failure here never stops the TOTO steps
         if: github.event_name == 'push'
         continue-on-error: true
-        run: node tests/test_4d_dream.js && python fourd/test_members.py
+        run: node tests/test_4d_dream.js && python fourd/test_members.py && python malaysia/test_members.py
       - name: Get what the hourly training has found         # the update goes on without it
         run: git fetch -q --depth 1 origin training && git show FETCH_HEAD:training.json > training.json || rm -f training.json
       - name: Score, learn and save the next picks
@@ -81,6 +81,12 @@ jobs:
       - name: 4D
         if: '!cancelled()'
         run: python fourd/members.py
+        env:
+          SUPABASE_URL: https://jhmzlsohbsyhvolkijru.supabase.co
+          SUPABASE_SECRET_KEY: ${{ secrets.SUPABASE_SECRET_KEY }}
+      - name: Malaysian 4D and Toto
+        if: '!cancelled()'
+        run: python malaysia/members.py
         env:
           SUPABASE_URL: https://jhmzlsohbsyhvolkijru.supabase.co
           SUPABASE_SECRET_KEY: ${{ secrets.SUPABASE_SECRET_KEY }}

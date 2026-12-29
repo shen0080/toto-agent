@@ -48,5 +48,16 @@ window.Games = (() => {
     };
     draw(); change(now);
   }
-  return {use, list, money, cash, count, chance, cost, get now() { return now; }};
+  /* The top 3 members in the chosen game, under its live record. title(bet) names a bet type; page is where a member makes a method. */
+  function top3(box, title, page) {
+    if (!window.Members) return;
+    const g = now, safe = s => String(s).replace(/[&<>"']/g, c => `&#${c.charCodeAt()};`);
+    Members.top(g.my && g.id).then(rows => {
+      if (g !== now) return;
+      box.hidden = false;
+      box.lastElementChild.innerHTML = rows.length ? `<ol>${rows.map((r, i) => `<li><i>${i + 1}</i><div><b>${safe(r.display_name)}</b><span>${safe(r.method)}</span><small>${title(r.bet)}${L(`, ${+r.wins} ${r.wins == 1 ? 'win' : 'wins'} in ${+r.draws} draws`, `，${+r.draws} 期中 ${+r.wins} 次`)}</small></div><strong>${cash(+r.net)}</strong></li>`).join('')}</ol>`
+        : `<p>${L('Nobody ranks yet. A method needs 5 scored draws and a win.', '还没有人上榜。须有 5 期得分并至少中一次。')} <a href="${page}">${L('Test your own method', '测试我的方法')}</a></p>`;
+    }).catch(e => { console.error(e); if (g === now) box.hidden = true; });
+  }
+  return {use, top3, list, money, cash, count, chance, cost, get now() { return now; }};
 })();

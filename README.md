@@ -45,7 +45,7 @@ Members' 4D methods are on `site/4d-methods.html`. `member_methods.py` has the r
 
 Magnum, Sports Toto and Da Ma Cai 4D are on the 4D pages, and Star 6/50, Power 6/55 and Supreme 6/58 on the TOTO pages, behind one row of buttons (`site/games.js`). Every name starts with its country code, such as SG or MY, and `COUNTRY` there is where another country is added. Each game has its own agent, record and revisions, in simulated ringgit, never added to the Singapore dollars. Everything else is in `malaysia/`: `games.py` (prizes, and the draws set aside), `sources.py` (a result counts only when two separately collected sources agree on every number), `four.py` and `lotto.py` (the Singapore methods on these games), `results/` (past draws), `scores/` (the past test) and `run.py` (after every draw, in the same workflow). A draw's number there is its date. `run.py --test` runs the past test again. On past draws no method clearly beat luck in any of the six.
 
-Draws are on Wednesdays, Saturdays and Sundays; special Tuesdays go in `malaysia/special.json` and are also read from 4dlivetoday.com, which asks for the credit line on the site. Members' methods show their numbers for these games in the browser, but only Singapore draws count for scores and the top 3.
+Draws are on Wednesdays, Saturdays and Sundays; special Tuesdays go in `malaysia/special.json` and are also read from 4dlivetoday.com, which asks for the credit line on the site. Members' methods play these games too: a TOTO method the three Toto games, a 4D method the three 4D ones. `malaysia/members.py` saves their numbers and scores, each game apart, in tables of their own (`tickets_abroad`, `tickets_4d_abroad`).
 
 ## Gut feeling test
 `site/gut.html`: members lock in six numbers they sense before each draw, once and for good. `agent/members.py` opens the next draw and scores the last one, and the database checks every deadline. `site/gut-luck.js` works out how often luck alone does as well. The page shows only totals, never names. The bar, fixed on 29 December 2026: 20 scored draws and less than 1 in 100 by luck, divided by the number of people with 20 draws, then the same again over 20 new draws.
@@ -78,6 +78,7 @@ python fourd/test_fourd.py
 python fourd/test_members.py
 python fourd/update.py
 python malaysia/test_malaysia.py
+python malaysia/test_members.py
 python malaysia/run.py
 ```
 
