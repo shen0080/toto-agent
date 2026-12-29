@@ -9,7 +9,7 @@ window.Games = (() => {
   const abroad = code => (id, name, zh, by, more) => ({id, my: true, country: code, data: `${code.toLowerCase()}/${id}.json`, currency: COUNTRY[code].currency, name: `${code} ${L(name, zh)}`, by, ...more}), my = abroad('MY');
   const LIST = {
     '4d': [{id: 'singapore', data: '4d.json', currency: 'S$', name: 'SG Pools', by: L('Singapore Pools', '新加坡博彩公司')},
-      my('magnum', 'Magnum', '万能', 'Magnum', {any: 'mBox'}), my('sportstoto', 'Sports Toto', '多多', 'Sports Toto', {any: 'i-Perm'}), my('damacai', 'Da Ma Cai', '大马彩', 'Da Ma Cai', {any: 'iBox'})],
+      my('magnum', 'Magnum', '万能', 'Magnum', {any: 'mBox'}), my('sportstoto', 'Sports Toto 4D', '多多 4D', 'Sports Toto', {any: 'i-Perm'}), my('damacai', 'Da Ma Cai', '大马彩', 'Da Ma Cai', {any: 'iBox'})],
     toto: [{id: 'singapore', data: 'data.json', currency: 'S$', balls: 49, name: 'SG TOTO 6/49', by: L('Singapore Pools', '新加坡博彩公司')},
       my('star', 'Star 6/50', 'Star 6/50', 'Sports Toto', {balls: 50, cost: 1, small: [8, 28]}), my('power', 'Power 6/55', 'Power 6/55', 'Sports Toto', {balls: 55, cost: 1, small: [3, 40]}), my('supreme', 'Supreme 6/58', 'Supreme 6/58', 'Sports Toto', {balls: 58, cost: 2, small: [8, 80]})]
   };
