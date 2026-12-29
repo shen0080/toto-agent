@@ -31,6 +31,12 @@ select fails('no emails', $$select forum_post(null, 'general', 'Hello', 'mail a@
 select fails('no links in titles', $$select forum_post(null, 'general', 'win at x.com', 'Hello all')$$, 'Links');
 select fails('no phones', $$select forum_post(null, 'general', 'Hello', 'Loan? Call +65 9123 4567')$$, 'Phone');
 select fails('no phones in Chinese', $$select forum_post(null, 'general', 'Hello', '借钱请打91234567。')$$, 'Phone');
+select fails('says how to type 4D numbers', $$select forum_post(null, 'general', 'Hello', 'Tonight 3717 8546')$$, 'comma');
+reset role;
+select t('phone: '||x, has_phone(x)) from unnest(array['91234567', '9123 4567', '9123-4567', '9123  4567', '9123.4567', '9123 - 4567', '9123–4567', '(65) 9123 4567', '6591234567', '+65-6123-4567', '91 23 45 67', '9123 45 67', '912 345 67', '9 123 4567', '９１２３ ４５６７', '3717 8546', '8546/2827',
+  '012-345 6789', '0123456789', '012 3456 7890', '011-1234 5678', '+60 12-345 6789', '60123456789', '60 012 345 6789', '03-1234 5678', '04-123 4567', '139 1234 5678', '+86 139 1234 5678', '+1 415 555 1234', '+44 20 7946 0958', '打91234567。']) x;
+select t('not a phone: '||x, not has_phone(x)) from unnest(array['3717, 8546', '3717，8546', '3717、8546', E'3717\n8546\n9123', '6741 and 9395', '2727 8546', '0123 4567 8901', '0361 4361 0787', '1, 4, 9, 28, 40, 46', '1 4 9 28 40 46', '9 12 23 34 40 46', '3 17 20 24 26 29 32', '09 12 23 34 40 46', '5,074 draws since April 1991', '963,600 dreams won 2,218', '2026-12-28', '28/12/2026 6.30pm', '$1,000,000', 'draw 4247, 4248', '3717 x 2', '1800-6668668']) x;
+set role authenticated;
 select fails('unknown section', $$select forum_post(null, 'x', 'Hello', 'Hi there')$$, 'section');
 select fails('title too short', $$select forum_post(null, 'general', 'Hi', 'Hi there')$$, 'characters');
 select fails('body too long', $$select forum_post(null, 'general', 'Hello', repeat('a', 2001))$$, 'characters');
