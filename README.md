@@ -47,10 +47,10 @@ Magnum, Sports Toto and Da Ma Cai 4D are on the 4D pages, and Star 6/50, Power 6
 
 Draws are on Wednesdays, Saturdays and Sundays; special Tuesdays go in `malaysia/special.json` and are also read from 4dlivetoday.com, which asks for the credit line on the site. Members' methods play these games too: a TOTO method the three Toto games, a 4D method the three 4D ones. `malaysia/members.py` saves their numbers and scores, each game apart, in tables of their own (`tickets_abroad`, `tickets_4d_abroad`).
 
+A visitor who hasn't chosen a game sees their own country's first, or Singapore's if we have none for it. `site/games.js` asks `/where` on the Cloudflare Worker (`cloudflare/mcp.js`), which answers with two letters and keeps nothing. If it doesn't answer within a second, the device's time zone decides.
+
 ## Gut feeling test
 `site/gut.html`: members lock in six numbers they sense before each draw, once and for good. `agent/members.py` opens the next draw and scores the last one, and the database checks every deadline. `site/gut-luck.js` works out how often luck alone does as well. The page shows only totals, never names. The bar, fixed on 29 December 2026: 20 scored draws and less than 1 in 100 by luck, divided by the number of people with 20 draws, then the same again over 20 new draws.
-
-A visitor who hasn't chosen a game sees their own country's first, or Singapore's if we have none for it. `site/games.js` asks `/where` on the Cloudflare Worker (`cloudflare/mcp.js`), which answers with two letters and keeps nothing. If it doesn't answer within a second, the device's time zone decides.
 
 ## Bet tracker
 `site/tracker.html`: members record the Singapore and Malaysian TOTO and 4D bets they really placed, with the method, bet type, numbers and stake, and see the return (ROI) for each method and bet type. It is private and apart from the simulated scores. S$ and RM are never added together. `agent/results_file.py` writes the results it needs to `site/results.json` and `site/my/results.json`, and `site/prizes.js` works out the prizes in the browser. `tests/test_prizes.py` compares those rules with the Python ones. To add a game: its line in `games.js`, its results in a `results.json`, its prizes in `prizes.js`, and its costs in the database function `bet_cost`.
