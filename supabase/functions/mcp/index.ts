@@ -1,6 +1,6 @@
 // The connector (MCP server) that lets anyone's own AI agent read TOTO and 4D results and this site's predictions.
 // It only reads what the site already publishes. No login, no member data, no database, no keys. Works with any agent
-// that accepts a remote MCP server address: /functions/v1/mcp
+// that accepts a remote MCP server address: https://mcp.tiobehpio.com/mcp, which cloudflare/mcp.js passes on to /functions/v1/mcp
 import { createMcpHandler, McpServer } from "npm:@modelcontextprotocol/server@2.6.0";
 import { z } from "npm:zod@4.6.7";
 import { type Draw4D, fourD, site, toto, type TotoDraw } from "./data.ts";
@@ -134,7 +134,8 @@ export async function handle(req: Request): Promise<Response> {
   if (req.method === "GET" && !(req.headers.get("accept") ?? "").includes("text/event-stream")) {
     return new Response("This is the TOTO Prediction connector for AI agents. Add this page's address to your agent as a custom connector (remote MCP server). No login or key is needed.\nhttps://tiobehpio.com\n", { headers: { ...CORS, "Content-Type": "text/plain; charset=utf-8" } });
   }
-  if (tooMany((req.headers.get("x-forwarded-for") ?? "").split(",")[0].trim())) return Response.json({ error: "Too many requests. Please wait a minute." }, { status: 429, headers: { ...CORS, "Retry-After": "60" } });
+  const caller = req.headers.get("x-mcp-caller") || (req.headers.get("x-forwarded-for") ?? "").split(",")[0].trim(); // the first is set by cloudflare/mcp.js
+  if (tooMany(caller.slice(0, 64))) return Response.json({ error: "Too many requests. Please wait a minute." }, { status: 429, headers: { ...CORS, "Retry-After": "60" } });
   if (Number(req.headers.get("content-length") ?? 0) > 100_000) return Response.json({ error: "Request too large." }, { status: 413, headers: CORS });
   const res = await mcp.fetch(req), headers = new Headers(res.headers);
   for (const [k, v] of Object.entries(CORS)) headers.set(k, v);
