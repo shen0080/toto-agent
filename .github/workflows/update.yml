@@ -24,7 +24,7 @@ jobs:
       - run: pip install -r requirements.txt
       - name: Test after a code change
         if: github.event_name == 'push'
-        run: python tests/test_update.py && python tests/test_money_score.py && python tests/test_members.py && python tests/test_pick.py && python tests/test_lists.py && python tests/test_train.py && python fourd/test_formula4d.py && python tests/test_clock.py && python tests/test_prizes.py && node tests/test_dream.js && node tests/test_crowd.js && node tests/test_gut.js && node tests/test_training.js
+        run: python tests/test_update.py && python tests/test_money_score.py && python tests/test_members.py && python tests/test_pick.py && python tests/test_lists.py && python tests/test_train.py && python fourd/test_formula4d.py && python tests/test_clock.py && python tests/test_prizes.py && python tests/test_weekly_thread.py && node tests/test_dream.js && node tests/test_crowd.js && node tests/test_gut.js && node tests/test_training.js
       - name: Test the 4D pages after a code change            # like the 4D step below, a failure here never stops the TOTO steps
         if: github.event_name == 'push'
         continue-on-error: true
@@ -87,6 +87,12 @@ jobs:
       - name: Malaysian 4D and Toto
         if: '!cancelled()'
         run: python malaysia/members.py
+        env:
+          SUPABASE_URL: https://jhmzlsohbsyhvolkijru.supabase.co
+          SUPABASE_SECRET_KEY: ${{ secrets.SUPABASE_SECRET_KEY }}
+      - name: The agent's weekly forum thread
+        if: '!cancelled()'
+        run: python agent/weekly_thread.py
         env:
           SUPABASE_URL: https://jhmzlsohbsyhvolkijru.supabase.co
           SUPABASE_SECRET_KEY: ${{ secrets.SUPABASE_SECRET_KEY }}

@@ -154,3 +154,20 @@ select t('a topic with replies stays without the author''s words', (select x->>'
 select fails('and takes no more replies', format('select forum_post(%s, null, null, %L)', :topic, 'hello'), 'closed');
 reset role;
 select t('everything else of theirs is gone', (select count(*) = 0 from forum_posts where title = 'Nobody answered' or id = :r1));
+
+-- the agent's weekly thread
+set role authenticated; set "test.user" = '00000000-0000-0000-0000-000000000003';
+select fails('members cannot post as the agent', $$select forum_agent('week:x', null, 'general', 'Title', 'Body')$$, 'permission denied');
+set role anon; select fails('nor visitors', $$select forum_agent('week:x', null, 'general', 'Title', 'Body')$$, 'permission denied');
+set role service_role;
+select forum_agent('week:1', null, 'general', 'Draws this week', 'First 3717, second 8546') as w \gset
+select t('posted once', :w is not null and forum_agent('week:1', null, 'general', 'Draws this week', 'Again') is null);
+select t('result posted once', forum_agent('toto:1', 'week:1', null, null, 'Result') is not null and forum_agent('toto:1', 'week:1', null, null, 'Result') is null);
+select t('no topic, no reply', forum_agent('toto:2', 'week:9', null, null, 'Result') is null);
+set role authenticated;
+select t('shown as the agent''s', (select x->>'agent' = 'true' and x->>'author' is null and x->>'replies' = '1' from jsonb_array_elements(forum_topics()->'topics') x where x->>'id' = :'w') and (forum_read(:w)#>>'{posts,1,agent}') = 'true' and (forum_read(:w)#>>'{posts,1,mine}') is distinct from 'true');
+select t('members can reply to it', forum_post(:w, null, null, 'Mine: 8 18 28') is not null);
+set "test.user" = '00000000-0000-0000-0000-000000000006';
+select fails('the agent cannot be banned', format('select forum_moderate(%s, %L)', :w, 'ban'), 'banned');
+select forum_moderate(:w, 'hide') \g /dev/null
+set role service_role; select t('a hidden topic gets no more replies', forum_agent('toto:3', 'week:1', null, null, 'Result') is null); reset role;

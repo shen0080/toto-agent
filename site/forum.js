@@ -7,6 +7,8 @@ const wrong = x => Lang.tr(x.message) || L('Something went wrong. Please try aga
 const SECTIONS = {ideas: L('Ideas for the agent', '给智能体的建议'), methods: L('Methods', '选号方法'), dreams: L('Dreams', '解梦'), metaphysics: L('八字 and metaphysics', '八字与玄学'), general: L('TOTO, 4D and this site', 'TOTO、4D 与本站')};
 const LOCALE = L('en-SG', 'zh-CN'), time = s => new Intl.DateTimeFormat(LOCALE, {day: 'numeric', month: 'short', year: 'numeric', hour: 'numeric', minute: '2-digit', timeZone: 'Asia/Singapore'}).format(new Date(s));
 const GONE = L('Removed by its author.', '作者已移除。'), HIDDEN = L('Hidden by a moderator, or waiting for one to check.', '已由版主隐藏，或等待版主查看。'), nobody = L('Former member', '已离开的会员');
+// The agent's own posts have no member behind them, and always say so.
+const AGENT = L('TOTO Prediction agent', 'TOTO Prediction 智能体'), AUTO = L('Posted automatically', '自动发布');
 const WHY = {advertising: L('advertising', '广告'), off_topic: L('off-topic', '离题'), abusive: L('abusive', '辱骂或骚扰'), moderator: L("a moderator's decision", '版主的决定')};
 const BOT = {...WHY, unsure: L('not sure', '不确定'), care: L('may need help', '可能需要帮助')};
 const HELP = L('If you or someone you know is struggling, please talk to someone now. In Singapore, call the Samaritans of Singapore on 1767 or the national mindline on 1771, any time of day. In danger, call 995 or 999.', '如果您或身边的人正感到难受，请现在就找人谈谈。新加坡援人协会 1767，全国心理热线 1771，全天开放。如有危险，请拨 995 或 999。');
@@ -31,7 +33,7 @@ $('sections').addEventListener('click', e => {
   $('sections').querySelectorAll('button').forEach(x => x.setAttribute('aria-pressed', x === b)); list();
 });
 
-const row = t => `<a class="entry" href="#t${+t.id}"><b>${t.gone ? L('Removed topic', '已移除的话题') : esc(t.title)}</b><small>${esc(SECTIONS[t.category])}${L(', by ', '，作者：')}${esc(t.author || nobody)}${t.hidden ? ` (${L('hidden', '已隐藏')})` : ''}</small><span>${count(+t.replies)}<small>${esc(time(t.last_at))}</small></span></a>`;
+const row = t => `<a class="entry" href="#t${+t.id}"><b>${t.gone ? L('Removed topic', '已移除的话题') : esc(t.title)}</b><small>${esc(SECTIONS[t.category])}${L(', by ', '，作者：')}${esc(t.agent ? AGENT : t.author || nobody)}${t.hidden ? ` (${L('hidden', '已隐藏')})` : ''}</small><span>${count(+t.replies)}<small>${esc(time(t.last_at))}</small></span></a>`;
 async function list(more) {
   const mine = ++turn; tell('list-msg', more ? '' : L('Loading…', '正在载入…'));
   if (!more) { oldest = null; $('topics').replaceChildren(); $('more').hidden = true; }
@@ -49,12 +51,12 @@ function post(p, mod) {
   const acts = [];
   if (!p.gone) {
     if (p.mine) acts.push(button('remove', L('Remove', '移除')));
-    else if (member && !p.hidden) acts.push(p.reported ? `<span>${L('Reported', '已举报')}</span>` : button('report', L('Report', '举报')));
+    else if (member && !p.hidden && !p.agent) acts.push(p.reported ? `<span>${L('Reported', '已举报')}</span>` : button('report', L('Report', '举报')));
     if (mod) { acts.push(...(p.hidden ? [button('show', L('Show again', '恢复显示')), ...(p.todo ? [button('hide', L('Keep hidden', '保持隐藏'))] : [])] : [...(p.todo ? [button('show', L('Keep it', '保留'))] : []), button('hide', L('Hide', '隐藏'))]));
       if (!p.mine && p.author) acts.push(...(p.author_banned ? [button('unban', L('Lift ban', '解除禁言'))] : [button('ban', L('Ban', '禁言'))]), button('forever', L('Ban for good', '永久禁言'))); }
   }
   const text = p.gone ? `<p class="lost">${GONE}</p>` : (p.hidden ? `<p class="lost">${p.why ? L(`Hidden: ${WHY[p.why]}.`, `已隐藏：${WHY[p.why]}。`) : HIDDEN}</p>` : '') + (p.body ? `<p class="said">${esc(p.body)}</p>` : '') + (!p.hidden && (p.care || CARE.test(p.body)) ? `<p class="small">${HELP}</p>` : '');
-  return `<article class="post" data-id="${+p.id}"><p class="meta"><b>${esc(p.author || (p.hidden ? L('Hidden', '已隐藏') : nobody))}</b> <span>${esc(time(p.created_at))}</span>${mod && +p.reports ? ` <span>${L(`Reports: ${+p.reports}`, `举报：${+p.reports}`)}</span>` : ''}</p>${mod && BOT[p.bot] ? `<p class="small">${L('Bot', '机器人')}: ${BOT[p.bot]}</p>` : ''}${text}${acts.length ? `<div class="acts">${acts.join('')}</div>` : ''}<div class="ask"></div></article>`;
+  return `<article class="post" data-id="${+p.id}"><p class="meta"><b>${esc(p.agent ? AGENT : p.author || (p.hidden ? L('Hidden', '已隐藏') : nobody))}</b> ${p.agent ? `<span class="auto">${AUTO}</span> ` : ''}<span>${esc(time(p.created_at))}</span>${mod && +p.reports ? ` <span>${L(`Reports: ${+p.reports}`, `举报：${+p.reports}`)}</span>` : ''}</p>${mod && BOT[p.bot] ? `<p class="small">${L('Bot', '机器人')}: ${BOT[p.bot]}</p>` : ''}${text}${acts.length ? `<div class="acts">${acts.join('')}</div>` : ''}<div class="ask"></div></article>`;
 }
 async function read(more) {
   const mine = ++turn, id = topic; tell('reply-msg', '');
