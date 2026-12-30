@@ -1,0 +1,57 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Gut feeling test at 4D Prediction</title>
+<meta name="description" content="Lock in the 4D number you sense before each draw and see how you do against luck.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Host+Grotesk:wght@300..700&family=Noto+Sans+SC:wght@300;400;500;700&family=Noto+Serif+SC:wght@500&display=swap">
+<script src="lang.js"></script>
+<link rel="stylesheet" href="style.css">
+<link rel="stylesheet" href="scene.css">
+<link rel="stylesheet" href="methods.css">
+<link rel="stylesheet" href="4d.css">
+<link rel="stylesheet" href="gut.css">
+</head>
+<body>
+<nav class="site" aria-label="Main menu"><a class="brand" href="4d.html" aria-label="4D Prediction, home"><svg viewBox="-52 -52 104 104" aria-hidden="true"><g transform="rotate(28)" fill="currentColor"><circle r="8"/><path d="M-1.5-12L-5-52H5L1.5-12ZM-1.5 12L-5 52H5L1.5 12Z"/><g fill="none" stroke="currentColor" stroke-width="2.8"><ellipse rx="18" ry="11"/><ellipse rx="28.5" ry="17.5"/><ellipse rx="39" ry="24"/><ellipse rx="49.5" ry="30.5"/></g></g></svg><b>4D Prediction</b></a><a class="switch" href="index.html"><span class="words-only">Switch to </span><span class="toto">TOTO</span></a><div id="links"><div class="group"><button type="button" class="top" aria-expanded="false" aria-controls="drop5">Home</button><div class="drop" id="drop5"><a href="4d.html#how"><b>How it works</b><small>Scoring, data and playing safe</small></a><a href="privacy.html"><b>Privacy</b><small>What we store and how to delete it</small></a></div></div>
+<div class="group"><button type="button" class="top" aria-expanded="false" aria-controls="drop0">Picks</button><div class="drop" id="drop0"><a href="4d.html#picks"><b>All picks</b><small>The agent's 4D number, then every method's</small></a><a href="4d.html#winning"><b>Winning picks</b><small>Numbers that won a prize in a real draw</small></a><a href="4d.html#reading"><b>Reading</b><small>Hetu, Luoshu and I Ching behind the pick</small></a></div></div>
+<div class="group"><button type="button" class="top" aria-expanded="false" aria-controls="drop1">Results</button><div class="drop" id="drop1"><a href="4d.html#test"><b>Test results</b><small>Every method against random picks</small></a><a href="4d.html#live"><b>Live record</b><small>Real draws, win or lose</small></a><a href="4d.html#versions"><b>Revisions</b><small>What changed in the agent and when</small></a><a href="4d-training.html"><b>Hourly training</b><small>What it tried in the last hour</small></a></div></div>
+<div class="group"><button type="button" class="top here" aria-expanded="false" aria-controls="drop2">Members</button><div class="drop" id="drop2"><a href="4d-methods.html"><b>Your methods</b><small>Your picks and scores</small></a><a href="tracker.html"><b>Your bets</b><small>What you spent, won and your ROI</small></a><a href="4d-methods.html#bazi"><b>Your 八字</b><small>Four Pillars, 大运 and 流年</small></a><a href="4d-methods.html#maker"><b>Design a method</b><small>Up to 3 of your own</small></a><a href="4d-gut.html" aria-current="page"><b>Gut feeling test</b><small>Lock in a 4D number you sense</small></a><a href="connect.html"><b>Connect your AI agent</b><small>Ask about TOTO and 4D in your own AI</small></a></div></div>
+<div class="group"><button type="button" class="top" aria-expanded="false" aria-controls="drop3"><span>Dream<span class="long"> numbers</span><span class="slim">s</span></span></button><div class="drop" id="drop3"><a href="4d-dream.html"><b>Decipher a dream</b><small>Turn a dream into 4D numbers</small></a><a href="4d-dream.html#dream-win"><b>Do they win?</b><small>What we checked</small></a><a href="4d-dream.html#dream-sources"><b>Where they come from</b><small>The old books and number lists</small></a></div></div>
+<a class="top" href="forum.html">Forum</a>
+</div><div class="account" id="account"><a class="gold" href="4d-methods.html#login">Log in</a></div></nav>
+<script src="side.js"></script>
+<div id="sky" data-shape="orbital" data-scene="gate" aria-hidden="true"></div>
+<header class="opening inner">
+  <div class="words"><h1>Can anyone sense the next draw?</h1>
+  <p class="lead">Before each draw, choose the 4D number you feel and lock it in. We compare it with luck, however the feeling came to you. <strong>It's free, and no bet is placed.</strong></p></div>
+</header>
+<main id="gut">
+<section class="band"><div id="now" aria-live="polite"></div><p class="msg" id="gut-msg" role="status"></p></section>
+<section class="band" id="mine" hidden><h2>Your record</h2><div id="record"></div></section>
+<section class="band" id="all" hidden><h2>Everyone together</h2><div id="everyone"></div></section>
+<section class="band"><h2>How the test works</h2>
+  <div class="cols">
+    <div><h3>One pick for each draw</h3><p>Your number can't be changed once it's locked. Each Singapore 4D draw closes at 6pm Singapore time on the day, and nobody else sees your number.</p></div>
+    <div><h3>What counts as real</h3><p>We count the digits you have in the right place of the 1st prize. Luck alone gets 0.4 of the 4 right. After 20 draws, a record that luck would give less than 1 time in 100 stands out. With many people taking part, the bar rises to match.</p></div>
+    <div><h3>Then do it again</h3><p>Someone will always look gifted by luck. So a record that stands out has to do it again over the next 20 draws before we call it a sign of something real.</p></div>
+    <div><h3>Why we count digits</h3><p>A 4D number wins a prize about 1 time in 435, so waiting for wins would take years to tell us anything. Digits in the right place show much sooner whether a feeling carries any information.</p></div>
+  </div>
+  <p class="small">This is an experiment, not a reason to bet more. A strong feeling doesn't improve your odds.</p>
+</section>
+</main>
+<footer class="band foot"><p>This is an experiment with simulated money. It isn't betting advice and isn't connected to Singapore Pools. If gambling is causing worry, the <a href="https://www.msf.gov.sg/ncpg/services/national-problem-gambling-helpline-and-webchat">National Problem Gambling Helpline</a> is open daily, 8am to 11pm.</p><p><a href="privacy.html">Privacy</a></p></footer>
+<script>Lang.page()</script>
+<script src="config.js"></script>
+<script src="supabase.js"></script>
+<script src="members.js"></script>
+<script src="gut-luck.js"></script>
+<script src="gut.js"></script>
+<script src="scene.js" defer></script>
+<script src="menu.js"></script>
+<script src="ticker.js"></script>
+</body>
+</html>

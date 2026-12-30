@@ -10,7 +10,7 @@
   window.DREAM_SPEECH_SAMPLE = () => [{text: 'A big tiger walked into my house and my father was fishing by the river.', language: 'en'}, {text: '我梦见一条龙从海里飞出来，后来奶奶给了我一个红包。', language: 'zh'}][turn++ % 2];
   if (document.getElementById('say') || /(^|\/)methods\.html/.test(location.pathname)) {
     window.DREAM_SPEECH_NOTE = L('This preview can\'t use your microphone, so the button fills in a made-up idea.', '预览版不能使用麦克风，按钮只会填入虚构的想法。');
-    window.DREAM_SPEECH_SAMPLE = () => [{text: 'Trust the Moon, include 8 and 18, and avoid 4.', language: 'en'}, {text: '相信月亮，要有八和十八，避开四。', language: 'zh'}][turn++ % 2];
+    window.DREAM_SPEECH_SAMPLE = () => window.SITE_SIDE === '4d' ? [{text: 'Trust the Moon, start with 8, and avoid 4.', language: 'en'}, {text: '相信月亮，第一位要八，避开四。', language: 'zh'}][turn++ % 2] : [{text: 'Trust the Moon, include 8 and 18, and avoid 4.', language: 'en'}, {text: '相信月亮，要有八和十八，避开四。', language: 'zh'}][turn++ % 2];
   }
   const wait = x => new Promise(r => setTimeout(r, 250, x)), base = {own: [], avoid: [], bet: 6, mix: 'any', check: 'none'};
   const past = (id, bet, wins, n) => Array.from({length: n}, (_, i) => ({method_id: id, draw: 4246 - i, date: 'sample draw', numbers: [3, 8, 14, 18, 27, 33, 41].slice(0, bet), cost: bet > 6 ? 7 : 1, matches: i < wins ? 3 : 1, prize: i < wins ? (bet > 6 ? 40 : 10) : 0}));
@@ -24,7 +24,7 @@
   const FOUR = window.SITE_SIDE === '4d', past4 = (id, number, bet, cost, wins, n) => Array.from({length: n}, (_, i) => ({method_id: id, draw: 5580 - i, date: 'sample draw', number, bet, cost, hits: i < wins ? 1 : 0, prize: i < wins ? 60 : 0}));
   if (FOUR) methods = [
     {id: 1, name: 'Moon over Bedok 4D', rules: {weights: {moon_phase: 4, tidal_force: 2}, own: '8___', avoid: '4', bet: 'big'}, replay_wins: 12, replay_luck: 11.1, tickets: past4(1, '8293', 'big', 1, 1, 9)},
-    {id: 2, name: 'Any order', rules: {weights: {chinese_iching: 5}, own: '____', avoid: '', bet: 'system'}, replay_wins: 217, replay_luck: 221.4, tickets: past4(2, '1924', 'system', 24, 0, 5)}];
+    {id: 2, name: 'Any order', rules: {weights: {chinese_iching: 5}, own: '____', avoid: '', bet: 'system', mix: 'odd_even', check: 'plum_blossom'}, replay_wins: 217, replay_luck: 221.4, tickets: past4(2, '1924', 'system', 24, 0, 5)}];
   const taken = n => ['samplewei', 'sampleravi', 'sampleaishah'].includes(n.toLowerCase());
   const username = n => { if (!/^[A-Za-z0-9_\u3400-\u9fff]+$/.test(n)) throw Error('Use only letters, numbers, underscores or Chinese characters, with no spaces.'); if (n.length > 20 || n.length < (/[\u3400-\u9fff]/.test(n) ? 2 : 3)) throw Error('Use 3 to 20 characters, or at least 2 if the name has Chinese characters.'); return true; };
   // The sample forum. You see it as a moderator, so its extra buttons show. A stand-in for the bot bans you if you post an obvious advert; the real one never bans moderators.
@@ -58,6 +58,12 @@
     mine: () => wait({name, picks: [...felt]}),
     save: async (draw, numbers) => { felt.unshift({draw, date: soon, numbers: [...numbers].sort((a, b) => a - b), locked_at: new Date().toISOString(), matches: null}); }
   };
+  // The same for 4D: one number, scored by its digits in the right place.
+  const four4 = () => Array.from({length: 4}, () => Math.floor(rnd() * 10)), felt4 = Array.from({length: 22}, (_, i) => { const win = four4(), numbers = four4(); return {draw: 5580 - i, date: new Date(Date.UTC(2026, 11, 27) - i * 2016e5).toISOString().slice(0, 10), numbers, win, matches: numbers.filter((n, k) => win[k] === n).length, locked_at: '2026-12-20T04:00:00Z'}; });
+  if (FOUR) Object.assign(gut, {
+    stats: () => wait({next: {draw: 5581, date: soon, closes_at: soon + 'T18:00:00+08:00', picks: 12 + (felt4[0].draw === 5581)}, draws: 22, picks: 268, matches: 112, spread: 97.3, strong: 5, best: {draws: 21, matches: 12}}),
+    mine: () => wait({name, picks: [...felt4]}), save: async (draw, numbers) => { felt4.unshift({draw, date: soon, numbers: [...numbers], locked_at: new Date().toISOString(), matches: null}); }
+  });
   // The sample bets: made-up stakes on real past draws, so the prizes and returns are worked out for real.
   let betId = 1; const bet = (game, draw, date, method, kind, numbers, units, cost, more = {}) => ({id: betId++, game, draw, date, method, method_name: null, changed: false, bet: kind, numbers: numbers.split(' '), units, cost, created_at: date + 'T10:00:00+08:00', ...more});
   const goneBets = []; let sampleBets = [bet('toto', 4247, '2026-12-28', 'mine:2', '7', '3 11 17 21 26 38 45', 1, 7), bet('toto', 4247, '2026-12-28', 'site:chinese_iching', '6', '5 12 24 26 33 47', 2, 2), bet('toto', 4246, '2026-12-24', 'mine:1', '6', '2 8 18 25 33 41', 1, 1),
@@ -79,7 +85,8 @@
     add: async (n, rules) => { methods.push({id: next++, name: n, rules, replay_wins: null, tickets: []}); },
     rename: async (id, n) => { methods.find(m => m.id === id).name = n; }, retire: async id => { methods = methods.filter(m => m.id !== id); },
     usernameFree: n => wait(username(n) && !taken(n)), forum, gut, bets,
-    chat: () => wait({reply: 'This is a sample answer, because the real agent isn\'t connected in this preview.\n\nI\'d mix the Moon\'s phase at strength 4 with the Vedic lunar mansion at strength 2, add your 8 and 18, and avoid 4. No method has beaten random picks so far, so treat it as an experiment.',
+    chat: () => wait(FOUR ? {reply: 'This is a sample answer, because the real agent isn\'t connected in this preview.\n\nI\'d use the Moon\'s phase at strength 4 with the Vedic lunar mansion at strength 2, start with your 8, avoid 4, and keep two odd and two even digits. No method has beaten luck so far, so treat it as an experiment.',
+      method: {name: 'Full Moon 8', rules: {weights: {moon_phase: 4, indian_vedic: 2}, own: '8___', avoid: '4', bet: 'big', mix: 'odd_even'}}, left: 19} : {reply: 'This is a sample answer, because the real agent isn\'t connected in this preview.\n\nI\'d mix the Moon\'s phase at strength 4 with the Vedic lunar mansion at strength 2, add your 8 and 18, and avoid 4. No method has beaten random picks so far, so treat it as an experiment.',
       method: {name: 'Full Moon 8 and 18', rules: {...base, weights: {moon_phase: 4, indian_vedic: 2}, own: [8, 18], avoid: [4]}}, left: 19})
   };
 }

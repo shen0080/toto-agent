@@ -73,4 +73,11 @@ with contextlib.redirect_stdout(io.StringIO()):
 a, b, c = db['tickets'][:3]; assert a['prize'] >= 3000 and b['prize'] >= 2000 and b['hits'] >= 1 and c['prize'] == M.scored(c, r)['prize']
 new = [t for t in db['tickets'] if t['draw'] == nxt]; assert len(new) == 3 and new[0]['number'] == x['tickets']['hot_digits'] and new[1]['cost'] == len(orders(new[1]['number']))
 assert all(m['replay_wins'] is not None for m in db['methods'])
+
+# the gut feeling test: a draw with a result is scored, the next one opens until half an hour before it is drawn
+calls = []
+M.DB.api = lambda path, body=None, method=None, prefer=None: [dict(draw=last), dict(draw=nxt)] if path.startswith('gut_draws_4d') else calls.append((path, body)) or 1
+with contextlib.redirect_stdout(io.StringIO()): M.sync_gut(at(17, 59)); M.sync_gut(at(18, 0))
+score = ('rpc/settle_gut_4d', dict(p_draw=last, p_win=r['first']))
+assert calls == [score, ('rpc/open_gut_4d', dict(p_draw=nxt, p_date=str(day))), score], calls
 print('4D members: all passed')

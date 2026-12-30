@@ -51,7 +51,12 @@ eq("fixed prizes", FIXED, fixed);
 const [N, N4] = new Function(`const L = en => en; ${read("site/names.js")}; ${read("site/4d-names.js")}; return [NAMES, Names4D]`)();
 const D = JSON.parse(read("site/data.json")), D4 = JSON.parse(read("site/4d.json"));
 eq("TOTO names", Object.keys(D.next.tickets).filter((k) => !/^challenger|\+/.test(k) && nameOf("toto", k) !== N[k][0]), []);
-eq("4D names", Object.keys(D4.next.tickets).filter((k) => nameOf("4d", k) !== N4.about(k)[0]), []);
+eq("4D names", Object.keys(D4.next.tickets).filter((k) => !k.includes("+") && nameOf("4d", k) !== N4.about(k)[0]), []);
+{
+  const { ingredients } = await import("../supabase/functions/mcp/names.ts"), known = (f: string) => [...read(`supabase/migrations/${f}`).split("known text[]")[1].split("];")[0].matchAll(/'(\w+)'/g)].map((x: any) => x[1]).filter((k: string) => k !== "my_bazi").sort();
+  eq("TOTO ingredients are the ones the database takes", [...ingredients("toto")].sort(), known("20261230160000_invented_methods.sql"));
+  eq("4D ingredients are the ones the database takes", [...ingredients("4d")].sort(), known("20261230230000_four_d_parity.sql"));
+}
 eq("lists start with the ticket", Object.keys(D.next.lists).filter((k) => String(D.next.lists[k].slice(0, 6).sort((a: number, b: number) => a - b)) !== String(D.next.tickets[k])), []);
 
 eq("no window left behind for libraries to trip on", "window" in globalThis, false);

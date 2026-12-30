@@ -37,7 +37,7 @@ function results(d) {
     `若每期都投注，${rows.length} 种方法中有 ${lost} 种会亏钱。“${name(rich.k)}”成绩最好，为 ${cash(rich.net)}。${rich.net > 0 ? `它最大的一次奖金是 ${money(rich.best)}，少了那一期${rich.net > rich.best ? '仍有盈余' : '同样会亏钱'}。` : ''}`);
   const max = Math.max(...rows.map(x => Math.max(x.wins, x.high))) * 1.08, at = w => `${w / max * 100}%`;
   const line = k => { const x = all[k]; return `<div class="row ${k}"><div class="n">${name(k)}<small>${about(k)[1]}</small>${bet === 'system' ? `<small>${L(`Cost ${money(x.spent)}, prizes ${money(x.prizes)}`, `费用 ${money(x.spent)}，奖金 ${money(x.prizes)}`)}</small>` : ''}</div><div class="plot"><i class="zone" style="left:${at(x.low)};width:${at(x.high - x.low)}"></i><i class="mid" style="left:${at(x.expected)}"></i><i class="dot" style="left:${at(x.wins)}"></i></div><div>${x.wins}</div><div>${cash(x.net)}</div></div>`; };
-  families('chart', GROUPS.map(([f, ks]) => [f, [...ks].sort((a, b) => all[b].wins - all[a].wins).map(line).join('')]), `<div class="row head"><div>${L('Method', '方法')}</div><div class="plot"></div><div>${L('Wins', '次数')}</div><div>${L('Money', '盈亏')}</div></div>` + line('agent'));
+  families('chart', GROUPS.map(([f, ks]) => [f, testRows(ks.filter(k => all[k]).sort((a, b) => all[b].wins - all[a].wins), line, ks.includes('chord'))]), `<div class="row head"><div>${L('Method', '方法')}</div><div class="plot"></div><div>${L('Wins', '次数')}</div><div>${L('Money', '盈亏')}</div></div>` + line('agent'));
   $('test-note').textContent = L(`${game.my ? `${game.by} draws` : `Draws ${r.first} to ${r.last}`}, ${day(r.first_date)} to ${day(r.last_date)}, at today's prizes. A win is any prize, even one smaller than the bet. ${any ? 'Numbers with a repeated digit have fewer orders, so their luck range is lower. ' : ''}The agent row is revision 1, which gives every method one equal vote. The next ${r.sealed} draws are set aside for one final check and haven't been scored.`,
     `${game.my ? `${game.name} ` : `第 ${r.first} 至 ${r.last} 期（`}${day(r.first_date)}至${day(r.last_date)}${game.my ? '' : '）'}，按现行奖金计算。只要得奖便算中奖，即使奖金少于投注额。${any ? '有重复数字的号码排列较少，因此单凭运气的范围也较低。' : ''}智能体一行是第 1 修订版，每种方法各有一票。之后的 ${r.sealed} 期留作最后一次检验，尚未计分。`);
 
@@ -50,6 +50,22 @@ function results(d) {
 }
 const board = r => `<div class="result"><span>${L('Top three', '头三奖')}</span><span class="nums">${PRIZES.map(([k]) => num(r[k])).join('')}</span><span>${game.my ? L('Special', '特别奖') : L('Starter', '入围奖')}</span><span class="nums">${r.starter.map(x => num(x)).join('')}</span><span>${L('Consolation', '安慰奖')}</span><span class="nums">${r.consolation.map(x => num(x)).join('')}</span></div>`;
 
+// The old diagrams behind the pick, and what the divination checks did on this game's past draws.
+function reading(d) {
+  const g = d.next?.reading, c = d.replay.checks, A = d.next?.tickets.agent; $('hetu').innerHTML = ART.hetu(); $('luoshu').innerHTML = ART.luoshu(A ? [...new Set(A)].map(Number) : []);
+  $('hex').parentElement.hidden = !g;
+  if (g) {
+    $('hex').innerHTML = ART.hexagram(g.lines, g.moving_line);
+    $('hex-text').textContent = L(`The agent's pick, ${A}, casts hexagram ${g.hexagram}, changing to ${g.changed} through line ${g.moving_line}, shown in red. The Plum Blossom reading is ${g.plum_blossom ? 'favourable' : 'unfavourable'} and the BaZi reading is ${g.bazi ? 'favourable' : 'unfavourable'}. Our test found no clear gain from favourable numbers.`,
+      `智能体的选号 ${A} 起得第 ${g.hexagram} 卦，第 ${g.moving_line} 爻动（红色），变为第 ${g.changed} 卦。梅花易数断为${g.plum_blossom ? '吉' : '不吉'}，八字断为${g.bazi ? '吉' : '不吉'}。在我们的测试中，断为吉的号码没有明显优势。`);
+  }
+  $('div-text').parentElement.hidden = !c; if (!c) return;
+  const bars = [[L('No check', '不检验'), c.before.wins, c.before.luck], ...Object.entries(c.after).map(([k, v]) => [CHECK[k], v.after, v.luck])], top = Math.max(...bars.flatMap(b => b.slice(1))) * 1.25;
+  $('div-text').textContent = L(`Not that we can see. We took the numbers of ${c.methods} methods on past ${game.my ? game.name : '4D'} draws and replaced any that a traditional Chinese reading rejected. With or without a check, they won about as often as luck. The small gaps below are what luck alone produces.`,
+    `看不出有帮助。我们取 ${c.methods} 种方法在过往${game.my ? game.name : ' 4D '}开彩中的号码，凡被传统中国占卜断为不吉的便更换。无论检验与否，中奖次数都与运气相近，以下的小差距单凭运气也会出现。`);
+  $('div-bars').innerHTML = bars.map(([l, v, e]) => `<div class="bar"><span>${l}</span><i style="width:${v / top * 100}%"></i><span>${v}</span></div><div class="bar ref"><span>${L('Luck, for the same numbers', '同样号码单凭运气')}</span><i style="width:${e / top * 100}%"></i><span>${Math.round(e)}</span></div>`).join('')
+    + `<p class="small">${L(`Wins in any order for the ${c.methods} methods together, over ${count(d.replay.draws)} draws.`, `${c.methods} 种方法在 ${count(d.replay.draws)} 期中不分次序的中奖总次数。`)}</p>`;
+}
 function show(d, g) {
   const n = d.next; game = g; since = d.replay.since;
   $('latest').innerHTML = PRIZES.map(([k, t]) => `<li><b>${t}</b>${num(d.last[k])}</li>`).join('');
@@ -64,13 +80,14 @@ function show(d, g) {
     $('picks-title').textContent = game.my ? L(`Every pick for the next ${game.name} draw`, `${game.name}下一期的全部选号`) : L(`Every pick for 4D draw ${n.draw}`, `4D 第 ${n.draw} 期的全部选号`);
     const different = new Set(Object.values(T)), luck = 1 - (1 - different.size / 1e4) ** 23;
     $('picks-text').textContent = L(`There are ${different.size} different numbers here, so there is about a ${Math.round(luck * 100)}% chance that at least one wins a Big prize by luck alone. One winner on this list is not proof that a method works.`, `这里有 ${different.size} 个不同的号码，单凭运气，至少一个中“大”奖项的机会约为 ${Math.round(luck * 100)}%。其中一个中奖，并不证明那种方法有效。`);
-    const group = (f, ks) => [f, `<div class="picks">${ks.map(k => `<div class="pick"><span>${name(k)}</span><div class="got">${num(T[k])}${pass(L(`${which} number by `, `${which} 号码，方法：`) + name(k), T[k], true)}</div></div>`).join('')}</div>`];
-    families('families', [...GROUPS.map(g => group(...g)), group(L('Challengers', '挑战者'), Object.keys(T).filter(k => !used.has(k)))]);
+    const group = (f, ks) => [f, `<div class="picks">${ks.filter(k => T[k]).map(k => `<div class="pick"><span>${name(k)}</span><div class="got">${num(T[k])}${pass(L(`${which} number by `, `${which} 号码，方法：`) + name(k), T[k], true)}</div></div>`).join('')}</div>`];
+    const rest = Object.keys(T).filter(k => !used.has(k));
+    families('families', [...GROUPS.map(g => group(...g)), group(L('Divination checked', '占卜检验'), rest.filter(k => k.includes('+'))), group(L('Challengers', '挑战者'), rest.filter(k => !k.includes('+')))]);
     $('picks-text').hidden = $('families').hidden = $('picks-table').hidden = false;
   } else { $('picks-title').textContent = L('Every pick for the next 4D draw', '下一期 4D 的全部选号'); $('tray').innerHTML = L('<h3>The next picks are on their way</h3><p>They appear here after the latest result is scored.</p>', '<h3>下一期选号即将出炉</h3><p>最新结果计分后便会显示在这里。</p>'); $('picks-text').hidden = $('families').hidden = $('picks-table').hidden = true; }
   Winners.four($('winners'), d, {name, day, num, title, bets: Object.keys(BETS), money, my: game.my, which: game.my ? game.name : '4D'});
-  results(d);
-  Games.top3($('members-top'), title, '4d-methods.html');
+  results(d); reading(d);
+  for (const id of ['members-top', 'home-top']) Games.top3($(id), title, '4d-methods.html');
   const v = parseInt(d.champion.version), far = (w, e) => (w - e < 0 ? '−' : '+') + Math.abs(w - e).toFixed(1);
   $('recipes').innerHTML = `<div class="recipe"><h3>${L(`Published now: ${game.my ? game.name : '4D'} revision ${v}`, `现已发布：${game.my ? game.name : '4D'} 第 ${v} 修订版`)}</h3><p>${esc(Lang.tr(d.champion.recipe))}${end}</p></div>` + Games.sandbox(d.training) + d.challengers.map(c => `<div class="recipe"><h3>${name('challenger_' + c.id)}</h3><p>${esc(Lang.tr(c.recipe))}${end} ${L(`${c.replay_wins} any-order wins on ${count(c.replay_draws)} past draws, but it was picked because of those, so they don't count.`, `它在过往 ${count(c.replay_draws)} 期中不计顺序赢了 ${c.replay_wins} 次，但它正是因此被选中，所以不算数。`)}
     ${c.draws ? L(`Since ${game.my ? 'then' : `draw ${c.from_draw}`}: ${c.wins} ${c.wins === 1 ? "win" : "wins"} in ${c.draws} ${c.draws === 1 ? "draw" : "draws"} (${far(c.wins, c.expected)} against luck), and ${c.champion_wins} for the current revision (${far(c.champion_wins, c.champion_expected)}). Evidence ${c.evidence.toFixed(1)} of the ${c.needed} it needs.`, `${game.my ? '此后' : `自第 ${c.from_draw} 期起`}：${c.draws} 期中赢 ${c.wins} 次（与运气相比 ${far(c.wins, c.expected)}），现有修订版赢 ${c.champion_wins} 次（${far(c.champion_wins, c.champion_expected)}）。证据值 ${c.evidence.toFixed(1)}，需达到 ${c.needed}。`) : game.my ? L('Its real test starts with the next draw.', '真正的考验从下一期开始。') : L(`Its real test starts with draw ${c.from_draw}.`, `真正的考验从第 ${c.from_draw} 期开始。`)}</p></div>`).join('') +

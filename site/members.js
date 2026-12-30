@@ -6,7 +6,7 @@ if (window.TOTO_ACCOUNTS) {
   const open = (name, ask = {}) => fetch(`${url}/rest/v1/rpc/${name}`, {method: 'POST', headers: {apikey: key, 'Content-Type': 'application/json'}, body: JSON.stringify(ask)}).then(r => { if (!r.ok) throw Error(r.status); return r.json(); });
   window.Members = {
     providers,
-    gut: {stats: () => open('gut_stats')},
+    gut: {stats: () => open('gut_stats' + tail)},
     top: game => game ? open('top_members' + tail + '_abroad', {p_game: game}) : open('top_members' + tail)      // game: one outside Singapore, by its id in games.js
   };
   if (window.supabase) {
@@ -55,11 +55,11 @@ if (window.TOTO_ACCOUNTS) {
       gut: {
         ...window.Members.gut,
         mine: async () => {
-          const [profile, picks, draws] = await Promise.all([db.from('profiles').select('display_name').maybeSingle(), db.from('gut_picks').select('draw,numbers,locked_at,matches').order('draw', {ascending: false}).limit(1000), db.from('gut_draws').select('draw,date,win').order('draw', {ascending: false}).limit(1000)]).then(r => r.map(got));
-          const by = Object.fromEntries(draws.map(d => [d.draw, d]));
-          return {name: profile?.display_name, picks: picks.map(p => ({...by[p.draw], ...p}))};
+          const [profile, picks, draws] = await Promise.all([db.from('profiles').select('display_name').maybeSingle(), db.from('gut_picks' + tail).select((FOUR ? 'number' : 'numbers') + ',draw,locked_at,matches').order('draw', {ascending: false}).limit(1000), db.from('gut_draws' + tail).select('draw,date,win').order('draw', {ascending: false}).limit(1000)]).then(r => r.map(got));
+          const digits = n => n && [...n].map(Number), by = Object.fromEntries(draws.map(d => [d.draw, FOUR ? {...d, win: digits(d.win)} : d]));      // a 4D number as its four digits
+          return {name: profile?.display_name, picks: picks.map(p => ({...by[p.draw], ...p, ...(FOUR && {numbers: digits(p.number)})}))};
         },
-        save: async (draw, numbers) => got(await db.rpc('save_gut', {p_draw: draw, p_numbers: numbers}))
+        save: async (draw, numbers) => got(await (FOUR ? db.rpc('save_gut_4d', {p_draw: draw, p_number: numbers.join('')}) : db.rpc('save_gut', {p_draw: draw, p_numbers: numbers})))
       },
       // The member's own record of real bets (tracker.js), with their methods on both sides, retired ones too, for the names.
       bets: {

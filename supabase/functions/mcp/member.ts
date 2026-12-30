@@ -40,7 +40,7 @@ const NOTE = "Scores use simulated money; nothing is bet. Draws are random, and 
 const describe = (game: Game, r: Any) => ({
   ingredients: Object.fromEntries(Object.entries(r.weights).map(([k, w]) => [k === "my_bazi" ? MINE : nameOf(game, k), w])),
   ...(game === "toto" ? { own_numbers: r.own, avoid_numbers: r.avoid, bet: r.bet > 6 ? `System ${r.bet}, S$${totoCost(Array(r.bet).fill(0))}` : "Ordinary, S$1", ...(r.mix === "any" ? {} : { mix: r.mix }), ...(r.check === "none" ? {} : { check: nameOf("toto", `x+${r.check}`).replace("x with ", "") }) }
-    : { own_digits: r.own, avoid_digits: r.avoid, bet: BET4[r.bet] }),
+    : { own_digits: r.own, avoid_digits: r.avoid, bet: BET4[r.bet], ...(r.mix ? { mix: r.mix } : {}), ...(r.check ? { check: nameOf("4d", `x+${r.check}`).replace("x with ", "") } : {}) }),
 });
 /** The method's numbers for the next draw, by the same rule as the site; the next update saves the same ones. */
 async function coming(id: GameId, rules: Any, birth: Any = null) {
@@ -97,6 +97,8 @@ export const FourDMethod = z.object({
   own_digits: z.string().regex(/^[0-9_]{4}$/).default("____").describe('Four places, with _ where the ingredients decide, such as "8__8"'),
   avoid_digits: z.string().regex(/^\d{0,5}$/).default("").describe('Up to 5 digits never to use, such as "4"'),
   bet: z.enum(["big", "small", "ibet", "system"]).default("big").describe("Big S$1, Small S$1, iBet Big S$1, or System Big, S$1 on every order of the digits"),
+  mix: z.enum(["any", "odd_even", "low_high"]).default("any").describe("odd_even: two odd digits, two even. low_high: two digits from 0 to 4, two from 5 to 9"),
+  check: z.enum(["none", "plum_blossom", "bazi_element"]).default("none").describe("A Chinese divination check: the number is the best one it accepts. bazi_element uses the draw's own pillars, not the member's"),
 });
 async function save(t: string, game: Game, name: string, rules: Any) {
   await rpc(t, "agent_save_method", { p_game: game, p_name: name, p_rules: rules });
@@ -110,5 +112,10 @@ export const saveToto = (t: string, a: z.infer<typeof TotoMethod>) => {
 export const save4D = (t: string, a: z.infer<typeof FourDMethod>) => {
   if (!a.ingredients.length && a.own_digits.includes("_")) throw new Tell("Add at least one ingredient, or fill in all four digits.");
   const both = [...a.avoid_digits].filter((d) => a.own_digits.includes(d)); if (both.length) throw new Tell(`${both.join(", ")} can't be both the member's digit and one to avoid.`);
-  return save(t, "4d", a.name, { weights: weights("4d", a.ingredients), own: a.own_digits, avoid: [...new Set(a.avoid_digits)].sort().join(""), bet: a.bet });
+  if (!a.own_digits.includes("_") && (a.mix !== "any" || a.check !== "none")) throw new Tell("With all four digits filled in, there's nothing left to balance or check. Leave a place open, or use mix any and check none.");
+  if (a.mix !== "any") {
+    const side = (d: string) => a.mix === "odd_even" ? +d % 2 === 1 : +d < 5, own = [...a.own_digits.replace(/_/g, "")].map(side), left = [..."0123456789"].filter((d) => !a.avoid_digits.includes(d)).map(side);
+    for (const s of [true, false]) { const have = own.filter((x) => x === s).length; if (have > 2 || have < 2 && !left.includes(s)) throw new Tell("The own digits and the ones to avoid don't leave room for that balance."); }
+  }
+  return save(t, "4d", a.name, { weights: weights("4d", a.ingredients), own: a.own_digits, avoid: [...new Set(a.avoid_digits)].sort().join(""), bet: a.bet, ...(a.mix === "any" ? {} : { mix: a.mix }), ...(a.check === "none" ? {} : { check: a.check }) });
 };

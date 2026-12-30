@@ -26,8 +26,9 @@ const FAMILIES = [[L('Statistics', '统计'), ['hot_all', 'hot_last_50', 'cold_l
 const INVENTED_WINS = {chord: 27, quantum_walk: 24, riemann: 24, slime_mould: 23, time_mirror: 22, parallel_worlds: 21, frozen_magnet: 21, children: 20, sandpile: 20, ball_diary: 17};
 const TEST_ONLY = FAMILIES.at(-1)[1].filter(k => !(k in INVENTED_WINS));             // the rest: in the test results, but not offered to members
 // A family's rows in the test results, best first. The inventions keep growing, so only their top ten show at first; the rest and the full count are always there.
-function testRows(ks, line) {
-  const rows = ks.map(line); if (!ks.some(k => k in INVENTED_WINS)) return rows.join('');
+// ks: the family's methods in order. ours: the family is the inventions.
+function testRows(ks, line, ours = ks.some(k => k in INVENTED_WINS)) {
+  const rows = ks.map(line); if (!ours) return rows.join('');
   const more = rows.length > 10 ? `<details class="the-rest"><summary class="btn quiet"><span>${L(`Show all ${rows.length}`, `显示全部 ${rows.length} 种`)}</span><span>${L('Show the top 10 only', '只显示前 10 种')}</span></summary>${rows.slice(10).join('')}</details>` : '';
   return rows.slice(0, 10).join('') + more + `<p class="small">${L(`The agent has invented and tested ${rows.length} methods so far. The more it tries, the more likely one looks good by luck.`, `智能体至今自创并测试了 ${rows.length} 种方法。试得越多，就越可能有一种只凭运气而显得出色。`)}</p>`;
 }

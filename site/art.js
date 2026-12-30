@@ -17,8 +17,8 @@ const ART = (() => {
   const hetu = () => `<svg viewBox="-150 -150 300 300" role="img" aria-label="${L('Hetu: numbers 1 to 10 as dots, paired by element', '河图：以圆点表示 1 至 10，按五行配对')}">
     ${run(7, 0, -128, 20, 0)}${run(2, 0, -92, 20, 0)}${run(1, 0, 92, 20, 0)}${run(6, 0, 128, 20, 0)}${run(8, -128, 0, 0, 20)}${run(3, -92, 0, 0, 20)}${run(4, 92, 0, 0, 20)}${run(9, 128, 0, 0, 20)}
     ${run(5, 0, -44, 20, 0)}${run(5, 0, 44, 20, 0)}${chain([[-20, 0], [20, 0]])}${chain([[0, -20], [0, 20]])}${[[0, 0], [-20, 0], [20, 0], [0, -20], [0, 20]].map(p => dot(...p, 1)).join('')}</svg>`;
-  // Each palace: its Luoshu number, trigram, and the agent's numbers that count down to it in nines.
-  const luoshu = pick => `<div class="luoshu">${SQUARE.map(n => { const g = GUA.find(x => x[4] === n), mine = pick.filter(x => (x - 1) % 9 + 1 === n); return `<div class="${mine.length ? 'on' : ''}"><small>${g ? g[0] + L(' ' + g[1], '') : L('中 Centre', '中')}</small><b>${n}</b><span>${mine.join(', ') || '&nbsp;'}</span></div>`; }).join('')}</div>`;
+  // Each palace: its Luoshu number, trigram, and the agent's numbers that count down to it in nines. In 4D the digits stand in their own palace, and 0 (for 10) with the 5 in the centre.
+  const luoshu = pick => `<div class="luoshu">${SQUARE.map(n => { const g = GUA.find(x => x[4] === n), mine = pick.filter(x => (x ? (x - 1) % 9 + 1 : 5) === n); return `<div class="${mine.length ? 'on' : ''}"><small>${g ? g[0] + L(' ' + g[1], '') : L('中 Centre', '中')}</small><b>${n}</b><span>${mine.join(', ') || '&nbsp;'}</span></div>`; }).join('')}</div>`;
   const hexagram = (lines, move) => `<svg viewBox="0 0 120 118" role="img" aria-label="${L(`Six-line hexagram, line ${move} moving`, `六爻卦，第 ${move} 爻动`)}">${lines.map((s, i) => `<g class="${i + 1 === move ? 'move' : 'ink'}">${yao(60, 104 - i * 20, 116, 12, s)}</g>`).join('')}</svg>`;
   return {bagua, hetu, luoshu, hexagram, taiji};
 })();

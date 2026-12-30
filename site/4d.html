@@ -18,9 +18,9 @@
 </head>
 <body>
 <nav class="site" aria-label="Main menu"><a class="brand" href="4d.html" aria-label="4D Prediction, home"><svg viewBox="-52 -52 104 104" aria-hidden="true"><g transform="rotate(28)" fill="currentColor"><circle r="8"/><path d="M-1.5-12L-5-52H5L1.5-12ZM-1.5 12L-5 52H5L1.5 12Z"/><g fill="none" stroke="currentColor" stroke-width="2.8"><ellipse rx="18" ry="11"/><ellipse rx="28.5" ry="17.5"/><ellipse rx="39" ry="24"/><ellipse rx="49.5" ry="30.5"/></g></g></svg><b>4D Prediction</b></a><a class="switch" href="index.html"><span class="words-only">Switch to </span><span class="toto">TOTO</span></a><div id="links"><div class="group"><button type="button" class="top here" aria-expanded="false" aria-controls="drop5">Home</button><div class="drop" id="drop5"><a href="4d.html#how"><b>How it works</b><small>Scoring, data and playing safe</small></a><a href="privacy.html"><b>Privacy</b><small>What we store and how to delete it</small></a></div></div>
-<div class="group"><button type="button" class="top" aria-expanded="false" aria-controls="drop0">Picks</button><div class="drop" id="drop0"><a href="4d.html#picks"><b>All picks</b><small>The agent's 4D number, then every method's</small></a><a href="4d.html#winning"><b>Winning picks</b><small>Numbers that won a prize in a real draw</small></a></div></div>
+<div class="group"><button type="button" class="top" aria-expanded="false" aria-controls="drop0">Picks</button><div class="drop" id="drop0"><a href="4d.html#picks"><b>All picks</b><small>The agent's 4D number, then every method's</small></a><a href="4d.html#winning"><b>Winning picks</b><small>Numbers that won a prize in a real draw</small></a><a href="4d.html#reading"><b>Reading</b><small>Hetu, Luoshu and I Ching behind the pick</small></a></div></div>
 <div class="group"><button type="button" class="top" aria-expanded="false" aria-controls="drop1">Results</button><div class="drop" id="drop1"><a href="4d.html#test"><b>Test results</b><small>Every method against random picks</small></a><a href="4d.html#live"><b>Live record</b><small>Real draws, win or lose</small></a><a href="4d.html#versions"><b>Revisions</b><small>What changed in the agent and when</small></a><a href="4d-training.html"><b>Hourly training</b><small>What it tried in the last hour</small></a></div></div>
-<div class="group"><button type="button" class="top" aria-expanded="false" aria-controls="drop2">Members</button><div class="drop" id="drop2"><a href="4d-methods.html"><b>Your methods</b><small>Your picks and scores</small></a><a href="tracker.html"><b>Your bets</b><small>What you spent, won and your ROI</small></a><a href="4d-methods.html#bazi"><b>Your 八字</b><small>Four Pillars, 大运 and 流年</small></a><a href="4d-methods.html#maker"><b>Design a method</b><small>Up to 3 of your own</small></a><a href="connect.html"><b>Connect your AI agent</b><small>Ask about TOTO and 4D in your own AI</small></a></div></div>
+<div class="group"><button type="button" class="top" aria-expanded="false" aria-controls="drop2">Members</button><div class="drop" id="drop2"><a href="4d-methods.html"><b>Your methods</b><small>Your picks and scores</small></a><a href="tracker.html"><b>Your bets</b><small>What you spent, won and your ROI</small></a><a href="4d-methods.html#bazi"><b>Your 八字</b><small>Four Pillars, 大运 and 流年</small></a><a href="4d-methods.html#maker"><b>Design a method</b><small>Up to 3 of your own</small></a><a href="4d-gut.html"><b>Gut feeling test</b><small>Lock in a 4D number you sense</small></a><a href="connect.html"><b>Connect your AI agent</b><small>Ask about TOTO and 4D in your own AI</small></a></div></div>
 <div class="group"><button type="button" class="top" aria-expanded="false" aria-controls="drop3"><span>Dream<span class="long"> numbers</span><span class="slim">s</span></span></button><div class="drop" id="drop3"><a href="4d-dream.html"><b>Decipher a dream</b><small>Turn a dream into 4D numbers</small></a><a href="4d-dream.html#dream-win"><b>Do they win?</b><small>What we checked</small></a><a href="4d-dream.html#dream-sources"><b>Where they come from</b><small>The old books and number lists</small></a></div></div>
 <a class="top" href="forum.html">Forum</a>
 </div><div class="account" id="account"><a class="gold" href="4d-methods.html#login">Log in</a></div></nav>
@@ -35,18 +35,26 @@
     <h2 id="top3-title">Latest 4D result</h2>
     <ol id="latest"></ol>
     <p class="small" id="latest-note"></p>
+    <div class="home-top" id="home-top" hidden><h2><span lang="zh">榜</span> Top 3 members</h2><div></div></div>
   </section>
 </header>
 <main>
+<section class="chapter" data-view="home" data-shape="helix" data-side="right" id="trains">
+  <div><h2>It trains itself every hour</h2>
+  <p>The agent writes its own formulas and tries them on past draws with the results hidden. It does the same on made-up draws, to see what luck alone can do.</p>
+  <dl class="facts" id="trains-facts" hidden><div><dt>until the next training</dt><dd id="trains-next"></dd></div><div hidden><dt>formulas tried in the last run</dt><dd id="trains-tried"></dd></div></dl>
+  <div id="trains-race" hidden></div>
+  <p><a class="more" href="4d-training.html">See the last training and its best 3</a></p></div>
+</section>
 <section class="chapter" data-view="home" data-shape="bagua" data-side="left" id="old">
   <div><h2>Some methods read the old books</h2>
   <p>BaZi, the I Ching, Western and Vedic astrology, numerology and the Egyptian decans each choose their own 4D number. The figure here is the bagua, the eight trigrams around the taiji.</p>
-  <p><a class="more" href="#picks">See every method's numbers</a></p></div>
+  <p><a class="more" href="#reading">See the reading behind the pick</a></p></div>
 </section>
 <section class="chapter" data-view="home" data-shape="galaxy" data-side="right" id="science">
   <div><h2>Others measure the sky</h2>
-  <p>The Moon's phase, direction and distance, the tides and the pull of the planets. Nine more methods look for patterns in past results, one of them with machine learning.</p>
-  <p><a class="more" href="4d-training.html">See how the agent trains</a></p></div>
+  <p>The Moon's phase and distance, the tides, the pull of the planets, sunspots and magnetic storms. Nine more methods look for patterns in past results, one of them with machine learning.</p>
+  <p><a class="more" href="#picks">See every method's numbers</a></p></div>
 </section>
 <section class="chapter" data-view="home" data-shape="orbital" data-side="left" id="chance">
   <div><h2>So far, chance wins</h2>
@@ -78,6 +86,21 @@
   <div class="games"></div>
   <h2>Winning picks</h2>
   <div class="winners" id="winners" aria-live="polite"></div>
+</section>
+<section class="band tint" id="reading" data-view="reading">
+  <div class="games"></div>
+  <h2>The reading behind the pick</h2>
+  <p>Six of the agent's methods come from old traditions, two of them, BaZi and the I Ching, built on these Chinese diagrams. The diagrams are traditional. Turning them into 4D numbers is our own rule.</p>
+  <div class="diagrams">
+    <article><div class="pic" id="hetu"></div><h3><span lang="zh">河图</span> Hetu</h3><p>The River Map pairs the numbers 1 to 10 with the five elements: 1 and 6 water, 2 and 7 fire, 3 and 8 wood, 4 and 9 metal, 5 and 10 earth. The BaZi method starts its number with the two digits of the draw day's lucky element, with 0 standing for 10.</p></article>
+    <article><div class="pic" id="luoshu"></div><h3><span lang="zh">洛书</span> Luoshu</h3><p>Every row, column and diagonal of this nine-palace square adds up to 15. The BaZi method ends its number with the Flying Stars of the draw's day and hour, which move through these palaces. The red palaces hold the digits of the agent's current number, with 0 in the centre.</p></article>
+    <article><div class="pic hexpic" id="hex"></div><h3><span lang="zh">梅花易数</span> Plum Blossom I Ching</h3><p id="hex-text"></p></article>
+  </div>
+</section>
+<section class="band" data-view="reading">
+  <h2 class="sub">Does checking picks with Chinese divination help?</h2>
+  <p id="div-text"></p>
+  <div class="bars" id="div-bars"></div>
 </section>
 <section class="band split" id="test" data-view="test">
   <div class="games"></div>
@@ -120,6 +143,7 @@
   <div class="cols">
     <div><h3>Hourly training</h3><p>Between draws, the agent practises on past ones with the results hidden. It trains about once an hour, separately for each 4D game. A formula it finds has to win on future draws before it can replace the current version. <a href="4d-training.html">See the training</a></p></div>
     <div><h3>Your own 4D methods</h3><p>Members can design up to 3 methods, from their 八字, the Moon or their own digits. They're scored in simulated money, like the agent. <a href="4d-methods.html">Design a 4D method</a></p></div>
+    <div><h3>Gut feeling test</h3><p>Lock in one 4D number you sense before a draw. After 20 draws, we can tell whether your record stands out from luck. <a href="4d-gut.html">Take the test</a></p></div>
     <div><h3>Dream to 4D numbers</h3><p>Describe a dream, and old dream books and lotteries turn its symbols into up to three 4D numbers. In our check on past draws, made-up dreams won as often as chance. <a href="4d-dream.html">Decipher a dream</a></p></div>
     <div><h3>Your own AI agent</h3><p>Connect the AI you already use to our results, saved picks and track record. Members can save their own methods from it too. <a href="connect.html">Connect your agent</a></p></div>
   </div>
@@ -128,6 +152,7 @@
 </main>
 <footer class="band foot brief"><p>This is an experiment with simulated money. It isn't betting advice and isn't connected to Singapore Pools. If gambling is causing worry, the <a href="https://www.msf.gov.sg/ncpg/services/national-problem-gambling-helpline-and-webchat">National Problem Gambling Helpline</a> is open daily, 8am to 11pm.</p><p><a href="privacy.html">Privacy</a></p></footer>
 <script>Lang.page()</script>
+<script src="art.js"></script>
 <script src="games.js"></script>
 <script src="names.js"></script>
 <script src="4d-bets.js"></script>
@@ -137,6 +162,8 @@
 <script src="winners.js"></script>
 <script src="members.js"></script>
 <script src="4d.js"></script>
+<script src="training.js"></script>
+<script src="training-home.js"></script>
 <script src="scene.js" defer></script>
 <script src="menu.js"></script>
 <script src="ticker.js"></script>

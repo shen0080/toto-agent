@@ -1,4 +1,4 @@
-"""Scores members' 4D picks and saves new ones before each draw. Runs after update.py, in its own step after agent/members.py.
+"""Scores members' 4D picks and gut feelings, and saves new ones before each draw. Runs after update.py, in its own step after agent/members.py.
 
 Needs SUPABASE_URL and SUPABASE_SECRET_KEY; does nothing without them. Only method settings and numbers are read here, and the 八字 of
 members whose methods use it, never names or email addresses. Nothing about members is written to the repository.
@@ -38,6 +38,16 @@ def sync(now):
     if todo: print(f'tested {len(todo)} new 4D methods on past draws')
 
 
+def sync_gut(now):
+    """The 4D gut feeling test: score the draws that have a result, then open the next one until 6pm on its day."""
+    results = R.read(); n = max(results)+1; path = os.path.join(HERE, 'picks', f'{n}.json')
+    for d in DB.every('gut_draws_4d?select=draw&win=is.null&order=draw'):
+        if d['draw'] in results: print(f"4D draw {d['draw']}: scored {DB.api('rpc/settle_gut_4d', dict(p_draw=d['draw'], p_win=results[d['draw']]['first']))} gut feelings")
+    if os.path.exists(path):
+        day = dt.date.fromisoformat(load(path)['date'])
+        if now < draw_time(day)-dt.timedelta(minutes=30): DB.api('rpc/open_gut_4d', dict(p_draw=n, p_date=str(day)))
+
+
 if __name__ == '__main__':
     if not os.environ.get('SUPABASE_URL') or not os.environ.get('SUPABASE_SECRET_KEY'): sys.exit(print('member accounts are not set up yet'))
-    sync(dt.datetime.now(SGT))
+    sync(dt.datetime.now(SGT)); sync_gut(dt.datetime.now(SGT))
