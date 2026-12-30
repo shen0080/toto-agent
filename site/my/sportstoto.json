@@ -1,38 +1,124 @@
 {
  "game": "sportstoto",
- "updated": "2026-12-29T23:02:52+08:00",
- "last_draw": 20261227,
+ "updated": "2026-12-30T08:22:42+08:00",
+ "last_draw": 20261229,
  "last": {
-  "date": "2026-12-27",
-  "first": "8594",
-  "second": "3514",
-  "third": "1967",
+  "date": "2026-12-29",
+  "first": "7483",
+  "second": "9019",
+  "third": "0853",
   "starter": [
-   "0035",
-   "0048",
-   "0572",
-   "0996",
-   "2314",
-   "2806",
-   "4565",
-   "6289",
-   "8700",
-   "9868"
+   "0498",
+   "1248",
+   "2948",
+   "3981",
+   "4235",
+   "4415",
+   "7847",
+   "8668",
+   "8697",
+   "8890"
   ],
   "consolation": [
-   "0032",
-   "0585",
-   "0853",
-   "1825",
-   "4655",
-   "6631",
-   "6781",
-   "7816",
-   "8059",
-   "9522"
+   "0324",
+   "3383",
+   "5032",
+   "5772",
+   "7805",
+   "8177",
+   "8590",
+   "9062",
+   "9198",
+   "9507"
   ]
  },
- "next": null,
+ "next": {
+  "game": "sportstoto",
+  "draw": 20261230,
+  "date": "2026-12-30",
+  "locked_at": "2026-12-30T08:22:42+08:00",
+  "version": "1.0",
+  "tickets": {
+   "agent": "0183",
+   "challenger_1": "0787",
+   "random_rival": "3081",
+   "hot_digits": "1191",
+   "hot_last_50": "0887",
+   "cold_last_50": "5703",
+   "recent_weighted": "0885",
+   "follows_last_draw": "2433",
+   "common_pairs": "1492",
+   "hot_number": "6495",
+   "overdue_number": "2158",
+   "learned_model": "0186",
+   "chinese_bazi": "2767",
+   "chinese_iching": "1924",
+   "western_astrology": "7576",
+   "western_numerology": "7331",
+   "indian_vedic": "1323",
+   "egyptian_decans": "2618",
+   "season": "2485",
+   "moon_phase": "4121",
+   "moon_direction": "1145",
+   "moon_distance": "4142",
+   "tidal_force": "0653",
+   "planet_pull_direction": "6007",
+   "planet_pull_strength": "0193",
+   "combined_vote": "0193",
+   "metaphysical_vote": "2327",
+   "astrophysics_vote": "4145"
+  },
+  "ties": [
+   [
+    6,
+    2,
+    5,
+    7,
+    8,
+    4,
+    3,
+    9,
+    1,
+    0
+   ],
+   [
+    5,
+    7,
+    6,
+    0,
+    2,
+    1,
+    4,
+    8,
+    3,
+    9
+   ],
+   [
+    7,
+    3,
+    1,
+    4,
+    5,
+    6,
+    0,
+    8,
+    9,
+    2
+   ],
+   [
+    2,
+    5,
+    0,
+    4,
+    7,
+    8,
+    6,
+    3,
+    9,
+    1
+   ]
+  ]
+ },
  "replay": {
   "draws": 5458,
   "first_date": "1992-12-24",
@@ -1207,17 +1293,17 @@
   }
  },
  "training": {
-  "updated": "2026-12-29T22:55:41+08:00",
+  "updated": "2026-12-30T08:10:53+08:00",
   "blocks": 57,
-  "formulas": 646000,
+  "formulas": 3632000,
   "chance": 0.4,
   "real": {
-   "replays": 22,
-   "average": 0.4020264005259875
+   "replays": 122,
+   "average": 0.4018799934887213
   },
   "fake": {
-   "replays": 22,
-   "average": 0.4004344147852754
+   "replays": 122,
+   "average": 0.4001173743628633
   }
  },
  "live": {
@@ -1226,7 +1312,47 @@
   "ibet": {},
   "system": {}
  },
- "history": [],
+ "history": [
+  {
+   "date": "2026-12-29",
+   "sources": 2,
+   "counted": false,
+   "notes": [
+    "No pick was saved before this draw, so it was not scored."
+   ],
+   "result": {
+    "date": "2026-12-29",
+    "first": "7483",
+    "second": "9019",
+    "third": "0853",
+    "starter": [
+     "0498",
+     "1248",
+     "2948",
+     "3981",
+     "4235",
+     "4415",
+     "7847",
+     "8668",
+     "8697",
+     "8890"
+    ],
+    "consolation": [
+     "0324",
+     "3383",
+     "5032",
+     "5772",
+     "7805",
+     "8177",
+     "8590",
+     "9062",
+     "9198",
+     "9507"
+    ]
+   },
+   "draw": 20261229
+  }
+ ],
  "champion": {
   "version": 1,
   "recipe": "All methods weighted equally",

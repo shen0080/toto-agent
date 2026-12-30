@@ -38,5 +38,15 @@
   }
  ],
  "retired": [],
- "results": []
+ "results": [
+  {
+   "draw": 20261229,
+   "date": "2026-12-29",
+   "sources": 2,
+   "counted": false,
+   "notes": [
+    "No pick was saved before this draw, so it was not scored."
+   ]
+  }
+ ]
 }
