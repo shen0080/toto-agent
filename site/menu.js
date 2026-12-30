@@ -41,7 +41,7 @@ function who() {
   const net = info && (info.net < 0 ? '−' : info.net > 0 ? '+' : '') + 'S$' + Math.abs(info.net).toLocaleString('en-SG', {maximumFractionDigits: 2}), item = (page, title, note) => `<a href="${page}"><b>${title}</b><small>${note}</small></a>`;
   account.innerHTML = `<div class="group"><a class="gold" href="${METHODS}" aria-expanded="false" aria-controls="drop-me">${safe(name)}</a><div class="drop" id="drop-me">
     <div class="card"><strong>${safe(name)}</strong>${info ? `${info.email ? `<span>${safe(info.email)}</span>` : ''}<dl><div><dt>${L('Methods', '方法')}</dt><dd>${L(`${+info.methods} of 3`, `${+info.methods} / 3`)}</dd></div><div><dt>${L('Net score', '净得分')}</dt><dd>${net}</dd></div></dl>` : ''}</div>
-    ${item(METHODS, L('Your methods', '我的方法'), L('Your picks and scores', '您的选号与得分'))}${item('account.html', L('Your account', '我的账户'), L('Change your name or delete the account', '更改名称或删除账户'))}
+    ${item(METHODS, L('Your methods', '我的方法'), L('Your picks and scores', '您的选号与得分'))}${item('account.html', L('Your account', '我的账户'), L('Change your name or delete the account', '更改名称或删除账户'))}${info?.owner ? item('owner.html', L('Manage the site', '管理网站'), L('Sign-ups, members and forum posts', '注册、会员与论坛帖子')) : ''}
     <button type="button">${L('Log out', '退出登录')}</button><p role="status"></p></div></div>`;
   const g = account.firstElementChild, link = g.firstElementChild, out = g.querySelector('button'); let timer;
   if (open) unfold(true);

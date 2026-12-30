@@ -20,11 +20,11 @@ if (window.TOTO_ACCOUNTS) {
       checkCode: async (email, token) => got(await db.auth.verifyOtp({email, token, type: 'email'})),
       signOut: async () => got({data: null, ...await db.auth.signOut()}),
       me: async () => {
-        const [profile, methods, tickets, other] = await Promise.all([db.from('profiles').select('display_name,bazi,luck').maybeSingle(), db.from('methods' + tail).select('id,name,rules,replay_wins' + (FOUR ? ',replay_luck' : '')).is('retired_at', null).order('id'),
+        const [profile, methods, tickets, other] = await Promise.all([db.from('profiles').select('display_name,bazi,luck,owner').maybeSingle(), db.from('methods' + tail).select('id,name,rules,replay_wins' + (FOUR ? ',replay_luck' : '')).is('retired_at', null).order('id'),
           db.from('tickets' + tail).select('method_id,draw,date,cost,prize,' + (FOUR ? 'number,bet,hits' : 'numbers,matches')).order('draw', {ascending: false}).limit(1000),
           db.from(FOUR ? 'methods' : 'methods_4d').select('name,rules').is('retired_at', null)]).then(r => r.map(got));
         const email = (await db.auth.getSession()).data.session?.user.email;
-        return {email, name: profile?.display_name, bazi: profile?.bazi, luck: profile?.luck, elsewhere: other.filter(m => m.rules.weights.my_bazi).map(m => m.name), methods: methods.map(m => ({...m, tickets: tickets.filter(t => t.method_id === m.id)}))};
+        return {email, name: profile?.display_name, owner: !!profile?.owner, bazi: profile?.bazi, luck: profile?.luck, elsewhere: other.filter(m => m.rules.weights.my_bazi).map(m => m.name), methods: methods.map(m => ({...m, tickets: tickets.filter(t => t.method_id === m.id)}))};
       },
       // The numbers and scores of the member's current methods in one game outside Singapore, newest first.
       abroad: async (game, ids) => { const out = []; for (;;) { const page = got(await db.from('tickets' + tail + '_abroad').select('method_id,draw,date,cost,prize,' + (FOUR ? 'number,bet,hits' : 'numbers,matches')).eq('game', game).in('method_id', ids).order('draw', {ascending: false}).order('method_id').range(out.length, out.length + 999)); out.push(...page); if (page.length < 1000) return out; } },
@@ -42,6 +42,14 @@ if (window.TOTO_ACCOUNTS) {
         report: async id => got(await db.rpc('forum_report', {p_id: id})),
         reported: async () => got(await db.rpc('forum_reported')),
         moderate: async (id, what) => got(await db.rpc('forum_moderate', {p_id: id, p_do: what}))
+      },
+      // The owner's page (owner.js). The database answers these for the owner's account only.
+      owner: {
+        overview: async () => got(await db.rpc('owner_overview')),
+        members: async (search, skip) => got(await db.rpc('owner_members', {p_search: search || '', p_skip: skip || 0})),
+        posts: async before => got(await db.rpc('owner_posts', {p_before: before || null})),
+        member: async (id, what) => got(await db.rpc('owner_member', {p_user: id, p_do: what})),
+        erase: async id => got(await db.rpc('owner_erase', {p_id: id}))
       },
       gut: {
         ...window.Members.gut,

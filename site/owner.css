@@ -1,0 +1,6 @@
+/* The owner's page only; posts and buttons come from forum.css, forms from methods.css. */
+#desk h2:not(:first-child){margin-top:44px}#search{max-width:520px;margin-bottom:10px}
+.totals{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:12px;margin:14px 0 0}.totals div{padding:16px 18px;border-radius:var(--round);background:var(--panel);box-shadow:inset 0 0 0 1px var(--line)}
+.totals dt{color:var(--soft);font-size:15px;line-height:1.3}.totals dd{margin:4px 0 0;font-size:32px;line-height:1.1;font-variant-numeric:lining-nums tabular-nums}
+#owner .post{max-width:none}#owner .tag{border:1px solid var(--line);border-radius:999px;padding:1px 10px;font-size:14px}#owner .tag.bad{color:var(--hot);border-color:currentColor}#owner .acts a{display:inline-flex;align-items:center;min-height:44px}
+#owner .tag{white-space:nowrap}#people .small{max-width:none}
