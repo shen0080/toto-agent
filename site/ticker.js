@@ -11,9 +11,9 @@ if (FOUR && typeof Names4D === 'undefined') await bring('4d-names.js');
 if (typeof Training === 'undefined') await bring('training.js');
 
 const list = Games.all[FOUR ? '4d' : 'toto'], home = FOUR ? '4d.html' : 'index.html', esc = s => String(s).replace(/[&<>"']/g, c => `&#${c.charCodeAt()};`);
-// The visitor's country, as games.js finds it: by their connection, else by the device's time zone.
-const place = await Games.where(), local = games => [...games].sort((a, b) => (b.country === place) - (a.country === place));
 const stored = (box, k) => { try { return window[box].getItem(k); } catch { return null; } };
+// The visitor's country, as games.js finds it: by their connection, else by the device's time zone. Asked only until they choose a game, as the privacy page says.
+const place = stored('localStorage', 'toto-game-' + (FOUR ? '4d' : 'toto')) ? stored('sessionStorage', 'toto-country') : await Games.where(), local = games => [...games].sort((a, b) => (b.country === place) - (a.country === place));
 // The game shown on this page, else the one chosen before, else the first of the visitor's country, else Singapore's.
 let picked = '';                                                         // chosen in the ticker's own list, for browsers that keep nothing
 const chosen = () => { const find = f => list.find(f), kept = stored('localStorage', 'toto-game-' + (FOUR ? '4d' : 'toto'));
