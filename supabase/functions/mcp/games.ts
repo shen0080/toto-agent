@@ -1,7 +1,7 @@
-// The games the connector knows: Singapore's two and the six Malaysian ones on the site (site/games.js). The site's own scripts do the prize sums.
-import "../../../site/prizes.js";
+// The games the connector knows: Singapore's two and the six Malaysian ones on the site (site/games.js). The site's own scripts do the prize sums (site.ts).
 import { type Draw, fourD, lotto, myFour, site, toto } from "./data.ts";
 import type { Game } from "./names.ts";
+export { Prizes } from "./site.ts";
 
 type Info = { kind: Game; name: string; currency: "S$" | "RM"; by: string; balls?: number; cost: number; any?: string };
 export const GAMES = {
@@ -19,8 +19,6 @@ export const IDS = Object.keys(GAMES) as [GameId, ...GameId[]];
 export const info = (id: GameId): Info => GAMES[id];
 export const abroad = (id: GameId) => info(id).currency === "RM";
 
-// deno-lint-ignore no-explicit-any
-export const Prizes = (globalThis as any).Prizes;
 export const page = (id: GameId) => site(abroad(id) ? `my/${id}.json` : id === "toto" ? "data.json" : "4d.json");
 export const draws = (id: GameId): Promise<Draw[]> => id === "toto" ? toto() : id === "4d" ? fourD() : info(id).kind === "4d" ? myFour(id) : lotto(id);
 

@@ -54,14 +54,14 @@ eq("TOTO names", Object.keys(D.next.tickets).filter((k) => !/^challenger|\+/.tes
 eq("4D names", Object.keys(D4.next.tickets).filter((k) => nameOf("4d", k) !== N4.about(k)[0]), []);
 eq("lists start with the ticket", Object.keys(D.next.lists).filter((k) => String(D.next.lists[k].slice(0, 6).sort((a: number, b: number) => a - b)) !== String(D.next.tickets[k])), []);
 
-const copies = read("supabase/functions/mcp/pick.js"); eq("a new method's numbers follow the site's own rule", ["site/pick.js", "site/pick4d.js"].filter((p) => !copies.includes(read(p))), []);
+eq("no window left behind for libraries to trip on", "window" in globalThis, false);
 
 // ---------- through a real client ----------
 const server = Deno.serve({ port: 0, onListen() {} }, handle), url = new URL(`http://localhost:${server.addr.port}/functions/v1/mcp/member`), auth = { authorization: `Bearer ${await pass()}` };
 const client = new Client({ name: "test", version: "1" }); await client.connect(new StreamableHTTPClientTransport(url, { requestInit: { headers: auth } }));
 const tools = (await client.listTools()).tools;
-const WRITE = ["save_toto_method", "save_4d_method"], NAMES = ["get_results", "get_prediction", "get_track_record", "check_numbers", "decipher_dream", "get_reading", "get_training", "get_revisions", "list_forum_topics", "read_forum_topic", "my_methods", ...WRITE];
-eq("the functions, read-only but for the two that save", tools.map((x) => [x.name, x.annotations?.readOnlyHint]), NAMES.map((n) => [n, !WRITE.includes(n)]));
+const WRITE = ["save_toto_method", "save_4d_method", "rename_method", "retire_method", "add_bet", "remove_bet", "lock_gut_numbers", "save_bazi", "remove_bazi"], NAMES = ["get_results", "get_prediction", "get_track_record", "check_numbers", "decipher_dream", "get_reading", "get_training", "get_revisions", "list_forum_topics", "read_forum_topic", "my_methods", "save_toto_method", "save_4d_method", "rename_method", "retire_method", "my_bets", "add_bet", "remove_bet", "my_gut_feeling", "lock_gut_numbers", "my_bazi", "save_bazi", "remove_bazi"];
+eq("the functions, read-only but for the ones that save", tools.map((x) => [x.name, x.annotations?.readOnlyHint]), NAMES.map((n) => [n, !WRITE.includes(n)]));
 const call = async (name: string, args: Record<string, unknown>) => { const r: any = await client.callTool({ name, arguments: args }); let v; try { v = JSON.parse(r.content[0].text); } catch { v = r.content[0].text; } return { v, bad: !!r.isError }; };
 const last = read("toto/toto_results_clean.csv").trim().split("\n").at(-1)!.split(",");
 let r = await call("get_results", { game: "toto" }); eq("latest TOTO", [r.v.draws[0].draw, r.v.draws[0].win], [+last[0], last.slice(2, 8).map(Number)]);

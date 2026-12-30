@@ -58,7 +58,7 @@ An agent logs in through Supabase's OAuth server, and the member allows it on `s
 4. Muse doesn't introduce itself: it asks the member for a client ID. The one on the connect page, `a35e0a46-7ebc-4ce6-a2a2-02beec3f7684` (public, no secret), returns to `https://agent.meta.ai/api/hatch/oauth/callback`. Don't delete it from the list of OAuth apps.
 5. To stop all agents at once, switch the OAuth server off and run `delete from auth.sessions where oauth_client_id is not null`.
 
-Rules for later changes: a connected agent's token carries a `client_id`. The API refuses it everything except `/rpc/agent_methods` and `/rpc/agent_save_method`, new tables and functions included. Give each new table the policy `not_agents` as well. Any new Edge Function that accepts a member's token must refuse one with a `client_id`, as `agent-chat` does.
+Rules for later changes: a connected agent's token carries a `client_id`. The API refuses it everything except the functions listed in `agent_gate()`, new tables and functions included. A new function for agents goes on that list, asks `agent_member()` who it is, and, for anything private, `agent_may()` whether the member allowed it (table `agent_choices`, migration `agents_more`: `manage`, `bets`, `bazi`). Give each new table the policy `not_agents` as well. Any new Edge Function that accepts a member's token must refuse one with a `client_id`, as `agent-chat` does.
 Checks: start a private copy with `tests/agent_stack.sh`, then `deno run -A tests/agent_login_test.ts`.
 
 ## Running it
