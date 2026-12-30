@@ -76,7 +76,10 @@ if (window.TOTO_ACCOUNTS) {
         asks: async id => got(await db.auth.oauth.getAuthorizationDetails(id)),
         answer: async (id, yes) => got(await db.auth.oauth[yes ? 'approveAuthorization' : 'denyAuthorization'](id, {skipBrowserRedirect: true})),
         list: async () => got(await db.auth.oauth.listGrants()),
-        disconnect: async clientId => got(await db.auth.oauth.revokeGrant({clientId}))
+        disconnect: async clientId => { got(await db.auth.oauth.revokeGrant({clientId})); await db.rpc('choose_for_agent', {p_client: clientId}).then(got).catch(() => {}); },      // an old choice opens nothing by itself
+        // What the member lets each agent use beyond the basics: {client id: {manage, bets, bazi}}.
+        choices: async () => Object.fromEntries(got(await db.from('agent_choices').select('client_id,manage,bets,bazi')).map(c => [c.client_id, c])),
+        choose: async (clientId, c) => got(await db.rpc('choose_for_agent', {p_client: clientId, p_manage: c.manage, p_bets: c.bets, p_bazi: c.bazi}))
       },
       deleteMe: async () => { got(await db.rpc('delete_me')); await db.auth.signOut({scope: 'local'}); },
       chat: chat && (async messages => {

@@ -2,16 +2,18 @@
 // Members only (Jerry, 30 December 2026): every request needs the token of an agent that a member has allowed (member.ts).
 import { createMcpHandler, McpServer } from "npm:@modelcontextprotocol/server@2.6.0";
 import { z } from "npm:zod@4.6.7";
+import { addBet, bets, NewBet, removeBet } from "./bets.ts";
 import type { Draw, Draw4D, Lotto, TotoDraw } from "./data.ts";
 import { abroad, draws, GAMES, type GameId, IDS, info, odds, page, Prizes } from "./games.ts";
 import { dream, reading, revisions, SECTION, topic, topics, trained } from "./more.ts";
-import { FourDMethod, metadata, mine, RESOURCE, save4D, saveToto, Tell, token, TotoMethod } from "./member.ts";
+import { FourDMethod, metadata, mine, rename, RESOURCE, retire, save4D, saveToto, Tell, token, TotoMethod } from "./member.ts";
 import { findMethod, type Game, nameOf } from "./names.ts";
+import { bazi, gut, lockGut, removeBazi, saveBazi } from "./self.ts";
 import { bets4D, FIXED, totoCost, totoGroups } from "./rules.ts";
 
 const ABOUT = `TOTO Prediction (https://tiobehpio.com) is a public experiment that saves picks for Singapore TOTO and 4D and six Malaysian games before each draw and scores them afterwards. It is not connected to Singapore Pools or any other operator.
 When you share a prediction, also share its odds note. Never call a pick likely or guaranteed to win. For adults 18 and over; the Malaysian games are for people aged 21 and over, and not for Muslims. S$ and RM are never added together. This connector can't buy tickets.`;
-const MEMBER = ABOUT + "\nThe person is logged in as a member. Before you save a method, tell them its name and settings and ask them to confirm.";
+const MEMBER = ABOUT + "\nThe person is logged in as a member. Before you save, change, retire, record or remove anything, tell them exactly what and ask them to confirm. Some functions work only if the member chose to allow them; if one is refused, tell them where to switch it on and don't press them. Bets are only a record of what they placed themselves: never suggest betting more to win money back.";
 
 const game = z.enum(["toto", "4d"]).describe("Which game: toto or 4d, both Singapore's");
 const anyGame = z.enum(IDS).describe("Which game: " + IDS.map((k) => `${k} = ${GAMES[k].name}`).join(", "));
@@ -106,10 +108,10 @@ export async function check(a: { game: GameId; numbers: string; draw?: number })
 }
 
 function build(member: string) {
-  const server = new McpServer({ name: "toto-prediction", title: "TOTO Prediction", version: "2.0.0", websiteUrl: "https://tiobehpio.com" }, { instructions: MEMBER });
-  const add = <S extends z.ZodObject>(name: string, title: string, description: string, inputSchema: S, run: (a: z.infer<S>) => unknown, writes = false) =>
+  const server = new McpServer({ name: "toto-prediction", title: "TOTO Prediction", version: "2.1.0", websiteUrl: "https://tiobehpio.com" }, { instructions: MEMBER });
+  const add = <S extends z.ZodObject>(name: string, title: string, description: string, inputSchema: S, run: (a: z.infer<S>) => unknown, writes: false | "adds" | "changes" = false) =>
     // deno-lint-ignore no-explicit-any
-    server.registerTool(name, { title, description, inputSchema, annotations: { title, readOnlyHint: !writes, destructiveHint: false, idempotentHint: !writes, openWorldHint: false } } as any, async (a: any) => {
+    server.registerTool(name, { title, description, inputSchema, annotations: { title, readOnlyHint: !writes, destructiveHint: writes === "changes", idempotentHint: !writes, openWorldHint: false } } as any, async (a: any) => {
       try { return say(await run(a)); } catch (e) {
         if (!(e instanceof Tell)) console.error(e instanceof Error ? e.message : "error");
         return { ...say({ error: e instanceof Tell || String(e).includes("can't be read") ? (e as Error).message : "Something went wrong. Please try again." }), isError: true };
@@ -130,9 +132,21 @@ function build(member: string) {
   add("get_revisions", "Agent revisions", "Which version of the agent is in charge, which challengers are on trial, and what changed after recent draws.", z.object({ game: anyGame }), revisions);
   add("list_forum_topics", "Forum topics", "The newest topics in the site's public forum, 20 at a time. Read only: agents can't post.", z.object({ section: z.enum(SECTION).optional().describe("Default: every section"), before: z.string().datetime({ offset: true }).optional().describe("Only topics last posted in before this time, for the next page") }), topics);
   add("read_forum_topic", "Read a forum topic", "The posts of one forum topic, up to 50 at a time.", z.object({ topic: z.number().int().positive().describe("The topic's number from list_forum_topics"), after: z.number().int().min(0).optional().describe("Only posts after this post number, for the next page") }), topic);
-  add("my_methods", "My methods", "The member's own TOTO or 4D methods: settings, record and numbers for the next draw.", z.object({ game }), (a) => mine(member, a));
-  add("save_toto_method", "Save a TOTO method", "Saves a new TOTO method to the member's account, up to 3 at a time. It can't be edited afterwards. Confirm the settings with the member first.", TotoMethod, (a) => saveToto(member, a), true);
-  add("save_4d_method", "Save a 4D method", "Saves a new 4D method to the member's account, up to 3 at a time. It can't be edited afterwards. Confirm the settings with the member first.", FourDMethod, (a) => save4D(member, a), true);
+  add("my_methods", "My methods", "The member's own TOTO or 4D methods: settings, record and numbers for the next draw, in Singapore and in the Malaysian games.", z.object({ game }), (a) => mine(member, a));
+  add("save_toto_method", "Save a TOTO method", "Saves a new TOTO method to the member's account, up to 3 at a time. It can't be edited afterwards. Confirm the settings with the member first.", TotoMethod, (a) => saveToto(member, a), "adds");
+  add("save_4d_method", "Save a 4D method", "Saves a new 4D method to the member's account, up to 3 at a time. It can't be edited afterwards. Confirm the settings with the member first.", FourDMethod, (a) => save4D(member, a), "adds");
+  const id = z.number().int().positive(), ONLY = "Works only if the member allowed it.", retires = z.boolean().default(false).describe("True once the member agreed to retire the methods that use the saved 八字");
+  add("rename_method", "Rename a method", `Gives one of the member's methods a new name. ${ONLY}`, z.object({ game, id: id.describe("The method's id from my_methods"), new_name: z.string().min(3).max(40) }), (a) => rename(member, a), "changes");
+  add("retire_method", "Retire a method", `Stops one of the member's methods for good and frees its place. It can't be undone, so confirm first. ${ONLY}`, z.object({ game, id: id.describe("The method's id from my_methods"), name: z.string().max(40).describe("Its exact name, as a check") }), (a) => retire(member, a), "changes");
+  add("my_bets", "My bets", `The bets the member recorded, with what they spent, won and their return (ROI), by game and by method. ${ONLY}`, z.object({ game: anyGame.optional().describe("One game only. Default: all"), count: z.number().int().min(1).max(100).optional().describe("How many of the newest bets to list, 1 to 100. Default 20") }), (a) => bets(member, a));
+  add("add_bet", "Record a bet", `Adds a bet the member really placed to their private record. It doesn't buy a ticket. Confirm the details first. ${ONLY}`, NewBet, (a) => addBet(member, a), "adds");
+  add("remove_bet", "Remove a bet", `Takes one bet out of the member's record. Confirm first. ${ONLY}`, z.object({ id: id.describe("The bet's id from my_bets") }), (a) => removeBet(member, a), "changes");
+  add("my_gut_feeling", "Gut feeling test", `The gut feeling test: the next draw, the numbers the member locked in and how they compare with luck. ${ONLY}`, z.object({}), () => gut(member));
+  add("lock_gut_numbers", "Lock gut feeling numbers", `Locks the six numbers the member senses for the next Singapore TOTO draw. They must come from the member, and can't be changed afterwards. ${ONLY}`, z.object({ numbers: z.array(z.number().int().min(1).max(49)).length(6).describe("Six different numbers from 1 to 49") }), (a) => lockGut(member, a), "adds");
+  add("my_bazi", "My 八字", `The member's own 八字 (Four Pillars) and the element it favours for the next draws. ${ONLY}`, z.object({}), () => bazi(member));
+  add("save_bazi", "Save my 八字", `Works out the member's 八字 from their birth date and time and saves the pillars, not the date. Replaces a saved one. ${ONLY}`,
+    z.object({ birth_date: z.string().regex(/^\d{4}-\d{2}-\d{2}$/).describe("Date of birth, YYYY-MM-DD, in Singapore time"), birth_time: z.string().regex(/^([01]\d|2[0-3]):[0-5]\d$/).optional().describe("Time of birth, 24-hour HH:MM. Leave out if not known"), sex: z.enum(["male", "female"]).optional().describe("Only for the ten-year pillars (大运). Leave out to go without them"), retire_methods: retires }), (a) => saveBazi(member, a), "changes");
+  add("remove_bazi", "Remove my 八字", `Removes the member's saved 八字. Confirm first. ${ONLY}`, z.object({ retire_methods: retires }), (a) => removeBazi(member, a), "changes");
   return server;
 }
 

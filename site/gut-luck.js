@@ -16,4 +16,4 @@ const GutLuck = (() => {
   }
   return {MEAN, ONE, person, group, ENOUGH: 20, BAR: .01};
 })();
-if (typeof module !== 'undefined') module.exports = GutLuck;
+if (typeof module !== 'undefined') module.exports = GutLuck; else self.GutLuck = GutLuck;       // the second for the agents' connector (supabase/functions/mcp/site.ts)

@@ -26,17 +26,32 @@ function watchName(current) {
     }, 400);
   });
 }
-// Lists the agents this member has allowed, each with a Disconnect button, and gives back how many there are. For the account page and connect.html.
+// What a member can let an agent use beyond the basics, as tick boxes. For the Allow page and the list of connected agents.
+const EXTRAS = [['manage', L('Rename and retire my methods, and take the gut feeling test for me', '为我的方法改名或停用方法，并替我参加直觉测试')], ['bets', L('See, add and remove the bets I record', '查看、添加和删除我记录的投注')], ['bazi', L('See and change my 八字, and use it in methods', '查看和更改我的八字，并用于选号方法')]];
+function extras(at) {
+  const box = document.createElement('fieldset'), head = document.createElement('legend'); box.className = 'extras'; head.textContent = L('I also let it:', '我还允许它：');
+  box.append(head, ...EXTRAS.map(([k, words]) => { const l = document.createElement('label'), i = document.createElement('input'); i.type = 'checkbox'; i.name = k; i.checked = !!at?.[k]; l.append(i, ' ' + words); return l; }));
+  return box;
+}
+const chosen = box => Object.fromEntries(EXTRAS.map(([k]) => [k, box.querySelector(`[name=${k}]`).checked]));
+// Lists the agents this member has allowed, each with a Disconnect button and what it may use, and gives back how many there are. For the account page and connect.html.
 async function drawAgents() {
-  const list = await Members.agents.list(); if ($('agent-none')) $('agent-none').hidden = !!list.length;
+  const [list, choices] = await Promise.all([Members.agents.list(), Members.agents.choices()]); if ($('agent-none')) $('agent-none').hidden = !!list.length;
   $('agent-list').replaceChildren(...list.map(g => {
     const li = document.createElement('li'), words = document.createElement('span'), b = document.createElement('button'), name = g.client.name || L('An agent', '某个智能体');
     words.textContent = name + L(`, since ${g.granted_at.slice(0, 10)}`, `，连接于 ${g.granted_at.slice(0, 10)}`);
     b.className = 'btn quiet'; b.textContent = L('Disconnect', '断开'); b.setAttribute('aria-label', L('Disconnect ', '断开 ') + name);
     b.addEventListener('click', act('agent-msg', async () => { await Members.agents.disconnect(g.client.id); await drawAgents(); tell('agent-msg', L(`${name} is disconnected.`, `已断开 ${name}。`)); }));
-    li.append(words, b); return li;
+    const box = extras(choices[g.client.id]);
+    box.addEventListener('change', async e => {
+      const i = e.target, want = i.checked; box.disabled = true; tell('agent-msg', '');
+      try { await Members.agents.choose(g.client.id, chosen(box)); tell('agent-msg', want ? L(`Saved. ${name} can now do this.`, `已保存，${name}现在可以这样做。`) : L(`Saved. ${name} can no longer do this.`, `已保存，${name}不能再这样做。`)); }
+      catch (x) { i.checked = !want; tell('agent-msg', Lang.tr(x.message), true); }
+      box.disabled = false; i.focus();
+    });
+    li.append(words, b, box); return li;
   }));
   return list.length;
 }
-return {$, cash, tell, act, score, remember, watchName, drawAgents};
+return {$, cash, tell, act, score, remember, watchName, drawAgents, extras, chosen};
 })();
