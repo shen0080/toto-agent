@@ -34,7 +34,7 @@
 @media(max-width:620px){#shelf{columns:1}#shelf details{margin-bottom:0;border-top:1px solid var(--line)}#shelf summary{margin:0;padding:10px 0;font-size:17px}.table{font-size:14px}}
 @media(prefers-reduced-motion:reduce){.dots g{transition:none}}
 .opening .games{margin:22px 0 0}
-#hours-plot{cursor:pointer}.tip em{font-style:normal;color:var(--soft)}.sr{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
+#hours-plot svg{cursor:pointer}.pickbar{display:grid;grid-template-columns:52px minmax(0,1fr) 52px;gap:10px;align-items:center;max-width:460px;margin:12px auto 0}.pickbar .btn{min-height:52px;padding:0 12px}.pickbar [data-step]{font-size:26px}.pickbar p{margin:0;text-align:center;color:var(--soft)}.tip em{font-style:normal;color:var(--soft)}.sr{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
 .opening.run{min-height:0;grid-template-columns:minmax(0,1fr);padding-bottom:28px}.opening.run h1{font-size:clamp(30px,min(4vw,8vh),52px)}.opening.run .lead{max-width:780px}.run #why{max-width:780px;margin:14px 0 0}.run .back{margin:0 0 18px}.run #run-game{margin:0 0 4px}
 .beside{display:flex;flex-wrap:wrap;gap:12px 36px;margin-top:22px}.beside a small{display:block;color:var(--soft)}
 .played{margin:8px 0 0;padding:0;list-style:none;display:grid;gap:12px}.played span{color:var(--soft)}.played code{margin-top:5px}

@@ -199,14 +199,24 @@ function chart(u) {
   for (const [k] of [...SIDES].reverse()) s += `<path class="line is-${k}" d="${u.map((x, i) => `${i && T[i] - T[i - 1] < 2.5 * 36e5 ? 'L' : 'M'}${X(T[i])} ${Y(x[k][1])}`).join('')}"/>` + u.map((x, i) => `<circle class="spot is-${k}" cx="${X(T[i])}" cy="${Y(x[k][1])}" r="${u.length > 40 ? 3 : 5}"/>`).join('');
   let edge = -Infinity; u.forEach((x, i) => { const p = X(T[i]), lastOne = i === u.length - 1; if ((p - edge > 84 && (lastOne || X(T[u.length - 1]) - p > 84)) || lastOne) { s += `<text x="${p}" y="${H - 8}" text-anchor="${lastOne && u.length > 1 ? 'end' : i || u.length === 1 ? 'middle' : 'start'}">${clock(x.ended)}</text>`; edge = p; } });
   box.innerHTML = `<svg height="${H}" viewBox="0 0 ${w} ${H}" role="img" aria-label="${say('Average matches a draw in each run, on real and made-up draws. The table below has the numbers.', '每次训练在真实与虚构开彩上的每期平均对中数，数字见下方表格。')}">${s}<line class="grid cross" y1="${t}" y2="${H - b}" visibility="hidden"/></svg>`;
-  // A mouse sees the numbers first and a click opens the run. A finger has no such first look, so its first tap shows the numbers and a second one opens the run.
-  const mouse = matchMedia('(hover: hover)').matches, near = e => { const x = e.clientX - box.getBoundingClientRect().left; return T.reduce((a, v, j) => Math.abs(X(v) - x) < Math.abs(X(T[a]) - x) ? j : a, 0); }; let shown = -1;
-  const look = e => { const i = near(e), c = box.querySelector('.cross'), g = u[i];
-    c.setAttribute('x1', X(T[i])); c.setAttribute('x2', X(T[i])); c.setAttribute('visibility', 'visible');
-    hint(box, X(T[i]), Math.min(Y(g.real[1]), Y(g.fake[1])), `${day(g.ended)}, ${clock(g.ended)}<br>${SIDES.map(([k, n]) => `${tag(k)}<b>${avg(g[k][1])}</b> ${n}`).join('<br>')}<br><em>${mouse ? L('Click to see its formulas', '点击查看公式') : L('Tap again to see its formulas', '再点一次查看公式')}</em>`); return i; };
-  if (mouse) box.onpointermove = look;
-  box.onclick = e => { const i = near(e); if (mouse || i === shown) return open(u[i]); shown = look(e); };
-  if (mouse) box.onpointerleave = () => { hint(box); box.querySelector('.cross')?.setAttribute('visibility', 'hidden'); };
+  // A mouse sees the numbers first, and a click opens the run. On a phone the points are only a few pixels apart, so a tap picks the
+  // nearest one and the bar under the chart opens it or steps to the run beside it. The device's own word for what it is can be wrong, so any touch counts.
+  const svg = box.querySelector('svg'), cross = box.querySelector('.cross'); let touch = matchMedia('(any-pointer: coarse)').matches && !matchMedia('(any-hover: hover)').matches, shown = -1, bar = null;
+  const at = e => { const b = box.getBoundingClientRect(); return [e.clientX - b.left, e.clientY - b.top]; }, close = far => u.reduce((a, x, i) => far(i) < far(a) ? i : a, 0);
+  const over = e => { const [x] = at(e); return close(i => Math.abs(X(T[i]) - x)); }, tapped = e => { const [x, y] = at(e); return close(i => Math.min(...SIDES.map(([k]) => Math.hypot(X(T[i]) - x, Y(u[i][k][1]) - y)))); };
+  const look = i => { const g = u[i]; shown = i; cross.setAttribute('x1', X(T[i])); cross.setAttribute('x2', X(T[i])); cross.setAttribute('visibility', 'visible');
+    hint(box, X(T[i]), Math.min(Y(g.real[1]), Y(g.fake[1])), `${day(g.ended)}, ${clock(g.ended)}<br>${SIDES.map(([k, n]) => `${tag(k)}<b>${avg(g[k][1])}</b> ${n}`).join('<br>')}${touch ? '' : `<br><em>${L('Click to see its formulas', '点击查看公式')}</em>`}`);
+    if (bar) tell(); };
+  const tell = () => { const some = shown >= 0; bar.innerHTML = `<button type="button" class="btn quiet" data-step="-1" aria-label="${L('Training before', '上一次训练')}"${some && shown ? '' : ' disabled'}>‹</button>`
+    + (some ? `<button type="button" class="btn" data-open>${L('See the formulas', '查看公式')}</button>` : `<p>${L('Tap a point to see its formulas', '点一下图上的点，查看公式')}</p>`)
+    + `<button type="button" class="btn quiet" data-step="1" aria-label="${L('Training after', '下一次训练')}"${some && shown < u.length - 1 ? '' : ' disabled'}>›</button>`; };
+  const fingers = () => { touch = true; if (bar) return; bar = document.createElement('div'); bar.className = 'pickbar'; box.append(bar); tell();
+    bar.onclick = e => { const b = e.target.closest('button'); if (!b) return; if ('open' in b.dataset) return open(u[shown]); const step = b.dataset.step; look(shown + +step); (bar.querySelector(`[data-step="${step}"]:enabled`) || bar.querySelector('[data-open]')).focus({preventScroll: true}); }; };
+  if (touch) fingers();
+  box.ontouchstart = fingers;
+  svg.onclick = e => touch ? look(tapped(e)) : open(u[over(e)]);
+  svg.onpointermove = e => { if (!touch) look(over(e)); };
+  svg.onpointerleave = () => { if (!touch) { hint(box); cross.setAttribute('visibility', 'hidden'); } };
 }
 
 // ---------- the loop: a light goes round the five steps, and the list beside it follows ----------
