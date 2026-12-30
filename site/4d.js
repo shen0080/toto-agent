@@ -76,7 +76,7 @@ function show(d, g) {
   const newest = (r, draw, fresh = '') => {
     $('latest').innerHTML = PRIZES.map(([k, t]) => `<li><b>${t}</b>${num(r[k])}</li>`).join('');
     $('latest-all').hidden = !r.starter; $('latest-more').innerHTML = r.starter ? others(r) : ''; open23(!!r.starter && !$('latest-more').hidden);
-    $('latest-note').textContent = L(`${game.my ? game.name : `Draw ${draw}`}, ${day(r.date)}. Always check with ${game.by}.${fresh}`, `${game.my ? game.name : `第 ${draw} 期`}，${day(r.date)}。请以${game.by}公布为准。${fresh}`);
+    $('latest-note').textContent = L(`${game.my ? game.name : `Draw ${draw}`}, ${day(r.date)}. Always check with ${game.by}.${fresh}`, `${game.my ? game.name : `第 ${draw} 期`}，${day(r.date)}。请以${game.by}公布为准。${fresh}`) + Games.adults(game);
   };
   Live.stop(); newest(d.last, d.last_draw); if (!g.my) Live.watch('4d', n, r => newest(r, r.draw, Games.fresh()));
   if (n) {

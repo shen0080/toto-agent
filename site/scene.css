@@ -68,3 +68,6 @@ main.band h2{font-size:clamp(22px,2.1vw,28px);margin-top:36px}main.band h2:first
 }
 @media(min-aspect-ratio:19/20) and (min-width:901px) and (max-height:820px){.opening[data-view=home] .own span{display:none}}
 @media(min-aspect-ratio:19/20) and (min-width:901px) and (max-width:1139px){.opening[data-view=home]{padding-top:124px}[data-side="4d"] .opening[data-view=home]{padding-top:calc(118px + var(--edge))}}
+/* The choice of operator in the result box. The line for people outside Singapore is part of the note under the result here. */
+.whose{grid-column:1/-1;margin:4px 0}.whose .small{display:none}.whose .tabs{margin:0;gap:6px}.whose .tabs button{padding:0 13px;font-size:14px;white-space:nowrap}
+@media(min-aspect-ratio:19/20) and (min-width:901px){.whose .tabs button{min-height:34px}}@media(min-aspect-ratio:19/20) and (min-width:901px) and (max-width:1200px){.whose .tabs{gap:4px}.whose .tabs button{padding:0 9px;font-size:13px}}
