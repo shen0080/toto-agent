@@ -170,8 +170,8 @@ form .speak[data-mode=on] button{background:#c4274a;animation:hear 1.4s ease-in-
 /* The news ticker along the foot of every page (ticker.js). */
 :root{--tick:0px}.has-ticker{--tick:38px}
 .has-ticker body{padding-bottom:var(--tick)}.has-ticker .opening[data-view=home]{min-height:calc(100svh - var(--tick))}
-#ticker{position:fixed;inset:auto 0 0;z-index:8;height:var(--tick);display:flex;align-items:stretch;background:var(--pop);box-shadow:0 -1px var(--line);font-size:15px;line-height:38px;white-space:nowrap}
-#ticker .tag{flex:none;padding:0 14px;background:var(--el);color:var(--on);font-weight:600;font-size:14px}
+#ticker{position:fixed;inset:auto 0 0;z-index:8;height:var(--tick);display:flex;align-items:stretch;background:var(--night);box-shadow:0 -1px var(--line);font-size:15px;line-height:38px;white-space:nowrap}
+#ticker .which{flex:none;padding:0 14px;background:var(--el);color:var(--on);font-weight:600;font-size:14px}
 #ticker .run{flex:1;overflow:hidden}#ticker .belt{display:flex;width:max-content}#ticker ul{display:flex;flex:none;margin:0;padding:0;list-style:none}
 #ticker li{flex:none;border-right:1px solid var(--line)}#ticker a{display:block;padding:0 24px;text-decoration:none;color:var(--ink)}#ticker a:hover{background:rgb(var(--wash)/.08)}#ticker a:focus-visible{outline-offset:-3px}
 #ticker li b{font-weight:600;color:var(--el);margin-right:4px}#ticker span{color:var(--soft)}#ticker :is(em,i,time){font-style:normal;font-weight:600;font-variant-numeric:lining-nums tabular-nums}#ticker time{display:inline-block;min-width:5.4em}
@@ -179,5 +179,5 @@ form .speak[data-mode=on] button{background:#c4274a;animation:hear 1.4s ease-in-
 #ticker button{flex:none;width:44px;padding:0;border:0;border-left:1px solid var(--line);background:none;color:var(--ink);cursor:pointer}#ticker button:hover{background:rgb(var(--wash)/.1)}#ticker button:focus-visible{outline-offset:-3px}#ticker svg{display:block;width:13px;margin:auto;fill:currentColor}
 /* For visitors who asked for less motion the ticker stands still and scrolls by hand. */
 #ticker.still .run{overflow-x:auto;scrollbar-width:none}#ticker.still :is(button,ul+ul){display:none}
-@media(max-width:640px){#ticker .tag{padding:0 10px;font-size:13px}#ticker a{padding:0 16px}#ticker{font-size:14px}}
+@media(max-width:640px){#ticker .which{padding:0 10px;font-size:13px}#ticker a{padding:0 16px}#ticker{font-size:14px}}
 @media print{#ticker{display:none}}

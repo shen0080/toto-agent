@@ -22,7 +22,7 @@ const today = () => new Intl.DateTimeFormat('en-CA', {timeZone: 'Asia/Singapore'
 
 const bar = document.createElement('aside');
 bar.id = 'ticker'; bar.setAttribute('aria-label', L('Latest news', '最新消息')); bar.hidden = true;
-bar.innerHTML = `<b class="tag"></b><div class="run"><div class="belt"><ul></ul><ul aria-hidden="true" inert></ul></div></div><button type="button"></button>`;
+bar.innerHTML = `<b class="which"></b><div class="run"><div class="belt"><ul></ul><ul aria-hidden="true" inert></ul></div></div><button type="button"></button>`;
 document.body.append(bar);
 const belt = bar.querySelector('.belt'), [first, copy] = belt.children, button = bar.querySelector('button'), calm = matchMedia('(prefers-reduced-motion: reduce)');
 
@@ -86,7 +86,7 @@ const get = async url => { const r = await fetch(url, {cache: 'no-cache'}); if (
 function draw() {
   if (!data) return;
   const now = items(game, data, training); if (now === html) return;
-  html = now; first.innerHTML = copy.innerHTML = now; bar.querySelector('.tag').textContent = game.name + (FOUR && !/4D/.test(game.name) ? ' 4D' : ''); clock();
+  html = now; first.innerHTML = copy.innerHTML = now; bar.querySelector('.which').textContent = game.name + (FOUR && !/4D/.test(game.name) ? ' 4D' : ''); clock();
   bar.hidden = false; document.documentElement.classList.add('has-ticker'); roll();
 }
 function clock() {
