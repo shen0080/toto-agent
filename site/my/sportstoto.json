@@ -1,126 +1,149 @@
 {
  "game": "sportstoto",
- "updated": "2026-12-30T20:14:38+08:00",
- "last_draw": 20261229,
+ "updated": "2026-12-30T21:26:16+08:00",
+ "last_draw": 20261230,
  "last": {
-  "date": "2026-12-29",
-  "first": "7483",
-  "second": "9019",
-  "third": "0853",
+  "date": "2026-12-30",
+  "first": "5415",
+  "second": "5533",
+  "third": "3972",
   "starter": [
-   "0498",
-   "1248",
-   "2948",
-   "3981",
-   "4235",
-   "4415",
-   "7847",
-   "8668",
-   "8697",
-   "8890"
+   "0090",
+   "1410",
+   "2231",
+   "3320",
+   "4166",
+   "4630",
+   "6327",
+   "8046",
+   "8594",
+   "9696"
   ],
   "consolation": [
-   "0324",
-   "3383",
-   "5032",
-   "5772",
-   "7805",
-   "8177",
-   "8590",
-   "9062",
-   "9198",
-   "9507"
+   "0052",
+   "0142",
+   "0220",
+   "2312",
+   "3703",
+   "5036",
+   "6031",
+   "6422",
+   "7953",
+   "8139"
   ]
  },
  "next": {
   "game": "sportstoto",
-  "draw": 20261230,
-  "date": "2026-12-30",
-  "locked_at": "2026-12-30T08:22:42+08:00",
-  "version": "1.0",
+  "draw": 20270102,
+  "date": "2027-01-02",
+  "locked_at": "2026-12-30T21:26:16+08:00",
+  "version": "1.1",
   "tickets": {
-   "agent": "0183",
-   "challenger_1": "0787",
-   "random_rival": "3081",
+   "agent": "1192",
+   "challenger_1": "0887",
+   "challenger_2": "0030",
+   "random_rival": "0391",
    "hot_digits": "1191",
    "hot_last_50": "0887",
-   "cold_last_50": "5703",
-   "recent_weighted": "0885",
-   "follows_last_draw": "2433",
+   "cold_last_50": "5701",
+   "recent_weighted": "0882",
+   "follows_last_draw": "9498",
    "common_pairs": "1492",
    "hot_number": "6495",
    "overdue_number": "2158",
-   "learned_model": "0186",
-   "chinese_bazi": "2767",
-   "chinese_iching": "1924",
-   "western_astrology": "7576",
-   "western_numerology": "7331",
-   "indian_vedic": "1323",
-   "egyptian_decans": "2618",
-   "season": "2485",
-   "moon_phase": "4121",
-   "moon_direction": "1145",
-   "moon_distance": "4142",
-   "tidal_force": "0653",
-   "planet_pull_direction": "6007",
-   "planet_pull_strength": "0193",
-   "combined_vote": "0193",
-   "metaphysical_vote": "2327",
-   "astrophysics_vote": "4145"
+   "learned_model": "0182",
+   "chinese_bazi": "5097",
+   "chinese_iching": "5044",
+   "western_astrology": "7676",
+   "western_numerology": "5212",
+   "indian_vedic": "1526",
+   "egyptian_decans": "2721",
+   "season": "2476",
+   "moon_phase": "9110",
+   "moon_direction": "8380",
+   "moon_distance": "4443",
+   "tidal_force": "1611",
+   "planet_pull_direction": "6000",
+   "planet_pull_strength": "6103",
+   "combined_vote": "0192",
+   "metaphysical_vote": "5026",
+   "astrophysics_vote": "6410",
+   "ball_diary": "8432",
+   "children": "6444",
+   "chord": "8988",
+   "frozen_magnet": "0660",
+   "magic_deck": "9100",
+   "parallel_worlds": "6828",
+   "quantum_walk": "7091",
+   "riemann": "0692",
+   "sandpile": "1925",
+   "slime_mould": "5415",
+   "time_mirror": "1783",
+   "wind": "9857",
+   "sunspots": "3233",
+   "solar_radio_flux": "0237",
+   "magnetic_storms": "6493",
+   "all_streams_vote": "5192",
+   "chinese_bazi+plum_blossom": "5097",
+   "chinese_bazi+bazi_element": "5097",
+   "chinese_iching+plum_blossom": "2044",
+   "chinese_iching+bazi_element": "5044",
+   "combined_vote+plum_blossom": "0192",
+   "combined_vote+bazi_element": "0192"
   },
   "ties": [
    [
-    6,
     2,
-    5,
-    7,
-    8,
-    4,
-    3,
-    9,
-    1,
-    0
-   ],
-   [
-    5,
-    7,
     6,
+    8,
+    7,
+    4,
     0,
-    2,
     1,
-    4,
-    8,
     3,
+    5,
     9
    ],
    [
+    9,
+    2,
+    8,
+    5,
+    4,
+    6,
+    1,
     7,
     3,
-    1,
-    4,
-    5,
-    6,
-    0,
-    8,
-    9,
-    2
+    0
    ],
    [
+    1,
     2,
-    5,
-    0,
-    4,
-    7,
-    8,
-    6,
-    3,
     9,
-    1
+    5,
+    7,
+    3,
+    4,
+    0,
+    8,
+    6
+   ],
+   [
+    9,
+    7,
+    5,
+    8,
+    4,
+    1,
+    0,
+    2,
+    6,
+    3
    ]
   ],
   "signs": {
-   "count": 50,
-   "lucky": "fire"
+   "count": 53,
+   "lucky": "earth"
   },
   "reading": {
    "lines": [
@@ -129,12 +152,12 @@
     1,
     1,
     1,
-    1
+    0
    ],
-   "hexagram": 13,
-   "changed": 1,
-   "moving_line": 2,
-   "plum_blossom": false,
+   "hexagram": 49,
+   "changed": 13,
+   "moving_line": 6,
+   "plum_blossom": true,
    "bazi": false
   }
  },
@@ -2033,26 +2056,771 @@
   }
  },
  "training": {
-  "updated": "2026-12-30T19:57:02+08:00",
+  "updated": "2026-12-30T20:57:00+08:00",
   "blocks": 57,
-  "formulas": 5373000,
+  "formulas": 5509000,
   "chance": 0.4,
   "real": {
-   "replays": 186,
-   "average": 0.4017278406288357
+   "replays": 192,
+   "average": 0.4017026193306022
   },
   "fake": {
-   "replays": 186,
-   "average": 0.4000445211358472
+   "replays": 192,
+   "average": 0.40007080600839556
   }
  },
  "live": {
-  "big": {},
-  "small": {},
-  "ibet": {},
-  "system": {}
+  "big": {
+   "agent": {
+    "draws": 1,
+    "wins": 0,
+    "spent": 1,
+    "prizes": 0
+   },
+   "challenger_1": {
+    "draws": 1,
+    "wins": 0,
+    "spent": 1,
+    "prizes": 0
+   },
+   "random_rival": {
+    "draws": 1,
+    "wins": 0,
+    "spent": 1,
+    "prizes": 0
+   },
+   "hot_digits": {
+    "draws": 1,
+    "wins": 0,
+    "spent": 1,
+    "prizes": 0
+   },
+   "hot_last_50": {
+    "draws": 1,
+    "wins": 0,
+    "spent": 1,
+    "prizes": 0
+   },
+   "cold_last_50": {
+    "draws": 1,
+    "wins": 0,
+    "spent": 1,
+    "prizes": 0
+   },
+   "recent_weighted": {
+    "draws": 1,
+    "wins": 0,
+    "spent": 1,
+    "prizes": 0
+   },
+   "follows_last_draw": {
+    "draws": 1,
+    "wins": 0,
+    "spent": 1,
+    "prizes": 0
+   },
+   "common_pairs": {
+    "draws": 1,
+    "wins": 0,
+    "spent": 1,
+    "prizes": 0
+   },
+   "hot_number": {
+    "draws": 1,
+    "wins": 0,
+    "spent": 1,
+    "prizes": 0
+   },
+   "overdue_number": {
+    "draws": 1,
+    "wins": 0,
+    "spent": 1,
+    "prizes": 0
+   },
+   "learned_model": {
+    "draws": 1,
+    "wins": 0,
+    "spent": 1,
+    "prizes": 0
+   },
+   "chinese_bazi": {
+    "draws": 1,
+    "wins": 0,
+    "spent": 1,
+    "prizes": 0
+   },
+   "chinese_iching": {
+    "draws": 1,
+    "wins": 0,
+    "spent": 1,
+    "prizes": 0
+   },
+   "western_astrology": {
+    "draws": 1,
+    "wins": 0,
+    "spent": 1,
+    "prizes": 0
+   },
+   "western_numerology": {
+    "draws": 1,
+    "wins": 0,
+    "spent": 1,
+    "prizes": 0
+   },
+   "indian_vedic": {
+    "draws": 1,
+    "wins": 0,
+    "spent": 1,
+    "prizes": 0
+   },
+   "egyptian_decans": {
+    "draws": 1,
+    "wins": 0,
+    "spent": 1,
+    "prizes": 0
+   },
+   "season": {
+    "draws": 1,
+    "wins": 0,
+    "spent": 1,
+    "prizes": 0
+   },
+   "moon_phase": {
+    "draws": 1,
+    "wins": 0,
+    "spent": 1,
+    "prizes": 0
+   },
+   "moon_direction": {
+    "draws": 1,
+    "wins": 0,
+    "spent": 1,
+    "prizes": 0
+   },
+   "moon_distance": {
+    "draws": 1,
+    "wins": 0,
+    "spent": 1,
+    "prizes": 0
+   },
+   "tidal_force": {
+    "draws": 1,
+    "wins": 0,
+    "spent": 1,
+    "prizes": 0
+   },
+   "planet_pull_direction": {
+    "draws": 1,
+    "wins": 0,
+    "spent": 1,
+    "prizes": 0
+   },
+   "planet_pull_strength": {
+    "draws": 1,
+    "wins": 0,
+    "spent": 1,
+    "prizes": 0
+   },
+   "combined_vote": {
+    "draws": 1,
+    "wins": 0,
+    "spent": 1,
+    "prizes": 0
+   },
+   "metaphysical_vote": {
+    "draws": 1,
+    "wins": 0,
+    "spent": 1,
+    "prizes": 0
+   },
+   "astrophysics_vote": {
+    "draws": 1,
+    "wins": 0,
+    "spent": 1,
+    "prizes": 0
+   }
+  },
+  "small": {
+   "agent": {
+    "draws": 1,
+    "wins": 0,
+    "spent": 1,
+    "prizes": 0
+   },
+   "challenger_1": {
+    "draws": 1,
+    "wins": 0,
+    "spent": 1,
+    "prizes": 0
+   },
+   "random_rival": {
+    "draws": 1,
+    "wins": 0,
+    "spent": 1,
+    "prizes": 0
+   },
+   "hot_digits": {
+    "draws": 1,
+    "wins": 0,
+    "spent": 1,
+    "prizes": 0
+   },
+   "hot_last_50": {
+    "draws": 1,
+    "wins": 0,
+    "spent": 1,
+    "prizes": 0
+   },
+   "cold_last_50": {
+    "draws": 1,
+    "wins": 0,
+    "spent": 1,
+    "prizes": 0
+   },
+   "recent_weighted": {
+    "draws": 1,
+    "wins": 0,
+    "spent": 1,
+    "prizes": 0
+   },
+   "follows_last_draw": {
+    "draws": 1,
+    "wins": 0,
+    "spent": 1,
+    "prizes": 0
+   },
+   "common_pairs": {
+    "draws": 1,
+    "wins": 0,
+    "spent": 1,
+    "prizes": 0
+   },
+   "hot_number": {
+    "draws": 1,
+    "wins": 0,
+    "spent": 1,
+    "prizes": 0
+   },
+   "overdue_number": {
+    "draws": 1,
+    "wins": 0,
+    "spent": 1,
+    "prizes": 0
+   },
+   "learned_model": {
+    "draws": 1,
+    "wins": 0,
+    "spent": 1,
+    "prizes": 0
+   },
+   "chinese_bazi": {
+    "draws": 1,
+    "wins": 0,
+    "spent": 1,
+    "prizes": 0
+   },
+   "chinese_iching": {
+    "draws": 1,
+    "wins": 0,
+    "spent": 1,
+    "prizes": 0
+   },
+   "western_astrology": {
+    "draws": 1,
+    "wins": 0,
+    "spent": 1,
+    "prizes": 0
+   },
+   "western_numerology": {
+    "draws": 1,
+    "wins": 0,
+    "spent": 1,
+    "prizes": 0
+   },
+   "indian_vedic": {
+    "draws": 1,
+    "wins": 0,
+    "spent": 1,
+    "prizes": 0
+   },
+   "egyptian_decans": {
+    "draws": 1,
+    "wins": 0,
+    "spent": 1,
+    "prizes": 0
+   },
+   "season": {
+    "draws": 1,
+    "wins": 0,
+    "spent": 1,
+    "prizes": 0
+   },
+   "moon_phase": {
+    "draws": 1,
+    "wins": 0,
+    "spent": 1,
+    "prizes": 0
+   },
+   "moon_direction": {
+    "draws": 1,
+    "wins": 0,
+    "spent": 1,
+    "prizes": 0
+   },
+   "moon_distance": {
+    "draws": 1,
+    "wins": 0,
+    "spent": 1,
+    "prizes": 0
+   },
+   "tidal_force": {
+    "draws": 1,
+    "wins": 0,
+    "spent": 1,
+    "prizes": 0
+   },
+   "planet_pull_direction": {
+    "draws": 1,
+    "wins": 0,
+    "spent": 1,
+    "prizes": 0
+   },
+   "planet_pull_strength": {
+    "draws": 1,
+    "wins": 0,
+    "spent": 1,
+    "prizes": 0
+   },
+   "combined_vote": {
+    "draws": 1,
+    "wins": 0,
+    "spent": 1,
+    "prizes": 0
+   },
+   "metaphysical_vote": {
+    "draws": 1,
+    "wins": 0,
+    "spent": 1,
+    "prizes": 0
+   },
+   "astrophysics_vote": {
+    "draws": 1,
+    "wins": 0,
+    "spent": 1,
+    "prizes": 0
+   }
+  },
+  "ibet": {
+   "agent": {
+    "draws": 1,
+    "wins": 0,
+    "spent": 1,
+    "prizes": 0
+   },
+   "challenger_1": {
+    "draws": 1,
+    "wins": 0,
+    "spent": 1,
+    "prizes": 0
+   },
+   "random_rival": {
+    "draws": 1,
+    "wins": 0,
+    "spent": 1,
+    "prizes": 0
+   },
+   "hot_digits": {
+    "draws": 1,
+    "wins": 0,
+    "spent": 1,
+    "prizes": 0
+   },
+   "hot_last_50": {
+    "draws": 1,
+    "wins": 0,
+    "spent": 1,
+    "prizes": 0
+   },
+   "cold_last_50": {
+    "draws": 1,
+    "wins": 0,
+    "spent": 1,
+    "prizes": 0
+   },
+   "recent_weighted": {
+    "draws": 1,
+    "wins": 0,
+    "spent": 1,
+    "prizes": 0
+   },
+   "follows_last_draw": {
+    "draws": 1,
+    "wins": 0,
+    "spent": 1,
+    "prizes": 0
+   },
+   "common_pairs": {
+    "draws": 1,
+    "wins": 0,
+    "spent": 1,
+    "prizes": 0
+   },
+   "hot_number": {
+    "draws": 1,
+    "wins": 0,
+    "spent": 1,
+    "prizes": 0
+   },
+   "overdue_number": {
+    "draws": 1,
+    "wins": 0,
+    "spent": 1,
+    "prizes": 0
+   },
+   "learned_model": {
+    "draws": 1,
+    "wins": 0,
+    "spent": 1,
+    "prizes": 0
+   },
+   "chinese_bazi": {
+    "draws": 1,
+    "wins": 0,
+    "spent": 1,
+    "prizes": 0
+   },
+   "chinese_iching": {
+    "draws": 1,
+    "wins": 0,
+    "spent": 1,
+    "prizes": 0
+   },
+   "western_astrology": {
+    "draws": 1,
+    "wins": 0,
+    "spent": 1,
+    "prizes": 0
+   },
+   "western_numerology": {
+    "draws": 1,
+    "wins": 0,
+    "spent": 1,
+    "prizes": 0
+   },
+   "indian_vedic": {
+    "draws": 1,
+    "wins": 0,
+    "spent": 1,
+    "prizes": 0
+   },
+   "egyptian_decans": {
+    "draws": 1,
+    "wins": 0,
+    "spent": 1,
+    "prizes": 0
+   },
+   "season": {
+    "draws": 1,
+    "wins": 0,
+    "spent": 1,
+    "prizes": 0
+   },
+   "moon_phase": {
+    "draws": 1,
+    "wins": 0,
+    "spent": 1,
+    "prizes": 0
+   },
+   "moon_direction": {
+    "draws": 1,
+    "wins": 0,
+    "spent": 1,
+    "prizes": 0
+   },
+   "moon_distance": {
+    "draws": 1,
+    "wins": 0,
+    "spent": 1,
+    "prizes": 0
+   },
+   "tidal_force": {
+    "draws": 1,
+    "wins": 1,
+    "spent": 1,
+    "prizes": 3
+   },
+   "planet_pull_direction": {
+    "draws": 1,
+    "wins": 0,
+    "spent": 1,
+    "prizes": 0
+   },
+   "planet_pull_strength": {
+    "draws": 1,
+    "wins": 0,
+    "spent": 1,
+    "prizes": 0
+   },
+   "combined_vote": {
+    "draws": 1,
+    "wins": 0,
+    "spent": 1,
+    "prizes": 0
+   },
+   "metaphysical_vote": {
+    "draws": 1,
+    "wins": 0,
+    "spent": 1,
+    "prizes": 0
+   },
+   "astrophysics_vote": {
+    "draws": 1,
+    "wins": 0,
+    "spent": 1,
+    "prizes": 0
+   }
+  },
+  "system": {
+   "agent": {
+    "draws": 1,
+    "wins": 0,
+    "spent": 24,
+    "prizes": 0
+   },
+   "challenger_1": {
+    "draws": 1,
+    "wins": 0,
+    "spent": 12,
+    "prizes": 0
+   },
+   "random_rival": {
+    "draws": 1,
+    "wins": 0,
+    "spent": 24,
+    "prizes": 0
+   },
+   "hot_digits": {
+    "draws": 1,
+    "wins": 0,
+    "spent": 4,
+    "prizes": 0
+   },
+   "hot_last_50": {
+    "draws": 1,
+    "wins": 0,
+    "spent": 12,
+    "prizes": 0
+   },
+   "cold_last_50": {
+    "draws": 1,
+    "wins": 0,
+    "spent": 24,
+    "prizes": 0
+   },
+   "recent_weighted": {
+    "draws": 1,
+    "wins": 0,
+    "spent": 12,
+    "prizes": 0
+   },
+   "follows_last_draw": {
+    "draws": 1,
+    "wins": 0,
+    "spent": 12,
+    "prizes": 0
+   },
+   "common_pairs": {
+    "draws": 1,
+    "wins": 0,
+    "spent": 24,
+    "prizes": 0
+   },
+   "hot_number": {
+    "draws": 1,
+    "wins": 0,
+    "spent": 24,
+    "prizes": 0
+   },
+   "overdue_number": {
+    "draws": 1,
+    "wins": 0,
+    "spent": 24,
+    "prizes": 0
+   },
+   "learned_model": {
+    "draws": 1,
+    "wins": 0,
+    "spent": 24,
+    "prizes": 0
+   },
+   "chinese_bazi": {
+    "draws": 1,
+    "wins": 0,
+    "spent": 12,
+    "prizes": 0
+   },
+   "chinese_iching": {
+    "draws": 1,
+    "wins": 0,
+    "spent": 24,
+    "prizes": 0
+   },
+   "western_astrology": {
+    "draws": 1,
+    "wins": 0,
+    "spent": 12,
+    "prizes": 0
+   },
+   "western_numerology": {
+    "draws": 1,
+    "wins": 0,
+    "spent": 12,
+    "prizes": 0
+   },
+   "indian_vedic": {
+    "draws": 1,
+    "wins": 0,
+    "spent": 12,
+    "prizes": 0
+   },
+   "egyptian_decans": {
+    "draws": 1,
+    "wins": 0,
+    "spent": 24,
+    "prizes": 0
+   },
+   "season": {
+    "draws": 1,
+    "wins": 0,
+    "spent": 24,
+    "prizes": 0
+   },
+   "moon_phase": {
+    "draws": 1,
+    "wins": 0,
+    "spent": 12,
+    "prizes": 0
+   },
+   "moon_direction": {
+    "draws": 1,
+    "wins": 0,
+    "spent": 12,
+    "prizes": 0
+   },
+   "moon_distance": {
+    "draws": 1,
+    "wins": 0,
+    "spent": 12,
+    "prizes": 0
+   },
+   "tidal_force": {
+    "draws": 1,
+    "wins": 1,
+    "spent": 24,
+    "prizes": 60
+   },
+   "planet_pull_direction": {
+    "draws": 1,
+    "wins": 0,
+    "spent": 12,
+    "prizes": 0
+   },
+   "planet_pull_strength": {
+    "draws": 1,
+    "wins": 0,
+    "spent": 24,
+    "prizes": 0
+   },
+   "combined_vote": {
+    "draws": 1,
+    "wins": 0,
+    "spent": 24,
+    "prizes": 0
+   },
+   "metaphysical_vote": {
+    "draws": 1,
+    "wins": 0,
+    "spent": 12,
+    "prizes": 0
+   },
+   "astrophysics_vote": {
+    "draws": 1,
+    "wins": 0,
+    "spent": 12,
+    "prizes": 0
+   }
+  }
  },
  "history": [
+  {
+   "date": "2026-12-30",
+   "sources": 1,
+   "counted": true,
+   "notes": [
+    "Tried 20 new recipes. None beat the current challengers on past draws.",
+    "Tested more formulas of its own. The best became challenger 2 and now has to prove itself on future draws."
+   ],
+   "result": {
+    "date": "2026-12-30",
+    "first": "5415",
+    "second": "5533",
+    "third": "3972",
+    "starter": [
+     "0090",
+     "1410",
+     "2231",
+     "3320",
+     "4166",
+     "4630",
+     "6327",
+     "8046",
+     "8594",
+     "9696"
+    ],
+    "consolation": [
+     "0052",
+     "0142",
+     "0220",
+     "2312",
+     "3703",
+     "5036",
+     "6031",
+     "6422",
+     "7953",
+     "8139"
+    ]
+   },
+   "draw": 20261230,
+   "version": "1.0",
+   "agent": "0183",
+   "picks": 28,
+   "bets": {
+    "big": {
+     "prize": 0,
+     "cost": 1,
+     "winners": {}
+    },
+    "small": {
+     "prize": 0,
+     "cost": 1,
+     "winners": {}
+    },
+    "ibet": {
+     "prize": 0,
+     "cost": 1,
+     "winners": {
+      "tidal_force": 3
+     }
+    },
+    "system": {
+     "prize": 0,
+     "cost": 24,
+     "winners": {
+      "tidal_force": 60
+     }
+    }
+   }
+  },
   {
    "date": "2026-12-29",
    "sources": 2,
@@ -2094,8 +2862,95 @@
   }
  ],
  "winners": {
-  "totals": {},
-  "draws": []
+  "totals": {
+   "big": {
+    "draws": 1,
+    "picks": 27,
+    "luck": 0.06,
+    "wins": 0,
+    "paid": 0,
+    "waiting": 0
+   },
+   "small": {
+    "draws": 1,
+    "picks": 27,
+    "luck": 0.01,
+    "wins": 0,
+    "paid": 0,
+    "waiting": 0
+   },
+   "ibet": {
+    "draws": 1,
+    "picks": 27,
+    "luck": 1.04,
+    "wins": 1,
+    "paid": 3,
+    "waiting": 0
+   },
+   "system": {
+    "draws": 1,
+    "picks": 27,
+    "luck": 1.04,
+    "wins": 1,
+    "paid": 60,
+    "waiting": 0
+   },
+   "any": {
+    "draws": 1,
+    "picks": 27,
+    "luck": 1.04,
+    "wins": 1,
+    "paid": 60,
+    "waiting": 0
+   }
+  },
+  "draws": [
+   {
+    "draw": 20261230,
+    "date": "2026-12-30",
+    "result": {
+     "date": "2026-12-30",
+     "first": "5415",
+     "second": "5533",
+     "third": "3972",
+     "starter": [
+      "0090",
+      "1410",
+      "2231",
+      "3320",
+      "4166",
+      "4630",
+      "6327",
+      "8046",
+      "8594",
+      "9696"
+     ],
+     "consolation": [
+      "0052",
+      "0142",
+      "0220",
+      "2312",
+      "3703",
+      "5036",
+      "6031",
+      "6422",
+      "7953",
+      "8139"
+     ]
+    },
+    "picks": [
+     {
+      "method": "tidal_force",
+      "numbers": "0653",
+      "prizes": {
+       "ibet": 3,
+       "system": 60,
+       "any": 60
+      }
+     }
+    ]
+   }
+  ]
  },
  "champion": {
   "version": 1,
@@ -2109,13 +2964,27 @@
    "from_draw": 20261228,
    "replay_wins": 225,
    "replay_draws": 5458,
+   "draws": 1,
+   "wins": 0,
+   "expected": 0.027238722009700456,
+   "champion_wins": 0,
+   "champion_expected": 0.05376691117651511,
+   "evidence": 0.9719985543976679,
+   "needed": 40
+  },
+  {
+   "id": 2,
+   "recipe": "Own formula: square(max(momentum, max(last_draw, immune_memory)))",
+   "from_draw": 20261231,
+   "replay_wins": 94,
+   "replay_draws": 5158,
    "draws": 0,
    "wins": 0,
    "expected": 0.0,
    "champion_wins": 0,
    "champion_expected": 0.0,
    "evidence": 1.0,
-   "needed": 40
+   "needed": 120
   }
  ]
 }

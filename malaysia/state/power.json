@@ -13,8 +13,8 @@
   },
   "since_draw": 20261230
  },
- "learned": 0,
- "next_challenger": 2,
+ "learned": 1,
+ "next_challenger": 3,
  "challengers": [
   {
    "id": 1,
@@ -31,6 +31,31 @@
    "from_draw": 20261228,
    "replay_wins": 46,
    "replay_draws": 2684,
+   "draws": 1,
+   "wins": 0,
+   "expected": 0.013329400898768268,
+   "champion_wins": 0,
+   "champion_expected": 0.013329400898768268,
+   "evidence": 0.9864905259050891
+  },
+  {
+   "id": 2,
+   "recipe": {
+    "formula": [
+     "mirror",
+     [
+      "max",
+      [
+       "bend",
+       "time_mirror"
+      ],
+      "rule110"
+     ]
+    ]
+   },
+   "from_draw": 20261231,
+   "replay_wins": 36,
+   "replay_draws": 2384,
    "draws": 0,
    "wins": 0,
    "expected": 0.0,
@@ -48,6 +73,51 @@
    "counted": false,
    "notes": [
     "No pick was saved before this draw, so it was not scored."
+   ]
+  },
+  {
+   "draw": 20261230,
+   "date": "2026-12-30",
+   "sources": 1,
+   "counted": true,
+   "version": "1.0",
+   "cost": 1,
+   "prizes": {
+    "agent": 0,
+    "challenger_1": 0,
+    "random_rival": 0,
+    "hot_all": 0,
+    "hot_last_50": 0,
+    "cold_last_50": 0,
+    "overdue": 0,
+    "recent_weighted": 0,
+    "follows_last_draw": 0,
+    "common_pairs": 0,
+    "learned_model": 0,
+    "combined_vote": 0,
+    "chinese_bazi": 0,
+    "chinese_iching": 0,
+    "western_astrology": 0,
+    "western_numerology": 0,
+    "indian_vedic": 0,
+    "egyptian_decans": 0,
+    "metaphysical_vote": 0,
+    "season": 0,
+    "moon_phase": 0,
+    "moon_direction": 0,
+    "moon_distance": 0,
+    "tidal_force": 0,
+    "planet_pull_direction": 0,
+    "planet_pull_strength": 0,
+    "astrophysics_vote": 0,
+    "sunspots": 0,
+    "solar_radio_flux": 0,
+    "magnetic_storms": 0,
+    "all_streams_vote": 0
+   },
+   "notes": [
+    "Tried 20 new recipes. None beat the current challengers on past draws.",
+    "Tested more formulas of its own. The best became challenger 2 and now has to prove itself on future draws."
    ]
   }
  ]
