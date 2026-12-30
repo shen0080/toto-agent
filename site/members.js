@@ -83,7 +83,7 @@ if (window.TOTO_ACCOUNTS) {
       },
       deleteMe: async () => { got(await db.rpc('delete_me')); await db.auth.signOut({scope: 'local'}); },
       chat: chat && (async messages => {
-        const {data, error} = await db.functions.invoke('agent-chat', {body: {messages}});
+        const {data, error} = await db.functions.invoke('agent-chat', {body: FOUR ? {messages, game: '4d'} : {messages}});
         if (error) throw Error((await error.context?.json?.().catch(() => null))?.error || "The agent can't answer right now.");
         return data;
       })

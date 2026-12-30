@@ -2,7 +2,7 @@
 // It can't save anything, see other members, or change the site: the member presses Save, and the database checks the settings again.
 import { createClient } from "npm:@supabase/supabase-js@2.121.0";
 import { type Turn, answer } from "./answer.ts";
-import { CARE, HELP } from "./prompt.ts";
+import { CARE, GAME, type Game, HELP } from "./prompt.ts";
 
 const EACH = Number(Deno.env.get("CHAT_PER_MEMBER") ?? 10); // messages a day for one member
 const ALL = Number(Deno.env.get("CHAT_PER_DAY") ?? 100); // for everyone together, so the microphone keeps most of Cloudflare's free allowance
@@ -35,8 +35,8 @@ export async function handle(req: Request): Promise<Response> {
   const { data: { user } } = await db.auth.getUser((req.headers.get("authorization") ?? "").replace(/^Bearer /, ""));
   if (!user || fromAgent(req)) return say(401, { error: "Please sign in." });
   const text = await req.text();
-  let messages: Turn[] | null = null;
-  try { if (text.length < 40000) messages = turns(JSON.parse(text).messages); } catch { /* answered below */ }
+  let messages: Turn[] | null = null, game: Game = "toto";
+  try { if (text.length < 40000) { const x = JSON.parse(text); messages = turns(x.messages); if (x.game === "4d") game = "4d"; } } catch { /* answered below */ }
   if (!messages) return say(400, { error: "Please keep each message under 1,000 characters." });
 
   if (CARE.test(messages.at(-1)!.content)) return say(200, { reply: HELP, method: null, left: EACH }); // never left to the model
@@ -47,11 +47,11 @@ export async function handle(req: Request): Promise<Response> {
   if (left < 0) return say(429, { error: "That's all the messages for today. You can still build a method with the form." });
 
   try {
-    const out = await answer(messages);
+    const out = await answer(messages, game);
     if (!out) return say(200, { reply: "I can't help with that one. Tell me which signs, patterns or numbers you'd like your method to use.", method: null, left });
     let method = out.method;
     if (method) {
-      const { data: ok } = await db.rpc("rules_ok", { r: method.rules });
+      const { data: ok } = await db.rpc(GAME[game].ok, { r: method.rules });
       if (!ok) method = null;
     }
     return say(200, { reply: out.reply.slice(0, 3000), method, left });

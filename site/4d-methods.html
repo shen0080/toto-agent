@@ -70,11 +70,15 @@
   <p class="msg" id="bazi-msg" role="status"></p>
 </section>
 <section class="band tint" id="maker">
-  <h2>Design a method</h2><p id="maker-lead">Choose the settings and a name. Nothing is saved until you press Save.</p>
-  <div class="make solo">
+  <h2>Design a method</h2><p id="maker-lead">Tell the agent your idea and it fills in the settings, or set them yourself. Nothing is saved until you press Save.</p>
+  <div class="make">
+    <div class="chat"><h3>Ask the agent</h3><div class="log" id="log" aria-live="polite"></div>
+      <form id="chat-form"><label for="say">Your idea</label><div class="speak" id="speak" hidden><button type="button" class="btn" id="speak-go"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2a3 3 0 0 0-3 3v6a3 3 0 0 0 6 0V5a3 3 0 0 0-3-3Z"/><path d="M5.5 10.5v.5a6.5 6.5 0 0 0 13 0v-.5M12 17.5V22M8 22h8" fill="none" stroke="currentColor" stroke-width="1.8"/></svg><span></span></button><p id="speak-note" role="status"></p></div><textarea id="say" rows="3" maxlength="1000" required placeholder="For example: trust the Moon, start with 8, avoid 4"></textarea><button class="btn">Send</button></form>
+      <p class="small">Your messages go to Gemma, a free AI model run by Google through OpenRouter, or by Cloudflare. We don't keep them, but those companies may for a while. If you speak, the recording goes to Cloudflare to be turned into text, and we don't save it. Please leave out personal details.</p></div>
     <form id="build"><h3>Settings</h3>
       <label for="mname">Method name</label><div class="inline"><input id="mname" required minlength="3" maxlength="40"><button type="button" class="btn quiet" id="suggest">Suggest a name</button></div>
-      <div class="grid2"><div><label for="bet">Bet type</label><select id="bet"></select></div><div><label for="avoid">Digits to avoid, up to 5</label><input id="avoid" inputmode="numeric" placeholder="4"></div></div>
+      <div class="grid2"><div><label for="bet">Bet type</label><select id="bet"></select></div><div><label for="mix">Balance</label><select id="mix"><option value="any">Any mix</option><option value="odd_even">Two odd, two even</option><option value="low_high">Two from 0–4, two from 5–9</option></select></div>
+      <div><label for="check">Divination check</label><select id="check"><option value="none">None</option><option value="plum_blossom">Plum Blossom I Ching</option><option value="bazi_element">BaZi lucky element</option></select></div><div><label for="avoid">Digits to avoid, up to 5</label><input id="avoid" inputmode="numeric" placeholder="4"></div></div>
       <fieldset class="places" id="places"><legend>Your own digits</legend><div><input inputmode="numeric" maxlength="1" pattern="[0-9]" aria-label="First digit" placeholder="?"><input inputmode="numeric" maxlength="1" pattern="[0-9]" aria-label="Second digit" placeholder="?"><input inputmode="numeric" maxlength="1" pattern="[0-9]" aria-label="Third digit" placeholder="?"><input inputmode="numeric" maxlength="1" pattern="[0-9]" aria-label="Fourth digit" placeholder="?"></div><p class="small">Optional. Leave a place empty and your ingredients choose its digit.</p></fieldset>
       <fieldset id="ingredients"><legend>Ingredients and their strength</legend><div class="ing" id="own-bazi"><label for="w-bazi">Your 八字<small id="own-bazi-note"></small></label><input type="range" id="w-bazi" data-k="my_bazi" min="0" max="5" value="0"><output for="w-bazi"></output></div></fieldset>
       <p class="msg" id="build-msg" role="status"></p><button class="btn" id="save">Save this method</button>
@@ -98,6 +102,7 @@
 <script src="member-ui.js"></script>
 <script src="4d-methods.js"></script>
 <script src="methods.js"></script>
+<script src="speak.js"></script>
 <script src="scene.js" defer></script>
 <script src="menu.js"></script>
 <script src="ticker.js"></script>

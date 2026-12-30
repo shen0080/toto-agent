@@ -1,5 +1,5 @@
 // Gets an answer from a free Gemma model: OpenRouter first, then Cloudflare Workers AI if OpenRouter is busy or not set up.
-import { FORMAT, SYSTEM, toRules } from "./prompt.ts";
+import { GAME, type Game } from "./prompt.ts";
 
 export type Turn = { role: "user" | "assistant"; content: string };
 const env = (k: string) => Deno.env.get(k) ?? "";
@@ -15,30 +15,30 @@ function services(): Service[] {
   ].filter((s) => s.key);
 }
 /** The answer as text, or null if the model declined. Throws with the status if the service didn't answer. */
-async function ask(s: Service, messages: Turn[]): Promise<string | null> {
+async function ask(s: Service, messages: Turn[], game: Game): Promise<string | null> {
   const r = await fetch(s.url, {
     method: "POST", headers: { Authorization: `Bearer ${s.key}`, "Content-Type": "application/json", "X-Title": "TOTO Prediction" }, signal: AbortSignal.timeout(s.wait),
-    body: JSON.stringify({ ...s.body, max_tokens: 2000, messages: [{ role: "system", content: SYSTEM }, ...messages], response_format: { type: "json_schema", json_schema: { name: "answer", strict: true, schema: FORMAT } } }),
+    body: JSON.stringify({ ...s.body, max_tokens: 2000, messages: [{ role: "system", content: GAME[game].system }, ...messages], response_format: { type: "json_schema", json_schema: { name: "answer", strict: true, schema: GAME[game].format } } }),
   });
   const out = await r.json().catch(() => ({})), choice = out.choices?.[0], bad = out.error ?? choice?.error;
   if (!r.ok || bad || !choice) throw Object.assign(Error(s.name), { status: Number(bad?.code) || r.status });
   return choice.finish_reason === "stop" ? String(choice.message?.content ?? "") : null;
 }
 /** These models don't always keep to the format, so anything that isn't a sound method is dropped and only the reply is shown. */
-export function parse(text: string) {
+export function parse(text: string, game: Game = "toto") {
   if (!text.trim()) throw Error("empty");
   if (!text.includes("{")) return { reply: text.trim(), method: null };
   const out = JSON.parse(text.slice(text.indexOf("{"), text.lastIndexOf("}") + 1));
   if (!out.reply) throw Error("no reply");
   let method = null;
-  try { if (out.method) method = { name: String(out.method.name).slice(0, 40), rules: toRules(out.method) }; } catch { /* no method */ }
+  try { if (out.method) method = { name: String(out.method.name).slice(0, 40), rules: GAME[game].rules(out.method) }; } catch { /* no method */ }
   return { reply: String(out.reply).trim(), method };
 }
-export async function answer(messages: Turn[], by?: (name: string) => void) {
+export async function answer(messages: Turn[], game: Game = "toto", by?: (name: string) => void) {
   let last: unknown = Error("no service is set up");
   for (const s of services()) {
     try {
-      const text = await ask(s, messages), out = text === null ? null : parse(text);
+      const text = await ask(s, messages, game), out = text === null ? null : parse(text, game);
       by?.(s.name);
       return out;
     } catch (e) {

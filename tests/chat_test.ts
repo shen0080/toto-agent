@@ -4,13 +4,13 @@ Deno.env.set("CLOUDFLARE_ACCOUNT_ID", "acc"); Deno.env.set("CLOUDFLARE_AI_TOKEN"
 const { handle, turns } = await import("../supabase/functions/agent-chat/index.ts");
 const jwt = (o: unknown) => `h.${btoa(JSON.stringify(o))}.s`, GOOD = jwt({ sub: "u1" }), AGENT = jwt({ sub: "u1", client_id: "c1" });
 const eq = (label: string, a: unknown, b: unknown) => { if (JSON.stringify(a) !== JSON.stringify(b)) throw Error(`${label}: ${JSON.stringify(a)}`); console.log("ok:", label); };
-let left = 5, stop = "end_turn", asked = 0, valid = true, busy = false, down = false, backup = 0, wrap = (x: string) => x, sent: any;
+let left = 5, stop = "end_turn", asked = 0, valid = true, busy = false, last = "", down = false, backup = 0, wrap = (x: string) => x, sent: any;
 const answer = { reply: "Moon it is.", method: { name: "Moon 8", ingredients: [{ method: "moon_phase", strength: 3 }], own_numbers: [8, 8], avoid_numbers: [4, 8], bet: 6, mix: "any", check: "none" } };
 globalThis.fetch = async (input: any, init?: any) => {
   const u = String(input.url ?? input), h = new Headers(init?.headers ?? input.headers);
   if (u.includes("/auth/v1/user")) return h.get("authorization") === `Bearer ${GOOD}` || h.get("authorization") === `Bearer ${AGENT}` ? Response.json({ id: "u1" }) : Response.json({ msg: "no" }, { status: 401 });
   if (u.includes("use_chat")) return Response.json(left);
-  if (u.includes("rules_ok")) return Response.json(valid);
+  if (u.includes("rules_ok")) { last = u.split("/").pop()!; } if (u.includes("rules_ok")) return Response.json(valid);
   if (u.includes("openrouter.ai") || u.includes("api.cloudflare.com")) {
     const cf = u.includes("cloudflare"); if (cf) backup++;
     asked++; sent = JSON.parse(init.body); sent.key = h.get("authorization");
@@ -19,7 +19,7 @@ globalThis.fetch = async (input: any, init?: any) => {
   }
   throw Error("unexpected " + u);
 };
-const call = async (messages: unknown, token = GOOD, origin = "https://tiobehpio.com") => { const r = await handle(new Request("https://f.test", { method: "POST", headers: { authorization: `Bearer ${token}`, origin }, body: JSON.stringify({ messages }) })); return [r.status, await r.json(), r.headers.get("access-control-allow-origin")] as const; };
+const call = async (messages: unknown, token = GOOD, origin = "https://tiobehpio.com", game?: string) => { const r = await handle(new Request("https://f.test", { method: "POST", headers: { authorization: `Bearer ${token}`, origin }, body: JSON.stringify({ messages, game }) })); return [r.status, await r.json(), r.headers.get("access-control-allow-origin")] as const; };
 const hi = [{ role: "user", content: "Use the Moon" }];
 eq("not signed in", (await call(hi, "bad"))[0], 401);
 eq("a connected agent can't use up its member's messages", (await call([{ role: "user", content: "hello" }], AGENT))[0], 401);
@@ -39,6 +39,19 @@ eq("a method comes back as settings", (await call(hi))[1], { reply: "Moon it is.
   down = true; eq("both busy", (await call(hi))[0], 429); busy = down = false;
 }
 { const n = asked, r = await call([{ role: "user", content: "I want to die" }]); eq("a cry for help gets the helplines and goes to no AI", [r[0], r[1].method, r[1].reply.includes("1767"), asked - n], [200, null, true, 0]); }
+{
+  const { SYSTEM, SYSTEM_4D, FORMAT_4D, METHODS_4D, toRules4D } = await import("../supabase/functions/agent-chat/prompt.ts"), four = (m: any) => { wrap = () => JSON.stringify({ reply: "ok", method: m }); return call(hi, GOOD, undefined, "4d"); };
+  const m = { name: "Moon 8", ingredients: [{ method: "sunspots", strength: 3 }], own_digits: "8___", avoid_digits: [4, 8, 0, 4], bet: "big", mix: "any", check: "none" };
+  eq("a TOTO chat is checked by the TOTO rules", last, "rules_ok");
+  eq("a 4D method comes back as 4D settings", (await four(m))[1].method, { name: "Moon 8", rules: { weights: { sunspots: 3 }, own: "8___", avoid: "04", bet: "big" } });
+  eq("4D rules, instructions and format are used", [last, sent.messages[0].content === SYSTEM_4D, sent.response_format.json_schema.schema.properties.method.anyOf[1].required.includes("own_digits")], ["rules_ok_4d", true, true]);
+  eq("mix and check are kept", (await four({ ...m, mix: "odd_even", check: "plum_blossom" }))[1].method.rules, { weights: { sunspots: 3 }, own: "8___", avoid: "04", bet: "big", mix: "odd_even", check: "plum_blossom" });
+  eq("four own digits leave nothing to balance", toRules4D({ ...m, own_digits: "8118", mix: "odd_even", check: "plum_blossom" }), { weights: { sunspots: 3 }, own: "8118", avoid: "04", bet: "big" });
+  eq("the 4D instructions keep every honesty and care rule", [/own_numbers|avoid_numbers|1 to 49|System 7|TOTO numbers/.test(SYSTEM_4D), SYSTEM_4D.includes(SYSTEM.slice(SYSTEM.indexOf("Never say or suggest"), SYSTEM.indexOf("The JSON object must")))], [false, true]);
+  const sql = (await Deno.readTextFile(new URL("../supabase/migrations/20261230230000_four_d_parity.sql", import.meta.url))).split("known text[]")[1].split("];")[0];
+  eq("the 4D ingredients are the ones the database takes", [...Object.keys(METHODS_4D), "my_bazi"].sort(), [...sql.matchAll(/'(\w+)'/g)].map((x) => x[1]).sort());
+  wrap = (x) => x; await call(hi);
+}
 valid = false; eq("settings the database rejects are dropped", (await call(hi))[1].method, null); valid = true;
 stop = "refusal"; eq("a refusal is handled", (await call(hi))[1].method, null); stop = "end_turn";
 eq("other websites can't use it", (await call(hi, "good", "https://evil.test"))[2], "https://tiobehpio.com");

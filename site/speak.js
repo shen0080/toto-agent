@@ -1,4 +1,4 @@
-/* The microphone on the dream pages and, for an idea to the agent, on the TOTO methods page. It records up to a minute, sends the sound to our speech service (supabase/functions/transcribe),
+/* The microphone on the dream pages and, for an idea to the agent, on the methods pages. It records up to a minute, sends the sound to our speech service (supabase/functions/transcribe),
    and puts the words in the box. The service works out by itself whether it heard English or Mandarin. */
 (() => {
 const $ = id => document.getElementById(id), box = $('speak'), mic = $('speak-go'), note = $('speak-note'), dream = $('dream-text'), text = dream || $('say');
