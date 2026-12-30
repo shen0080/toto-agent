@@ -76,11 +76,11 @@
     if (!why) news = L('Changes show here.', '号码的变化会显示在这里。');
     else {
       const parts = [come.length && L(`<b>in</b> ${come.join(', ')}`, `<b>加入</b> ${come.join('、')}`), gone.length && L(`<b>out</b> ${gone.join(', ')}`, `<b>移出</b> ${gone.join('、')}`)].filter(Boolean);
-      news = `${esc(why)}${L(': ', '：')}${parts.join(L(', ', '，')) || L('same numbers', '号码不变')}`;
+      news = `${esc(why)}${L(': ', '：')}${parts.join(L(', ', '，')) || L(FOUR ? 'same number' : 'same numbers', '号码不变')}`;
     }
     const fresh = why ? come : []; last = list;
-    bar.innerHTML = `<p class="pin-name">${L('Dream numbers', '梦境号码')}<small>${FOUR ? '4D' : Bets.name(bet)}</small></p>
-      <div class="mini">${list.length ? list.map(n => FOUR ? num(n, fresh.includes(n)) : `<b${fresh.includes(n) ? ' class="hit"' : ''}>${n}</b>`).join('') + (bet === 'roll' ? `<b class="roll">${L('Roll', '滚动')}</b>` : '') : L('No numbers yet', '还没有号码')}</div><p class="pin-news">${news}</p>`;
+    bar.innerHTML = `<p class="pin-name">${FOUR ? L('Dream number', '梦境号码') : L('Dream numbers', '梦境号码')}<small>${FOUR ? '4D' : Bets.name(bet)}</small></p>
+      <div class="mini">${list.length ? list.map(n => FOUR ? num(n, fresh.includes(n)) : `<b${fresh.includes(n) ? ' class="hit"' : ''}>${n}</b>`).join('') + (bet === 'roll' ? `<b class="roll">${L('Roll', '滚动')}</b>` : '') : FOUR ? L('No number yet', '还没有号码') : L('No numbers yet', '还没有号码')}</div><p class="pin-news">${news}</p>`;
   }
 
   // The 4D page: one number, with where its digits come from and what the chosen bet costs.
