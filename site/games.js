@@ -30,7 +30,8 @@ window.Games = (() => {
     } catch {}
     try { return ZONES[Intl.DateTimeFormat().resolvedOptions().timeZone]; } catch {}
   }
-  const from = chosen || !document.querySelector('.games') ? null : country();     // asked early, so the page waits less
+  const where = () => asked ||= country(); let asked;                                // asks once a page
+  const from = chosen || !document.querySelector('.games') ? null : where();     // asked early, so the page waits less
   const count = n => n.toLocaleString('en-SG'), money = x => now.currency + count(x), cash = x => (x < 0 ? '−' : x > 0 ? '+' : '') + money(Math.abs(x));
   // Chance of 3 or more matches with b numbers, and what they cost.
   const chance = (g, b = 6) => { let s = 0; for (let k = 3; k <= 6; k++) s += C(6, k) * C(g.balls - 6, b - k); return s / C(g.balls, b); }, cost = (g, b = 6) => C(b, 6) * g.cost;
@@ -85,5 +86,5 @@ window.Games = (() => {
     return `<div class="recipe"><h3>${L('Hourly sandbox training', '每小时沙盒训练')}</h3><p>${L(`${many(t.formulas)} formulas, built from ${t.blocks} ingredients, tested in ${many(t.real.replays)} replays of past draws. ${now.digits ? 'Average digits in the right place in a winning number' : 'Average matches per draw'}: ${avg(t.real)} on real draws, ${avg(t.fake)} on fake random draws, and ${t.chance.toFixed(now.digits ? 4 : 3)} by chance. Unless the real draws stay clearly ahead of the fake ones, the training hasn't found a pattern. Last trained ${when(t.updated)}.${old.map(e => ` Before that, with ${e.blocks} ingredients: ${many(e.formulas)} formulas, ${avg(e.real)} on real draws and ${avg(e.fake)} on fake ones.`).join('')}`,
       `已在 ${many(t.real.replays)} 次过往开彩重玩中测试 ${many(t.formulas)} 个由 ${t.blocks} 种素材组成的公式。${now.digits ? '每个中奖号码平均位置正确的数字' : '平均每期对中号码数'}：真实开彩 ${avg(t.real)}，虚构的随机开彩 ${avg(t.fake)}，随机水平 ${t.chance.toFixed(now.digits ? 4 : 3)}。除非真实开彩的成绩持续明显高于虚构开彩，否则训练并未找到规律。最近训练：${when(t.updated)}。${old.map(e => `此前使用 ${e.blocks} 种素材：${many(e.formulas)} 个公式，真实开彩 ${avg(e.real)}，虚构开彩 ${avg(e.fake)}。`).join('')}`)}</p></div>`;
   }
-  return {use, follow, top3, sandbox, list, all: LIST, country: COUNTRY, money, cash, count, chance, cost, said, adults, get now() { return now; }};
+  return {use, follow, top3, sandbox, list, all: LIST, country: COUNTRY, where, money, cash, count, chance, cost, said, adults, get now() { return now; }};
 })();

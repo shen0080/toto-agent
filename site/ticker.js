@@ -11,10 +11,13 @@ if (FOUR && typeof Names4D === 'undefined') await bring('4d-names.js');
 if (typeof Training === 'undefined') await bring('training.js');
 
 const list = Games.all[FOUR ? '4d' : 'toto'], home = FOUR ? '4d.html' : 'index.html', esc = s => String(s).replace(/[&<>"']/g, c => `&#${c.charCodeAt()};`);
+// The visitor's country, as games.js finds it: by their connection, else by the device's time zone.
+const place = await Games.where(), local = games => [...games].sort((a, b) => (b.country === place) - (a.country === place));
 const stored = (box, k) => { try { return window[box].getItem(k); } catch { return null; } };
-// The game shown on this page, else the one chosen before, else the visitor's country's first (kept by games.js), else Singapore's.
-const chosen = () => { const find = f => list.find(f), kept = stored('localStorage', 'toto-game-' + (FOUR ? '4d' : 'toto')), c = stored('sessionStorage', 'toto-country');
-  return document.querySelector('.games') && list.includes(Games.now) ? Games.now : find(g => g.id === kept) || find(g => g.country === c) || list[0]; };
+// The game shown on this page, else the one chosen before, else the first of the visitor's country, else Singapore's.
+let picked = '';                                                         // chosen in the ticker's own list, for browsers that keep nothing
+const chosen = () => { const find = f => list.find(f), kept = stored('localStorage', 'toto-game-' + (FOUR ? '4d' : 'toto'));
+  return document.querySelector('.games') && list.includes(Games.now) ? Games.now : find(g => g.id === (kept || picked)) || find(g => g.country === place) || list[0]; };
 const name = k => { const [a, b] = k.split('+'), n = (FOUR ? Names4D.about(a)[0] : NAMES[a]?.[0]) || L('Challenger ', '挑战者 ') + a.replace(/\D/g, ''); return b ? `${n} + ${CHECK[b] || b}` : n; };
 const many = x => Number(x).toLocaleString('en-SG'), pct = x => (x < 0 ? '−' : '+') + Math.abs(x * 100).toFixed(1) + '%', tone = x => x < 0 ? 'down' : 'up';
 const when = (s, o) => new Intl.DateTimeFormat(LOCALE, {timeZone: 'Asia/Singapore', ...o}).format(new Date(s)), date = s => when(s + 'T12:00:00+08:00', {weekday: 'short', day: 'numeric', month: 'short'});
@@ -22,9 +25,12 @@ const today = () => new Intl.DateTimeFormat('en-CA', {timeZone: 'Asia/Singapore'
 
 const bar = document.createElement('aside');
 bar.id = 'ticker'; bar.setAttribute('aria-label', L('Latest news', '最新消息')); bar.hidden = true;
-bar.innerHTML = `<b class="which"></b><div class="run"><div class="belt"><ul></ul><ul aria-hidden="true" inert></ul></div></div><button type="button"></button>`;
+bar.innerHTML = `<div class="which"><button type="button" aria-expanded="false" aria-controls="ticker-games"></button><div id="ticker-games" hidden></div></div><div class="run"><div class="belt"><ul></ul><ul aria-hidden="true" inert></ul></div></div><button type="button"></button>`;
 document.body.append(bar);
-const belt = bar.querySelector('.belt'), [first, copy] = belt.children, button = bar.querySelector('button'), calm = matchMedia('(prefers-reduced-motion: reduce)');
+const belt = bar.querySelector('.belt'), [first, copy] = belt.children, button = bar.lastElementChild, which = bar.querySelector('.which button'), menu = bar.querySelector('#ticker-games'), calm = matchMedia('(prefers-reduced-motion: reduce)');
+
+// A 4D game's name says so, because on its own "Magnum" or "SG Pools" could be either.
+const title = (g, four) => g.name + (four && !/4D/.test(g.name) ? ' 4D' : '');
 
 /* Each item: where it leads, its label, its text as HTML. */
 function items(g, d, t) {
@@ -52,7 +58,7 @@ function items(g, d, t) {
   const h = d.last || d.history[0], res = h?.result || h;
   if (res) add('#live', L('Last result', '上期结果'), `${date(res.date)} <i>${FOUR ? esc(res.first) : res.win.map(Number).join(' ')}</i>${FOUR ? ` <span>${L('1st prize', '头奖')}</span>` : res.additional ?? res.bonus ? ` + <i>${+(res.additional ?? res.bonus)}</i>` : ''}`);
   const odds = FOUR ? L('a 4D number wins a Big prize about 1 time in 435', '4D 号码买“大”，约每 435 次中一次') : L(`about 1 in ${Math.round(1 / Games.chance(g))} tickets match 3 or more, whichever method picks them`, `无论用哪种方法，约每 ${Math.round(1 / Games.chance(g))} 注才有一注对中 3 个或以上`);
-  add('#how', L('Odds', '机会'), odds);
+  add('#how', L('Odds', '机会'), odds + (g.my ? L('.', '。') + Games.adults(g) : ''));
   return out.join('');
 }
 
@@ -79,6 +85,25 @@ run.addEventListener('pointerleave', () => { over = false; hold(); });
 run.addEventListener('focusin', e => { if (!e.target.matches(':focus-visible')) return; over = true; if (move) { run.scrollLeft = 0; move.currentTime = e.target.closest('li').offsetLeft / SPEED * 1000; } hold(); });
 run.addEventListener('focusout', () => { over = false; hold(); });
 calm.addEventListener('change', roll);
+
+// The label opens a list of every game. One of this side's games changes the ticker, and the page too if it has the row of game buttons. One of the other side's opens that side.
+const fold = open => { menu.hidden = !open; which.setAttribute('aria-expanded', open); };
+which.addEventListener('click', () => {
+  if (!menu.hidden) return fold(false);
+  menu.innerHTML = (FOUR ? ['4d', 'toto'] : ['toto', '4d']).map(s => `<p>${s === '4d' ? '4D' : 'TOTO'}</p>` + local(Games.all[s]).map(g => `<button type="button" data-list="${s}" data-id="${g.id}"${g === game ? ' aria-current="true"' : ''}>${title(g, s === '4d')}</button>`).join('')).join('');
+  fold(true); menu.querySelector('[aria-current]')?.focus({preventScroll: true});
+});
+menu.addEventListener('click', e => {
+  const b = e.target.closest('button'); if (!b) return;
+  const {list: side, id} = b.dataset, here = side === (FOUR ? '4d' : 'toto'); fold(false);
+  try { localStorage.setItem('toto-game-' + side, id); } catch {}
+  if (!here) return void (location.href = side === '4d' ? '4d.html' : 'index.html');
+  document.querySelector(`.games [data-game="${id}"]`)?.click();
+  picked = id; which.focus({preventScroll: true}); tick();
+});
+document.addEventListener('click', e => { if (!menu.hidden && !e.target.closest('#ticker .which')) fold(false); });
+bar.addEventListener('keydown', e => { if (e.key === 'Escape' && !menu.hidden) { fold(false); which.focus(); } });
+bar.querySelector('.which').addEventListener('focusout', e => { if (e.relatedTarget && !e.currentTarget.contains(e.relatedTarget)) fold(false); });
 let width = innerWidth; addEventListener('resize', () => { if (innerWidth !== width) { width = innerWidth; roll(); } });
 
 let game = null, data = null, training = null, html = '', asked = 0, askedT = 0;
@@ -86,7 +111,7 @@ const get = async url => { const r = await fetch(url, {cache: 'no-cache'}); if (
 function draw() {
   if (!data) return;
   const now = items(game, data, training); if (now === html) return;
-  html = now; first.innerHTML = copy.innerHTML = now; bar.querySelector('.which').textContent = game.name + (FOUR && !/4D/.test(game.name) ? ' 4D' : ''); clock();
+  html = now; first.innerHTML = copy.innerHTML = now; which.textContent = title(game, FOUR); which.setAttribute('aria-label', L(`${which.textContent}, choose a game`, `${which.textContent}，选择游戏`)); clock();
   bar.hidden = false; document.documentElement.classList.add('has-ticker'); roll();
 }
 function clock() {

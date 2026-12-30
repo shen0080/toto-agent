@@ -171,13 +171,16 @@ form .speak[data-mode=on] button{background:#c4274a;animation:hear 1.4s ease-in-
 :root{--tick:0px}.has-ticker{--tick:38px}
 .has-ticker body{padding-bottom:var(--tick)}.has-ticker .opening[data-view=home]{min-height:calc(100svh - var(--tick))}
 #ticker{position:fixed;inset:auto 0 0;z-index:8;height:var(--tick);display:flex;align-items:stretch;background:var(--night);box-shadow:0 -1px var(--line);font-size:15px;line-height:38px;white-space:nowrap}
-#ticker .which{flex:none;padding:0 14px;background:var(--el);color:var(--on);font-weight:600;font-size:14px}
+#ticker .which{position:relative;flex:none}#ticker .which>button{cursor:pointer;display:flex;align-items:center;gap:8px;width:auto;height:100%;padding:0 14px;border:0;background:var(--el);color:var(--on);font:600 14px/1 var(--head)}#ticker .which>button:hover{background:var(--ink)}
+#ticker .which>button::after{content:'';width:9px;height:6px;background:currentColor;-webkit-mask:var(--down) center/contain no-repeat;mask:var(--down) center/contain no-repeat;transform:rotate(180deg)}#ticker .which>[aria-expanded=true]::after{transform:none}
+#ticker-games{position:absolute;left:8px;bottom:calc(100% + 8px);width:230px;max-height:calc(100dvh - 160px);overflow:auto;padding:8px;border-radius:20px;background:var(--night);box-shadow:0 0 0 1px rgb(var(--wash)/.12),0 12px 50px #0007}
+#ticker-games p{margin:0;padding:6px 14px 2px;font-size:14px;line-height:1.4;color:var(--soft)}#ticker-games button{display:block;background:none;color:var(--ink);cursor:pointer;width:100%;min-height:44px;padding:0 14px;border:0;border-radius:13px;text-align:left;font:400 16px/1.2 var(--head)}#ticker-games button:hover{background:rgb(var(--wash)/.08)}#ticker-games [aria-current]{background:rgb(var(--wash)/.12);color:var(--el);font-weight:500}
 #ticker .run{flex:1;overflow:hidden}#ticker .belt{display:flex;width:max-content}#ticker ul{display:flex;flex:none;margin:0;padding:0;list-style:none}
 #ticker li{flex:none;border-right:1px solid var(--line)}#ticker a{display:block;padding:0 24px;text-decoration:none;color:var(--ink)}#ticker a:hover{background:rgb(var(--wash)/.08)}#ticker a:focus-visible{outline-offset:-3px}
 #ticker li b{font-weight:600;color:var(--el);margin-right:4px}#ticker span{color:var(--soft)}#ticker :is(em,i,time){font-style:normal;font-weight:600;font-variant-numeric:lining-nums tabular-nums}#ticker time{display:inline-block;min-width:5.4em}
 #ticker .up{color:#7ee2a0}#ticker .down{color:#ff9b8a}[data-side="4d"] #ticker .up{color:#0b7040}[data-side="4d"] #ticker .down{color:#bf2a14}
-#ticker button{flex:none;width:44px;padding:0;border:0;border-left:1px solid var(--line);background:none;color:var(--ink);cursor:pointer}#ticker button:hover{background:rgb(var(--wash)/.1)}#ticker button:focus-visible{outline-offset:-3px}#ticker svg{display:block;width:13px;margin:auto;fill:currentColor}
+#ticker>button{flex:none;width:44px;padding:0;border:0;border-left:1px solid var(--line);background:none;color:var(--ink);cursor:pointer}#ticker>button:hover{background:rgb(var(--wash)/.1)}#ticker :is(button):focus-visible{outline-offset:-3px}#ticker svg{display:block;width:13px;margin:auto;fill:currentColor}
 /* For visitors who asked for less motion the ticker stands still and scrolls by hand. */
-#ticker.still .run{overflow-x:auto;scrollbar-width:none}#ticker.still :is(button,ul+ul){display:none}
-@media(max-width:640px){#ticker .which{padding:0 10px;font-size:13px}#ticker a{padding:0 16px}#ticker{font-size:14px}}
+#ticker.still .run{overflow-x:auto;scrollbar-width:none}#ticker.still>button,#ticker.still ul+ul{display:none}
+@media(max-width:640px){#ticker .which>button{padding:0 10px;gap:6px;font-size:13px}#ticker a{padding:0 16px}#ticker{font-size:14px}}
 @media print{#ticker{display:none}}
