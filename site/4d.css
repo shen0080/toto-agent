@@ -18,9 +18,3 @@ body #picks .four b{font-size:clamp(26px,5vw,58px)}
 .places>div{display:flex;gap:10px}.places input{width:60px;min-height:60px;padding:0;text-align:center;font:400 28px/1 var(--text)}.places .small{margin:8px 0 0}
 .mine .num{font-size:30px;padding:2px 14px}.all-bets .num{font-size:22px;padding:1px 11px}
 .all-bets .bet-row>:nth-child(3){white-space:nowrap}
-/* Home: the top 3 members under the latest result, one row on a wide screen. */
-.home-top:not([hidden]){grid-column:1/-1;display:grid;grid-template-columns:auto minmax(0,1fr);gap:8px 36px;align-items:center;border-top:1px solid var(--line);padding-top:10px}
-.home-top ol{grid-template-columns:repeat(3,minmax(0,1fr))}.home-top p{margin:0}.home-top li small{display:none}
-@media(max-width:900px){.home-top:not([hidden]){grid-template-columns:minmax(0,1fr)}}
-@media(min-width:901px){.home-top li{padding:0}.home-top li i{font-size:26px}.home-top li div{display:flex;gap:8px;align-items:baseline;min-width:0}.home-top li :is(b,span){font-size:15px}.home-top li b{white-space:nowrap}.home-top li span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}}
-@media(max-width:620px){.home-top li small{display:block}}

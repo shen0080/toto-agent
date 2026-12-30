@@ -10,16 +10,13 @@ const time = s => new Intl.DateTimeFormat(LOCALE, {day: 'numeric', month: 'short
 const mini = (t, win = []) => `<span class="mini">${t.map(n => `<b class="${win.includes(n) ? 'hit' : ''}">${+n}</b>`).join('')}</span>`;
 const big = (list, t, win) => `<span class="mini">${Bets.balls(list, t, win)}</span>`;
 
-// Top 3 members. Hidden until member accounts are switched on in config.js.
 const cash = x => x == null ? '–' : (x < 0 ? '−' : x > 0 ? '+' : '') + 'S$' + Math.abs(x).toLocaleString('en-SG', {maximumFractionDigits: 2});
 const betName = b => b > 6 ? L('System ', '系统 ') + +b : L('Ordinary bet', '普通投注');
-if (window.Members) {
-  $('top3').hidden = false;
-  Members.top().then(rows => {
-    $('top3-list').innerHTML = [0, 1, 2].map(i => { const r = rows[i]; return r
-      ? `<li><i>${i + 1}</i><div><b>${esc(r.display_name)}</b><span>${esc(r.method)}</span><small>${betName(r.bet)}${L(`, ${+r.wins} ${r.wins == 1 ? 'win' : 'wins'} in ${+r.draws} draws`, `，${+r.draws} 期中 ${+r.wins} 次`)}</small></div><strong>${cash(+r.net)}</strong></li>`
-      : `<li class="open"><i>${i + 1}</i><div><b>${L('Open place', '虚位以待')}</b><small>${L('Needs 5 scored draws and a win', '须有 5 期得分并至少中一次')}</small></div></li>`; }).join('');
-  }).catch(e => { console.error(e); $('top3-list').innerHTML = `<li class="open"><div><small>${L("The ranking didn't load. Please refresh the page.", '排名未能载入，请刷新页面。')}</small></div></li>`; });
+// The hero's panel: the chosen game's newest result, then its top 3 members.
+function hero(g, date, draw, win, extra) {
+  $('latest-balls').innerHTML = `<span class="mini">${win.map(n => `<b class="hit">${+n}</b>`).join('')}${extra == null ? '' : `<span class="plus">+</span><b>${+extra}</b>`}</span>`;
+  $('latest-note').textContent = L(`${draw ? `Draw ${+draw}` : g.name}, ${day(date)}.${extra == null ? '' : ` The number after the plus is the ${g.my ? 'bonus' : 'additional'} number.`} Always check with ${g.by}.`, `${draw ? `第 ${+draw} 期` : g.name}，${day(date)}。${extra == null ? '' : `加号后为附加号码。`}请以${g.by}公布为准。`);
+  Games.top3($('home-top'), betName, 'methods.html');
 }
 
 $('hetu').innerHTML = ART.hetu();
@@ -113,5 +110,8 @@ function show(d) {
     `<p class="small">${L('The agent learns from every draw. The revision number goes up only when a challenger earns its place.', '智能体从每期开彩中学习，但只有挑战者赢得位置时，修订版号码才会增加。')}</p>`;
   $('updated').textContent = L(`Last updated ${time(d.updated)}, Singapore time.`, `最后更新：新加坡时间 ${time(d.updated)}。`);
 }
-Games.use((d, g) => g.my ? MyToto(d, g, {$, esc, day, time, mini, often, tabs}) : show(d), () => { $('tray').innerHTML = L("<h3>The picks didn't load</h3><p>Please refresh the page.</p>", '<h3>选号未能载入</h3><p>请刷新页面。</p>'); });
+Games.use((d, g) => {
+  const h = d.history[0]; if (g.my) hero(g, d.last.date, null, d.last.win, d.last.bonus); else if (h) hero(g, h.date, h.draw, h.win, h.additional);
+  g.my ? MyToto(d, g, {$, esc, day, time, mini, often, tabs}) : show(d);
+}, () => { $('tray').innerHTML = L("<h3>The picks didn't load</h3><p>Please refresh the page.</p>", '<h3>选号未能载入</h3><p>请刷新页面。</p>'); });
 }

@@ -84,6 +84,11 @@ class Update(unittest.TestCase):
         self.addCleanup(lambda: (setattr(U, 'HERE', self.old[0]), setattr(U, 'SITE', self.old[1]), setattr(R, 'FIRST_LIVE', self.old[2]), setattr(R, 'SEALED', self.old[3])))
     def load(self, *a):
         with open(os.path.join(self.tmp.name, *a)) as f: return json.load(f)
+    def test_live_source(self):
+        nums = lambda a: [f'{i:04}' for i in range(a, a+10)]; row = dict(operator='sg', date='2026-12-30', draw_no='5581', first='9167', second='0847', third='5780', special=nums(10)[::-1], consolation=nums(20))
+        got = U.from_live(json.dumps(dict(data=dict(results=[dict(row, operator='magnum', draw_no='470/26'), row]))))
+        self.assertEqual(got, {5581: U.entry('2026-12-30', ['9167', '0847', '5780'], nums(10), nums(20))}); self.assertTrue(U.valid(got[5581]))
+
     def at(self, n, hour, days=0): return dt.datetime.combine(dt.date.fromisoformat(self.all[n]['date'])+dt.timedelta(days=days), dt.time(hour), U.SGT)
 
     def test_weeks_of_draws(self):
@@ -103,6 +108,16 @@ class Update(unittest.TestCase):
         page = self.load('4d.json'); self.assertEqual(page['live']['big']['agent']['draws'], 3); self.assertEqual(page['next']['draw'], n[3])
         won = {(d, m) for d in n[:3] for m, x in self.load('picks', f'{d}.json')['tickets'].items() if m != 'random_rival' and any(B.prize(x, b, self.all[d]) for b in B.BETS)}
         self.assertEqual({(d['draw'], p['method']) for d in page['winners']['draws'] for p in d['picks']}, won); self.assertEqual((page['winners']['totals']['any']['wins'], page['winners']['totals']['any']['draws']), (len(won), 3))
+
+    def test_results_are_on_disk_for_a_formula(self):
+        """A trained formula reads the results file, so the new draw has to be there when the next pick is made. A failed update puts the old file back."""
+        n = self.nxt; U.update([], self.at(n[0]-1, 23)); path = os.path.join(self.tmp.name, 'results.csv'); one = {n[0]: self.all[n[0]]}; lock, seen = U.lock, []
+        def fails(*a): seen.append(max(R.read(path))); raise RuntimeError
+        with open(path) as f: old = f.read()
+        U.lock = fails
+        try: self.assertRaises(RuntimeError, U.update, [one, one], self.at(n[0], 23))
+        finally: U.lock = lock
+        with open(path) as f: self.assertEqual((seen, f.read()), ([n[0]], old))
 
     def own(self, formula):
         if formula == ['neg', 'hot_20']: raise RuntimeError('a formula that fails')

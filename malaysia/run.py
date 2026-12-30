@@ -100,21 +100,22 @@ def update_game(game, found, now, special):
         r['sources'] = max(r['sources'], sum(S.same(s[game][r['date']], known[r['draw']]) for s in found.values() if r['date'] in s.get(game, {})))
     before = max(known); known.update({k: x for k, x, _ in fresh+late}); day = next_day(dt.date.fromisoformat(known[max(known)]['date']), now, special); key = S.key(str(day))
     pick = at('picks', game, f'{key}.json'); due = not os.path.exists(pick) and now < closes(day) and key >= FIRST_LIVE
-    if fresh or late or due or new:
-        G = E.Game(game, known)
-        if new: G.learn(state, before)
-        for k, x, n in fresh:
-            f = at('picks', game, f'{k}.json'); res = E.score_draw(game, state, load(f) if os.path.exists(f) else None, k, x, n)
-            if res['counted']: state['learned'] += 1; res['notes'] = G.learn(state, k)+E.try_formula(state, k, training(game))
-            else: res['notes'] = ['No pick was saved before this draw, so it was not scored.']
-            print(f"{game} {k}: {'scored' if res['counted'] else 'not scored'}")
-        if due:
-            T = G.tickets(state, key, day); os.makedirs(os.path.dirname(pick), exist_ok=True)
-            if dt.datetime.now(SGT) < closes(day) or now < closes(day) and '--offline' in sys.argv:            # the methods take a minute, and the draw may have closed meanwhile
-                save(pick, dict(game=game, draw=key, date=str(day), locked_at=now.isoformat(timespec='seconds'), version=f"{state['champion']['version']}.{state['learned']}", tickets=T)); print(f"{game}: saved picks for {day}, agent {T['agent']}")
-    if game in FOUR and os.path.exists(pick) and now < closes(day) and E.lacks_extra(at('picks', game), load(pick)): E.add_extra(at('picks', game), load(pick), known, now)      # saved before the newest methods were added
-    data = site_data(game, E, state, known, now)                                 # everything is worked out before anything is written
-    if fresh or late: B.write(game, known, at('results'))
+    from update import early
+    with early(at('results', game+'.csv'), lambda: (fresh or late) and B.write(game, known, at('results'))):
+        if fresh or late or due or new:
+            G = E.Game(game, known)
+            if new: G.learn(state, before)
+            for k, x, n in fresh:
+                f = at('picks', game, f'{k}.json'); res = E.score_draw(game, state, load(f) if os.path.exists(f) else None, k, x, n)
+                if res['counted']: state['learned'] += 1; res['notes'] = G.learn(state, k)+E.try_formula(state, k, training(game))
+                else: res['notes'] = ['No pick was saved before this draw, so it was not scored.']
+                print(f"{game} {k}: {'scored' if res['counted'] else 'not scored'}")
+            if due:
+                T = G.tickets(state, key, day); os.makedirs(os.path.dirname(pick), exist_ok=True)
+                if dt.datetime.now(SGT) < closes(day) or now < closes(day) and '--offline' in sys.argv:            # the methods take a minute, and the draw may have closed meanwhile
+                    save(pick, dict(game=game, draw=key, date=str(day), locked_at=now.isoformat(timespec='seconds'), version=f"{state['champion']['version']}.{state['learned']}", tickets=T)); print(f"{game}: saved picks for {day}, agent {T['agent']}")
+        if game in FOUR and os.path.exists(pick) and now < closes(day) and E.lacks_extra(at('picks', game), load(pick)): E.add_extra(at('picks', game), load(pick), known, now)      # saved before the newest methods were added
+        data = site_data(game, E, state, known, now)                                 # everything else is worked out before it is written
     save(path, state); site = os.path.join(ROOT, 'site', 'my', game+'.json')
     if not os.path.exists(site) or {**load(site), 'updated': 0} != json.loads(json.dumps({**data, 'updated': 0})): save(site, data)
 

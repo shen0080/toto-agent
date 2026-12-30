@@ -9,7 +9,7 @@
 Usage: python fourd/update.py            (needs network)
        python fourd/update.py --offline  (no new results)
 """
-import csv, datetime as dt, json, os, sys, urllib.request
+import contextlib, csv, datetime as dt, json, os, sys, urllib.request
 import agent as A, replay as R
 from own_formula import formulas
 from winners import showcase
@@ -48,11 +48,17 @@ def from_archive(text):
     return {n: entry(d, x[:3], x[3:13], x[13:]) for n, (d, x) in out.items()}
 
 
+def from_live(text):
+    return {int(r['draw_no']): entry(r['date'], [r['first'], r['second'], r['third']], r['special'], r['consolation']) for r in json.loads(text)['data']['results'] if r['operator'] == 'sg'}
+
+
 SOURCES = {
     RAW+'bernardsoh-cmyk/SG-4D/HEAD/data/history.json': lambda t: {d['draw']: entry(d['date'], [d['first'], d['second'], d['third']], d['starter'], d['consolation']) for d in json.loads(t)['fourd']},
     # This one mixes up a draw in which the same number comes up twice, so it never counts on its own.
     RAW+'darrentan90/hobeh-draws/HEAD/latest.json': lambda t: {d['draw_no']: entry(d['draw_date'], [d['first'], d['second'], d['third']], d['starters'], d['consolations']) for d in json.loads(t)['fourD']},
-    RAW+'playingmeow/SingaporePools/HEAD/4d_prizes.csv': from_archive}
+    RAW+'playingmeow/SingaporePools/HEAD/4d_prizes.csv': from_archive,
+    # The newest result only, soon after the draw. With hobeh-draws it gives two sources the same evening; the other two follow overnight or later. CC BY 4.0, credited on the site.
+    'https://4dlivetoday.com/api/v1/latest': from_live}
 
 
 def fetch():
@@ -262,30 +268,42 @@ def site_data(state, known, now):
                 champion=who(state['champion']), challengers=[{**who(c), 'needed': bar(c)} for c in state['challengers']])
 
 
+@contextlib.contextmanager
+def early(path, write):
+    """Write new results at once, because a trained formula reads them from the file. If the update then fails, the old file comes back and the next run starts over."""
+    with open(path, 'rb') as f: old = f.read()
+    try: write(); yield
+    except BaseException:
+        with open(path, 'wb') as f: f.write(old)
+        raise
+
+
 def update(found, now):
     path, csv_path = os.path.join(HERE, 'state.json'), os.path.join(HERE, 'results.csv'); known = R.read(csv_path); new = os.path.exists(path)
     state = load(path) if new else fresh()
     for r in state['results']: r['sources'] = max(r['sources'], sum(r['draw'] in f and same(f[r['draw']], known[r['draw']]) for f in found))       # a later run may confirm it with a third source
     fresh_draws = new_results(found, known) if found else []; last = max(known)
     known.update({n: r for n, r, _ in fresh_draws})
-    n, day = next_draw(max(known), dt.date.fromisoformat(known[max(known)]['date']), load(os.path.join(HERE, 'schedule.json')))
-    due = not os.path.exists(os.path.join(HERE, 'picks', f'{n}.json')) and now < draw_time(day)
-    if fresh_draws or due or not new:
-        picks, past = R.walk(known); record = lambda upto: A.Record([d for d in R.learnable(picks) if d <= upto], picks, known)
-        if not new: learn(state, record(last), last)
-        for d, r, k in fresh_draws:
-            s = os.path.join(HERE, 'picks', f'{d}.json'); res = score_draw(state, load(s) if os.path.exists(s) else None, d, r, k)
-            if res['counted']: state['learned'] += 1; res['notes'] = learn(state, record(d), d)+try_formula(state, d, training(TRAINING))
-            else: res['notes'] = ['No pick was saved before this draw, so it was not scored.']
-            print(f"draw {d}: {'scored' if res['counted'] else 'not scored'}")
-        if due: print(f"saved picks for draw {n} on {day}: agent {lock(state, record(max(known)), past, n, day, now, known)['tickets']['agent']}")
-    waiting = os.path.join(HERE, 'picks', f'{n}.json')                          # a pick saved before the newest methods were added
-    if os.path.exists(waiting) and now < draw_time(day) and lacks_extra(os.path.join(HERE, 'picks'), load(waiting)): add_extra(os.path.join(HERE, 'picks'), load(waiting), known, now)
-    data = site_data(state, known, now)                                        # everything is worked out before anything is written
-    if fresh_draws:
+    def write():
+        if not fresh_draws: return
         with open(csv_path, 'a', newline='') as f:
             w = csv.writer(f, lineterminator='\n')
             for d, r, _ in fresh_draws: w.writerow([d, r['date'], r['first'], r['second'], r['third'], ' '.join(r['starter']), ' '.join(r['consolation'])])
+    with early(csv_path, write):
+        n, day = next_draw(max(known), dt.date.fromisoformat(known[max(known)]['date']), load(os.path.join(HERE, 'schedule.json')))
+        due = not os.path.exists(os.path.join(HERE, 'picks', f'{n}.json')) and now < draw_time(day)
+        if fresh_draws or due or not new:
+            picks, past = R.walk(known); record = lambda upto: A.Record([d for d in R.learnable(picks) if d <= upto], picks, known)
+            if not new: learn(state, record(last), last)
+            for d, r, k in fresh_draws:
+                s = os.path.join(HERE, 'picks', f'{d}.json'); res = score_draw(state, load(s) if os.path.exists(s) else None, d, r, k)
+                if res['counted']: state['learned'] += 1; res['notes'] = learn(state, record(d), d)+try_formula(state, d, training(TRAINING))
+                else: res['notes'] = ['No pick was saved before this draw, so it was not scored.']
+                print(f"draw {d}: {'scored' if res['counted'] else 'not scored'}")
+            if due: print(f"saved picks for draw {n} on {day}: agent {lock(state, record(max(known)), past, n, day, now, known)['tickets']['agent']}")
+        waiting = os.path.join(HERE, 'picks', f'{n}.json')                          # a pick saved before the newest methods were added
+        if os.path.exists(waiting) and now < draw_time(day) and lacks_extra(os.path.join(HERE, 'picks'), load(waiting)): add_extra(os.path.join(HERE, 'picks'), load(waiting), known, now)
+        data = site_data(state, known, now)                                        # everything else is worked out before it is written
     save(path, state)
     if os.path.exists(SITE) and {**load(SITE), 'updated': 0} == json.loads(json.dumps({**data, 'updated': 0})): return print('nothing new')
     save(SITE, data)

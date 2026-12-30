@@ -9,9 +9,9 @@ Usage: python agent/clock.py      (in GitHub Actions; needs GH_TOKEN and GITHUB_
 import datetime as dt, json, os, urllib.request
 
 SGT = dt.timezone(dt.timedelta(hours=8))
-# After the evening's result, the morning after in case it was late, and twice before a 6:30pm draw,
+# Twice after a 6:30pm draw (the numbers come first, TOTO's prize amounts about 40 minutes after the draw), after the evening's other results, the morning after in case one was late, and twice before a 6:30pm draw,
 # so members' new methods have numbers in time.
-SLOTS = [dt.time(9, 37), dt.time(15, 7), dt.time(17, 7), dt.time(22, 37)]
+SLOTS = [dt.time(9, 37), dt.time(15, 7), dt.time(17, 7), dt.time(18, 55), dt.time(19, 25), dt.time(22, 37)]
 TRIES = 3                       # failed runs for one slot before waiting for the next slot
 
 
