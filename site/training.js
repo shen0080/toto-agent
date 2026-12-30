@@ -64,6 +64,7 @@ function tick() {
 
 // ---------- the last run ----------
 const RUN = 'run' in main.dataset ? new URLSearchParams(location.search).get('run') || '-' : null, page = () => `${game.digits ? '4d-' : ''}training`;      // the page of one past run
+const BACK = !RUN && (new URLSearchParams(location.search).get('at') || location.hash === '#hours' && '-'); if (BACK) history.scrollRestoration = 'manual';      // the run a visitor comes back from
 function last(d) {
   const r = d.last, R = Training.mean(r.real.scores), F = Training.mean(r.fake.scores), gap = R - F, n = r.real.scores.length, mins = Math.max(1, Math.round((new Date(r.ended) - new Date(r.started)) / 6e4));
   if (!RUN) $('last-title').innerHTML = Math.abs(gap) < .002 * fine() ? L('Last training: real and <span class="whole">made-up</span> draws finished level', '上次训练：真实与虚构开彩不分上下') : gap > 0 ? L('Last training: real draws finished slightly ahead', '上次训练：真实开彩略为领先') : L('Last training: <span class="whole">made-up</span> draws finished slightly ahead', '上次训练：虚构开彩略为领先');
@@ -185,9 +186,19 @@ function hours(d) {
   $('hours-key').innerHTML = SIDES.map(([k, t]) => `<span class="is-${k}">${tag(k)}${t}</span>`).join('') + `<span><i class="dash"></i>${L('chance', '运气')}</span><span><i class="zone"></i>${L('where luck usually lands', '运气通常的范围')}</span>`;
   $('hours-table').innerHTML = `<table><thead><tr>${[L('Run ended', '结束时间'), L('Formulas', '公式'), SIDES[0][1], SIDES[1][1], L('Details', '详情')].map(t => `<th scope="col">${t}</th>`).join('')}</tr></thead><tbody>${[...u].reverse().map(x => `<tr><td>${day(x.ended)}, ${clock(x.ended)}</td><td>${many(x.formulas)}</td><td>${avg(x.real[1])}</td><td>${avg(x.fake[1])}</td><td><a href="${page()}-run.html?game=${game.id}&run=${Training.code(x.ended)}">${L('Open', '打开')}<span class="sr"> ${day(x.ended)}, ${clock(x.ended)}</span></a></td></tr>`).join('')}</tbody></table>`;
   chart(u);
-  if (location.hash === '#hours' && !hours.went) { hours.went = true; $('hours').scrollIntoView(); }          // back from the page of one run: this part is only here once the numbers are
+  if (BACK && !hours.went) { hours.went = true; pick(BACK); rest($('hours-plot')); }
 }
-const open = x => { location.href = `${page()}-run.html?game=${game.id}&run=${Training.code(x.ended)}`; };
+// Back from the page of one run, by its link or the browser's own button: the chart is in view again with that run picked.
+// The chart is only here once the numbers are, and the parts above it can still grow, so it stays put for 3 seconds or until the visitor does something.
+function rest(el) {
+  const go = () => el.scrollIntoView({block: 'center', behavior: 'instant'}), watch = new ResizeObserver(go), does = ['wheel', 'touchstart', 'pointerdown', 'keydown'];
+  const stop = () => { watch.disconnect(); does.forEach(k => removeEventListener(k, stop)); };
+  go(); watch.observe(document.body); does.forEach(k => addEventListener(k, stop, {passive: true})); setTimeout(stop, 3000);
+}
+const back = code => `?game=${game.id}&at=${code}#hours`, leave = code => { try { history.replaceState(history.state, '', back(code)); } catch {} };
+const open = x => { const code = Training.code(x.ended); leave(code); location.href = `${page()}-run.html?game=${game.id}&run=${code}`; };
+$('hours-table')?.addEventListener('click', e => { const a = e.target.closest('a'); if (a && !e.ctrlKey && !e.metaKey && !e.shiftKey) leave(new URL(a.href).searchParams.get('run')); });
+let pick = () => {};                                              // picks a run on the chart by its code
 let draws = 749;                                                  // blind draws in one replay
 function chart(u) {
   const box = $('hours-plot'), w = box.clientWidth, H = 280, l = 48, r = 14, t = 14, b = 34; if (!w) return;
@@ -214,6 +225,7 @@ function chart(u) {
     bar.onclick = e => { const b = e.target.closest('button'); if (!b) return; if ('open' in b.dataset) return open(u[shown]); const step = b.dataset.step; look(shown + +step); (bar.querySelector(`[data-step="${step}"]:enabled`) || bar.querySelector('[data-open]')).focus({preventScroll: true}); }; };
   if (touch) fingers();
   box.ontouchstart = fingers;
+  pick = code => { const i = u.findIndex(x => Training.code(x.ended) === code); if (i >= 0) look(i); };
   svg.onclick = e => touch ? look(tapped(e)) : open(u[over(e)]);
   svg.onpointermove = e => { if (!touch) look(over(e)); };
   svg.onpointerleave = () => { if (!touch) { hint(box); cross.setAttribute('visibility', 'hidden'); } };
@@ -280,8 +292,8 @@ function story(r, runs) {
 }
 async function past() {
   const titled = r => { $('run-title').innerHTML = L(`The training of <span class="whole">${day(r.ended)}</span>, <span class="whole">${clock(r.ended)}</span>`, `${day(r.ended)} ${clock(r.ended)} 的训练`); document.title = `${$('run-title').textContent}, ${game.name}`; $('run-game').textContent = game.name; };
-  const back = `${page()}.html?game=${game.id}#hours`, base = main.dataset.from, link = (x, t) => `<a href="${page()}-run.html?game=${game.id}&run=${Training.code(x.ended)}">${t}<small>${day(x.ended)}, ${clock(x.ended)}</small></a>`;
-  $('back').href = back;
+  const base = main.dataset.from, link = (x, t) => `<a href="${page()}-run.html?game=${game.id}&run=${Training.code(x.ended)}">${t}<small>${day(x.ended)}, ${clock(x.ended)}</small></a>`;
+  $('back').href = page() + '.html' + back(RUN);
   if (game.my) $('note').textContent = Games.country[game.country].note(game.by);
   try {
     const get = async f => { const r = await fetch(base + f, {cache: 'no-cache'}); if (!r.ok) throw Error(r.status); return r.json(); };
