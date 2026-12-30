@@ -18,7 +18,8 @@ if (window.TOTO_ACCOUNTS) {
       withProvider: async p => got(await db.auth.signInWithOAuth({provider: p, options: {redirectTo: page}})),
       sendCode: async email => got(await db.auth.signInWithOtp({email, options: {emailRedirectTo: page}})),
       checkCode: async (email, token) => got(await db.auth.verifyOtp({email, token, type: 'email'})),
-      signOut: async () => got({data: null, ...await db.auth.signOut()}),
+      // This browser only. Without 'local' it ends every login of the member, their connected agents' too.
+      signOut: async () => got({data: null, ...await db.auth.signOut({scope: 'local'})}),
       me: async () => {
         const [profile, methods, tickets, other] = await Promise.all([db.from('profiles').select('display_name,bazi,luck,owner,moderator').maybeSingle(), db.from('methods' + tail).select('id,name,rules,replay_wins' + (FOUR ? ',replay_luck' : '')).is('retired_at', null).order('id'),
           db.from('tickets' + tail).select('method_id,draw,date,cost,prize,' + (FOUR ? 'number,bet,hits' : 'numbers,matches')).order('draw', {ascending: false}).limit(1000),
