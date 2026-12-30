@@ -112,7 +112,7 @@ $('list').addEventListener('click', e => {
   const ask = a.querySelector('.ask');
   if (go === 'remove') { ask.innerHTML = `${L('Remove this bet?', '删除这注投注？')} <button type="button" class="text" data-do="yes">${L('Yes, remove', '确定删除')}</button><button type="button" class="text" data-do="no">${L('Keep it', '保留')}</button>`; return ask.querySelector('[data-do=no]').focus(); }
   if (go === 'no') { draw(); return $('list').querySelector(`[data-id="${a.dataset.id}"] [data-do=remove]`)?.focus(); }
-  act('list-msg', async () => { await M.bets.remove(+a.dataset.id); me.bets = me.bets.filter(b => b.id !== +a.dataset.id); draw(); tell('list-msg', L('Removed.', '已删除。')); })({preventDefault() {}, submitter: e.target});
+  act('list-msg', async () => { await M.bets.remove(+a.dataset.id); me.bets = me.bets.filter(b => b.id !== +a.dataset.id); draw(); SaveBets.follow(record()); tell('list-msg', L('Removed.', '已删除。')); })({preventDefault() {}, submitter: e.target});
 });
 
 // ---------- the form ----------
@@ -182,7 +182,7 @@ else {
   $('enter').addEventListener('click', () => { try { sessionStorage.setItem('toto-back', 'tracker'); } catch {} });     // methods.js brings them back
   $('add').addEventListener('submit', act('add-msg', async () => {
     const x = entry(), d = +$('draw').value, date = choices[d], method = $('method').value, changed = !!given && GAMES[game].write(given) !== GAMES[game].write(x.numbers);
-    await M.bets.add({game, draw: d, date, method, changed, ...x}); me = await M.bets.mine(); if (view !== game && view !== GAMES[game].country) view = ''; if (!view) view = GAMES[game].country; draw();
+    await M.bets.add({game, draw: d, date, method, changed, ...x}); me = await M.bets.mine(); if (view !== game && view !== GAMES[game].country) view = ''; if (!view) view = GAMES[game].country; draw(); SaveBets.follow(record());
     $('units').value = 1; $('numbers').value = ''; given = null; offer(); tell('add-msg', L(`Saved: ${money(x.cost, GAMES[game].cur)} on ${GAMES[game].name}, ${day(date)}.`, `已保存：${day(date)}，${GAMES[game].name}，投注 ${money(x.cost, GAMES[game].cur)}。`));
   }));
   const start = () => load().catch(e => { console.error(e); show('guest'); tell('guest-msg', L("Your bets didn't load. Please refresh the page.", '您的投注记录未能载入，请刷新页面。'), true); });
