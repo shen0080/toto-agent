@@ -12,6 +12,7 @@ Usage: python fourd/update.py            (needs network)
 import csv, datetime as dt, json, os, sys, urllib.request
 import agent as A, replay as R
 from own_formula import formulas
+from winners import showcase
 from bets import BETS, SINGAPORE, chance, cost, prize
 from methods import METHODS, VOTES, rival, sky
 from member_methods import ties
@@ -196,6 +197,16 @@ def lock(state, rec, past, n, day, now):
 
 
 # ---------- 5. website ----------
+def winners(done, saved, results):
+    """Real wins of the saved picks, for site/winners.js. done: scored draws; saved(draw): its picks; results: {draw: result}.
+    'any' counts a pick once, however many bet types it won with: that is a win in any order of its digits."""
+    draws = []
+    for r in done:
+        T = saved(r['draw']); draws.append(dict(draw=r['draw'], date=r['date'], result=results[r['draw']], tickets=T, luck={**{b: {k: chance(x, b) for k, x in T.items()} for b in BETS}, 'any': {k: chance(x, 'ibet') for k, x in T.items()}},
+                                                bets={**r['prizes'], 'any': {k: max(r['prizes'][b][k] for b in BETS) for k in T}}))
+    return showcase(draws)
+
+
 def site_data(state, known, now):
     s = load(os.path.join(HERE, 'scores.json'))
     for b, m in s['bets'].items():
@@ -214,7 +225,7 @@ def site_data(state, known, now):
         history.append(x)
     who = lambda c: {**c, 'recipe': A.describe(c['recipe'])}
     last = max(known)
-    return dict(updated=now.isoformat(timespec='seconds'), last_draw=last, last=known[last], next={**load(path), 'ties': ties(last+1)} if os.path.exists(path) else None, replay=s, training=training_data(training(TRAINING), .4), live=live, history=history,
+    return dict(updated=now.isoformat(timespec='seconds'), last_draw=last, last=known[last], next={**load(path), 'ties': ties(last+1)} if os.path.exists(path) else None, replay=s, training=training_data(training(TRAINING), .4), live=live, history=history, winners=winners([r for r in state['results'] if r['counted']], lambda n: load(os.path.join(HERE, 'picks', f'{n}.json'))['tickets'], known),
                 champion=who(state['champion']), challengers=[{**who(c), 'needed': bar(c)} for c in state['challengers']])
 
 

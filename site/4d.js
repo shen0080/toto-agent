@@ -68,6 +68,7 @@ function show(d, g) {
     families('families', [...GROUPS.map(g => group(...g)), group(L('Challengers', '挑战者'), Object.keys(T).filter(k => !used.has(k)))]);
     $('picks-text').hidden = $('families').hidden = $('picks-table').hidden = false;
   } else { $('picks-title').textContent = L('Every pick for the next 4D draw', '下一期 4D 的全部选号'); $('tray').innerHTML = L('<h3>The next picks are on their way</h3><p>They appear here after the latest result is scored.</p>', '<h3>下一期选号即将出炉</h3><p>最新结果计分后便会显示在这里。</p>'); $('picks-text').hidden = $('families').hidden = $('picks-table').hidden = true; }
+  Winners.four($('winners'), d, {name, day, num, title, bets: Object.keys(BETS), money, my: game.my, which: game.my ? game.name : '4D'});
   results(d);
   Games.top3($('members-top'), title, '4d-methods.html');
   const v = parseInt(d.champion.version), far = (w, e) => (w - e < 0 ? '−' : '+') + Math.abs(w - e).toFixed(1);

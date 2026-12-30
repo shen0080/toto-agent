@@ -18,6 +18,7 @@ from methods import browser_parts
 from money_score import NotPublished, cost, prize, score as money, shares_from_draw
 from recipes import META, METHODS, P_WIN, ROOT, SKY, STAT, Record, rows
 from toto_agent import load as load_draws
+from winners import showcase
 from checks import cast
 from streams import TRIGRAMS, hexagram
 
@@ -341,8 +342,19 @@ def site_data(state, known, now):
                 champion=dict(version=f"{state['champion']['version']}.{state['learned']}", recipe=R.describe(state['champion']['recipe'])),
                 challengers=[dict(id=c['id'], recipe=R.describe(c['recipe']), from_draw=c['from_draw'], replay_wins=c['replay_wins'], replay_draws=c['replay_draws'], draws=c['draws'], wins=c['wins'],
                                   champion_wins=c['champion_wins'], evidence=c['evidence'], needed=bar(c)) for c in state['challengers']],
-                training=training_data(), live=live, live_bets=live_bets, history=history, replay=dict(draws=1048, first=3095, last=4142, methods=replay, money=money_test, bets=replay_bets, expected=1048*P_WIN, **luck(max(x['wins'] for x in replay), 1048, len(replay)),
+                training=training_data(), live=live, live_bets=live_bets, history=history, winners=winners(state, by), replay=dict(draws=1048, first=3095, last=4142, methods=replay, money=money_test, bets=replay_bets, expected=1048*P_WIN, **luck(max(x['wins'] for x in replay), 1048, len(replay)),
                 checks={k: dict(before=v['wins_without'], after=v['wins_with'], chance=v['chance_wins']) for k, v in div['checks'].items()}, checked_methods=div['generators']))
+
+
+def winners(state, by):
+    """Real wins of the saved picks, for site/winners.js. by: {draw: saved picks}. Numbers are the ranked list when there is one, as in site/bets.js."""
+    draws = []
+    for r in state['results']:
+        if not r['counted']: continue
+        x = by[r['draw']]; cash = r.get('money', {})
+        bets = {'6': {k: 0 if s != 1 else cash[k]+1 if k in cash else None for k, s in r['scores'].items()}, **r.get('bets', {})}      # money is after the S$1 bet
+        draws.append(dict(draw=r['draw'], date=r['date'], result=dict(win=r['win'], extra=r['additional']), bets=bets, luck={b: dict.fromkeys(m, chance_of(BETS[b])) for b, m in bets.items()}, tickets={**x['tickets'], **x.get('lists', {})}))
+    return showcase(draws)
 
 
 def record(state, known):

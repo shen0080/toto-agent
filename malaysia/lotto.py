@@ -8,6 +8,7 @@ sys.path[:0] = [os.path.join(ROOT, 'fourd')]                                 # u
 sys.path += [os.path.join(ROOT, 'toto', p) for p in ('', 'metaphysical', 'astrophysics')]
 sys.path += [os.path.join(ROOT, 'agent'), os.path.join(ROOT, 'toto', 'divination')]
 from own_formula import formulas, spell
+from winners import showcase
 from invented_picks import BEST, REST, next_lists, play
 import update as U                                                           # before bazi, which puts agent/ and its own update.py on the path
 import streams, toto_agent as T
@@ -205,6 +206,12 @@ def any_win(game, tickets, sims=100000):
     for _ in range(sims//20000):
         D = np.zeros((20000, n), np.float32); np.put_along_axis(D, r.random((20000, n)).argpartition(6, 1)[:, :6], 1, 1); hit += ((D @ X.T) >= 3).any(1).sum()
     return dict(chance=round(float(hit/sims), 3), different=len(X))
+
+
+def winners(done, saved, results, game):
+    """Real wins of the saved picks, for site/winners.js, as in fourd/update.py. One ticket of 6 numbers is the only bet."""
+    p = P_WIN[TOTO[game]['balls']]
+    return showcase([dict(draw=r['draw'], date=r['date'], result=dict(win=results[r['draw']]['win'], extra=results[r['draw']]['bonus']), bets={'6': r['prizes']}, luck={'6': dict.fromkeys(r['prizes'], p)}, tickets=saved(r['draw'])) for r in done])
 
 
 def tested_for_site(s):

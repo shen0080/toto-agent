@@ -36,6 +36,7 @@ The four 4D games train too (`fourd/formula4d.py`, files `training-4d-GAME.json`
 | `picks/` | saved picks, one file per draw; never edited. `picks/extra/` holds numbers for methods added after a draw's picks were saved but before the draw: shown and usable by members, never in the agent's record |
 | `state.json` | versions, challengers and live scores |
 | `site/` | the website: `index.html` (content), `style.css` (all styling), `app.js` (fills in `data.json`), `dream.html` (dream decipherer, runs in the browser and stores nothing) |
+| `agent/winners.py`, `site/winners.js` | the numbers that won a prize in a real draw, on every game's Picks page. Only picks saved before the draw count, and the random rival is left out |
 | `site/crowd.js`, `toto/new-angles/` | the crowd score on the picks, and the study of players it comes from |
 | `schedule.json` | dates of special draws that aren't on a Monday or Thursday, such as `{"4260": "2027-02-12"}` |
 
@@ -82,6 +83,7 @@ A second address, `https://mcp.tiobehpio.com/member`, asks the member to log in 
 ```
 pip install -r requirements.txt
 python tests/test_update.py
+python tests/test_winners.py
 node tests/test_dream.js
 node tests/test_crowd.js
 node tests/test_gut.js

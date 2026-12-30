@@ -87,6 +87,8 @@ class Update(unittest.TestCase):
                 for b in B.BETS: self.assertEqual(r['prizes'][b][m], B.prize(x, b, self.all[d]))
         U.update([one, one], self.at(d, 23)); self.assertEqual(len(self.load('state.json')['results']), 3)                # running again changes nothing
         page = self.load('4d.json'); self.assertEqual(page['live']['big']['agent']['draws'], 3); self.assertEqual(page['next']['draw'], n[3])
+        won = {(d, m) for d in n[:3] for m, x in self.load('picks', f'{d}.json')['tickets'].items() if m != 'random_rival' and any(B.prize(x, b, self.all[d]) for b in B.BETS)}
+        self.assertEqual({(d['draw'], p['method']) for d in page['winners']['draws'] for p in d['picks']}, won); self.assertEqual((page['winners']['totals']['any']['wins'], page['winners']['totals']['any']['draws']), (len(won), 3))
 
     def own(self, formula):
         if formula == ['neg', 'hot_20']: raise RuntimeError('a formula that fails')

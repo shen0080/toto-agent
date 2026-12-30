@@ -48,6 +48,7 @@ class Game:
 fresh, try_formula = U.fresh, U.try_formula
 score_draw = lambda game, state, saved, key, result, sources: U.score_draw(state, saved, key, result, sources, PRIZES_4D)
 describe = A.describe
+winners = lambda done, saved, results, game: U.winners(done, saved, results)
 
 
 def tested_for_site(s):

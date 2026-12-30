@@ -88,7 +88,7 @@ def site_data(game, E, state, results, now):
     if nxt: nxt.update(E.Game.extra(game, nxt['draw']), **({} if four else dict(any_win=E.any_win(game, nxt['tickets'].values()))))
     who = lambda c: {**c, 'recipe': E.describe(c['recipe'])}; bar = lambda c: 20*c['id']*(c['id']+1)
     return dict(game=game, updated=now.isoformat(timespec='seconds'), last_draw=last, last=results[last], next=nxt, replay=E.tested_for_site(load(at('scores', game+'.json'))),
-                training=training_data(game), live={b: live.get(b, {}) for b in E.BET_NAMES} if four else live.get('one', {}), history=history, champion=who(state['champion']), challengers=[{**who(c), 'needed': bar(c)} for c in state['challengers']])
+                training=training_data(game), live={b: live.get(b, {}) for b in E.BET_NAMES} if four else live.get('one', {}), history=history, winners=E.winners(done, lambda k: picks(k)['tickets'], results, game), champion=who(state['champion']), challengers=[{**who(c), 'needed': bar(c)} for c in state['challengers']])
 
 
 def update_game(game, found, now, special):

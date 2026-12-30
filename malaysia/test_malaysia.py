@@ -47,6 +47,7 @@ def whole(game, E):
             assert st['learned'] == 1 and site['last_draw'] == k and site['history'][0]['counted'] and site['next']['date'] == '2027-01-02' and get('picks', game, f'{k}.json') == saved
             own = next(c for c in st['challengers'] if 'formula' in c['recipe']); mine = site['next']['tickets'][f"challenger_{own['id']}"]; assert own['draws'] == 0 and (len(mine) == 4 and mine.isdigit() if game in FOUR else len(set(mine)) == 6 and max(mine) <= TOTO[game]['balls']) and site['training']['formulas'] == 1
             top = site['live']['big']['agent'] if game in FOUR else site['live']['agent']; assert top['wins'] == 1 and top['prizes'] >= (2500 if game in FOUR else 1e6), top
+            w = site['winners']; assert w['draws'][0]['draw'] == k and any(p['method'] == 'agent' and p['numbers'] == a for p in w['draws'][0]['picks']) and w['totals']['any' if game in FOUR else '6']['wins'] == len(w['draws'][0]['picks'])
             os.remove(os.path.join(tmp, 'picks', game, '20270102.json')); two = {game: {'2027-01-02': dict(res, date='2027-01-02')}}                                     # a draw without a saved pick is shown, not scored
             R.update_game(game, dict(a=two, b=two), dt.datetime(2027, 1, 2, 23, tzinfo=R.SGT), []); assert get('state', game+'.json')['learned'] == 1 and not get('site', 'my', game+'.json')['history'][0]['counted']
         finally: R.HERE, R.ROOT, R.B.read = old, root, read

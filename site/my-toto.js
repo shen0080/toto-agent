@@ -15,6 +15,7 @@ window.MyToto = (d, g, {$, esc, day, time, mini, often, tabs}) => {
   $('picks-text').textContent = n ? L(`There are ${n.any_win.different} different picks here, so there is about a ${Math.round(n.any_win.chance * 100)}% chance that at least one matches 3 or more by luck alone. One winner on this list is not proof that a method works.`, `这里有 ${n.any_win.different} 组不同的选号，单凭运气，至少一组对中 3 个或以上的机会约为 ${Math.round(n.any_win.chance * 100)}%。其中一组中奖，并不证明那种方法有效。`) : '';
   const group = (f, ks) => [f, `<div class="picks">${ks.filter(k => T[k]).map(k => `<div class="pick"><span>${name(k)}</span><div class="got">${mini(T[k])}${pass(L(`${g.name} numbers by `, `${g.name} 号码，方法：`) + about(k)[0], T[k], true)}</div></div>`).join('')}</div>`];
   if (n) tabs($('families'), [...FAMILIES.map(f => group(...f)), group(L('Challengers', '挑战者'), Object.keys(T).filter(k => !used.has(k)))]); else $('families').innerHTML = '';
+  Winners.toto($('winners'), d, {bet: '6', title: g.name, name: k => about(k)[0], day, size: 6, balls: (p, win) => mini(p.numbers, win), money, others: [], my: true});
   // Test results
   const M = r.methods, rows = Object.entries(M).map(([k, m]) => ({k, ...m, net: m.prizes - m.spent})), top = rows.reduce((a, b) => b.wins > a.wins ? b : a), rich = rows.reduce((a, b) => b.net > a.net ? b : a), lost = rows.filter(x => x.net < 0).length;
   const max = Math.max(top.wins, r.high) * 1.08, at = w => `${w / max * 100}%`;
