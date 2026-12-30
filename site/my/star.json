@@ -1,6 +1,6 @@
 {
  "game": "star",
- "updated": "2026-12-30T15:07:59+08:00",
+ "updated": "2026-12-30T15:24:11+08:00",
  "last_draw": 20261229,
  "last": {
   "date": "2026-12-29",
@@ -379,7 +379,7 @@
   "draws": 1249,
   "first_date": "2018-05-09",
   "last_date": "2026-05-06",
-  "sealed": 104,
+  "sealed": 105,
   "since": 2017,
   "expected": 21.955572441742657,
   "low": 13,
@@ -617,10 +617,106 @@
     "best": 28,
     "luck": 0.76623,
     "money_luck": 0.7299125
+   },
+   "chord": {
+    "wins": 37,
+    "spent": 1249,
+    "prizes": 406,
+    "best": 28,
+    "luck": 0.0019575,
+    "money_luck": 0.0689525
+   },
+   "quantum_walk": {
+    "wins": 23,
+    "spent": 1249,
+    "prizes": 194,
+    "best": 18,
+    "luck": 0.4410525,
+    "money_luck": 0.6456025
+   },
+   "riemann": {
+    "wins": 15,
+    "spent": 1249,
+    "prizes": 140,
+    "best": 28,
+    "luck": 0.9528125,
+    "money_luck": 0.9365125
+   },
+   "slime_mould": {
+    "wins": 23,
+    "spent": 1249,
+    "prizes": 264,
+    "best": 28,
+    "luck": 0.4410525,
+    "money_luck": 0.2061
+   },
+   "time_mirror": {
+    "wins": 18,
+    "spent": 1249,
+    "prizes": 974,
+    "best": 788,
+    "luck": 0.8307175,
+    "money_luck": 0.0537425
+   },
+   "parallel_worlds": {
+    "wins": 24,
+    "spent": 1249,
+    "prizes": 232,
+    "best": 28,
+    "luck": 0.3592875,
+    "money_luck": 0.3719975
+   },
+   "frozen_magnet": {
+    "wins": 27,
+    "spent": 1249,
+    "prizes": 276,
+    "best": 28,
+    "luck": 0.1632725,
+    "money_luck": 0.1651575
+   },
+   "children": {
+    "wins": 23,
+    "spent": 1249,
+    "prizes": 214,
+    "best": 28,
+    "luck": 0.4410525,
+    "money_luck": 0.4964475
+   },
+   "sandpile": {
+    "wins": 20,
+    "spent": 1249,
+    "prizes": 180,
+    "best": 18,
+    "luck": 0.69234,
+    "money_luck": 0.7454625
+   },
+   "ball_diary": {
+    "wins": 19,
+    "spent": 1249,
+    "prizes": 162,
+    "best": 18,
+    "luck": 0.76623,
+    "money_luck": 0.8512775
+   },
+   "wind": {
+    "wins": 22,
+    "spent": 1249,
+    "prizes": 216,
+    "best": 28,
+    "luck": 0.5257725,
+    "money_luck": 0.48146
+   },
+   "magic_deck": {
+    "wins": 12,
+    "spent": 1249,
+    "prizes": 156,
+    "best": 28,
+    "luck": 0.99278,
+    "money_luck": 0.8788525
    }
   },
-  "best_by_luck": 0.965516931393668,
-  "rich_by_luck": 0.5159427250333366
+  "best_by_luck": 0.21416502500028056,
+  "rich_by_luck": 0.6414834566429484
  },
  "training": {
   "updated": "2026-12-30T14:46:40+08:00",
