@@ -125,7 +125,7 @@ function build(member: string) {
     z.object({ game: anyGame, method: z.string().max(80).optional().describe("One method's name. Default: every method") }), record);
   add("check_numbers", "Check my numbers", "What a set of numbers matched and won in a draw that has already happened.",
     z.object({ game: anyGame, numbers: z.string().max(80).describe('TOTO: 6 to 12 numbers, such as "3 17 20 24 26 29". 4D: four digits, such as "0361"'), draw: drawNo.optional().describe("Draw number. Default: the latest draw") }), check);
-  add("decipher_dream", "Dream numbers", "Turns a described dream into six TOTO numbers or up to three 4D numbers for Singapore, with the old dream-book meanings. The dream isn't saved.",
+  add("decipher_dream", "Dream numbers", "Turns a described dream into six TOTO numbers or one 4D number for Singapore, with the old dream-book meanings. The dream isn't saved.",
     z.object({ game, dream: z.string().min(1).max(5000).describe("The dream in the person's own words, in English or Chinese") }), dream);
   add("get_reading", "Reading behind the pick", "The Hetu, Luoshu and I Ching reading behind the agent's Singapore TOTO pick, and whether such readings help.", z.object({}), reading);
   add("get_training", "Hourly training", "What the agent's hourly training tried in its last run and overall, on real past draws against made-up ones.", z.object({ game: anyGame }), trained);

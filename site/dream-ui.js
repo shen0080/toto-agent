@@ -83,7 +83,7 @@
       <div class="mini">${list.length ? list.map(n => FOUR ? num(n, fresh.includes(n)) : `<b${fresh.includes(n) ? ' class="hit"' : ''}>${n}</b>`).join('') + (bet === 'roll' ? `<b class="roll">${L('Roll', '滚动')}</b>` : '') : L('No numbers yet', '还没有号码')}</div><p class="pin-news">${news}</p>`;
   }
 
-  // The 4D page: up to three numbers, each with where its digits come from and what the chosen bet costs.
+  // The 4D page: one number, with where its digits come from and what the chosen bet costs.
   const num = (n, hit) => `<b class="num${hit ? ' hit' : ''}">${n}</b>`;
   function why4(p) {
     if (p.kind === 'seen') return (p.pair || p.digits) === p.seen ? L('You saw this number', '您看到的数字') : L(`From ${esc(p.seen)}, which you saw`, `来自您看到的 ${esc(p.seen)}`);
@@ -91,11 +91,11 @@
   }
   function draw4(out, list, fit, using, m) {
     const {BETS, title, cost, chance, odds} = Bets4D;
-    out.innerHTML = `<h3>${using ? L('Your dream and 八字 numbers', '您的梦境与八字号码') : m ? L('Your dream and method numbers', '您的梦境与方法号码') : list.length > 1 ? L("Your dream's 4D numbers", '您的梦境 4D 号码') : L("Your dream's 4D number", '您的梦境 4D 号码')}</h3>${member?.me ? offer() : ''}<div class="bets" id="dream-bets"><div class="tabs" role="group" aria-label="${L('Bet type', '投注类型')}">${Object.keys(BETS).map(b => `<button type="button" data-k="${b}" aria-pressed="${b === bet}">${title(b)}</button>`).join('')}</div></div>
+    out.innerHTML = `<h3>${using ? L('Your dream and 八字 number', '您的梦境与八字号码') : m ? L('Your dream and method number', '您的梦境与方法号码') : L("Your dream's 4D number", '您的梦境 4D 号码')}</h3>${member?.me ? offer() : ''}<div class="bets" id="dream-bets"><div class="tabs" role="group" aria-label="${L('Bet type', '投注类型')}">${Object.keys(BETS).map(b => `<button type="button" data-k="${b}" aria-pressed="${b === bet}">${title(b)}</button>`).join('')}</div></div>
       <div class="dream-four">${list.map(x => `<div><div class="balls four">${[...x.n].map(d => `<b>${d}</b>`).join('')}</div><ul class="why">${x.parts.map(p => `<li${x.parts.some(q => q.kind === 'method') ? ' class="part"' : ''}><b>${p.digits}</b><span>${why4(p)}${p.fits ? `<em>${L('fits your 八字', '合您的八字')}</em>` : ''}</span></li>`).join('')}</ul>
         <p class="bet-cost">${L(`Costs S$${cost(bet, x.n)}. About a 1 in ${odds(chance(bet, x.n))} chance of a prize.`, `费用 S$${cost(bet, x.n)}，中奖机会约为 ${odds(chance(bet, x.n))} 分之 1。`)}</p></div>`).join('')}</div>${fit ? `<p class="fit">${fit}</p>` : ''}<div id="dream-share"></div>
       <p>${title(bet)}${L(': ', '：')}${BETS[bet][4]}${L(". The chance is the same whatever you dreamt. Dream numbers aren't scored.", '。无论梦见什么，机会都一样。梦境号码不计分。')}</p>${member?.me ? '' : offer()}`;
-    $('dream-share').innerHTML = Share.button({title: list.length > 1 ? L('4D numbers from my dream', '我的梦境 4D 号码') : L('4D number from my dream', '我的梦境 4D 号码'), numbers: list.map(x => x.n).join(', '), odds: list.length > 1 ? L(`${title(bet)} bet: about a 1 in ${odds(chance(bet, list[0].n))} chance of a prize with the first number.`, `${title(bet)}：第一个号码的中奖机会约为 ${odds(chance(bet, list[0].n))} 分之 1。`) : Bets4D.said(bet, list[0].n), page: '4d-dream.html'});
+    $('dream-share').innerHTML = Share.button({title: L('4D number from my dream', '我的梦境 4D 号码'), numbers: list[0].n, odds: Bets4D.said(bet, list[0].n), page: '4d-dream.html'});
     $('dream-bets').onclick = e => { const k = e.target.dataset.k; if (k) { bet = k; draw(); $('dream-bets').querySelector(`[data-k=${k}]`).focus({ preventScroll: true }); } };
   }
 

@@ -2,7 +2,7 @@
 {
   const note = document.createElement('p');
   note.style.cssText = 'position:fixed;z-index:20;left:0;right:0;bottom:0;margin:0;max-width:none;padding:6px 12px;background:#fff;color:#221310;font:700 13px/1.4 system-ui,sans-serif;text-align:center';
-  note.textContent = L('Preview with made-up members and scores. To try logging in, use any email and the code 123456. No email is sent.', '预览版，会员与得分均为虚构。想试登录，可用任何电邮和验证码 123456，不会发送电邮。');
+  note.textContent = L('Preview with made-up members and scores. You are logged in as a sample member.', '预览版，会员与得分均为虚构。您已以示例会员登录。');
   document.body.prepend(note);
   // The preview can't use a microphone, so its button fills in one English and one Mandarin sample dream or idea in turn, and says so.
   window.DREAM_SPEECH_NOTE = L('This preview can\'t use your microphone, so the button fills in a made-up dream. To speak your own, open <a href="https://tiobehpio.com/dream.html" target="_blank" rel="noopener">tiobehpio.com/dream.html</a>.', '预览版不能使用麦克风，按钮只会填入虚构的梦。想说出自己的梦，请打开 <a href="https://tiobehpio.com/dream.html" target="_blank" rel="noopener">tiobehpio.com/dream.html</a>。');

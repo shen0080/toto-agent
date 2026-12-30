@@ -4,11 +4,11 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Dream to 4D numbers</title>
-<meta name="description" content="Describe a dream in English or Chinese and see which 4D numbers the old dream books give it.">
+<meta name="description" content="Describe a dream in English or Chinese and see which 4D number the old dream books give it.">
 <meta property="og:title" content="Dream to 4D numbers">
-<meta property="og:description" content="Describe a dream in English or Chinese and see which 4D numbers the old dream books give it.">
+<meta property="og:description" content="Describe a dream in English or Chinese and see which 4D number the old dream books give it.">
 <meta property="og:type" content="website">
-<meta name="claude:search" content="A dream decipherer for Singapore 4D. A visitor describes a dream in English or Chinese and gets its symbols, their old Zhou Gong meanings and up to three 4D numbers, with the source of each number. Cinnabar red almanac style with a gold moon and clouds. Also known as a dream number book, 解梦 or 4D dream dictionary.">
+<meta name="claude:search" content="A dream decipherer for Singapore 4D. A visitor describes a dream in English or Chinese and gets its symbols, their old Zhou Gong meanings and one 4D number, with the source of each number. Cinnabar red almanac style with a gold moon and clouds. Also known as a dream number book, 解梦 or 4D dream dictionary.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Host+Grotesk:wght@300..700&family=Noto+Sans+SC:wght@300;400;500;700&family=Noto+Serif+SC:wght@500&display=swap">
@@ -23,7 +23,7 @@
 <div class="group"><button type="button" class="top" aria-expanded="false" aria-controls="drop0">Picks</button><div class="drop" id="drop0"><a href="4d.html#picks"><b>All picks</b><small>The agent's 4D number, then every method's</small></a><a href="4d.html#winning"><b>Winning picks</b><small>Numbers that won a prize in a real draw</small></a><a href="4d.html#reading"><b>Reading</b><small>Hetu, Luoshu and I Ching behind the pick</small></a></div></div>
 <div class="group"><button type="button" class="top" aria-expanded="false" aria-controls="drop1">Results</button><div class="drop" id="drop1"><a href="4d.html#test"><b>Test results</b><small>Every method against random picks</small></a><a href="4d.html#live"><b>Live record</b><small>Real draws, win or lose</small></a><a href="4d.html#versions"><b>Revisions</b><small>What changed in the agent and when</small></a><a href="4d-training.html"><b>Hourly training</b><small>What it tried in the last hour</small></a></div></div>
 <div class="group"><button type="button" class="top" aria-expanded="false" aria-controls="drop2">Members</button><div class="drop" id="drop2"><a href="4d-methods.html"><b>Your methods</b><small>Your picks and scores</small></a><a href="tracker.html"><b>Your bets</b><small>What you spent, won and your ROI</small></a><a href="4d-methods.html#bazi"><b>Your 八字</b><small>Four Pillars, 大运 and 流年</small></a><a href="4d-methods.html#maker"><b>Design a method</b><small>Up to 3 of your own</small></a><a href="4d-gut.html"><b>Gut feeling test</b><small>Lock in a 4D number you sense</small></a><a href="connect.html"><b>Connect your AI agent</b><small>Ask about TOTO and 4D in your own AI</small></a></div></div>
-<div class="group"><button type="button" class="top here" aria-expanded="false" aria-controls="drop3"><span>Dream<span class="long"> numbers</span><span class="slim">s</span></span></button><div class="drop" id="drop3"><a href="4d-dream.html" aria-current="page"><b>Decipher a dream</b><small>Turn a dream into 4D numbers</small></a><a href="4d-dream.html#dream-win"><b>Do they win?</b><small>What we checked</small></a><a href="4d-dream.html#dream-sources"><b>Where they come from</b><small>The old books and number lists</small></a></div></div>
+<div class="group"><button type="button" class="top here" aria-expanded="false" aria-controls="drop3"><span>Dream<span class="long"> numbers</span><span class="slim">s</span></span></button><div class="drop" id="drop3"><a href="4d-dream.html" aria-current="page"><b>Decipher a dream</b><small>Turn a dream into a 4D number</small></a><a href="4d-dream.html#dream-win"><b>Do they win?</b><small>What we checked</small></a><a href="4d-dream.html#dream-sources"><b>Where they come from</b><small>The old books and number lists</small></a></div></div>
 <a class="top" href="forum.html">Forum</a>
 </div><div class="account" id="account"><a class="gold" href="4d-methods.html#login">Log in</a></div></nav>
 <script src="side.js"></script>
@@ -32,7 +32,7 @@
 <header class="opening inner dream wide">
   <div class="ask">
     <h1>What did you dream?</h1>
-    <p class="lead">Describe it in English or Chinese. You get its symbols, what the old dream books say, and up to three 4D numbers.</p>
+    <p class="lead">Describe it in English or Chinese. You get its symbols, what the old dream books say, and one 4D number.</p>
     <form id="dream-form">
       <label for="dream-text">Your dream</label>
       <div class="speak" id="speak" hidden><button type="button" id="speak-go"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2a3 3 0 0 0-3 3v6a3 3 0 0 0 6 0V5a3 3 0 0 0-3-3Z"/><path d="M5.5 10.5v.5a6.5 6.5 0 0 0 13 0v-.5M12 17.5V22M8 22h8" fill="none" stroke="currentColor" stroke-width="1.8"/></svg><span></span></button><p id="speak-note" role="status"></p></div>
@@ -47,7 +47,7 @@
 <main>
 <section class="band tint" id="dream-reading">
   <h2>The symbols in your dream</h2>
-  <p>Remove anything that wasn't in your dream, or add what we missed. The numbers change with it.</p>
+  <p>Remove anything that wasn't in your dream, or add what we missed. The number changes with it.</p>
   <div class="addrow"><label for="dream-add">Add a symbol</label><select id="dream-add"></select></div>
   <div class="symbols" id="dream-symbols"></div>
 </section>
@@ -62,11 +62,11 @@
 <footer class="band foot" id="dream-sources">
   <h2>Where the numbers come from</h2>
   <div class="cols">
-    <div><h3>Numbers you saw</h3><p>These come first. Four digits are used as they are, and longer numbers are cut into fours. A shorter one joins the next pair, so 38 and a snake (32) give 3832.</p></div>
+    <div><h3>Numbers you saw</h3><p>These come first. Four digits are used as they are, and a longer number gives its first four. A shorter one joins the next pair, so 38 and a snake (32) give 3832.</p></div>
     <div><h3><span lang="zh">花会</span> Hua Hoey</h3><p>A 36-number lottery played in the Straits Settlements. An <a href="https://archive.org/details/biostor-283387">1880s article</a> recorded which dreams called for which number, and which numbers to play together.</p></div>
     <div><h3>Other dream numbers</h3><p>Next come the animal numbers of the <a href="https://www.sanook.com/campus/1395397/">Lao lottery</a> and the <a href="https://www.napolike.it/il-significato-dei-numeri-della-smorfia-napoletana-dall1-al-50">Neapolitan Smorfia</a>. We use only their numbers up to 49.</p></div>
     <div><h3><span lang="zh">周公解梦</span> Meanings</h3><p>Lines from the <a href="https://www.secretchina.com/news/b5/2009/08/17/306039.html">classical Zhou Gong dream book</a>, with our own translation. It gives omens, not numbers.</p></div>
-    <div><h3>Our own rules</h3><p>Joining the old numbers into 4D numbers is our choice, not tradition. Each symbol gives one pair of digits, then a second, in the order you dreamt them. A last pair left alone is completed with its Hetu element numbers.</p></div>
+    <div><h3>Our own rules</h3><p>Joining the old numbers into a 4D number is our choice, not tradition. Each symbol gives one pair of digits, then a second, in the order you dreamt them. The first two pairs make your number. A pair on its own is completed with its Hetu element numbers.</p></div>
     <div><h3>Play safe</h3><p>This is for fun, not betting advice, and it isn't connected to Singapore Pools. If gambling is causing worry, the <a href="https://www.msf.gov.sg/ncpg/services/national-problem-gambling-helpline-and-webchat">National Problem Gambling Helpline</a> is open daily, 8am to 11pm.</p></div>
   </div>
 </footer>
