@@ -46,7 +46,7 @@
     <p class="total" id="total" aria-live="polite"></p>
     <button class="btn">Save this bet</button><p class="msg" id="add-msg" role="status"></p>
     <p class="small">This only keeps your own record. It doesn't place a bet.</p></form>
-  <div><h2 class="sub">Your record</h2><div id="list"></div><p class="msg" id="list-msg" role="status"></p></div>
+  <div><div class="record-head"><h2 class="sub">Your record</h2><button type="button" class="btn quiet" id="save" aria-haspopup="dialog" hidden>Save or share</button></div><div id="list"></div><p class="msg" id="list-msg" role="status"></p></div>
 </section>
 </div>
 </main>
@@ -65,6 +65,8 @@
 <script src="supabase.js"></script>
 <script src="members.js"></script>
 <script src="member-ui.js"></script>
+<script src="files.js"></script>
+<script src="tracker-save.js"></script>
 <script src="tracker.js"></script>
 <script src="scene.js" defer></script>
 <script src="menu.js"></script>

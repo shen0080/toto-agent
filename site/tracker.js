@@ -66,7 +66,7 @@ function draw() {
   for (const c in COUNTRIES) { const g = used.filter(x => x.country === c); if (g.length > 1) views.push([c, `${COUNTRIES[c]}${L(', ', '，')}${g[0].cur}`]); views.push(...g.map(x => [x.id, x.name])); }
   if (!views.some(v => v[0] === view)) { const b = all[0]; view = !b ? '' : views.some(v => v[0] === GAMES[b.game].country) ? GAMES[b.game].country : b.game; }
   const list = all.filter(b => b.game === view || GAMES[b.game].country === view), t = sum(list), cur = list.length ? GAMES[list[0].game].cur : '', prefix = b => view in COUNTRIES ? GAMES[b.game].name + L(': ', '：') : '';
-  $('summary').hidden = !all.length; $('game-tabs').hidden = views.length < 2;
+  $('summary').hidden = $('save').hidden = !all.length; $('game-tabs').hidden = views.length < 2;
   tabs($('game-tabs'), views, view, k => { view = k; shown = SOME; draw(); });
   $('stats').innerHTML = [[money(t.spent, cur), L('Spent', '投注额')], [money(t.won, cur), L('Won', '奖金')], [cash(t.won - t.spent, cur), L('Net', '净得')], [t.roi === null ? '–' : percent(t.roi), L('ROI', '投资回报率（ROI）')]].map(([a, b]) => `<div><b>${a}</b><small>${b}</small></div>`).join('');
   $('stats-note').textContent = (t.done ? L(`From ${t.done} ${t.done === 1 ? 'bet' : 'bets'} with a result. ROI is what you won minus what you spent, divided by what you spent. One lucky draw can change it a lot.`, `根据 ${t.done} 注已有结果的投注计算。投资回报率 =（奖金 − 投注额）÷ 投注额，一次幸运中奖就可能大幅改变它。`) : L('Your return appears after the first result.', '首次开彩结果公布后，就会显示您的回报。'))
@@ -76,8 +76,29 @@ function draw() {
   $('list').innerHTML = !list.length ? `<p class="none">${L('No bets yet. Add your first one, and it will be checked when the result is in.', '还没有投注记录。加入第一注，开彩结果公布后就会自动核对。')}</p>`
     : list.slice(0, shown).map(one).join('') + (list.length > shown ? `<button type="button" class="btn quiet" data-do="more">${L('Show more', '显示更多')}</button>` : '');
 }
+/* The whole record for tracker-save.js, every game together, with a currency beside each amount. Only prizes that are known are counted, as on the page. */
+function record() {
+  const all = checked().sort((a, b) => b.date.localeCompare(a.date) || b.id - a.id), cents = x => Math.round(x * 100) / 100, today = new Date(Date.now() + 288e5).toISOString().slice(0, 10), used = Object.values(GAMES).filter(g => all.some(b => b.game === g.id));
+  const numbers = b => GAMES[b.game].write(b.numbers), status = b => !b.s ? L('Waiting for the result', '等待开彩结果') : b.s.prize === null ? L("Won, amount isn't out yet", '已中奖，数额尚未公布') : b.s.prize ? L('Won', '中奖') : L('No prize', '没有中奖');
+  const groups = Object.keys(COUNTRIES).flatMap(c => { const g = used.filter(x => x.country === c); return [...(g.length > 1 ? [[L(`${COUNTRIES[c]}, all games`, `${COUNTRIES[c]}，所有游戏`), g[0].cur, all.filter(b => GAMES[b.game].country === c)]] : []), ...g.map(x => [x.name, x.cur, all.filter(b => b.game === x.id)])]; }).map(([n, cur, list]) => ({n, cur, t: sum(list)}));
+  return {
+    name: L(`My bets ${today}`, `我的投注 ${today}`),
+    bets: [[L('Draw date', '开彩日期'), L('Game', '游戏'), L('Draw', '期数'), L('Method', '方法'), L('Bet type', '投注类型'), L('Numbers', '号码'), L('Quantity', '数量'), L('Currency', '货币'), L('Bet', '投注额'), L('Won', '奖金'), L('Net', '净得'), 'ROI', L('Status', '状态'), L('Result', '开彩结果'), L("Changed the method's numbers", '修改过方法的号码'), L('Added after the draw', '开彩后才加入')],
+      ...all.map(b => { const g = GAMES[b.game], known = b.s && b.s.prize !== null, yes = x => x ? L('Yes', '是') : L('No', '否');
+        return [{date: b.date}, g.name, g.my ? null : +b.draw, methodName(b), g.type(b.bet), numbers(b), +b.units, g.cur, {money: +b.cost}, known ? {money: cents(b.s.prize)} : null, known ? {money: cents(b.s.prize - b.cost)} : null, known ? {percent: (b.s.prize - b.cost) / b.cost} : null, status(b), b.r ? g.result(b.r) : null, yes(b.changed), yes(isLate(b))]; })],
+    summary: [[L('Game', '游戏'), L('Currency', '货币'), L('Bets', '注数'), L('Bets with a result', '已有结果的注数'), L('Spent', '投注额'), L('Won', '奖金'), L('Net', '净得'), 'ROI', L('Still waiting', '等待结果')],
+      ...groups.map(({n, cur, t}) => [n, cur, t.bets, t.done, {money: cents(t.spent)}, {money: cents(t.won)}, {money: cents(t.won - t.spent)}, t.roi === null ? null : {percent: t.roi}, {money: cents(t.waiting)}])],
+    print: {
+      title: L('My bets', '我的投注'), note: L(`Saved on ${day(today)} from a personal record at tiobehpio.com. Bets still waiting aren't in Spent or ROI. Past results don't predict future draws.`, `${day(today)}保存自 tiobehpio.com 的个人记录。投注额与 ROI 不包括等待结果的投注。过往结果不能预测未来开彩。`),
+      totals: [[L('Game', '游戏'), L('Bets', '注数'), L('Spent', '投注额'), L('Won', '奖金'), L('Net', '净得'), 'ROI', L('Still waiting', '等待结果')], ...groups.map(({n, cur, t}) => [n, t.bets, money(t.spent, cur), money(t.won, cur), cash(t.won - t.spent, cur), t.roi === null ? '–' : percent(t.roi), money(t.waiting, cur)])],
+      head: [L('Draw date', '开彩日期'), L('Game', '游戏'), L('Method', '方法'), L('Bet type', '投注类型'), L('Numbers', '号码'), L('Bet', '投注额'), L('Result', '结果')],
+      rows: all.map(b => { const g = GAMES[b.game]; return [day(b.date), g.name, methodName(b), g.type(b.bet) + (b.units > 1 ? ` × ${+b.units}` : ''), numbers(b), money(+b.cost, g.cur), b.s?.prize ? L(`Won ${money(b.s.prize, g.cur)}`, `中奖 ${money(b.s.prize, g.cur)}`) : status(b)]; })
+    }};
+}
+$('save').addEventListener('click', () => SaveBets.open(record()));
+const isLate = b => Date.parse(b.created_at) >= Date.parse(b.date + 'T18:30:00+08:00');
 function one(b) {
-  const g = GAMES[b.game], s = b.s, late = Date.parse(b.created_at) >= Date.parse(b.date + 'T18:30:00+08:00'), net = s?.prize != null && s.prize - b.cost;
+  const g = GAMES[b.game], s = b.s, late = isLate(b), net = s?.prize != null && s.prize - b.cost;
   const end = !s ? L('Waiting for the result', '等待开彩结果') : s.prize === null ? L('Won, but the prize amount isn\'t out yet', '已中奖，奖金数额尚未公布') : s.prize ? L(`Won ${money(s.prize, g.cur)}`, `中奖 ${money(s.prize, g.cur)}`) + L(', ', '，') + `ROI ${percent(net / b.cost)}` : L('No prize, ROI −100%', '没有中奖，ROI −100%');
   return `<article class="one" data-id="${+b.id}"><div class="top-line"><h3>${esc(methodName(b))}</h3><span class="end${s?.prize > 0 ? ' up' : ''}">${end}</span></div>
     <p class="when">${L('Draw date: ', '开彩日期：')}<b>${esc(day(b.date))}</b></p>
