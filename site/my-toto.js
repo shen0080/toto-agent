@@ -6,13 +6,14 @@ window.MyToto = (d, g, {$, esc, day, time, mini, often, tabs}) => {
   // Picks
   const past = n && Date.now() > new Date(n.date + 'T18:30:00+08:00'), T = n?.tickets, used = new Set(['agent', ...FAMILIES.flatMap(f => f[1])]);
   $('picks-title').textContent = L(`Every pick for the next ${g.name} draw`, `${g.name} 下一期的全部选号`);
-  $('tray').innerHTML = n ? `<h3>${L(`${past ? 'The' : `Agent's ${g.name} pick for the`} ${day(n.date)} draw`, `${g.name} ${day(n.date)}开彩${past ? '' : '的智能体选号'}`)}</h3><div class="balls">${T.agent.map(x => `<b>${+x}</b>`).join('')}</div>
+  const pass = (what, list, small) => Share.button({title: what, numbers: list.map(Number).join(', '), draw: L(`draw on ${day(n.date)}`, day(n.date)), odds: Games.said(g), page: `?game=${g.id}#picks`, small});
+  $('tray').innerHTML = n ? `<h3>${L(`${past ? 'The' : `Agent's ${g.name} pick for the`} ${day(n.date)} draw`, `${g.name} ${day(n.date)}开彩${past ? '' : '的智能体选号'}`)}</h3><div class="balls">${T.agent.map(x => `<b>${+x}</b>`).join('')}</div>${pass(L(`The agent's ${g.name} pick`, `智能体的 ${g.name} 选号`), T.agent)}
       <p>${L(`One ticket, ${money(g.cost)} a draw, simulated.`, `一注，每期 ${money(g.cost)}（模拟）。`)}</p>
       <p>${L(`Method: Recursive self-improvement training, revision ${parseInt(n.version)}. Saved ${time(n.locked_at)}, Singapore and Malaysia time.${past ? ' The result is scored here once it is published.' : ''}`, `方法：递归式自我改进训练，第 ${parseInt(n.version)} 修订版。新马时间 ${time(n.locked_at)}保存。${past ? '开彩结果公布后会在此计分。' : ''}`)}</p>`
     : L('<h3>The next picks are on their way</h3><p>They appear here after the latest result is scored.</p>', '<h3>下一期选号即将出炉</h3><p>最新结果计分后便会显示在这里。</p>');
   $('picks-odds').textContent = L(`These numbers don't improve your odds. A ${g.name} ticket has about a 1 in ${one} chance of matching 3 or more, against 1 in 54 for Singapore 6/49.`, `这些号码不会提高您的中奖机会。一注 ${g.name} 对中 3 个或以上号码的机会约为 ${one} 分之 1，新加坡 6/49 则为 54 分之 1。`);
   $('picks-text').textContent = n ? L(`There are ${n.any_win.different} different picks here, so there is about a ${Math.round(n.any_win.chance * 100)}% chance that at least one matches 3 or more by luck alone. One winner on this list is not proof that a method works.`, `这里有 ${n.any_win.different} 组不同的选号，单凭运气，至少一组对中 3 个或以上的机会约为 ${Math.round(n.any_win.chance * 100)}%。其中一组中奖，并不证明那种方法有效。`) : '';
-  const group = (f, ks) => [f, `<div class="picks">${ks.filter(k => T[k]).map(k => `<div class="pick"><span>${name(k)}</span>${mini(T[k])}</div>`).join('')}</div>`];
+  const group = (f, ks) => [f, `<div class="picks">${ks.filter(k => T[k]).map(k => `<div class="pick"><span>${name(k)}</span><div class="got">${mini(T[k])}${pass(L(`${g.name} numbers by `, `${g.name} 号码，方法：`) + about(k)[0], T[k], true)}</div></div>`).join('')}</div>`];
   if (n) tabs($('families'), [...FAMILIES.map(f => group(...f)), group(L('Challengers', '挑战者'), Object.keys(T).filter(k => !used.has(k)))]); else $('families').innerHTML = '';
   // Test results
   const M = r.methods, rows = Object.entries(M).map(([k, m]) => ({k, ...m, net: m.prizes - m.spent})), top = rows.reduce((a, b) => b.wins > a.wins ? b : a), rich = rows.reduce((a, b) => b.net > a.net ? b : a), lost = rows.filter(x => x.net < 0).length;

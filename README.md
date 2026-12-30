@@ -53,6 +53,9 @@ Draws are on Wednesdays, Saturdays and Sundays; special Tuesdays go in `malaysia
 
 A visitor who hasn't chosen a game sees their own country's first, or Singapore's if we have none for it. `site/games.js` asks `/where` on the Cloudflare Worker (`cloudflare/mcp.js`), which answers with two letters and keeps nothing. If it doesn't answer within a second, the device's time zone decides.
 
+## Sharing numbers
+`site/share.js` puts a Share button beside the picks, a method's numbers and dream numbers. It opens WhatsApp, Teams, Telegram and other apps with the message filled in; the visitor picks the friend and presses Send there, and nothing passes through us. The message carries the odds, and never a dream's words, a 八字 or a method's settings. Teams takes 200 characters and only opens this way on a computer, so phones use their own list of apps for it. LINE opens on phones only.
+
 ## Gut feeling test
 `site/gut.html`: members lock in six numbers they sense before each draw, once and for good. `agent/members.py` opens the next draw and scores the last one, and the database checks every deadline. `site/gut-luck.js` works out how often luck alone does as well. The page shows only totals, never names. The bar, fixed on 29 December 2026: 20 scored draws and less than 1 in 100 by luck, divided by the number of people with 20 draws, then the same again over 20 new draws.
 
@@ -77,6 +80,7 @@ python tests/test_update.py
 node tests/test_dream.js
 node tests/test_crowd.js
 node tests/test_gut.js
+node tests/test_share.js
 node tests/test_4d_dream.js
 deno run -A tests/mcp_test.ts
 python agent/update.py

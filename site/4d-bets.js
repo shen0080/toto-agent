@@ -9,5 +9,7 @@ const Bets4D = (() => {
   // At the Malaysian operators the same bets cost RM1 and have other names. any: the operator's own name for the any-order bet.
   const MALAYSIA = any => ({ibet: [L(any + ' Big', any + ' 大'), L('Any order for RM1, with smaller prizes', '不计顺序，只需 RM1，奖金较小')], system: [L('Every order, Big', '全部排列，大'), L('Any order, RM1 on each one', '不计顺序，每种排列各投 RM1')]});
   const words = (b, game) => game?.my && MALAYSIA(game.any)[b] || [BETS[b][0], BETS[b][4]];
-  return {BETS, chance, title: (b, game) => words(b, game)[0], wins: (b, game) => words(b, game)[1], cost: (b, n) => BETS[b][1](n), odds: x => Math.round(1 / x).toLocaleString('en-SG')};
+  // For a shared message: the chance in a sentence.
+  const said = (b, n, game) => L(`${words(b, game)[0]} bet: about a 1 in ${odds(chance(b, n))} chance of a prize.`, `${words(b, game)[0]}：中奖机会约为 ${odds(chance(b, n))} 分之 1。`), odds = x => Math.round(1 / x).toLocaleString('en-SG');
+  return {BETS, chance, said, odds, title: (b, game) => words(b, game)[0], wins: (b, game) => words(b, game)[1], cost: (b, n) => BETS[b][1](n)};
 })();

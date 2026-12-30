@@ -42,9 +42,11 @@ function show(d) {
   const rows = small ? r.methods : Object.entries(S.methods).map(([method, m]) => ({method, wins: m.wins, net: m.prizes == null ? null : m.prizes - spent, best: m.best, tops: m.tops}));
   const by = Object.fromEntries(rows.map(m => [m.method, m.wins])), net = Object.fromEntries(rows.map(m => [m.method, m.net]));
   const lists = n && (small ? n.tickets : n.lists || {});
+  // small: the round button in the list of methods
+  const pass = (what, list, small) => Share.button({title: `${what}${L(', ', '，')}${title}`, numbers: Bets.text(list, bet), draw: L(`draw ${+n.draw} on ${day(n.date)}`, `第 ${+n.draw} 期，${day(n.date)}`), odds: Bets.said(bet), page: '#picks', small});
   if (n) {
     const past = Date.now() > new Date(n.date + 'T18:30:00+08:00');
-    $('tray').innerHTML = `<h3>${L(`${past ? 'The' : "Agent's pick for the"} ${esc(day(n.date))} draw`, `${esc(day(n.date))}开彩${past ? '' : '的智能体选号'}`)}</h3><div class="balls">${lists.agent ? Bets.balls(lists.agent, bet) : ''}</div>
+    $('tray').innerHTML = `<h3>${L(`${past ? 'The' : "Agent's pick for the"} ${esc(day(n.date))} draw`, `${esc(day(n.date))}开彩${past ? '' : '的智能体选号'}`)}</h3><div class="balls">${lists.agent ? Bets.balls(lists.agent, bet) : ''}</div>${lists.agent ? pass(L("The agent's TOTO pick", '智能体的 TOTO 选号'), lists.agent) : ''}
       ${lists.agent ? `<p>${Crowd.line(lists.agent, bet)}</p>` : ''}
       ${lists.agent ? '' : `<p>${L(`${title} numbers start with draw ${n.draw + 1}.`, `${title} 的号码从第 ${n.draw + 1} 期开始提供。`)}</p>`}
       <p>${L(`${title}, ${Bets.sgd(cost)} a draw, simulated.`, `${title}，每期 ${Bets.sgd(cost)}（模拟）。`)}</p>
@@ -99,7 +101,7 @@ function show(d) {
     if (wins) $('picks-text').textContent = L(`There are ${wins.different} different picks here, so there is about a ${Math.round(wins.chance * 100)}% chance that at least one matches 3 or more by luck alone. One winner on this list is not proof that a method works.`,
       `这里有 ${wins.different} 组不同的选号，单凭运气，至少一组对中 3 个或以上的机会约为 ${Math.round(wins.chance * 100)}%。其中一组中奖，并不证明那种方法有效。`);
     const rest = Object.keys(T).filter(k => !used.has(k));
-    const group = (f, ks) => [f, `<div class="picks">${ks.filter(k => T[k]).map(k => `<div class="pick"><span>${esc(name(k))}${Crowd.tag(T[k], bet)}</span>${big(T[k], bet)}</div>`).join('')}</div>`];
+    const group = (f, ks) => [f, `<div class="picks">${ks.filter(k => T[k]).map(k => `<div class="pick"><span>${esc(name(k))}${Crowd.tag(T[k], bet)}</span><div class="got">${big(T[k], bet)}${pass(L('TOTO numbers by ', 'TOTO 号码，方法：') + name(k), T[k], true)}</div></div>`).join('')}</div>`];
     tabs($('families'), [...FAMILIES.map(([f, ks]) => group(f, ks)), group(L('Divination checked', '占卜检验'), rest.filter(k => k.includes('+'))), group(L('Challengers', '挑战者'), rest.filter(k => !k.includes('+')))]);
   } else $('picks-text').hidden = $('families').hidden = true;
 

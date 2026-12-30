@@ -46,6 +46,10 @@ function everyBet(m) {
   const list = G.every(m, next, me); if (!list) return `<p>${L(`None of its ingredients has numbers for draw ${+next.draw}.`, `它所用的成分在第 ${+next.draw} 期都没有号码。`)}</p>`;
   return `<p class="small">${L(`Draw ${+next.draw}, ${esc(next.date)}. Only the bet type you saved this method with counts for its score and the top 3.`, `第 ${+next.draw} 期，${esc(next.date)}。只有您保存此方法时所选的投注类型计入得分和前三名。`)}</p>${list}`;
 }
+// The share button for a method's numbers t. The message holds the method's name but not its settings.
+const pass = (m, t, at, g = Games.now) => { const four = !!window.Methods4D, b = m.rules.bet, bet = four ? Bets4D.title(b, g) : b > 6 ? L('System ', '系统 ') + b : L('Ordinary', '普通');
+  return Share.button({title: L(`${g.my ? g.name : four ? '4D' : 'TOTO'} numbers by my method “${m.name}”, ${bet}`, `我的方法“${m.name}”的 ${g.my ? g.name : four ? '4D' : 'TOTO'} 号码，${bet}`), numbers: four ? String(t) : t.map(Number).join(', '),
+    draw: g.my ? L(`draw on ${at.date}`, at.date) : L(`draw ${+at.draw} on ${at.date}`, `第 ${+at.draw} 期，${at.date}`), odds: four ? Bets4D.said(b, String(t), g) + Games.adults(g) : Games.said(g, b), page: four ? '4d-methods.html' : 'methods.html'}); };
 const open = new Set();                          // methods whose list of all bet types is open
 let me = null, talk = [], draft = null, fresh = 0;          // draft: pillars worked out but not saved; fresh: id of the method just saved
 function show(id) { for (const s of ['closed', 'signin', 'naming', 'member']) $(s).hidden = s !== id; }
@@ -74,7 +78,7 @@ function card(m) {
   const waiting = G.ready(next) && m.tickets[0]?.draw !== next.draw;        // no numbers saved for the next draw yet
   const done = m.tickets.filter(t => t.prize !== null), last = m.tickets[0], sum = k => done.reduce((s, t) => s + +t[k], 0);
   return `<article data-id="${+m.id}"><h3 tabindex="-1">${esc(m.name)}</h3>${m.id === fresh ? `<p class="saved">${waiting ? L('Saved. Press “Show my numbers now” to see its numbers for the next draw.', '已保存。按“立即显示我的号码”，即可看到它下一期的号码。') : L('Saved.', '已保存。')}</p>` : ''}<p class="small">${G.bet(m.rules)}${L(', simulated. ', '（模拟）。')}${esc(recipe(m.rules))}${L('.', '。')}</p>
-    ${last ? `<p>${L(`Draw ${+last.draw}, ${esc(last.date)}`, `第 ${+last.draw} 期，${esc(last.date)}`)}${last.prize === null ? '' : G.result(last)}</p>${G.saved(last)}` : L('<p>Its first numbers are saved on the next update, before the next draw.</p>', '<p>它的第一组号码会在下次更新时、下一期开彩前保存。</p>')}
+    ${last ? `<p>${L(`Draw ${+last.draw}, ${esc(last.date)}`, `第 ${+last.draw} 期，${esc(last.date)}`)}${last.prize === null ? '' : G.result(last)}</p>${G.saved(last)}${last.prize === null ? `<div class="got">${pass(m, last.numbers || last.number, last)}</div>` : ''}` : L('<p>Its first numbers are saved on the next update, before the next draw.</p>', '<p>它的第一组号码会在下次更新时、下一期开彩前保存。</p>')}
     ${waiting ? `<div class="now" aria-live="polite"><button class="btn" data-do="now">${L('Show my numbers now', '立即显示我的号码')}</button></div>` : ''}
     ${G.ready(next) ? `<details class="all-bets"${open.has(m.id) ? ' open' : ''}><summary>${L('Numbers for every bet type', '每种投注类型的号码')}</summary><div>${open.has(m.id) ? everyBet(m) : ''}</div></details>` : ''}
     <dl><div><dt>${L('Net score', '净得分')}</dt><dd>${cash(sum('prize') - sum('cost')) }</dd></div><div><dt>${L('Draws', '期数')}</dt><dd>${done.length}</dd></div><div><dt>${L('Wins', '中奖')}</dt><dd>${done.filter(t => t.prize > 0).length}</dd></div></dl>
@@ -95,7 +99,7 @@ function malaysian(m, g) {
   const balls = n => four ? G.show(n) : `<span class="mini">${n.map(x => `<b>${+x}</b>`).join('')}</span>`;
   const words = four ? recipe(m.rules) : recipe(m.rules).replace(/24/g, g.balls >> 1).replace(/25/g, (g.balls >> 1) + 1).replace(/(–|至 )49/g, '$1' + g.balls);
   return `<article data-id="${+m.id}"><h3 tabindex="-1">${esc(m.name)}</h3>${m.id === fresh ? `<p class="saved">${L('Saved.', '已保存。')}</p>` : ''}<p class="small">${esc(words)}${L('.', '。')}</p>
-    ${t ? `<p>${esc(g.name)}${L(', ', '，')}${esc(next.date)}</p>${balls(t)}<p>${L(`${bet}, ${Games.money(price)}. About a 1 in ${Games.count(odds)} chance of any prize, by luck.`, `${bet}，${Games.money(price)}。单凭运气，中奖机会约为 ${Games.count(odds)} 分之 1。`)} ${saved ? L('Saved for its score.', '已保存，用来计分。') : G.pick.closes(next) - Date.now() < 90 * 6e4 ? L('It may be too late for this draw to count in its score. The next one will.', '这一期可能来不及计入得分，下一期会计入。') : L('The next update saves these numbers for its score.', '下次更新会保存这组号码，用来计分。')}</p>`
+    ${t ? `<p>${esc(g.name)}${L(', ', '，')}${esc(next.date)}</p><div class="got">${balls(t)}${pass(m, t, next, g)}</div><p>${L(`${bet}, ${Games.money(price)}. About a 1 in ${Games.count(odds)} chance of any prize, by luck.`, `${bet}，${Games.money(price)}。单凭运气，中奖机会约为 ${Games.count(odds)} 分之 1。`)} ${saved ? L('Saved for its score.', '已保存，用来计分。') : G.pick.closes(next) - Date.now() < 90 * 6e4 ? L('It may be too late for this draw to count in its score. The next one will.', '这一期可能来不及计入得分，下一期会计入。') : L('The next update saves these numbers for its score.', '下次更新会保存这组号码，用来计分。')}</p>`
       : open ? `<p>${L('None of its ingredients has numbers for this draw.', '它所用的成分在这一期都没有号码。')}</p>` : `<p>${L(`Its ${g.name} numbers for the next draw appear here after the latest result is in, usually by about 10:40pm.`, `最新开彩结果公布后，这里会显示它下一期的 ${g.name} 号码，通常在晚上 10 时 40 分左右。`)}</p>`}
     ${last ? `<p>${L(`Last scored, ${esc(last.date)}: `, `最近计分，${esc(last.date)}：`)}${+last.prize ? L(`won ${Games.money(+last.prize)}`, `中奖 ${Games.money(+last.prize)}`) : L('no prize', '没有中奖')}</p>${balls(four ? last.number : last.numbers)}` : ''}
     ${mine ? `<dl><div><dt>${L('Net score', '净得分')}</dt><dd>${Games.cash(sum('prize') - sum('cost'))}</dd></div><div><dt>${L('Draws', '期数')}</dt><dd>${done.length}</dd></div><div><dt>${L('Wins', '中奖')}</dt><dd>${done.filter(x => +x.prize > 0).length}</dd></div></dl>` : ''}
@@ -107,7 +111,7 @@ function numbersNow(m) {
   const left = G.pick.closes(next) - Date.now();
   if (left < 0) return `<p>${L(`Draw ${+next.draw} has closed. Numbers for the next draw come after the result is in, ${G.soon}.`, `第 ${+next.draw} 期已截止。下一期的号码会在开彩结果公布后产生，${G.soon}。`)}</p>`;
   const t = G.pick.ticket(m.rules, next, me); if (!t) return `<p>${L(`None of its ingredients has numbers for draw ${+next.draw}.`, `它所用的成分在第 ${+next.draw} 期都没有号码。`)}</p>`;
-  return `<p>${L(`Draw ${+next.draw}, ${esc(next.date)}`, `第 ${+next.draw} 期，${esc(next.date)}`)}</p>${G.show(t)}
+  return `<p>${L(`Draw ${+next.draw}, ${esc(next.date)}`, `第 ${+next.draw} 期，${esc(next.date)}`)}</p>${G.show(t)}<div class="got">${pass(m, t, next)}</div>
     <p class="small">${left < 90 * 6e4 ? L('It may be too late for this draw to count in your score. The next one will.', '这一期可能来不及计入得分，下一期会计入。') : L('The next update saves these same numbers for your score.', '下次更新会保存这组号码，用来计分。')}</p>`;
 }
 $('mine').addEventListener('toggle', e => {
