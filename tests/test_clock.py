@@ -8,7 +8,7 @@ at = lambda h, m=0, d=30: dt.datetime(2026, 12, d, h, m, tzinfo=SGT)
 def run(t, status='completed', conclusion='success'): return dict(created_at=t.astimezone(dt.timezone.utc).strftime('%Y-%m-%dT%H:%M:%SZ'), status=status, conclusion=conclusion)
 
 # the latest slot, also across midnight and from a clock in another time zone
-assert slot(at(17, 6)) == at(15, 7) and slot(at(17, 7)) == at(17, 7) and slot(at(19, 7)) == at(18, 55) and slot(at(19, 25)) == at(19, 25) and slot(at(0, 30)) == at(22, 37, 29) and slot(at(18).astimezone(dt.timezone.utc)) == at(17, 7)
+assert slot(at(17, 6)) == at(15, 7) and slot(at(17, 7)) == at(17, 7) and slot(at(18, 53)) == at(18, 52) and slot(at(19, 21)) == at(19, 2) and slot(at(0, 30)) == at(22, 37, 29) and slot(at(18).astimezone(dt.timezone.utc)) == at(17, 7)
 # owed until a run works, however late the chance comes
 assert owed([], at(18)) and owed([run(at(16))], at(17, 10)) and not owed([run(at(16))], at(17)) and owed([run(at(17, 30, 29))], at(2, 0))
 assert not owed([run(at(17, 10))], at(18, 20)) and not owed([run(at(17, 10), 'in_progress', None)], at(17, 20)) and not owed([run(at(17, 10), 'queued', None)], at(17, 20))

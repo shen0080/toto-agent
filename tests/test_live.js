@@ -1,0 +1,11 @@
+// node tests/test_live.js   A new result on the home page is taken only for the awaited draw, and only if it looks right.
+const assert = require('assert'), Live = require('../site/live.js'), eq = assert.deepStrictEqual;
+const file = {fourD: [{draw_no: 5581, draw_date: '2026-12-30', first: '9167', second: '0847', third: '5780'}], toto: [{draw_no: 4247, draw_date: '2026-12-28', numbers: [29, 3, 17, 20, 24, 26], additional: 32}]};
+eq(Live.find('4d', {draw: 5581, date: '2026-12-30'}, file), {draw: 5581, date: '2026-12-30', first: '9167', second: '0847', third: '5780'});
+eq(Live.find('toto', {draw: 4247, date: '2026-12-28'}, file), {draw: 4247, date: '2026-12-28', win: [3, 17, 20, 24, 26, 29], extra: 32});
+eq(Live.find('4d', {draw: 5582, date: '2027-01-02'}, file), null); eq(Live.find('4d', {draw: 5581, date: '2026-12-31'}, file), null); eq(Live.find('toto', {draw: 4248, date: '2027-01-01'}, {}), null);
+for (const bad of [{numbers: [3, 17, 20, 24, 26], additional: 32}, {numbers: [3, 3, 20, 24, 26, 29], additional: 32}, {numbers: [3, 17, 20, 24, 26, 29], additional: 29}, {numbers: [3, 17, 20, 24, 26, 50], additional: 1}, {numbers: [3, 17, 20, 24, 26, 29]}])
+  eq(Live.find('toto', {draw: 1, date: 'x'}, {toto: [{draw_no: 1, draw_date: 'x', ...bad}]}), null);
+eq(Live.find('4d', {draw: 1, date: 'x'}, {fourD: [{draw_no: 1, draw_date: 'x', first: '123', second: '0847', third: '5780'}]}), null);
+eq(new Date(Live.opens({date: '2026-12-30'})).toISOString(), '2026-12-30T10:30:00.000Z');
+console.log('live results: all passed');

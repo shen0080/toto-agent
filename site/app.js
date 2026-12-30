@@ -13,10 +13,10 @@ const big = (list, t, win) => `<span class="mini">${Bets.balls(list, t, win)}</s
 const cash = x => x == null ? '–' : (x < 0 ? '−' : x > 0 ? '+' : '') + 'S$' + Math.abs(x).toLocaleString('en-SG', {maximumFractionDigits: 2});
 const betName = b => b > 6 ? L('System ', '系统 ') + +b : L('Ordinary bet', '普通投注');
 // The hero's panel: the chosen game's newest result, then its top 3 members.
-function hero(g, date, draw, win, extra) {
+function hero(g, date, draw, win, extra, fresh = '') {
   $('latest-balls').innerHTML = `<span class="mini">${win.map(n => `<b class="hit">${+n}</b>`).join('')}${extra == null ? '' : `<span class="plus">+</span><b>${+extra}</b>`}</span>`;
-  $('latest-note').textContent = L(`${draw ? `Draw ${+draw}` : g.name}, ${day(date)}.${extra == null ? '' : ` The number after the plus is the ${g.my ? 'bonus' : 'additional'} number.`} Always check with ${g.by}.`, `${draw ? `第 ${+draw} 期` : g.name}，${day(date)}。${extra == null ? '' : `加号后为附加号码。`}请以${g.by}公布为准。`);
-  Games.top3($('home-top'), betName, 'methods.html');
+  $('latest-note').textContent = L(`${draw ? `Draw ${+draw}` : g.name}, ${day(date)}.${extra == null ? '' : ` The number after the plus is the ${g.my ? 'bonus' : 'additional'} number.`} Always check with ${g.by}.${fresh}`, `${draw ? `第 ${+draw} 期` : g.name}，${day(date)}。${extra == null ? '' : `加号后为附加号码。`}请以${g.by}公布为准。${fresh}`);
+  if (!fresh) Games.top3($('home-top'), betName, 'methods.html');
 }
 
 $('hetu').innerHTML = ART.hetu();
@@ -111,7 +111,8 @@ function show(d) {
   $('updated').textContent = L(`Last updated ${time(d.updated)}, Singapore time.`, `最后更新：新加坡时间 ${time(d.updated)}。`);
 }
 Games.use((d, g) => {
-  const h = d.history[0]; if (g.my) hero(g, d.last.date, null, d.last.win, d.last.bonus); else if (h) hero(g, h.date, h.draw, h.win, h.additional);
+  Live.stop(); const h = d.history[0]; if (!g.my) Live.watch('toto', d.next, r => hero(g, r.date, r.draw, r.win, r.extra, Games.fresh()));
+  if (g.my) hero(g, d.last.date, null, d.last.win, d.last.bonus); else if (h) hero(g, h.date, h.draw, h.win, h.additional);
   g.my ? MyToto(d, g, {$, esc, day, time, mini, often, tabs}) : show(d);
 }, () => { $('tray').innerHTML = L("<h3>The picks didn't load</h3><p>Please refresh the page.</p>", '<h3>选号未能载入</h3><p>请刷新页面。</p>'); });
 }

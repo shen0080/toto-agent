@@ -100,6 +100,7 @@ node tests/test_crowd.js
 node tests/test_gut.js
 node tests/test_share.js
 node tests/test_4d_dream.js
+node tests/test_live.js
 deno run -A tests/mcp_test.ts
 python agent/update.py
 python fourd/test_fourd.py

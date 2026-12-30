@@ -68,8 +68,11 @@ function reading(d) {
 }
 function show(d, g) {
   const n = d.next; game = g; since = d.replay.since;
-  $('latest').innerHTML = PRIZES.map(([k, t]) => `<li><b>${t}</b>${num(d.last[k])}</li>`).join('');
-  $('latest-note').textContent = L(`${game.my ? game.name : `Draw ${d.last_draw}`}, ${day(d.last.date)}. Always check with ${game.by}.`, `${game.my ? game.name : `第 ${d.last_draw} 期`}，${day(d.last.date)}。请以${game.by}公布为准。`);
+  const newest = (r, draw, fresh = '') => {
+    $('latest').innerHTML = PRIZES.map(([k, t]) => `<li><b>${t}</b>${num(r[k])}</li>`).join('');
+    $('latest-note').textContent = L(`${game.my ? game.name : `Draw ${draw}`}, ${day(r.date)}. Always check with ${game.by}.${fresh}`, `${game.my ? game.name : `第 ${draw} 期`}，${day(r.date)}。请以${game.by}公布为准。${fresh}`);
+  };
+  Live.stop(); newest(d.last, d.last_draw); if (!g.my) Live.watch('4d', n, r => newest(r, r.draw, Games.fresh()));
   if (n) {
     const past = Date.now() > new Date(n.date + 'T18:30:00+08:00'), T = n.tickets, A = T.agent, used = new Set(['agent', ...GROUPS.flatMap(g => g[1])]);
     const which = game.my ? game.name : '4D', pass = (what, x, small) => Share.button({title: what, numbers: x, draw: L(`${game.my ? 'draw' : `draw ${n.draw}`} on ${day(n.date)}`, `${game.my ? '' : `第 ${n.draw} 期，`}${day(n.date)}`), odds: Bets4D.said('big', x, game) + Games.adults(game), page: `4d.html?game=${game.id}#picks`, small});

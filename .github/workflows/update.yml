@@ -1,6 +1,6 @@
 name: After-draw update
 # Scores new results and saves the next picks. It changes little when there is nothing new, so special draws on other days
-# are covered too. clock.yml starts it at 9:37am, 3:07pm, 5:07pm, 6:55pm, 7:25pm and 10:37pm Singapore time, or as soon after as GitHub allows.
+# are covered too. clock.yml starts it at 9:37am, 3:07pm, 5:07pm, 6:42pm, 6:52pm, 7:02pm, 7:22pm and 10:37pm Singapore time, or as soon after as GitHub allows.
 on:
   workflow_dispatch:
   push:
@@ -28,7 +28,7 @@ jobs:
       - name: Test the 4D pages after a code change            # like the 4D step below, a failure here never stops the TOTO steps
         if: github.event_name == 'push'
         continue-on-error: true
-        run: node tests/test_4d_dream.js && python fourd/test_members.py && python malaysia/test_members.py
+        run: node tests/test_4d_dream.js && node tests/test_live.js && python fourd/test_members.py && python malaysia/test_members.py
       - name: Get what the hourly training has found         # the update goes on without it
         run: git fetch -q --depth 1 origin training && git show FETCH_HEAD:training.json > training.json || rm -f training.json; for g in star power supreme 4d-singapore 4d-magnum 4d-sportstoto 4d-damacai; do git show FETCH_HEAD:training-$g.json > training-$g.json || rm -f training-$g.json; done
       - name: Score, learn and save the next picks
