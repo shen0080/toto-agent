@@ -12,7 +12,7 @@ const score = me => me.methods.flatMap(m => m.tickets).filter(t => t.prize !== n
 // The title bar on every page shows this name in place of its Log in button.
 function remember(name, me) {
   const keep = (k, v) => v ? localStorage.setItem(k, v) : localStorage.removeItem(k);
-  try { keep('toto-member', name); keep(window.SITE_SIDE === '4d' ? 'toto-member-info-4d' : 'toto-member-info', name && JSON.stringify({email: me.email, methods: me.methods.length, net: score(me), owner: me.owner || undefined})); } catch {}
+  try { keep('toto-member', name); keep(window.SITE_SIDE === '4d' ? 'toto-member-info-4d' : 'toto-member-info', name && JSON.stringify({email: me.email, methods: me.methods.length, net: score(me), staff: me.staff || undefined})); } catch {}
   dispatchEvent(new Event('toto-member'));
 }
 // Says whether the username in #display is free while it is being typed. Saving checks again.

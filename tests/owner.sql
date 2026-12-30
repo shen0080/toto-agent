@@ -16,20 +16,20 @@ select t('the only moderator becomes the owner', (select array_agg(display_name)
 set role anon; set "test.user" = '';
 select fails('visitor: '||q, q, 'permission denied') from unnest(array['select owner_overview()', 'select owner_members()', 'select owner_posts()', 'select owner_erase(1)', $$select owner_member('50000000-0000-0000-0000-000000000002', 'ban')$$]) q;
 reset role; update profiles set moderator = true where display_name = 'person3'; set role authenticated;
-select fails('person'||u||': '||q, format('select set_config(%L, %L, false), x from (%s) x', 'test.user', '50000000-0000-0000-0000-00000000000'||u, q), 'Only the owner')
-  from unnest(array['select owner_overview()', 'select owner_members()', 'select owner_posts()', 'select owner_erase(1)', $$select owner_member('50000000-0000-0000-0000-000000000002', 'ban')$$]) q, unnest(array[2, 3, 5]) u;      -- a member, a moderator, somebody without a username
+select fails('person'||u||': '||q, format('select set_config(%L, %L, false), x from (%s) x', 'test.user', '50000000-0000-0000-0000-00000000000'||u, q), 'Only a moderator')
+  from unnest(array['select owner_overview()', 'select owner_members()', 'select owner_posts()', 'select owner_erase(1)', $$select owner_member('50000000-0000-0000-0000-000000000002', 'ban')$$]) q, unnest(array[2, 5]) u;      -- a member, somebody without a username
 set "test.user" = '50000000-0000-0000-0000-000000000002';
 select fails('cannot make oneself owner', 'update profiles set owner = true', 'permission denied');
-select fails('the check itself is closed', 'select owner_me()', 'permission denied');
+select fails('the check itself is closed', 'select staff_me()', 'permission denied');
 select forum_post(null, 'general', 'First topic', 'words of person2') as topic \gset
 set "test.user" = '50000000-0000-0000-0000-000000000004';
 select forum_post(:topic, null, null, 'a reply') as reply \gset
 select forum_report(:topic) \g /dev/null
 
 set "test.user" = '50000000-0000-0000-0000-000000000001';
-set "request.jwt.claims" = '{"client_id":"x"}'; select fails('not even the owner''s own AI agent', 'select owner_overview()', 'Only the owner'); reset "request.jwt.claims";
-select t('counts', owner_overview() = '{"members":5,"week":4,"month":5,"started":1,"posts":2,"todo":1}');
-select t('members', (select jsonb_array_length(m) = 5 and m::text !~ 'mail|bazi|17' and m->4->>'name' = 'person2' and m->4->>'posts' = '1' from owner_members() m));
+set "request.jwt.claims" = '{"client_id":"x"}'; select fails('not even the owner''s own AI agent', 'select owner_overview()', 'Only a moderator'); reset "request.jwt.claims";
+select t('counts', owner_overview() = '{"owner":true,"members":5,"week":4,"month":5,"started":1,"posts":2,"todo":1}');
+select t('members', (select jsonb_array_length(m) = 5 and m::text !~ 'mail|bazi' and m->4->>'name' = 'person2' and m->4->>'posts' = '1' from owner_members() m));
 select t('somebody without a username yet', (select count(*) = 1 from jsonb_array_elements(owner_members()) x where x->>'name' is null));
 select t('last seen comes from their own login, not an agent''s', (owner_members('PERSON2')#>>'{0,seen}')::timestamptz between now() + interval '50 minutes' and now() + interval '1 hour');
 select t('search', jsonb_array_length(owner_members('PERSON2')) = 1 and owner_members('%') = '[]');
@@ -47,9 +47,17 @@ select owner_member(:two, 'show'), owner_member(:two, 'moderator') \g /dev/null
 select t('back, with moderator rights', owner_members('person2')#>>'{0,moderator}' = 'true' and jsonb_array_length(forum_topics()->'topics') = 1);
 select fails('a moderator cannot be banned', format('select owner_member(%L, %L)', :two, 'ban'), 'can.t be banned');
 set "test.user" = '50000000-0000-0000-0000-000000000002'; select t('the new moderator can moderate', jsonb_array_length(forum_reported()) = 1);
-select fails('but not own', 'select owner_members()', 'Only the owner');
+\set four '\'50000000-0000-0000-0000-000000000004\''
+select t('and sees the page, but not as the owner', owner_overview()->>'owner' = 'false' and jsonb_array_length(owner_members()) = 5 and jsonb_array_length(owner_posts()) = 2);
+select owner_member(:four, 'ban'), owner_member(:four, 'unban'), owner_member(:four, 'forever'), owner_member(:four, 'unban'), owner_member(:four, 'hide'), owner_member(:four, 'show') \g /dev/null
+select fails('cannot touch the owner: '||d, format('select owner_member(%L, %L)', '50000000-0000-0000-0000-000000000001', d), 'can.t be changed') from unnest(array['ban', 'forever', 'unban', 'hide', 'show', 'member', 'moderator']) d;
+select fails('nor another moderator: '||d, format('select owner_member(%L, %L)', '50000000-0000-0000-0000-000000000003', d), 'Only the owner') from unnest(array['ban', 'forever', 'hide', 'member']) d;
+select fails('nor make one', format('select owner_member(%L, %L)', :four, 'moderator'), 'Only the owner');
+select fails('nor delete for good', format('select owner_erase(%s)', :topic), 'Only the owner');
+select fails('nor make oneself owner', 'update profiles set owner = true', 'permission denied');
+reset role; select t('the owner is as before', (select owner and moderator and not hidden and banned_until is null from profiles where display_name = 'person1')); set role authenticated;
 set "test.user" = '50000000-0000-0000-0000-000000000001'; select owner_member(:two, 'member') \g /dev/null
-set "test.user" = '50000000-0000-0000-0000-000000000002'; select fails('and loses it again', 'select forum_reported()', 'moderator');
+set "test.user" = '50000000-0000-0000-0000-000000000002'; select fails('and loses it again: '||q, q, 'moderator') from unnest(array['select forum_reported()', 'select owner_members()']) q;
 set "test.user" = '50000000-0000-0000-0000-000000000001';
 select fails('the owner''s account is safe: '||d, format('select owner_member(auth.uid(), %L)', d), 'can.t be changed') from unnest(array['ban', 'forever', 'hide', 'member']) d;
 select fails('unknown action', format('select owner_member(%L, %L)', :two, 'x'), 'can.t be changed');
