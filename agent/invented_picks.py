@@ -4,7 +4,10 @@
                                                       and agent/history_tickets.json. DRAWS-ALL.json holds the prize amounts (TOTO-SG-Data).
 
 BEST are the ten that won most often there, best first: a win is 3 or more matches, and average matches settle a tie. Members can use
-those ten in their own methods. A random picker wins about 19.5 times, so the order is mostly luck. The agent's own pick uses none of them.
+those ten in their own methods, and the list stays at ten: a new invention takes a place only when it wins more often than the one in it, never
+on a tie (Jerry, 30 Dec 2026). The one that loses its place moves to REST and to KEPT, so members' methods that already use it go on getting
+numbers. To add an invention: put its class last in invented.py, add its name to REST, run this, and follow what it says. Then update
+site/names.js, the names and prompt files in supabase/functions, and the database's rules_ok, which only ever gains names. A random picker wins about 19.5 times, so the order is mostly luck. The agent's own pick uses none of them.
 Draws 4143 to 4246 count as history for later draws, but nothing here scores them.
 """
 import functools, importlib.util, json, os, sys
@@ -13,7 +16,8 @@ ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 _spec = importlib.util.spec_from_file_location('invented_rules', os.path.join(ROOT, 'toto', 'rsi', 'invented.py')); rules = importlib.util.module_from_spec(_spec); _spec.loader.exec_module(rules)
 
 BEST = ['chord', 'quantum_walk', 'riemann', 'slime_mould', 'time_mirror', 'parallel_worlds', 'frozen_magnet', 'children', 'sandpile', 'ball_diary']
-REST = ['wind', 'magic_deck']                                                     # tested too, so the luck check counts all twelve
+REST = ['wind', 'magic_deck']                                                     # tested too, so the luck check counts every one
+KEPT = []                                                                         # those of REST that once were in BEST: they still get numbers
 START = 5                                                                         # draws a method sees before its first pick
 
 
@@ -27,11 +31,11 @@ def play(name, M):
 
 
 @functools.lru_cache(4)
-def _next(shape, data): return {k: play(k, np.frombuffer(data, np.int8).reshape(shape))[shape[0]] for k in BEST}
+def _next(shape, data): return {k: play(k, np.frombuffer(data, np.int8).reshape(shape))[shape[0]] for k in BEST+KEPT}
 
 
 def next_lists(M):
-    """{method: 12 numbers, best first} of the ten for the draw after the last row of M. M: draws x balls, 1 where a ball was drawn."""
+    """{method: 12 numbers, best first} of the ten, and of KEPT, for the draw after the last row of M. M: draws x balls, 1 where a ball was drawn."""
     return {k: list(t) for k, t in _next(M.shape, M.astype(np.int8).tobytes()).items()}
 
 
@@ -58,14 +62,14 @@ def main(amounts):
         for b, size in BETS.items():
             won = [amount(l[:size], r) for l, r in played]; known = [v for v in won if v is not None]
             scores['bets'][b][k] = dict(wins=sum(v != 0 for v in won), prizes=sum(won) if len(known) == len(won) else None, waiting=len(won)-len(known), best=max(known), tops=sum(1 in winning_shares(l[:size], r['win'], r['extra']) for l, r in played))
-    order = sorted(lists, key=lambda k: (-scores['bets']['6'][k]['wins'], -matches[k]))
+    order = sorted(lists, key=lambda k: (-scores['bets']['6'][k]['wins'], k not in BEST, -matches[k]))
     for k in order: print(f"{k:16s} {scores['bets']['6'][k]['wins']} wins, {matches[k]:.3f} matches, prizes S${scores['bets']['6'][k]['prizes']}")
     print('amounts not known:', sorted(needs) or 'none')
-    assert order == BEST+REST, order
+    assert order == BEST+REST and set(KEPT) <= set(REST), f'set BEST = {order[:10]}, REST = {order[10:]} and KEPT = {[k for k in order[10:] if k in BEST+KEPT]}, then run this again'
     with open(path, 'w') as f: json.dump(scores, f, separators=(',', ':'))
     path = os.path.join(ROOT, 'agent', 'history_tickets.json')
     with open(path) as f: history = json.load(f)
-    for t in range(WARMUP, T): history[str(ids[t])].update({k: sorted(lists[k][t][:6]) for k in BEST})
+    for t in range(WARMUP, T): history[str(ids[t])].update({k: sorted(lists[k][t][:6]) for k in BEST+KEPT})
     with open(path, 'w') as f: json.dump(history, f, separators=(',', ':'))
 
 

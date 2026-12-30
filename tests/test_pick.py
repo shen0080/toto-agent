@@ -2,7 +2,7 @@
 import json, os, random, subprocess, sys
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__))); sys.path.insert(0, os.path.join(ROOT, 'agent'))
 from methods import SIDE, browser_parts, method_ranked, method_ticket
-from invented_picks import BEST, REST
+from invented_picks import BEST, KEPT, REST
 from recipes import METHODS, rows
 
 with open(os.path.join(ROOT, 'agent', 'history_tickets.json')) as f: H = {int(k): v for k, v in json.load(f).items()}
@@ -35,5 +35,6 @@ names = subprocess.run(['node', '-e', 'const L = x => x;'+open(os.path.join(ROOT
 with open(os.path.join(ROOT, 'toto', 'bet_scores.json')) as f: past = json.load(f)['bets']['6']
 assert json.loads(names.stdout) == [BEST+REST, {k: past[k]['wins'] for k in BEST}, REST, []], names.stdout
 with open(os.path.join(ROOT, 'supabase', 'migrations', '20261230160000_invented_methods.sql')) as f: assert ','.join(f"'{k}'" for k in BEST) in f.read()
-assert all(sum(len(set(t[k]) & set(r['win'])) >= 3 for r in rows() for t in [H.get(r['draw'], {})] if k in t) == past[k]['wins'] for k in BEST)
+assert all(sum(len(set(t[k]) & set(r['win'])) >= 3 for r in rows() for t in [H.get(r['draw'], {})] if k in t) == past[k]['wins'] for k in BEST+KEPT)
+assert len(BEST) == 10 and set(KEPT) <= set(REST) and min(past[k]['wins'] for k in BEST) >= max(past[k]['wins'] for k in REST)      # the list stays at ten, the best ones
 print('invented methods: the site, the database and the past test agree')

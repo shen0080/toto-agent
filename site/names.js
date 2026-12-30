@@ -21,6 +21,13 @@ const FAMILIES = [[L('Statistics', '统计'), ['hot_all', 'hot_last_50', 'cold_l
   [L('Metaphysics', '玄学'), ['chinese_bazi', 'chinese_iching', 'western_astrology', 'western_numerology', 'indian_vedic', 'egyptian_decans', 'metaphysical_vote', 'all_streams_vote']],
   [L('Sky and season', '天象与季节'), ['season', 'moon_phase', 'moon_direction', 'moon_distance', 'tidal_force', 'planet_pull_direction', 'planet_pull_strength', 'sunspots', 'solar_radio_flux', 'magnetic_storms', 'astrophysics_vote']],
   [L('Invented by the agent', '智能体自创'), ['chord', 'quantum_walk', 'riemann', 'slime_mould', 'time_mirror', 'parallel_worlds', 'frozen_magnet', 'children', 'sandpile', 'ball_diary', 'wind', 'magic_deck']]];
-// The agent's twelve inventions, by how often each matched 3 or more on 1,048 past Singapore draws (agent/invented_picks.py). Members can use the first ten.
+// The agent's inventions, all of them, by how often each matched 3 or more on 1,048 past Singapore draws (agent/invented_picks.py). Members can use the first ten.
+// The list stays at ten: a new one takes a place only by winning more often.
 const INVENTED_WINS = {chord: 27, quantum_walk: 24, riemann: 24, slime_mould: 23, time_mirror: 22, parallel_worlds: 21, frozen_magnet: 21, children: 20, sandpile: 20, ball_diary: 17};
-const TEST_ONLY = ['wind', 'magic_deck'];             // the two that came last: in the test results, but without picks
+const TEST_ONLY = FAMILIES.at(-1)[1].filter(k => !(k in INVENTED_WINS));             // the rest: in the test results, but not offered to members
+// A family's rows in the test results, best first. The inventions keep growing, so only their top ten show at first; the rest and the full count are always there.
+function testRows(ks, line) {
+  const rows = ks.map(line); if (!ks.some(k => k in INVENTED_WINS)) return rows.join('');
+  const more = rows.length > 10 ? `<details class="the-rest"><summary class="btn quiet"><span>${L(`Show all ${rows.length}`, `显示全部 ${rows.length} 种`)}</span><span>${L('Show the top 10 only', '只显示前 10 种')}</span></summary>${rows.slice(10).join('')}</details>` : '';
+  return rows.slice(0, 10).join('') + more + `<p class="small">${L(`The agent has invented and tested ${rows.length} methods so far. The more it tries, the more likely one looks good by luck.`, `智能体至今自创并测试了 ${rows.length} 种方法。试得越多，就越可能有一种只凭运气而显得出色。`)}</p>`;
+}
