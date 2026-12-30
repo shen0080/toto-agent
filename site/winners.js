@@ -1,4 +1,4 @@
-/* The winning numbers on every game's Picks page: picks saved before a real draw that then won a prize. The update writes them
+/* Every game's Winning picks page: picks saved before a real draw that then won a prize. The update writes them
    (agent/winners.py); the test on past draws and the training never appear here. Prizes are simulated, because nobody placed the bets. */
 window.Winners = (() => {
   const esc = s => String(s).replace(/[&<>"']/g, c => `&#${c.charCodeAt()};`), count = n => n.toLocaleString('en-SG');
@@ -9,13 +9,13 @@ window.Winners = (() => {
 
   // t: totals for the bet type. head(d) and card(pick, draw) make the HTML of one draw's heading and of one pick. empty: the text before any draw is scored.
   function show(box, {t, draws, best, money, head, card, empty, bet, more = '', foot = ''}) {
-    const title = `<h3>${L('Numbers that won a prize', '中奖号码榜')}</h3><p class="small">${L('Real draws only. Each pick was saved before the draw and checked against the official result. Prizes are simulated, because nobody placed these bets.', '只计真实开彩。每组选号都在开彩前保存，再与官方开彩结果核对。奖金为模拟，因为并没有人真正投注。')}</p>`;
-    if (!t) { box.innerHTML = `${title}<p>${empty}</p>${foot}`; return; }
+    const intro = `<p class="small">${L('Real draws only. Each pick was saved before the draw and checked against the official result. Prizes are simulated, because nobody placed these bets.', '只计真实开彩。每组选号都在开彩前保存，再与官方开彩结果核对。奖金为模拟，因为并没有人真正投注。')}</p>`;
+    if (!t) { box.innerHTML = `${intro}<p>${empty}</p>${foot}`; return; }
     const luck = t.luck < 10 ? t.luck.toFixed(1) : Math.round(t.luck);
     const sum = L(`${count(t.picks)} picks checked in ${count(t.draws)} ${t.draws === 1 ? 'draw' : 'draws'}${bet ? `, bet type ${bet}` : ''}.`, `${bet ? `以${bet}投注，` : ''}至今共核对 ${count(t.draws)} 期、${count(t.picks)} 组选号。`), chance = L(`Luck alone would give about ${luck} ${luck === '1.0' ? 'win' : 'wins'}.`, `单凭运气，约会中 ${luck} 次。`);
-    if (!t.wins) { box.innerHTML = `${title}<p><strong>${L('No winners yet.', '暂时没有中奖号码。')}</strong> ${sum} ${chance} ${L('The first one will appear here.', '一有中奖便会显示在这里。')}</p>${more}${foot}`; return; }
+    if (!t.wins) { box.innerHTML = `${intro}<p><strong>${L('No winners yet.', '暂时没有中奖号码。')}</strong> ${sum} ${chance} ${L('The first one will appear here.', '一有中奖便会显示在这里。')}</p>${more}${foot}`; return; }
     const draw = all => {
-      box.innerHTML = `${title}<div class="stats"><div><b>${count(t.wins)}</b>${t.wins === 1 ? L('winning pick', '组选号中奖') : L('winning picks', '组选号中奖')}</div><div><b>${best ? money(best) : '–'}</b>${best ? L('biggest prize', '最高奖金') : waiting}</div><div><b>${luck}</b>${L('wins expected by luck', '单凭运气的平均次数')}</div></div><p>${sum}</p>
+      box.innerHTML = `${intro}<div class="stats"><div><b>${count(t.wins)}</b>${t.wins === 1 ? L('winning pick', '组选号中奖') : L('winning picks', '组选号中奖')}</div><div><b>${best ? money(best) : '–'}</b>${best ? L('biggest prize', '最高奖金') : waiting}</div><div><b>${luck}</b>${L('wins expected by luck', '单凭运气的平均次数')}</div></div><p>${sum}</p>
         ${draws.slice(0, all ? draws.length : FIRST).map(d => `<div class="won"><h4>${head(d)}</h4><div class="won-picks">${d.picks.map(p => card(p, d)).join('')}</div></div>`).join('')}
         ${!all && draws.length > FIRST ? `<button type="button" class="btn quiet">${L(`Show all ${draws.length} draws with a winner`, `显示全部 ${draws.length} 期中奖记录`)}</button>` : ''}${more}${foot}`;
       box.querySelector('.btn')?.addEventListener('click', () => { draw(true); const h = box.querySelectorAll('.won h4')[FIRST]; h.tabIndex = -1; h.focus({preventScroll: true}); });

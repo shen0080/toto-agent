@@ -11,7 +11,7 @@
 const box = document.getElementById('sky');
 if (!box) return;
 const TAU = Math.PI * 2, small = Math.min(innerWidth, innerHeight) < 700, DAY = document.documentElement.dataset.side === '4d', N = DAY ? small ? 5000 : 9500 : small ? 11000 : 24000;
-const AT = {reading: 'bagua', picks: 'luoshu', test: 'galaxy', live: 'galaxy', versions: 'helix', how: 'orbital'};
+const AT = {reading: 'bagua', picks: 'luoshu', winning: 'luoshu', test: 'galaxy', live: 'galaxy', versions: 'helix', how: 'orbital'};
 // Always the same picture, so nothing jumps between visits.
 let seed = 7; const R = () => (seed = seed * 16807 % 2147483647) / 2147483647, G = () => Math.sqrt(-2 * Math.log(R() + 1e-9)) * Math.cos(TAU * R());
 const ball = r => { const z = 2 * R() - 1, a = TAU * R(), s = Math.sqrt(1 - z * z); return [r * s * Math.cos(a), r * z, r * s * Math.sin(a)]; };

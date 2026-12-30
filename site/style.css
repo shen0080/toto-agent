@@ -122,7 +122,7 @@ button.top::after{content:'';width:9px;height:6px;background:currentColor;opacit
 [data-side="4d"] #dream-pin{box-shadow:0 1px 0 var(--line),0 -1px 0 var(--line)}
 /* A see-through sheet behind the words and tables on both sides: dark on TOTO, light on 4D. On TOTO it is denser behind the number tables, because the lit rings behind the picks looked like more numbers. The home page has its own on the 4D side, near the end. */
 :root{--sheet:rgb(8 11 25/.56);--rim:rgb(255 255 255/.06);--side:max(18px,5vw,calc((100vw - 1240px)/2));--edge:clamp(10px,2.2vw,30px);--pad:clamp(44px,6vw,88px)}
-[data-side="toto"] :is([data-view=picks],[data-view=test],[data-view=live]){--sheet:rgb(8 11 25/.8)}
+[data-side="toto"] :is([data-view=picks],[data-view=winning],[data-view=test],[data-view=live]){--sheet:rgb(8 11 25/.8)}
 [data-side="4d"]{--sheet:rgb(240 242 250/.62);--rim:rgb(20 24 51/.07)}
 :root main>[data-view]:not(.chapter){--pad:clamp(112px,16vh,160px)}
 :root :is(main>[data-view]:not(.chapter),main:not(:has([data-view]))>.band,#member>.band,main.band){position:relative;isolation:isolate}
@@ -185,9 +185,9 @@ form .speak[data-mode=on] button{background:#c4274a;animation:hear 1.4s ease-in-
 #ticker.still .run{overflow-x:auto;scrollbar-width:none}#ticker.still>button,#ticker.still ul+ul{display:none}
 @media(max-width:640px){#ticker .which>button{padding:0 10px;gap:6px;font-size:13px}#ticker a{padding:0 16px}#ticker{font-size:14px}}
 @media print{#ticker{display:none}}
-/* Winning numbers on the Picks pages (winners.js) */
-.winners{margin:32px 0;padding:clamp(20px,2.8vw,36px);border-radius:var(--round);background:var(--panel);box-shadow:inset 0 0 0 1px var(--line)}.winners:empty{display:none}
-.winners h3{margin:0 0 6px}.winners>p{margin:0 0 14px;max-width:none}.winners>:last-child{margin-bottom:0}.winners .stats{margin-top:20px}
+/* The Winning picks page (winners.js) */
+.winners{margin:20px 0 0;padding:clamp(18px,2.8vw,36px);border-radius:var(--round);background:var(--panel)}.winners:empty{display:none}
+.winners>p{margin:0 0 14px;max-width:none}.winners>:last-child{margin-bottom:0}.winners .stats{margin-top:20px}
 .won{border-top:1px solid var(--line);padding:16px 0}.won h4{margin:0 0 12px;font-size:18px;font-weight:500}.won h4 small{display:block;font-size:15px;font-weight:400;color:var(--soft)}
 .won-picks{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,270px),1fr));gap:18px 32px}.won-pick>span:first-child{display:block;margin-bottom:6px}.won-pick p{margin:6px 0 0;font-size:16px;line-height:1.45;color:var(--soft)}.won-pick strong{color:var(--ink)}
 .winners .num{font-size:23px}

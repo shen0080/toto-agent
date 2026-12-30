@@ -1,4 +1,4 @@
-"""The winning numbers shown on every game's Picks page: saved picks that won a prize in a real draw.
+"""The winning numbers shown on every game's Winning picks page: saved picks that won a prize in a real draw.
 
 Only picks saved before the draw are here, never the test on past draws or the training. The random rival is left out, because
 it is luck's stand-in and not a method. Used by agent/update.py, fourd/update.py and malaysia/run.py; site/winners.js shows it.

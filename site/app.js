@@ -35,7 +35,7 @@ function tabs(box, groups, head = '') {
 let bet = '6';                                   // the bet type shown on the picks and results views
 function show(d) {
   const change = t => { bet = t; show(d); };
-  for (const id of ['picks-bets', 'test-bets', 'live-bets']) Bets.selector($(id), bet, change);
+  for (const id of ['picks-bets', 'winning-bets', 'test-bets', 'live-bets']) Bets.selector($(id), bet, change);
   document.querySelectorAll('.bet-why').forEach(p => { p.hidden = bet === '6'; p.textContent = bet === 'roll' ? Bets.ROLL + L(' ', '') + Bets.WHY : Bets.WHY; });
   const n = d.next, r = d.replay, small = bet === '6', cost = Bets.cost(bet), title = Bets.name(bet), S = small ? r : r.bets[bet], spent = cost * r.draws;
   // one row for each method: wins, and the money if every prize amount is known

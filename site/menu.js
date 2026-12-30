@@ -70,7 +70,7 @@ const ELEMENT = {
   fire: ['fire', '大展鸿图', L('Fire: spread your wings toward great plans', '五行属火')], gate: ['metal', '鱼跃龙门', L('Metal: the carp leaps the dragon gate', '五行属金')], night: ['water', '美梦成真', L('Water: may your good dreams come true', '五行属水')]};
 // The forum shares the gold palace with Home but has its own wish.
 if (document.getElementById('sky')?.dataset.wish === 'forum') ELEMENT.hall = ['earth', '家业兴旺', L('May your home and work flourish', '')];
-const SCENE = {reading: 'wood', picks: 'wood', test: 'fire', live: 'fire', versions: 'fire'}, sky = document.getElementById('sky');
+const SCENE = {reading: 'wood', picks: 'wood', winning: 'wood', test: 'fire', live: 'fire', versions: 'fire'}, sky = document.getElementById('sky');
 function element(kind, title) {
   const [name, wish, note] = ELEMENT[kind];
   document.body.dataset.element = name; if (sky.dataset.scene !== kind) sky.dataset.scene = kind;

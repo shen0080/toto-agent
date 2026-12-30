@@ -21,6 +21,7 @@ const Lang = (() => {
     '<span class="toto">TOTO</span> Prediction': '<span class="toto">TOTO</span> 预测', 'TOTO Prediction, home': 'TOTO 预测，首页', 'Main menu': '主菜单',
     'Home': '首页', 'Picks': '选号', 'Results': '成绩', 'Members': '会员', '<span>Dream<span class="long"> numbers</span><span class="slim">s</span></span>': '解梦',
     'Log in': '登录', 'Privacy': '隐私',
+    'Winning picks': '中奖选号', 'Numbers that won a prize in a real draw': '在真实开彩中得奖的号码',
     'All picks': '全部选号', "The agent's six numbers, then every method's": '智能体的六个号码，以及每种方法的选号',
     'Reading': '卦象解读', 'Hetu, Luoshu and I Ching behind the pick': '选号背后的河图、洛书与易经', 'Test results': '测试成绩', 'Every method against random picks': '每种方法与随机选号的比较',
     'Live record': '实战记录', 'Real draws, win or lose': '真实开彩，输赢都记录', 'Revisions': '修订版', 'What changed in the agent and when': '智能体何时有了什么改变',

@@ -1,4 +1,4 @@
-"""The winning numbers on the Picks pages.  Usage: python3 tests/test_winners.py"""
+"""The winning numbers on the Winning picks pages.  Usage: python3 tests/test_winners.py"""
 import os, sys
 sys.path.insert(0, os.path.join(os.path.dirname(os.path.dirname(os.path.abspath(__file__))), 'agent'))
 from winners import showcase

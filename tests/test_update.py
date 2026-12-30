@@ -61,7 +61,7 @@ class Update(unittest.TestCase):
             u.update([{n: real[n]}, {n: real[n]}], self.at(n, 1, 9)); s2 = self.load('state.json')     # running again adds nothing
             self.assertEqual(s2['live'], s['live']); self.assertEqual(s2['results'][-1]['sources'], 2)
 
-        shown = self.load('site', 'data.json')['winners']; r = {x['draw']: x for x in s2['results']}                    # the Picks page shows every real win, and only those
+        shown = self.load('site', 'data.json')['winners']; r = {x['draw']: x for x in s2['results']}                    # the Winning picks page shows every real win, and only those
         for b, size in u.BETS.items():
             need = 2 if b == 'roll' else 3; real_wins = {(d, k) for d in r for k, t in self.load('picks', f'{d}.json')['lists'].items() if k != 'random_rival' and len(set(t[:size]) & set(real[d][1])) >= need}
             self.assertEqual({(x['draw'], p['method']) for x in shown['draws'] for p in x['picks'] if b in p['prizes']}, real_wins, b)
