@@ -52,6 +52,8 @@ function results(d) {
 const others = r => `<span>${game.my ? L('Special', '特别奖') : L('Starter', '入围奖')}</span><span class="nums">${r.starter.map(x => num(x)).join('')}</span><span>${L('Consolation', '安慰奖')}</span><span class="nums">${r.consolation.map(x => num(x)).join('')}</span>`;
 const board = r => `<div class="result"><span>${L('Top three', '头三奖')}</span><span class="nums">${PRIZES.map(([k]) => num(r[k])).join('')}</span></div><details class="the-rest all-23"><summary>${SEE()}</summary><div class="result">${others(r)}</div></details>`;
 const SEE = () => `<span>${L('See all 23 numbers', '查看全部 23 个号码')}</span><span>${L('Show the top three only', '只显示头三奖')}</span>`;
+const open23 = on => { $('latest-more').hidden = !on; $('latest-all').setAttribute('aria-expanded', on); $('latest-all').textContent = on ? L('Show the top three only', '只显示头三奖') : L('See all 23 numbers', '查看全部 23 个号码'); };
+$('latest-all').onclick = () => open23($('latest-more').hidden);
 
 // The old diagrams behind the pick, and what the divination checks did on this game's past draws.
 function reading(d) {
@@ -73,7 +75,7 @@ function show(d, g) {
   const n = d.next; game = g; since = d.replay.since;
   const newest = (r, draw, fresh = '') => {
     $('latest').innerHTML = PRIZES.map(([k, t]) => `<li><b>${t}</b>${num(r[k])}</li>`).join('');
-    $('latest-all').hidden = !r.starter; if (r.starter) { $('latest-all').firstElementChild.innerHTML = SEE(); $('latest-all').lastElementChild.innerHTML = others(r); }
+    $('latest-all').hidden = !r.starter; $('latest-more').innerHTML = r.starter ? others(r) : ''; open23(!!r.starter && !$('latest-more').hidden);
     $('latest-note').textContent = L(`${game.my ? game.name : `Draw ${draw}`}, ${day(r.date)}. Always check with ${game.by}.${fresh}`, `${game.my ? game.name : `第 ${draw} 期`}，${day(r.date)}。请以${game.by}公布为准。${fresh}`);
   };
   Live.stop(); newest(d.last, d.last_draw); if (!g.my) Live.watch('4d', n, r => newest(r, r.draw, Games.fresh()));

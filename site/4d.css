@@ -3,10 +3,14 @@
 body #picks .four b{font-size:clamp(26px,5vw,58px)}
 .num{display:inline-block;padding:1px 11px;border-radius:10px;background:rgb(var(--wash)/.09);font:500 20px/1.5 var(--text);letter-spacing:.1em;font-variant-numeric:lining-nums tabular-nums}
 .num.hit{background:var(--hot);color:var(--on)}
-.opening .top3 #latest li{grid-template-columns:minmax(0,1fr) auto}#latest .num{font-size:22px}
+/* The latest result: each prize over its number, side by side, with the draw on the left and the button on the right where there is room. */
+#top3 #latest{display:flex;gap:clamp(8px,2.4vw,34px)}#top3 #latest li{display:grid;grid-template-columns:auto;gap:5px;padding:0;border:0;justify-items:start}#latest li b:first-child{font-size:15px;font-weight:500;color:var(--soft)}
+#latest .num{font-size:clamp(17px,5.6vw,30px);line-height:1.35;padding:2px clamp(8px,2.4vw,16px);color:var(--ink);border-radius:12px;letter-spacing:.08em}#latest li:first-child .num{background:var(--ink);color:var(--on,#fff)}
+#latest-all{justify-self:start}#latest-more{grid-column:1/-1;margin:2px 0 6px}
+@media(min-width:901px){#top3{grid-template-columns:minmax(0,280px) minmax(0,1fr) auto;grid-template-rows:auto auto;gap:2px 40px}#top3-title{align-self:end}#top3 #latest{grid-area:1/2/3/3}#latest-all{grid-area:1/3/3/4;justify-self:end}#top3 #latest-note{grid-area:2/1/3/2;align-self:start;line-height:1.4}#latest-more{margin-top:14px}#top3 .home-top{grid-column:1/-1;margin-top:12px}}@media(min-width:901px) and (max-width:1100px){#top3{grid-template-columns:minmax(0,200px) minmax(0,1fr) auto;gap:2px 24px}#top3 #latest{gap:14px}#latest .num{font-size:24px;padding:3px 11px}}
 .result{display:grid;grid-template-columns:auto minmax(0,1fr);gap:8px 18px;align-items:start;margin:10px 0}.result>span:nth-child(odd){color:var(--soft);font-size:16px;line-height:34px}
 .nums{display:flex;flex-wrap:wrap;gap:5px}.nums .num{font-size:17px;padding:2px 8px}
-#top3 .all-23{grid-column:1/-1}@media(min-width:901px){#top3 .all-23:not([open]){grid-column:1}#top3 .all-23:not([hidden]):not([open])+.small{grid-column:2}}.all-23>summary{width:fit-content;min-height:44px;display:flex;align-items:center;margin:0;cursor:pointer;font-weight:500;text-decoration:underline;text-underline-offset:4px}.all-23 .result{margin:4px 0 10px}
+.all-23>summary{width:fit-content;min-height:44px;display:flex;align-items:center;margin:0;cursor:pointer;font-weight:500;text-decoration:underline;text-underline-offset:4px}.all-23 .result{margin:4px 0 10px}
 .pick .num{font-size:23px}
 .bet-four{grid-template-columns:minmax(0,1.5fr) 80px 150px minmax(0,1.4fr)}
 @media(max-width:640px){.bet-four,.bet-four.head{grid-template-columns:minmax(0,1fr) 60px 92px}.bet-four>:last-child{grid-column:1/-1}.bet-four.head>:last-child{display:none}.result{grid-template-columns:minmax(0,1fr);gap:2px}}
