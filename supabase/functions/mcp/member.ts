@@ -2,7 +2,7 @@
 // again (migration agents). Nothing here can change or retire a method, or touch the 八字, the forum or the account.
 import { createRemoteJWKSet, jwtVerify } from "npm:jose@6.2.3";
 import { z } from "npm:zod@4.6.7";
-import { site } from "./data.ts";
+import { page } from "./games.ts";
 import { findMethod, type Game, ingredients, nameOf } from "./names.ts";
 import { Pick, Pick4D } from "./pick.js";
 import { totoCost } from "./rules.ts";
@@ -24,9 +24,9 @@ export async function token(req: Request): Promise<string | null> {
 }
 
 export class Tell extends Error {} // a problem the agent can fix; its words are sent as they are
-async function rpc(t: string, name: string, body: unknown) {
+export async function rpc(t: string | null, name: string, body: unknown) {
   const key = env("SUPABASE_ANON_KEY") || Object.values<string>(JSON.parse(env("SUPABASE_PUBLISHABLE_KEYS")))[0];
-  const r = await fetch(`${env("SUPABASE_URL")}/rest/v1/rpc/${name}`, { method: "POST", headers: { apikey: key, authorization: `Bearer ${t}`, "content-type": "application/json" }, body: JSON.stringify(body), signal: AbortSignal.timeout(15_000) });
+  const r = await fetch(`${env("SUPABASE_URL")}/rest/v1/rpc/${name}`, { method: "POST", headers: { apikey: key, ...(t ? { authorization: `Bearer ${t}` } : {}), "content-type": "application/json" }, body: JSON.stringify(body), signal: AbortSignal.timeout(15_000) });
   const text = await r.text(), out = text ? JSON.parse(text) : null;
   if (r.ok) return out;
   if (out?.code === "P0001" || out?.code === "42501") throw new Tell(`${out.message} ${/display name/.test(out.message) ? "The member does that at https://tiobehpio.com/methods.html." : /Retire/.test(out.message) ? "The member can retire one at https://tiobehpio.com/methods.html." : ""}`.trim());
@@ -44,7 +44,7 @@ const describe = (game: Game, r: Any) => ({
 });
 /** The method's numbers for the next draw, by the same rule as the site; the next update saves the same ones. */
 async function coming(game: Game, rules: Any) {
-  const next = (await site(game)).next, P: Any = game === "toto" ? Pick : Pick4D;
+  const next = (await page(game)).next, P: Any = game === "toto" ? Pick : Pick4D;
   if (Date.now() >= P.closes(next)) return { note: `Draw ${next.draw} has closed. Numbers for the draw after it come once the result is in.` };
   const numbers = P.ticket(rules, next, null);
   return numbers ? { draw: next.draw, date: next.date, numbers } : { note: `None of its ingredients has numbers for draw ${next.draw}.` };

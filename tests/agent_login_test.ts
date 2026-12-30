@@ -78,7 +78,7 @@ eq("Don't allow gives no code", /error=access_denied/.test((await http("POST", `
 // ---------- what the agent can do ----------
 const call = async (c: Client, name: string, args: Record<string, unknown>) => { const r: Any = await c.callTool({ name, arguments: args }); let v; try { v = JSON.parse(r.content[0].text); } catch { v = r.content[0].text; } return { v, bad: !!r.isError }; };
 const tools = (await a.c.listTools()).tools;
-eq("seven functions, two of which write", tools.map((t) => [t.name, t.annotations?.readOnlyHint]), [["get_results", true], ["get_prediction", true], ["get_track_record", true], ["check_numbers", true], ["my_methods", true], ["save_toto_method", false], ["save_4d_method", false]]);
+eq("two functions write, and all the others only read", [tools.filter((t) => !t.annotations?.readOnlyHint).map((t) => t.name), tools.length], [["save_toto_method", "save_4d_method"], 13]);
 let r = await call(a.c, "my_methods", { game: "toto" });
 eq("it sees Ann's method, not Bob's", r.v.methods.map((m: Any) => m.name), ["Secret one"]);
 eq("but no numbers that come from her 八字", [r.v.methods[0].next.numbers, r.v.methods[0].last], [undefined, undefined]);
@@ -139,7 +139,7 @@ const [h, p, s] = a.token.split("."), enc = (o: unknown) => btoa(JSON.stringify(
 eq("changed, unsigned, or the member's own site token", [(await raw(`${h}.${enc({ ...claims, sub: "00000000-0000-0000-0000-000000000000" })}.${s}`)).status, (await raw(`${enc({ alg: "none" })}.${p}.`)).status, (await raw(ann)).status], [401, 401, 401]);
 const hs = `${enc({ alg: "HS256", kid: "test" })}.${p}`, k = await crypto.subtle.importKey("raw", new TextEncoder().encode(JSON.stringify(jwk)), { name: "HMAC", hash: "SHA-256" }, false, ["sign"]);
 eq("signed with the public key", (await raw(`${hs}.${btoa(String.fromCharCode(...new Uint8Array(await crypto.subtle.sign("HMAC", k, new TextEncoder().encode(hs))))).replace(/=+$/, "").replace(/\+/g, "-").replace(/\//g, "_")}`)).status, 401);
-x = await raw(a.token, "/mcp"); eq("the open address stays open, without the member functions", [x.status, x.body.includes("save_toto_method"), x.body.includes("get_results")], [200, false, true]);
+x = await raw(a.token, "/mcp"); eq("the address without a login is closed, even with a token", [x.status, x.body.includes("get_results")], [410, false]);
 eq("and never asks for a login", (await fetch(MCP + "/.well-known/oauth-protected-resource")).status, 404);
 
 // ---------- the member's side is as before, and Disconnect works at once ----------

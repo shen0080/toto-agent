@@ -45,4 +45,4 @@ const Prizes = (() => {
   }
   return {toto, fourD, orders, cost, score};
 })();
-if (typeof module !== 'undefined') module.exports = Prizes;
+if (typeof module !== 'undefined') module.exports = Prizes; else self.Prizes = Prizes;       // the second for the agents' connector (supabase/functions/mcp/games.ts)
