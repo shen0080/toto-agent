@@ -22,7 +22,9 @@ const Training = (() => {
   const swarm = (xs, r) => { const put = []; return xs.map((x, i) => [x, i]).sort((a, b) => a[0] - b[0]).map(([x, i]) => {
     let y = 0; for (let k = 0; put.some(p => (p[0] - x) ** 2 + (p[1] - y) ** 2 < (2 * r) ** 2); k++) y = (k % 2 ? 1 : -1) * Math.ceil((k + 1) / 2) * r * .5;
     put.push([x, y]); return {i, x, y}; }).sort((a, b) => a.i - b.i); };
-  return {CHANCE, spread, SPREAD_4D, next, state, parts, words, mean, swarm};
+  // The real history's place among the made-up ones that are replayed as often, once each has been played 3 times. t: {real: [replays, total], 0: [...], ...}
+  const place = (t, twins = 20) => { const {real, ...x} = t || {}, all = Object.values(x), avg = ([n, sum]) => sum / n; return !real || all.length < twins || all.some(([n]) => n < 3) ? null : 1 + all.filter(y => avg(y) > avg(real)).length; };
+  return {place, CHANCE, spread, SPREAD_4D, next, state, parts, words, mean, swarm};
 })();
 if (typeof module !== 'undefined') module.exports = Training;
 else if (document.getElementById('training')) {                    // the home page borrows only the part above
@@ -178,6 +180,23 @@ function chart(u) {
   show(0); if (!still) new IntersectionObserver(es => { const now = es[es.length - 1].isIntersecting; if (now && !seen) { seen = true; requestAnimationFrame(frame); } seen = now; }).observe($('ring'));
 }
 
+// ---------- how the search itself gets better ----------
+let debate = null;
+function ways(d) {
+  const T = d && d.twins && Training.place(d.twins), n = d?.drills?.replays, pct = ([k, sum]) => Math.round(sum / k * 100), by = d?.learned?.debate, both = by && by[0]?.[0] >= 30 && by[1]?.[0] >= 30;
+  const card = (title, text, now) => `<article class="entry"><h3>${title}</h3><p>${text}</p>${now ? `<p class="luck">${now}</p>` : ''}</article>`;
+  const list = debate ? `<details><summary>${L('See the formulas they kept', '查看保留的公式')}</summary><ul class="uses">${debate[game.digits ? '4d' : 'toto'].map(x => `<li><b>${esc(x.by)}</b><span>${L(', ', '，')}${esc(Training.words(x.formula, name, STEPS))}</span></li>`).join('')}</ul></details>` : '';
+  $('ways').innerHTML = `<h2>${L('How it learns to search better', '它如何学会更好地搜索')}</h2><p>${L('Recursive self-improvement means the agent also improves the way it looks for formulas. These methods were added on 30 December 2026.', '递归自我改进，是指智能体连寻找公式的方式也一并改进。以下方法于 2026 年 12 月 30 日加入。')}</p><div class="ways">` + [
+    card(L('Practice drills', '练习题'), L('We hide a faint pattern in random draws and let the agent search for it blind. Because we know the pattern is there, we can see which search settings really find it. The agent learns its settings only from these drills, not from lucky scores on real draws.', '我们在随机开彩中藏入一个微弱的规律，让智能体在看不到结果的情况下寻找。因为确知规律存在，就能看出哪些搜索设定真正有效。智能体只从练习题学习设定，不受真实开彩上的侥幸得分影响。'),
+      n ? L(`So far it has found <strong>${pct([n, d.drills.total])}%</strong> of what was hidden, over ${many(n)} ${n === 1 ? 'drill' : 'drills'}.`, `至今做了 ${many(n)} 道练习题，找出了所藏规律的 <strong>${pct([n, d.drills.total])}%</strong>。`) : L('The first drills are still to come.', '首批练习题尚未进行。')),
+    card(L('Twenty made-up rivals', '二十段虚构历史'), L('There is only one real history, and it is replayed again and again. So the agent also replays 20 made-up histories again and again, then ranks the real one among them. A real pattern should hold first place. Luck alone puts it first about once in 21 times.', '真实历史只有一段，而且反复重演。所以智能体也反复重演 20 段虚构历史，再看真实历史排第几。若真有规律，它应稳居第一；单凭运气，约 21 次中也有 1 次排第一。'),
+      T ? L(`Right now the real history is in place <strong>${T} of 21</strong>.`, `目前真实历史在 21 段中排<strong>第 ${T}</strong>。`) : L('The ranking appears once every made-up history has been replayed 3 times.', '每段虚构历史各重演 3 次后，排名就会显示。')),
+    card(L('A debate between AI models', 'AI 模型辩论'), L("Models from OpenAI and Alibaba (Qwen) debated with Claude, without seeing any results. They proposed formulas, attacked each other's and voted. In the first round, with a Google model too, they criticised the training itself. That led to the drills and the rivals. Some replays start from the debate's formulas and some from nothing, and the drills show which works better.", 'OpenAI 与阿里巴巴（Qwen）的模型和 Claude 在看不到任何开彩结果的情况下辩论：各自提出公式、互相质疑，再投票。第一轮还有 Google 的模型参与，专门批评训练方法本身，练习题与虚构历史由此而来。部分重演从辩论所得的公式开始，部分从零开始，由练习题判断哪种更好。') + ` <a href="https://github.com/shen0080/toto-agent/blob/main/docs/debates/2026-12-30.md">${L('Read the debate', '阅读辩论')}</a>`,
+      (both ? L(`In the drills, replays that start from the debate find ${pct(by[1])}% of the pattern. Those that start from nothing find ${pct(by[0])}%.`, `在练习题中，从辩论公式开始的重演找出 ${pct(by[1])}% 的规律，从零开始的找出 ${pct(by[0])}%。`) : L('It is too early to say if the debate helps.', '辩论是否有帮助，目前言之尚早。')) + list),
+    card(L('Tried and dropped', '试过后放弃'), L('Two more ideas found no more of the hidden patterns, so the agent does not use them. One let the best 5, 20 or 60 formulas vote together. The other kept only formulas that did well in every quarter of the past.', '另有两个想法没能找出更多所藏的规律，因此不采用：一是让最好的 5、20 或 60 个公式一起投票；二是只保留在过往每个四分之一时段都表现良好的公式。'))].join('') + '</div>';
+}
+fetch(main.dataset.from.replace(/training\/$/, 'main/agent/debate.json')).then(r => r.ok ? r.json() : null).then(x => { debate = x; ways(data); }).catch(() => {});
+
 // ---------- the ingredients ----------
 function shelf(used) {
   $('ingredients-text').textContent = L(`A formula mixes some of ${Object.keys(INFO).length} ingredients. ${game.digits ? 'Before a draw, each one gives every digit from 0 to 9 a value in each of the four places. The highest total in each place becomes the pick.' : `Each one gives every number from 1 to ${game.balls} a value before a draw, and the six highest totals become the pick.`}${used.size ? ' An orange dot marks what the best 3 on real draws used.' : ''}`, `公式由 ${Object.keys(INFO).length} 种材料中的几种混合而成。${game.digits ? '每种材料在开彩前为四个位的每个数字 0 至 9 给出一个数值，每一位总值最高的数字就是选号。' : `每种材料在开彩前为 1 至 ${game.balls} 的每个号码给出一个数值，总值最高的六个就是选号。`}${used.size ? '橙色圆点标示真实开彩前三名所用的材料。' : ''}`);
@@ -191,14 +210,14 @@ async function load() {
     const d = await r.json(); if (g !== game || data && data.updated === d.updated) return;
     data = d; started = +new Date(d.last ? d.last.started : d.updated); $('next').dataset.is = ''; tick();
     if (d.last) { draws = d.last.real.top[0].draws; $('ring-draws').textContent = many(draws); last(d); }
-    hours(d); shelf(new Set(d.last ? d.last.real.top.flatMap(e => Training.parts(e.formula)) : []));
+    hours(d); ways(d); shelf(new Set(d.last ? d.last.real.top.flatMap(e => Training.parts(e.formula)) : []));
   } catch (e) { console.error(e); if (g === game && !data) $('next').innerHTML = `<p>${L("The latest training didn't load. This page tries again every minute.", '最新的训练未能载入，本页每分钟会再试一次。')}</p>`; }
 }
 // Each game has its own training. The last game's numbers go before the next one's are loaded.
 Games.follow(g => {
   game = g; chance = g.digits ? .4 : 36 / g.balls; shelves = shelfFor(g); INFO = Object.assign({}, ...shelves.map(s => s[1])); data = null; started = 0;
   ['last', 'best', 'hours'].forEach(i => { $(i).hidden = true; }); $('ring-draws').textContent = ''; $('next').dataset.is = ''; $('next').innerHTML = `<p>${L('Loading the latest training…', '正在载入最新训练…')}</p>`;
-  shelf(new Set()); load();
+  ways(null); shelf(new Set()); load();
 });
 setInterval(() => data ? tick() : Date.now() - asked > 6e4 && load(), 1000);
 document.addEventListener('visibilitychange', () => { if (!document.hidden) tick(); });

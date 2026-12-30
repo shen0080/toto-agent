@@ -32,6 +32,14 @@ def coded(f, names): return names.index(f) if isinstance(f, str) else (f[0], *(c
 def ties(ids, n=49): return np.array([np.random.default_rng([i, 6] if n == 49 else [i, 6, n]).random(n) for i in ids], np.float32)*1e-3
 
 
+
+def debated(kind, names):
+    """The formulas a replay starts with, from the debate between AI models. A game without a bonus ball leaves out those that need it."""
+    with open(os.path.join(ROOT, 'agent', 'debate.json')) as f: d = json.load(f)[kind]
+    known = lambda f: f in names if isinstance(f, str) else all(map(known, f[1:]))
+    return [(0., coded(x['formula'], names)) for x in d if known(x['formula'])]
+
+
 def lottery(game='singapore'):
     """One game's results, oldest first. ids number the draws: Singapore's own numbers, or for a Malaysian game the day it
     was drawn, counted in days. keys are how the site names a draw. X is None for a game without a bonus ball."""

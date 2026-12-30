@@ -46,11 +46,25 @@ s = [i for i, d in enumerate(ids) if d in formulas.SEALED]; assert len(s) == 104
 M3, X3 = M.copy(), X.copy(); M3[s], X3[s] = train.fake((104, 49), np.random.default_rng(3)); r3, seen3, _ = life(M3, X3)
 assert all(a.shape == b.shape and (a == b).all() for a, b in zip(seen, seen3)); assert base['draws'] == len(ids)-104-rsi.FIRST
 
+# Practice drills: a hidden pattern that is there but faint, and played blind like everything else.
+import drills
+cal = [v for _, v in features.calendar(days, ids).values()]
+for k in range(12):
+    m, x, most = drills.toto(M.shape, cal, True, np.random.default_rng(k)); assert (m.sum(1) == 6).all() and (x.sum(1) == 1).all() and not (m & x).any() and 0 < most < .3
+kinds, drills.KINDS = drills.KINDS, ['worn']; m, _, most = drills.toto((20000, 49), cal, True, np.random.default_rng(4)); drills.KINDS = kinds
+assert abs(np.sort(m.mean(0))[-6:].sum()-36/49-most) < .02, 'a perfect formula does not score what the drill says'
+d = train.replay((5, {**S, 'debate': 1}, 'drill', 'singapore')); assert set(d) == {'real', 'share', 'settings', 'blocks'} and -3 < d['share'] < 3
+with open(os.path.join(os.path.dirname(formulas.__file__), 'debate.json')) as f: talk = json.load(f)
+assert len(formulas.debated('toto', names)) == len(talk['toto']) and len(formulas.debated('toto', ['hot_all', 'momentum'])) == 1
+assert all(rsi.size(f) <= min(train.SETTINGS['size']) for _, f in formulas.debated('toto', names))
+a, b, c = (train.replay((n, {**S, 'debate': 1}, False)) for n in (3, 3+train.TWINS, 4)); assert a['moment']['win'] is not None and a['hits'] != b['hits'] != c['hits']      # the same made-up history, searched anew
+
 F, _ = train.fake((500, 49), np.random.default_rng(1)); assert (F.sum(1) == 6).all()
 assert train.choose({'size': {'6': [400, 400*.70], '12': [400, 400*.70], '18': [400, 400*.80]}}, np.random.default_rng(1))['size'] == 18
 with tempfile.TemporaryDirectory() as t:
     q = os.path.join(t, 'training.json'); train.main(q, 0); train.main(q, 0); x = json.load(open(q))
     assert x['real']['replays'] == x['fake']['replays'] == 4 and x['best'][0]['average'] == x['real']['best'] and x['formulas'] == sum(b['tested'] for b in x['best'])
+    assert x['drills']['replays'] == 2*train.WORKERS == sum(n for n, _ in x['learned']['debate'].values()) and len(x['last']['drills']) == train.WORKERS and x['twins']['real'][0] == 4 and sum(n for k, (n, _) in x['twins'].items() if k != 'real') == 4
     l = x['last']; assert len(x['runs']) == 2 and x['runs'][-1]['ended'] == l['ended'] == x['updated'] and l['started'] <= l['ended'] and sum(u['formulas'] for u in x['runs']) == x['formulas']
     for k in ('real', 'fake'):                                                     # what the Hourly training page shows
         assert x['runs'][-1][k][0] == len(l[k]['scores']) == 2 and len(l[k]['top']) == 2 and l[k]['top'][0]['average'] >= l[k]['top'][1]['average']
