@@ -128,15 +128,19 @@ class Game:
 
     def record(self, upto): return Record(self.game, self.tested+[d for d in self.picks if FIRST_LIVE <= d <= upto], self.picks, self.results)
 
-    def test(self):
-        """Every method on past draws. The newest sealed draws are never scored."""
+    def played(self):
+        """(the record, {draw: every method's pick}) on the past test's draws."""
         rec = self.record(0); T_ = {d: dict(self.picks[d]) for d in rec.draws}
         for d, a in zip(rec.draws, rec.picks(FIRST)): T_[d]['agent'] = [int(x)+1 for x in a]
         for m in BEST+REST:                                                      # the twelve the agent invented itself; it doesn't use them
             own = play(m, self.M)
             for i, k in enumerate(self.keys):
                 if k in T_: T_[k][m] = own[i][:6]
-        n = len(rec.draws); each = TOTO[self.game]['cost']; r = np.random.default_rng(4); p = P_WIN[self.n]
+        return rec, T_
+
+    def test(self):
+        """Every method on past draws. The newest sealed draws are never scored."""
+        rec, T_ = self.played(); n = len(rec.draws); each = TOTO[self.game]['cost']; r = np.random.default_rng(4); p = P_WIN[self.n]
         wins = r.binomial(n, p, 400000); tiers = tier_chances(self.game); money = r.multinomial(n, [q for q, _ in tiers]+[1-sum(q for q, _ in tiers)], 400000)[:, :-1] @ np.array([x for _, x in tiers])
         out = {}
         for m in ['agent', *METHODS, *VOTES, *BEST, *REST]:

@@ -54,7 +54,7 @@ window.Games = (() => {
   });
   /* Calls show(data, game) with the chosen game's data now and after every change, or fail(error). A slow answer for a game that is no longer chosen is dropped. */
   const loaded = {};
-  const blank = () => ['winners', 'picks-table', 'picks-text', 'families', 'test-text', 'money-text', 'test-note', 'chart', 'live-body', 'recipes'].forEach(i => { const e = document.getElementById(i); if (e) e.innerHTML = ''; });      // never the last game's numbers under this one's name
+  const blank = () => ['winners', 'past-wins', 'picks-table', 'picks-text', 'families', 'test-text', 'money-text', 'test-note', 'chart', 'live-body', 'recipes'].forEach(i => { const e = document.getElementById(i); if (e) e.innerHTML = ''; });      // never the last game's numbers under this one's name
   const use = (show, fail = () => {}) => follow(g => {
     loaded[g.id] ||= fetch(g.data, {cache: 'no-cache'}).then(r => { if (!r.ok) throw Error(r.status); return r.json(); });
     loaded[g.id].then(d => { if (g === now) show(d, g); }).catch(e => { delete loaded[g.id]; console.error(e); if (g === now) { blank(); fail(e); } });

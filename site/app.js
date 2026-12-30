@@ -59,8 +59,9 @@ function show(d) {
       `智能体的选号起得第 ${g.hexagram} 卦，第 ${g.moving_line} 爻动（红色），变为第 ${g.changed} 卦。梅花易数断为${g.plum_blossom ? '吉' : '不吉'}，八字断为${g.bazi ? '吉' : '不吉'}。在我们的测试中，断为吉的选号并没有更常中奖。`);
   } else document.querySelectorAll('[data-view=reading]').forEach(e => e.hidden = true), document.querySelectorAll('a[href$="#reading"]').forEach(a => a.remove()), $('tray').innerHTML = L('<h3>The next picks are on their way</h3><p>They appear here after the latest result is scored.</p>', '<h3>下一期选号即将出炉</h3><p>最新结果计分后便会显示在这里。</p>');
 
-  Winners.toto($('winners'), d, {bet, title, name, day, size: Bets.SIZE[bet], balls: (p, win) => big(p.numbers, bet, win), money: Bets.sgd,
-    others: Bets.TYPES.filter(b => b !== bet).map(b => [Bets.name(b), d.winners?.totals[b]?.wins])});
+  const won = {bet, title, name, day, size: Bets.SIZE[bet], balls: (p, win) => big(p.numbers, bet, win), money: Bets.sgd, groups: FAMILIES, tested: k => k in by,
+    others: Bets.TYPES.filter(b => b !== bet).map(b => [Bets.name(b), d.winners?.totals[b]?.wins])};
+  Winners.toto($('winners'), d, won); Winners.past($('past-wins'), {...won, file: 'toto'});
 
   const top = rows.reduce((a, b) => b.wins > a.wins ? b : a), max = Math.max(top.wins, S.high) * 1.08, at = w => `${w / max * 100}%`;
   $('test-title').textContent = L(`On ${r.draws.toLocaleString('en-SG')} past draws, no method clearly beat random picks`, `过往 ${r.draws.toLocaleString('en-SG')} 期开彩中，没有方法明显胜过随机选号`);

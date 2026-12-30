@@ -37,6 +37,7 @@ The four 4D games train too (`fourd/formula4d.py`, files `training-4d-GAME.json`
 | `state.json` | versions, challengers and live scores |
 | `site/` | the website: `index.html` (content), `style.css` (all styling), `app.js` (fills in `data.json`), `dream.html` (dream decipherer, runs in the browser and stores nothing) |
 | `agent/winners.py`, `site/winners.js` | the numbers that won a prize in a real draw, on every game's Winning picks page. Only picks saved before the draw count, and the random rival is left out |
+| `agent/past_wins.py`, `site/past/` | the second part of that page, marked as a test: each method's biggest wins on past draws. Run it again for each game when a method is added |
 | `site/crowd.js`, `toto/new-angles/` | the crowd score on the picks, and the study of players it comes from |
 | `schedule.json` | dates of special draws that aren't on a Monday or Thursday, such as `{"4260": "2027-02-12"}` |
 
