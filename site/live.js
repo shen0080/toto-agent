@@ -8,7 +8,11 @@
   /* The awaited draw in the file, or null if it isn't there yet or doesn't look right. */
   function find(side, next, file) {
     const r = (file[side === '4d' ? 'fourD' : 'toto'] || []).find(x => x.draw_no === +next.draw && x.draw_date === next.date); if (!r) return null;
-    if (side === '4d') return [r.first, r.second, r.third].every(x => /^\d{4}$/.test(x)) ? {draw: r.draw_no, date: r.draw_date, first: r.first, second: r.second, third: r.third} : null;
+    if (side === '4d') {                                              // a number like a year may be this source's one known mistake (fourd/update.py): then only what is sure is shown
+      const sure = l => l.every(x => /^\d{4}$/.test(x) && !(x >= '2000' && x <= '2039')), starter = [...(r.starters || [])].sort(), consolation = [...(r.consolations || [])].sort();
+      if (!sure([r.first, r.second, r.third])) return null;
+      return {draw: r.draw_no, date: r.draw_date, first: r.first, second: r.second, third: r.third, ...(starter.length === 10 && consolation.length === 10 && sure([...starter, ...consolation]) ? {starter, consolation} : {})};
+    }
     const win = [...(r.numbers || [])].sort((a, b) => a - b), all = [...win, r.additional];
     return win.length === 6 && new Set(all).size === 7 && all.every(x => Number.isInteger(x) && x > 0 && x < 50) ? {draw: r.draw_no, date: r.draw_date, win, extra: r.additional} : null;
   }

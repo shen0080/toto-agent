@@ -46,9 +46,12 @@ function results(d) {
     : `<p>${L(`No ${game.my ? game.name : '4D'} draws scored yet.${n ? ` The first is ${game.my ? 'the draw' : 'draw ' + n.draw} on ${day(n.date)}, and the result should appear here by the next morning.` : ''} Every draw stays on this record, win or lose.`, `尚未有${game.my ? game.name : ' 4D '}开彩计分。${n ? `第一期是${day(n.date)}${game.my ? '的开彩' : `的第 ${n.draw} 期`}，结果应会在次日早上显示在这里。` : ''}无论输赢，每一期都会留在这份记录中。`)}</p>`) + d.history.map(h => {
     const x = h.bets?.[bet], won = x && Object.entries(x.winners);
     return `<div class="draw"><h3>${day(h.date)}${game.my ? '' : L(`, draw ${h.draw}`, `，第 ${h.draw} 期`)}</h3>${x ? `<p>${L("Agent's pick, version ", '智能体选号，版本 ')}${esc(h.version)} ${num(h.agent, x.prize)} ${cash(x.prize - x.cost)}</p>` : ''}${board(h.result)}
-      ${x ? `<p>${won.length ? L(`${won.length} of ${h.picks} picks won with ${title(bet)}: ${won.map(([k, v]) => `${name(k)} (${money(v)})`).join(', ')}.`, `以${title(bet)}投注，${h.picks} 个选号中有 ${won.length} 个中奖：${won.map(([k, v]) => `${name(k)}（${money(v)}）`).join('、')}。`) : L(`None of the ${h.picks} picks won with ${title(bet)}.`, `以${title(bet)}投注，${h.picks} 个选号都没有中奖。`)}</p>` : ''}<p class="small">${esc(h.notes.map(Lang.tr).join(L(' ', '')))} ${L(`Result confirmed by ${h.sources} sources.`, `开彩结果已由 ${h.sources} 个来源核实。`)}</p></div>`; }).join('');
+      ${x ? `<p>${won.length ? L(`${won.length} of ${h.picks} picks won with ${title(bet)}: ${won.map(([k, v]) => `${name(k)} (${money(v)})`).join(', ')}.`, `以${title(bet)}投注，${h.picks} 个选号中有 ${won.length} 个中奖：${won.map(([k, v]) => `${name(k)}（${money(v)}）`).join('、')}。`) : L(`None of the ${h.picks} picks won with ${title(bet)}.`, `以${title(bet)}投注，${h.picks} 个选号都没有中奖。`)}</p>` : ''}<p class="small">${esc(h.notes.map(Lang.tr).join(L(' ', '')))} ${L(`Result from ${h.sources} source${h.sources === 1 ? '' : 's'}.`, `开彩结果来自 ${h.sources} 个来源。`)}</p></div>`; }).join('');
 }
-const board = r => `<div class="result"><span>${L('Top three', '头三奖')}</span><span class="nums">${PRIZES.map(([k]) => num(r[k])).join('')}</span><span>${game.my ? L('Special', '特别奖') : L('Starter', '入围奖')}</span><span class="nums">${r.starter.map(x => num(x)).join('')}</span><span>${L('Consolation', '安慰奖')}</span><span class="nums">${r.consolation.map(x => num(x)).join('')}</span></div>`;
+// The top three prizes first; a link opens the other twenty.
+const others = r => `<span>${game.my ? L('Special', '特别奖') : L('Starter', '入围奖')}</span><span class="nums">${r.starter.map(x => num(x)).join('')}</span><span>${L('Consolation', '安慰奖')}</span><span class="nums">${r.consolation.map(x => num(x)).join('')}</span>`;
+const board = r => `<div class="result"><span>${L('Top three', '头三奖')}</span><span class="nums">${PRIZES.map(([k]) => num(r[k])).join('')}</span></div><details class="the-rest all-23"><summary>${SEE()}</summary><div class="result">${others(r)}</div></details>`;
+const SEE = () => `<span>${L('See all 23 numbers', '查看全部 23 个号码')}</span><span>${L('Show the top three only', '只显示头三奖')}</span>`;
 
 // The old diagrams behind the pick, and what the divination checks did on this game's past draws.
 function reading(d) {
@@ -70,6 +73,7 @@ function show(d, g) {
   const n = d.next; game = g; since = d.replay.since;
   const newest = (r, draw, fresh = '') => {
     $('latest').innerHTML = PRIZES.map(([k, t]) => `<li><b>${t}</b>${num(r[k])}</li>`).join('');
+    $('latest-all').hidden = !r.starter; if (r.starter) { $('latest-all').firstElementChild.innerHTML = SEE(); $('latest-all').lastElementChild.innerHTML = others(r); }
     $('latest-note').textContent = L(`${game.my ? game.name : `Draw ${draw}`}, ${day(r.date)}. Always check with ${game.by}.${fresh}`, `${game.my ? game.name : `第 ${draw} 期`}，${day(r.date)}。请以${game.by}公布为准。${fresh}`);
   };
   Live.stop(); newest(d.last, d.last_draw); if (!g.my) Live.watch('4d', n, r => newest(r, r.draw, Games.fresh()));
