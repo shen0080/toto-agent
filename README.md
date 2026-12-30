@@ -29,6 +29,7 @@ The four 4D games train too (`fourd/formula4d.py`, files `training-4d-GAME.json`
 | Path | What it holds |
 |---|---|
 | `agent/` | the update, the recipes and past tickets used for learning |
+| `toto/rsi/drills.py`, `agent/debate.json`, `docs/debates/` | the practice drills that teach the search its settings, and the formulas and record of the debate between AI models |
 | `agent/train.py`, `agent/formulas.py`, `toto/rsi/` | the agent's search for its own formulas, and the first experiment with it |
 | `toto/` | the prediction methods, their test scores and all past results |
 | `picks/` | saved picks, one file per draw; never edited |

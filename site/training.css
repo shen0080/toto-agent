@@ -18,6 +18,7 @@
 .entry .mini b{width:32px;height:32px}.entry .mini b.hit{background:var(--c);color:#0a0d1a}.entry .luck{margin-top:auto;padding-top:12px;border-top:1px solid var(--line)}
 .entry details{margin-bottom:12px;font-size:15px}summary{cursor:pointer;min-height:32px;color:var(--soft)}summary:hover{color:var(--ink)}.entry code{display:block;padding:10px 12px;border-radius:10px;background:rgb(var(--wash)/.06);font:400 14px/1.55 var(--text);overflow-wrap:anywhere}
 .entry header .versus{display:none}
+.ways{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px 22px;margin-top:22px}.ways h3{margin:0 0 8px;font-size:20px}.ways p.luck{margin-bottom:0;color:var(--soft)}.ways details{margin:10px 0 0}
 .line{fill:none;stroke:var(--c);stroke-width:2;stroke-linejoin:round}.spot{fill:var(--c);stroke:#0b0f1f;stroke-width:2}.luckband{fill:rgb(var(--wash)/.1)}.key .is-real,.key .is-fake{gap:0}.key .dash{width:22px;border-top:2px dashed var(--ink);opacity:.75}
 .table{margin-top:14px;font-size:15px}.table table{border-collapse:collapse;width:100%;max-width:720px;font-variant-numeric:tabular-nums lining-nums}.table :is(td,th){padding:8px 10px 8px 0;border-top:1px solid var(--line);text-align:right;font-weight:400}.table th{color:var(--soft);line-height:1.3;vertical-align:bottom}.table :is(td,th):first-child{text-align:left}
 .loop{display:grid;grid-template-columns:minmax(0,380px) minmax(0,1fr);gap:28px 64px;align-items:center;margin:18px 0 22px}#ring svg{display:block;width:100%;max-width:380px;margin:auto;overflow:visible}
@@ -28,7 +29,7 @@
 @media(max-width:1139px){.opening{min-height:0;padding-top:150px}}
 @media(max-width:1000px){#shelf{columns:2}}
 @media(max-width:860px){.opening,.loop{grid-template-columns:minmax(0,1fr)}.next{max-width:520px}.numbers{grid-template-columns:repeat(2,minmax(0,1fr))}.opening .words{position:relative;isolation:isolate}.opening .words::before{content:'';position:absolute;z-index:-1;inset:-14px -12px;border-radius:22px;background:rgb(var(--veil)/.62)}}
-@media(max-width:700px){.duel{grid-template-columns:minmax(0,1fr)}.duel>h3{display:none}.entry header .versus{display:block}.entry{padding:18px}}
+@media(max-width:700px){.duel,.ways{grid-template-columns:minmax(0,1fr)}.duel>h3{display:none}.entry header .versus{display:block}.entry{padding:18px}}
 @media(max-width:620px){#shelf{columns:1}#shelf details{margin-bottom:0;border-top:1px solid var(--line)}#shelf summary{margin:0;padding:10px 0;font-size:17px}.table{font-size:14px}}
 @media(prefers-reduced-motion:reduce){.dots g{transition:none}}
 .opening .games{margin:22px 0 0}

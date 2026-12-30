@@ -11,7 +11,7 @@ from types import SimpleNamespace
 import numpy as np
 HERE = os.path.dirname(os.path.abspath(__file__)); ROOT = os.path.dirname(HERE)
 sys.path[:0] = [os.path.join(ROOT, 'toto', 'rsi'), HERE]; sys.path.append(os.path.join(ROOT, 'malaysia'))
-import features, invented, rsi
+import drills, features, invented, rsi
 from bets import SINGAPORE, chance, orders, prize
 from games import FIRST_LIVE, FOUR, PRIZES_4D
 
@@ -19,8 +19,7 @@ GAMES = ['4d-singapore', *('4d-'+g for g in FOUR)]
 AVERAGE = .4                                                  # digits in the right place in a winning number, by luck
 SG_SEALED, SG_LIVE = range(5425, 5581), 5581                  # as in replay.py: SEALED draws before FIRST_LIVE
 # A 4D draw has 23 numbers, so scores vary less than in TOTO and there are more draws: longer blocks and smaller prices.
-SETTINGS = dict(block=[100, 200, 400], memory=[600, 1200, 10000], size=[6, 12, 18], price=[.00005, .0001, .0003])
-SPREAD = .003                                                 # how uncertain the training is about settings it hasn't tried
+SETTINGS = dict(block=[100, 200, 400], memory=[600, 1200, 10000], size=[6, 12, 18], price=[.00005, .0001, .0003], debate=[0, 1])
 PLACE = np.arange(4)
 T3 = slice(0, 3)
 
@@ -153,19 +152,23 @@ def ready(game):
     g = lottery(game); return g, *build(g.D, g.days, g.ids)
 
 
-def replay(job, tests, named):
+def replay(job, tests, formulas, twins=20):
     """One life in the sandbox, as replay() in agent/train.py. job: (seed, settings, real, game)."""
     seed, s, real, game = job
-    if real: g, names, F = ready(game)
-    else: g = lottery(game); g.D = fake(len(g.D), np.random.default_rng([seed, 1])); names, F = build(g.D, g.days, g.ids)
+    if real is True: g, names, F = ready(game)
+    else:
+        g = lottery(game); g.D = fake(len(g.D), np.random.default_rng([seed, 8] if real else [seed % twins, 1]))
+        if real: g.D, most = drills.four(g.D, list(calendar(g.days, g.ids).values()), np.random.default_rng([seed, 7]))
+        names, F = build(g.D, g.days, g.ids)
     C, tie = counts(g.D), ties(g.ids); use = np.array([k for k in range(rsi.WARMUP, len(C)) if not g.sealed[k]]); start = rsi.FIRST-rsi.WARMUP
-    rsi.BUDGET, rsi.MAXSIZE, rsi.PRICE = tests, s['size'], s['price']; a = Agent(len(names), seed); got, picked, n = [], [], 0
+    rsi.BUDGET, rsi.MAXSIZE, rsi.PRICE = tests, s['size'], s['price']; a = Agent(len(names), seed); a.pop = formulas.debated('4d', names) if s.get('debate') else []; got, picked, n = [], [], 0
     for e in range(start, len(use), s['block']):
         past, block = use[max(0, e-s['memory']):e], use[e:e+s['block']]
         f, _, k = a.revise(F[past], C[past], tie[past]); n += k                      # only finished draws go in
         p = picks(f, F[block], tie[block]); picked += p.tolist()                      # locked
         got += right(p, C[block]).tolist()                                           # results opened
         a.learn([(h, float(a.got(h, F[block], C[block], tie[block]).mean())) for _, h in a.pop[:20]])
+    if real == 'drill': return dict(real=real, share=(float(np.mean(got))-AVERAGE)/most, settings=s, blocks=len(names))
     past = use[-s['memory']:]; f, _, k = a.revise(F[past], C[past], tie[past])         # the formula it would play next
     hits, money, luck, tops = [], 0, 0., []
     for p, d in zip(picked, use[start:]):
@@ -173,7 +176,7 @@ def replay(job, tests, named):
         w = [number(q) for q in g.D[d]]; money += prize(x, 'big', dict(first=w[0], second=w[1], third=w[2], starter=w[3:13], consolation=w[13:]), g.prizes)-1; luck += chance(x, 'ibet')
         hits.append(4 if near.max() == 4 else 3 if any_order else min(2, int(near.max()))); tops.append((int(near.max()), w[int(near.argmax())]))
     i = max(range(len(hits)), key=lambda i: (tops[i][0], hits[i], i)); d = use[start+i]
-    return dict(real=real, hits=''.join(map(str, hits)), moment=dict(draw=int(g.keys[d]) if real else None, ticket=number(picked[i]), win=tops[i][1]), seed=seed, settings=s, formula=named(f, names),
+    return dict(real=real, hits=''.join(map(str, hits)), moment=dict(draw=int(g.keys[d]) if real else None, ticket=number(picked[i]), win=tops[i][1]), seed=seed, settings=s, formula=formulas.named(f, names),
                 average=float(np.mean(got)), blocks=len(names), wins=sum(h >= 3 for h in hits), luck=round(luck, 1), draws=len(hits), money=money, tested=n+k)
 
 

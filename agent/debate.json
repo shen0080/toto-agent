@@ -1,0 +1,16 @@
+{
+ "about": "Formulas from a debate between AI models. None of them was shown any results. Some replays start with these and some with nothing, and the drills show which works better. The whole debate: docs/debates/2026-12-30.md",
+ "date": "2026-12-30",
+ "toto": [
+  {"by": "OpenAI gpt-oss-120b", "formula": ["add", "hot_all", ["neg", "momentum"]]},
+  {"by": "Alibaba Qwen 3.8", "formula": ["mul", "heat_on_slip", "surprise"]},
+  {"by": "Claude Opus 5.6", "formula": ["add", "machine_wear", ["mul", "ink", "hot_50"]]},
+  {"by": "Claude Opus 5.6", "formula": ["add", "hot_all", ["spread", "machine_wear"]]}
+ ],
+ "4d": [
+  {"by": "OpenAI gpt-oss-120b", "formula": ["add", "hot_all", ["neg", "lookalike_past"]]},
+  {"by": "Alibaba Qwen 3.8", "formula": ["add", "wear", ["add", "fading", "last_draw"]]},
+  {"by": "Claude Opus 5.6", "formula": ["all_places", ["add", "wear", "hot_all"]]},
+  {"by": "Claude Opus 5.6", "formula": ["add", "wear", ["mul", "ink", "hot_all"]]}
+ ]
+}

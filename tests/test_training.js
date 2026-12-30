@@ -12,4 +12,6 @@ assert(Math.abs(T.spread(49, 749) - .0278) < 1e-4);
 // the Malaysian games: the same ingredients in words that fit their balls, without the bonus ones where there is no bonus ball
 const keys = g => shelfFor(g).flatMap(s => Object.keys(s[1])), all = shelfFor({my: true, balls: 55, bonus: false});
 assert.equal(keys().length, 63); assert.deepEqual(keys({my: true, balls: 50, bonus: true}), keys()); assert.equal(keys({my: true, balls: 55, bonus: false}).length, 61); assert(!/\b(49|25)\b/.test(JSON.stringify(all)), 'a text about 49 balls');
+const twins = v => Object.fromEntries(Array.from({length: 20}, (_, i) => [i, [3, 3 * (i + 1)]]).concat([['real', [60, 60 * v]]]));
+assert.equal(T.place(twins(30)), 1); assert.equal(T.place(twins(.5)), 21); assert.equal(T.place(twins(18.5)), 3); assert.equal(T.place({...twins(30), 4: [2, 9]}), null); assert.equal(T.place({}), null); assert.equal(T.place(undefined), null);
 console.log('training page: timing, wording and layout');
