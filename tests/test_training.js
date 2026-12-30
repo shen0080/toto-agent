@@ -14,4 +14,6 @@ const keys = g => shelfFor(g).flatMap(s => Object.keys(s[1])), all = shelfFor({m
 assert.equal(keys().length, 63); assert.deepEqual(keys({my: true, balls: 50, bonus: true}), keys()); assert.equal(keys({my: true, balls: 55, bonus: false}).length, 61); assert(!/\b(49|25)\b/.test(JSON.stringify(all)), 'a text about 49 balls');
 const twins = v => Object.fromEntries(Array.from({length: 20}, (_, i) => [i, [3, 3 * (i + 1)]]).concat([['real', [60, 60 * v]]]));
 assert.equal(T.place(twins(30)), 1); assert.equal(T.place(twins(.5)), 21); assert.equal(T.place(twins(18.5)), 3); assert.equal(T.place({...twins(30), 4: [2, 9]}), null); assert.equal(T.place({}), null); assert.equal(T.place(undefined), null);
+assert.equal(T.code('2026-12-30T11:45:40+08:00'), '20261230114540');
+const e = T.earned([['gap', 25, 1], [['neg', 'gap'], 50, .7], ['gap', 25, .8]], .735); assert.equal(e.length, 2); assert.equal(e[0].formula, 'gap'); assert.equal(e[0].draws, 50); assert(Math.abs(e[0].average - .9) < 1e-9 && Math.abs(e[0].gain - 8.25) < 1e-9 && e[1].gain < 0);
 console.log('training page: timing, wording and layout');

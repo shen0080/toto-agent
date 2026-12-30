@@ -24,7 +24,12 @@ const Training = (() => {
     put.push([x, y]); return {i, x, y}; }).sort((a, b) => a.i - b.i); };
   // The real history's place among the made-up ones that are replayed as often, once each has been played 3 times. t: {real: [replays, total], 0: [...], ...}
   const place = (t, twins = 20) => { const {real, ...x} = t || {}, all = Object.values(x), avg = ([n, sum]) => sum / n; return !real || all.length < twins || all.some(([n]) => n < 3) ? null : 1 + all.filter(y => avg(y) > avg(real)).length; };
-  return {place, CHANCE, spread, SPREAD_4D, next, state, parts, words, mean, swarm};
+  // The name of a run's file: 2026-12-30T11:45:40+08:00 is 20261230114540, as in keep() in agent/train.py.
+  const code = ended => ended.replace(/\D/g, '').slice(0, 14);
+  // What each formula of a replay earned: its draws, its average, and the matches it scored above luck, best first. path: [[formula, draws, average, first, last], ...]
+  const earned = (path, chance) => { const m = new Map(); for (const [f, n, a] of path) { const k = JSON.stringify(f), x = m.get(k) || {formula: f, draws: 0, sum: 0}; x.draws += n; x.sum += n * a; m.set(k, x); }
+    return [...m.values()].map(x => ({formula: x.formula, draws: x.draws, average: x.sum / x.draws, gain: x.sum - x.draws * chance})).sort((a, b) => b.gain - a.gain); };
+  return {code, earned, place, CHANCE, spread, SPREAD_4D, next, state, parts, words, mean, swarm};
 })();
 if (typeof module !== 'undefined') module.exports = Training;
 else if (document.getElementById('training')) {                    // the home page borrows only the part above
@@ -58,10 +63,11 @@ function tick() {
 }
 
 // ---------- the last run ----------
+const RUN = 'run' in main.dataset ? new URLSearchParams(location.search).get('run') || '-' : null, page = () => `${game.digits ? '4d-' : ''}training`;      // the page of one past run
 function last(d) {
   const r = d.last, R = Training.mean(r.real.scores), F = Training.mean(r.fake.scores), gap = R - F, n = r.real.scores.length, mins = Math.max(1, Math.round((new Date(r.ended) - new Date(r.started)) / 6e4));
-  $('last-title').innerHTML = Math.abs(gap) < .002 * fine() ? L('Last training: real and <span class="whole">made-up</span> draws finished level', '上次训练：真实与虚构开彩不分上下') : gap > 0 ? L('Last training: real draws finished slightly ahead', '上次训练：真实开彩略为领先') : L('Last training: <span class="whole">made-up</span> draws finished slightly ahead', '上次训练：虚构开彩略为领先');
-  $('last-text').textContent = L(`It ended on ${day(r.ended)} at ${clock(r.ended)} and took ${mins} ${mins === 1 ? 'minute' : 'minutes'}. If ${title()} held a pattern the agent could use, real draws would stay ahead hour after hour. One hour proves nothing, because luck moves both sides too.`, `训练于 ${day(r.ended)} ${clock(r.ended)} 结束，用时 ${mins} 分钟。如果 ${title()} 有智能体能利用的规律，真实开彩会一小时接一小时地保持领先。单单一小时不能证明什么，因为运气也会让两边有高有低。`);
+  if (!RUN) $('last-title').innerHTML = Math.abs(gap) < .002 * fine() ? L('Last training: real and <span class="whole">made-up</span> draws finished level', '上次训练：真实与虚构开彩不分上下') : gap > 0 ? L('Last training: real draws finished slightly ahead', '上次训练：真实开彩略为领先') : L('Last training: <span class="whole">made-up</span> draws finished slightly ahead', '上次训练：虚构开彩略为领先');
+  if (!RUN) $('last-text').textContent = L(`It ended on ${day(r.ended)} at ${clock(r.ended)} and took ${mins} ${mins === 1 ? 'minute' : 'minutes'}. If ${title()} held a pattern the agent could use, real draws would stay ahead hour after hour. One hour proves nothing, because luck moves both sides too.`, `训练于 ${day(r.ended)} ${clock(r.ended)} 结束，用时 ${mins} 分钟。如果 ${title()} 有智能体能利用的规律，真实开彩会一小时接一小时地保持领先。单单一小时不能证明什么，因为运气也会让两边有高有低。`);
   $('last-numbers').innerHTML = [[many(r.formulas), L('formulas tried on real past draws', '个公式在真实过往开彩上试过')], [avg(R), tag('real') + say('matches a draw on real draws', '真实开彩每期平均对中')], [avg(F), tag('fake') + say('matches a draw on made-up draws', '虚构开彩每期平均对中')], [avg(chance), say('matches a draw by pure chance', '纯凭运气每期平均对中')]].map(([b, s]) => `<div><b>${b}</b><span>${s}</span></div>`).join('');
   $('last').hidden = false; race(r, true); read(r);
   $('best-text').textContent = L(`Each side ran ${n} replays, and these scored highest. Three always come out on top, even on made-up draws where there is nothing to find. So a place here isn't a prediction.`, `每边各进行 ${n} 次重演，以下得分最高。即使在毫无规律的虚构开彩上，也总有三个名列前茅，所以上榜并不是预测。`);
@@ -80,10 +86,19 @@ function entry(e, i, k, side) {
   return `<article class="entry is-${k}"><header><i>${i + 1}</i><div><span class="versus">${side}</span><b>${avg(e.average)}</b><span>${say('matches a draw, on average', '每期平均对中')}</span></div></header>
     <canvas data-hits="${esc(e.hits)}" data-side="${k}" role="img" aria-label="${L(`${+e.wins} wins in ${+e.draws} past draws`, `${+e.draws} 期中赢 ${+e.wins} 次`)}"></canvas>
     <p>${L(`<strong>${+e.wins} ${game.digits ? 'any-order wins' : 'wins'}</strong> in ${many(e.draws)} draws. Luck gives about ${luck}. Simulated money${game.digits ? ' on Big' : ''}: ${cash(e.money)}.`, `${many(e.draws)} 期中<strong>${game.digits ? '不计顺序' : ''}赢 ${+e.wins} 次</strong>，单凭运气约 ${luck} 次。模拟金额${game.digits ? '（大）' : ''}：${cash(e.money)}。`)}</p>
-    <p>${L(p.length === 1 ? 'Its latest formula looks at one thing:' : `Its latest formula looks at ${p.length} things:`, `它最新的公式参考 ${p.length} 项：`)}</p>
+    ${e.path ? played(e) : `<p>${L(p.length === 1 ? 'Its latest formula looks at one thing:' : `Its latest formula looks at ${p.length} things:`, `它最新的公式参考 ${p.length} 项：`)}</p>
     <ul class="uses">${p.map(x => `<li><b>${esc(name(x))}</b>${INFO[x] ? `<span>${L(', ', '，')}${esc(INFO[x][1])}</span>` : ''}</li>`).join('')}</ul>
-    <details><summary>${L('See the exact formula', '查看完整公式')}</summary><code>${esc(Training.words(e.formula, name, STEPS))}</code></details>
+    <details><summary>${L('See the exact formula', '查看完整公式')}</summary><code>${esc(Training.words(e.formula, name, STEPS))}</code></details>`}
     <div class="luck">${game.digits ? moment4d(m) : `<p>${m.draw && game.my ? L(`Its best moment: ${hits} matches on ${drawn(m.draw)}.`, `最佳一刻：${drawn(m.draw)}对中 ${hits} 个。`) : m.draw ? L(`Its best moment: ${hits} matches in draw ${+m.draw}.`, `最佳一刻：第 ${+m.draw} 期对中 ${hits} 个。`) : L(`Its best moment: ${hits} matches in a made-up draw.`, `最佳一刻：在一期虚构开彩中对中 ${hits} 个。`)}</p><span class="mini">${m.ticket.map(x => `<b class="${m.win.includes(x) ? 'hit' : ''}">${+x}</b>`).join('')}</span>`}</div></article>`;
+}
+
+const uses = f => `<ul class="uses">${Training.parts(f).map(x => `<li><b>${esc(name(x))}</b>${INFO[x] ? `<span>${L(', ', '，')}${esc(INFO[x][1])}</span>` : ''}</li>`).join('')}</ul>`;
+// On the page of one run: which of the replay's formulas earned its score. A replay changes its formula as it goes.
+function played(e) {
+  const all = Training.earned(e.path, chance), [f] = all;
+  return `<p>${all.length === 1 ? L('It played one formula all the way, built from:', '它从头到尾只用一个公式，由以下材料组成：') : L(`It played ${all.length} formulas, one after another. The one that earned the most averaged <strong>${avg(f.average)}</strong> over ${many(f.draws)} draws and was built from:`, `它先后用了 ${all.length} 个公式。贡献最大的一个在 ${many(f.draws)} 期中平均 <strong>${avg(f.average)}</strong>，由以下材料组成：`)}</p>${uses(f.formula)}
+    <details><summary>${L('See the exact formula', '查看完整公式')}</summary><code>${esc(Training.words(f.formula, name, STEPS))}</code></details>
+    ${all.length > 1 ? `<details><summary>${L(`See all ${all.length} formulas`, `查看全部 ${all.length} 个公式`)}</summary><ol class="played">${all.map(x => `<li><b>${avg(x.average)}</b> <span>${L(`over ${many(x.draws)} draws`, `（${many(x.draws)} 期）`)}</span><code>${esc(Training.words(x.formula, name, STEPS))}</code></li>`).join('')}</ol></details>` : ''}`;
 }
 
 // One light for each draw the replay played, in order. Wins glow.
@@ -127,7 +142,8 @@ function read(r) {
     ['1, 2, 3', L('The best three replays in each row.', '每行得分最高的三次重演。')],
     [L('A real pattern', '若真有规律'), L('The orange dots would sit clearly to the right of both the line and the blue dots, run after run. One orange dot past the line can just be luck.', '橙点会一次又一次明显落在虚线和蓝点的右边。单单一个橙点越过虚线，可能只是运气。')]];
   $('read').innerHTML = `<h4>${L('How to read this', '怎样看这张图')}</h4><dl>${rows.map(([k, v]) => `<div><dt>${k}</dt><dd>${v}</dd></div>`).join('')}</dl><p><strong>${L('This run:', '本次训练：')}</strong> ${L(`${past} of ${n} orange dots ${past === 1 ? 'is' : 'are'} to the right of the line. Real draws averaged ${avg(R)}, made-up draws ${avg(F)}, and luck gives ${c}.`, `${n} 个橙点中有 ${past} 个在虚线右边。真实开彩平均 ${avg(R)}，虚构开彩平均 ${avg(F)}，运气为 ${c}。`)} ${
-    Math.abs(far) <= usual ? L('Real draws are as close to the line as luck usually lands. The chart is zoomed in, so small gaps look big.', '真实开彩与虚线的距离在运气的正常范围内。图表经过放大，小差距看起来会很大。')
+    RUN ? L('The chart is zoomed in, so small gaps look big.', '图表经过放大，小差距看起来会很大。')          // the top of the page has said the rest
+    : Math.abs(far) <= usual ? L('Real draws are as close to the line as luck usually lands. The chart is zoomed in, so small gaps look big.', '真实开彩与虚线的距离在运气的正常范围内。图表经过放大，小差距看起来会很大。')
     : far > 0 ? L('Real draws are further right than luck usually lands. That only means something if it lasts, run after run.', '真实开彩比运气通常的范围更靠右。只有一次又一次保持，才有意义。') : L('Real draws did worse than luck usually does, so there is nothing here to use.', '真实开彩比运气通常的范围更差，所以没有可利用的规律。')}</p>`;
 }
 let raceSeen = false;
@@ -167,9 +183,11 @@ function hours(d) {
   $('hours-text').textContent = say(`Over all ${many(d.real.replays)} replays since these ingredients were set: ${avg(tot('real'))} matches a draw on real draws, ${avg(tot('fake'))} on made-up draws and ${avg(chance)} by chance. Every real replay goes through the same past draws, so their scores move together and a small lead there isn't evidence.`,
     `自采用现有材料以来共 ${many(d.real.replays)} 次重演：真实开彩每期平均对中 ${avg(tot('real'))} 个，虚构开彩 ${avg(tot('fake'))} 个，运气为 ${avg(chance)} 个。真实开彩的每次重演都经过同样的过往开彩，得分会一同变动，所以小幅领先不算证据。`);
   $('hours-key').innerHTML = SIDES.map(([k, t]) => `<span class="is-${k}">${tag(k)}${t}</span>`).join('') + `<span><i class="dash"></i>${L('chance', '运气')}</span><span><i class="zone"></i>${L('where luck usually lands', '运气通常的范围')}</span>`;
-  $('hours-table').innerHTML = `<table><thead><tr>${[L('Run ended', '结束时间'), L('Formulas', '公式'), SIDES[0][1], SIDES[1][1]].map(t => `<th scope="col">${t}</th>`).join('')}</tr></thead><tbody>${[...u].reverse().map(x => `<tr><td>${day(x.ended)}, ${clock(x.ended)}</td><td>${many(x.formulas)}</td><td>${avg(x.real[1])}</td><td>${avg(x.fake[1])}</td></tr>`).join('')}</tbody></table>`;
+  $('hours-table').innerHTML = `<table><thead><tr>${[L('Run ended', '结束时间'), L('Formulas', '公式'), SIDES[0][1], SIDES[1][1], L('Details', '详情')].map(t => `<th scope="col">${t}</th>`).join('')}</tr></thead><tbody>${[...u].reverse().map(x => `<tr><td>${day(x.ended)}, ${clock(x.ended)}</td><td>${many(x.formulas)}</td><td>${avg(x.real[1])}</td><td>${avg(x.fake[1])}</td><td><a href="${page()}-run.html?game=${game.id}&run=${Training.code(x.ended)}">${L('Open', '打开')}<span class="sr"> ${day(x.ended)}, ${clock(x.ended)}</span></a></td></tr>`).join('')}</tbody></table>`;
   chart(u);
+  if (location.hash === '#hours' && !hours.went) { hours.went = true; $('hours').scrollIntoView(); }          // back from the page of one run: this part is only here once the numbers are
 }
+const open = x => { location.href = `${page()}-run.html?game=${game.id}&run=${Training.code(x.ended)}`; };
 let draws = 749;                                                  // blind draws in one replay
 function chart(u) {
   const box = $('hours-plot'), w = box.clientWidth, H = 280, l = 48, r = 14, t = 14, b = 34; if (!w) return;
@@ -181,14 +199,18 @@ function chart(u) {
   for (const [k] of [...SIDES].reverse()) s += `<path class="line is-${k}" d="${u.map((x, i) => `${i && T[i] - T[i - 1] < 2.5 * 36e5 ? 'L' : 'M'}${X(T[i])} ${Y(x[k][1])}`).join('')}"/>` + u.map((x, i) => `<circle class="spot is-${k}" cx="${X(T[i])}" cy="${Y(x[k][1])}" r="${u.length > 40 ? 3 : 5}"/>`).join('');
   let edge = -Infinity; u.forEach((x, i) => { const p = X(T[i]), lastOne = i === u.length - 1; if ((p - edge > 84 && (lastOne || X(T[u.length - 1]) - p > 84)) || lastOne) { s += `<text x="${p}" y="${H - 8}" text-anchor="${lastOne && u.length > 1 ? 'end' : i || u.length === 1 ? 'middle' : 'start'}">${clock(x.ended)}</text>`; edge = p; } });
   box.innerHTML = `<svg height="${H}" viewBox="0 0 ${w} ${H}" role="img" aria-label="${say('Average matches a draw in each run, on real and made-up draws. The table below has the numbers.', '每次训练在真实与虚构开彩上的每期平均对中数，数字见下方表格。')}">${s}<line class="grid cross" y1="${t}" y2="${H - b}" visibility="hidden"/></svg>`;
-  box.onpointermove = e => { const x = e.clientX - box.getBoundingClientRect().left, i = T.reduce((a, v, j) => Math.abs(X(v) - x) < Math.abs(X(T[a]) - x) ? j : a, 0), c = box.querySelector('.cross'), g = u[i];
+  // A mouse sees the numbers first and a click opens the run. A finger has no such first look, so its first tap shows the numbers and a second one opens the run.
+  const mouse = matchMedia('(hover: hover)').matches, near = e => { const x = e.clientX - box.getBoundingClientRect().left; return T.reduce((a, v, j) => Math.abs(X(v) - x) < Math.abs(X(T[a]) - x) ? j : a, 0); }; let shown = -1;
+  const look = e => { const i = near(e), c = box.querySelector('.cross'), g = u[i];
     c.setAttribute('x1', X(T[i])); c.setAttribute('x2', X(T[i])); c.setAttribute('visibility', 'visible');
-    hint(box, X(T[i]), Math.min(Y(g.real[1]), Y(g.fake[1])), `${day(g.ended)}, ${clock(g.ended)}<br>${SIDES.map(([k, n]) => `${tag(k)}<b>${avg(g[k][1])}</b> ${n}`).join('<br>')}`); };
-  box.onpointerleave = () => { hint(box); box.querySelector('.cross')?.setAttribute('visibility', 'hidden'); };
+    hint(box, X(T[i]), Math.min(Y(g.real[1]), Y(g.fake[1])), `${day(g.ended)}, ${clock(g.ended)}<br>${SIDES.map(([k, n]) => `${tag(k)}<b>${avg(g[k][1])}</b> ${n}`).join('<br>')}<br><em>${mouse ? L('Click to see its formulas', '点击查看公式') : L('Tap again to see its formulas', '再点一次查看公式')}</em>`); return i; };
+  if (mouse) box.onpointermove = look;
+  box.onclick = e => { const i = near(e); if (mouse || i === shown) return open(u[i]); shown = look(e); };
+  if (mouse) box.onpointerleave = () => { hint(box); box.querySelector('.cross')?.setAttribute('visibility', 'hidden'); };
 }
 
 // ---------- the loop: a light goes round the five steps, and the list beside it follows ----------
-{
+if (!RUN) {
   const C = 190, Rr = 142, at = u => [C + Rr * Math.sin(u * 2 * Math.PI), C - Rr * Math.cos(u * 2 * Math.PI)], len = 2 * Math.PI * Rr, steps = [...$('steps').children];
   $('ring').innerHTML = `<svg viewBox="0 0 380 380"><circle class="orbit" cx="${C}" cy="${C}" r="${Rr}"/><circle class="trail" cx="${C}" cy="${C}" r="${Rr}" stroke-dasharray="${len * .16} ${len}" transform="rotate(-90 ${C} ${C})"/><circle class="light" r="7"/>${steps.map((_, i) => { const [x, y] = at(i / 5); return `<g class="node"><circle cx="${x}" cy="${y}" r="27"/><text x="${x}" y="${y + 7}">${i + 1}</text></g>`; }).join('')}<text class="core" x="${C}" y="${C + 4}" id="ring-draws"></text><text class="core sub" x="${C}" y="${C + 28}">${L('past draws, replayed', '期过往开彩重演')}</text></svg>`;
   const nodes = [...document.querySelectorAll('#ring .node')], light = document.querySelector('#ring .light'), trail = document.querySelector('#ring .trail'); let on = -1, t0 = 0, seen = false;
@@ -213,7 +235,7 @@ function ways(d) {
       (both ? L(`In the drills, replays that start from the debate find ${pct(by[1])}% of the pattern. Those that start from nothing find ${pct(by[0])}%.`, `在练习题中，从辩论公式开始的重演找出 ${pct(by[1])}% 的规律，从零开始的找出 ${pct(by[0])}%。`) : L('It is too early to say if the debate helps.', '辩论是否有帮助，目前言之尚早。')) + list),
     card(L('Tried and dropped', '试过后放弃'), L('Two more ideas found no more of the hidden patterns, so the agent does not use them. One let the best 5, 20 or 60 formulas vote together. The other kept only formulas that did well in every quarter of the past.', '另有两个想法没能找出更多所藏的规律，因此不采用：一是让最好的 5、20 或 60 个公式一起投票；二是只保留在过往每个四分之一时段都表现良好的公式。'))].join('') + '</div>';
 }
-fetch(main.dataset.from.replace(/training\/$/, 'main/agent/debate.json')).then(r => r.ok ? r.json() : null).then(x => { debate = x; ways(data); }).catch(() => {});
+if (!RUN) fetch(main.dataset.from.replace(/training\/$/, 'main/agent/debate.json')).then(r => r.ok ? r.json() : null).then(x => { debate = x; ways(data); }).catch(() => {});
 
 // ---------- the ingredients ----------
 function shelf(used) {
@@ -231,13 +253,48 @@ async function load() {
     hours(d); ways(d); shelf(new Set(d.last ? d.last.real.top.flatMap(e => Training.parts(e.formula)) : []));
   } catch (e) { console.error(e); if (g === game && !data) $('next').innerHTML = `<p>${L("The latest training didn't load. This page tries again every minute.", '最新的训练未能载入，本页每分钟会再试一次。')}</p>`; }
 }
+// ---------- one past run, opened from a point on the chart ----------
+function story(r, runs) {
+  const R = Training.mean(r.real.scores), n = r.real.scores.length, one = game.digits ? Training.SPREAD_4D(draws) : Training.spread(game.balls, draws), luck = 1.96 * one / Math.sqrt(n), far = R - chance, out = Math.abs(far) > luck, text = [];
+  text.push(out ? L(`Real draws averaged <strong>${avg(R)}</strong>, ${far > 0 ? 'above' : 'below'} where luck usually lands (${avg(chance - luck)} to ${avg(chance + luck)}).`, `真实开彩平均 <strong>${avg(R)}</strong>，${far > 0 ? '高于' : '低于'}运气通常的范围（${avg(chance - luck)} 至 ${avg(chance + luck)}）。`)
+    : L(`Real draws averaged <strong>${avg(R)}</strong>, inside the range where luck usually lands (${avg(chance - luck)} to ${avg(chance + luck)}).`, `真实开彩平均 <strong>${avg(R)}</strong>，在运气通常的范围内（${avg(chance - luck)} 至 ${avg(chance + luck)}）。`));
+  // ingredients that every one of the best replays had in the formula that earned it the most
+  const top = r.real.top.map(e => Training.parts(e.path ? Training.earned(e.path, chance)[0].formula : e.formula)), same = top.length > 1 ? top[0].filter(x => top.every(p => p.includes(x))) : [];
+  if (same.length) text.push(L(`Its best ${top.length} replays had ${same.length === 1 ? 'one ingredient' : `${same.length} ingredients`} in common: ${same.map(x => `<strong>${esc(name(x))}</strong>${INFO[x] ? ` (${esc(INFO[x][1])})` : ''}`).join(', ')}.`, `得分最高的 ${top.length} 次重演有 ${same.length} 种共同材料：${same.map(x => `<strong>${esc(name(x))}</strong>${INFO[x] ? `（${esc(INFO[x][1])}）` : ''}`).join('、')}。`));
+  const lead = text.length;
+  if (out) text.push(L(`${n <= 8 ? `Only ${n} replays ran on real draws, so a few lucky ones move the average a lot. ` : ''}Every real replay plays the same past draws, so when an ingredient happens to suit them, several scores rise or fall together.`, `${n <= 8 ? `这次真实开彩只有 ${n} 次重演，几次好运就会大幅拉动平均。` : ''}每次真实重演都经过同样的过往开彩，某种材料碰巧合适时，几个得分会一起升降。`));
+  const later = runs.filter(x => +new Date(x.ended) > +new Date(r.ended)), k = later.reduce((s, x) => s + x.real[0], 0);
+  if (out && k) text.push(L(`The ${later.length === 1 ? 'training' : `${later.length} trainings`} after it averaged ${avg(later.reduce((s, x) => s + x.real[0] * x.real[1], 0) / k)}. Chance is ${avg(chance)}.`, `其后 ${later.length} 次训练平均 ${avg(later.reduce((s, x) => s + x.real[0] * x.real[1], 0) / k)}，运气为 ${avg(chance)}。`));
+  text.push(L('A formula counts as better only if it wins on future draws.', '公式要在未来开彩中胜出，才算真正更好。'));
+  $('story').innerHTML = text.slice(0, lead).join(' '); $('why').innerHTML = text.slice(lead).join(' ');
+}
+async function past() {
+  const titled = r => { $('run-title').innerHTML = L(`The training of <span class="whole">${day(r.ended)}</span>, <span class="whole">${clock(r.ended)}</span>`, `${day(r.ended)} ${clock(r.ended)} 的训练`); document.title = `${$('run-title').textContent}, ${game.name}`; $('run-game').textContent = game.name; };
+  const back = `${page()}.html?game=${game.id}#hours`, base = main.dataset.from, link = (x, t) => `<a href="${page()}-run.html?game=${game.id}&run=${Training.code(x.ended)}">${t}<small>${day(x.ended)}, ${clock(x.ended)}</small></a>`;
+  $('back').href = back;
+  if (game.my) $('note').textContent = Games.country[game.country].note(game.by);
+  try {
+    const get = async f => { const r = await fetch(base + f, {cache: 'no-cache'}); if (!r.ok) throw Error(r.status); return r.json(); };
+    const [r, d] = await Promise.all([get(`runs/${file().slice(0, -5)}/${/^\d{14}$/.test(RUN) ? RUN : '-'}.json`).catch(e => { console.error(e); }), get(file()).catch(() => ({}))]), runs = d.runs || [], at = runs.findIndex(x => Training.code(x.ended) === RUN);
+    $('beside').innerHTML = (at > 0 ? link(runs[at - 1], L('Training before', '上一次训练')) : '') + (at >= 0 && at < runs.length - 1 ? link(runs[at + 1], L('Training after', '下一次训练')) : '');
+    if (!r && at >= 0) { const x = runs[at], n = Date.now() - new Date(x.ended) < 6e5; titled(x); $('story').textContent = n ? L('Its details are still being saved. Try again in a few minutes.', '详情仍在保存，请过几分钟再试。') : L(`Real draws averaged ${avg(x.real[1])} and made-up draws ${avg(x.fake[1])}, but this training ran before we kept the formulas, so we can't show them.`, `真实开彩平均 ${avg(x.real[1])}，虚构开彩平均 ${avg(x.fake[1])}。这次训练时尚未保存公式，因此无法显示。`); return; }
+    if (!r) throw Error('no such training');
+    data = {last: r}; draws = r.real.top[0].draws;
+    titled(r);
+    story(r, runs); last(data);
+    if (!r.real.top[0].path) $('best-text').textContent += L(' This training ran before we kept every formula a replay plays, so only its latest one is shown. That may not be the one that earned the score.', ' 这次训练时尚未保存每次重演所用的全部公式，因此只显示最新的一个，它未必是得分的主要来源。');
+  } catch (e) { console.error(e); $('run-title').textContent = L("We can't show this training", '无法显示这次训练'); $('story').textContent = L('The chart keeps the last 72 trainings, so an older one is gone. Otherwise, try again in a minute.', '图表只保留最近 72 次训练，更早的已移除。若非如此，请稍后再试。'); }
+}
+
 // Each game has its own training. The last game's numbers go before the next one's are loaded.
-Games.follow(g => {
+if (RUN && !new URLSearchParams(location.search).get('game')) location.replace(location.pathname.replace('-run', ''));       // no game named, so nothing to open
+else Games.follow(g => {
   game = g; chance = g.digits ? .4 : 36 / g.balls; shelves = shelfFor(g); INFO = Object.assign({}, ...shelves.map(s => s[1])); data = null; started = 0;
+  if (RUN) return void past();
   ['last', 'best', 'hours'].forEach(i => { $(i).hidden = true; }); $('ring-draws').textContent = ''; $('next').dataset.is = ''; $('next').innerHTML = `<p>${L('Loading the latest training…', '正在载入最新训练…')}</p>`;
   ways(null); shelf(new Set()); load();
 });
-setInterval(() => data ? tick() : Date.now() - asked > 6e4 && load(), 1000);
-document.addEventListener('visibilitychange', () => { if (!document.hidden) tick(); });
+if (!RUN) setInterval(() => data ? tick() : Date.now() - asked > 6e4 && load(), 1000);
+if (!RUN) document.addEventListener('visibilitychange', () => { if (!document.hidden) tick(); });
 let width = innerWidth; addEventListener('resize', () => { if (innerWidth === width || !data) return; width = innerWidth; if (data.last) race(data.last); if (data.runs?.length) chart(data.runs); });
 }

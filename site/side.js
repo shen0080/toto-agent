@@ -1,6 +1,6 @@
 /* The site has two sides, TOTO and 4D, which share the forum, the privacy page and the account page.
    A shared page keeps the menu, logo and switch of the side the visitor came from. Loaded right after the menu, before it is translated or used.
-   SITE_4D is the same menu as in 4d.html, 4d-dream.html, 4d-methods.html and 4d-training.html; tests/test_4d_dream.js checks that they match. */
+   SITE_4D is the same menu as in 4d.html, 4d-dream.html, 4d-methods.html, 4d-training.html and 4d-training-run.html; tests/test_4d_dream.js checks that they match. */
 const SITE_4D = {
   home: '4d.html', label: '4D Prediction, home', name: '4D Prediction',
   other: ['index.html', '<span class="words-only">Switch to </span><span class="toto">TOTO</span>'],

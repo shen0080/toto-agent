@@ -152,7 +152,7 @@ def ready(game):
     g = lottery(game); return g, *build(g.D, g.days, g.ids)
 
 
-def replay(job, tests, formulas, twins=20):
+def replay(job, tests, formulas, twins=20, stretch=lambda *a: None):
     """One life in the sandbox, as replay() in agent/train.py. job: (seed, settings, real, game)."""
     seed, s, real, game = job
     if real is True: g, names, F = ready(game)
@@ -161,12 +161,12 @@ def replay(job, tests, formulas, twins=20):
         if real: g.D, most = drills.four(g.D, list(calendar(g.days, g.ids).values()), np.random.default_rng([seed, 7]))
         names, F = build(g.D, g.days, g.ids)
     C, tie = counts(g.D), ties(g.ids); use = np.array([k for k in range(rsi.WARMUP, len(C)) if not g.sealed[k]]); start = rsi.FIRST-rsi.WARMUP
-    rsi.BUDGET, rsi.MAXSIZE, rsi.PRICE = tests, s['size'], s['price']; a = Agent(len(names), seed); a.pop = formulas.debated('4d', names) if s.get('debate') else []; got, picked, n = [], [], 0
+    rsi.BUDGET, rsi.MAXSIZE, rsi.PRICE = tests, s['size'], s['price']; a = Agent(len(names), seed); a.pop = formulas.debated('4d', names) if s.get('debate') else []; got, picked, path, n = [], [], [], 0
     for e in range(start, len(use), s['block']):
         past, block = use[max(0, e-s['memory']):e], use[e:e+s['block']]
         f, _, k = a.revise(F[past], C[past], tie[past]); n += k                      # only finished draws go in
         p = picks(f, F[block], tie[block]); picked += p.tolist()                      # locked
-        got += right(p, C[block]).tolist()                                           # results opened
+        got += right(p, C[block]).tolist(); path.append(stretch(f, names, got[-len(block):], block, g.keys, real))                                           # results opened
         a.learn([(h, float(a.got(h, F[block], C[block], tie[block]).mean())) for _, h in a.pop[:20]])
     if real == 'drill': return dict(real=real, share=(float(np.mean(got))-AVERAGE)/most, settings=s, blocks=len(names))
     past = use[-s['memory']:]; f, _, k = a.revise(F[past], C[past], tie[past])         # the formula it would play next
@@ -177,7 +177,7 @@ def replay(job, tests, formulas, twins=20):
         hits.append(4 if near.max() == 4 else 3 if any_order else min(2, int(near.max()))); tops.append((int(near.max()), w[int(near.argmax())]))
     i = max(range(len(hits)), key=lambda i: (tops[i][0], hits[i], i)); d = use[start+i]
     return dict(real=real, hits=''.join(map(str, hits)), moment=dict(draw=int(g.keys[d]) if real else None, ticket=number(picked[i]), win=tops[i][1]), seed=seed, settings=s, formula=formulas.named(f, names),
-                average=float(np.mean(got)), blocks=len(names), wins=sum(h >= 3 for h in hits), luck=round(luck, 1), draws=len(hits), money=money, tested=n+k)
+                average=float(np.mean(got)), blocks=len(names), wins=sum(h >= 3 for h in hits), luck=round(luck, 1), draws=len(hits), money=money, tested=n+k, path=path)
 
 
 def ticket(draw, day, formula, game, coded):

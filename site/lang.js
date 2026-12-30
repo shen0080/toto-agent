@@ -175,6 +175,8 @@ const Lang = (() => {
     "The best 3 of that hour": "该小时的前三名",
     "Hour by hour": "逐小时对比",
     "Show as a table": "以表格显示",
+    "One past training at TOTO Prediction": "TOTO 预测：一次过往训练", "One past training at 4D Prediction": "4D 预测：一次过往训练", "Back to all trainings": "返回全部训练", "One past training": "一次过往训练", "Loading this training…": "正在载入这次训练…",
+    "The formulas behind it": "背后的公式", "How it compares with luck": "与运气相比",
     "What happens in one replay": "一次重演的过程",
     "Invent": "发明",
     "It writes and tests 1,000 formulas, using only the draws before this point.": "只用此前的开彩，写出并测试 1,000 个公式。",

@@ -72,7 +72,12 @@ with tempfile.TemporaryDirectory() as t:
             h = [int(c) for c in r['hits']]; m = r['moment']
             assert len(h) == r['draws'] and abs(sum(h)/len(h)-r['average']) < 1e-9 and sum(c >= 3 for c in h) == r['wins'] and max(h) == len(set(m['ticket']) & set(m['win'])) and len(m['ticket']) == len(m['win']) == 6
             assert (m['draw'] is None) == (k == 'fake') and (k == 'fake' or m['win'] == [int(i)+1 for i in np.flatnonzero(M[ids.index(m['draw'])])] and m['draw'] not in formulas.SEALED)
-    assert not any('hits' in b or 'moment' in b for b in x['best'])
+    assert not any('hits' in b or 'moment' in b or 'path' in b for b in x['best'])
+    kept = os.path.join(t, 'runs', 'training'); files = sorted(os.listdir(kept)); assert files == [re.sub(r'\D', '', u['ended'])[:14]+'.json' for u in x['runs']] or len(files) == 1      # one file a run, unless both ended in the same second
+    y = json.load(open(os.path.join(kept, files[-1]))); assert y['ended'] == l['ended'] and 'path' not in l['real']['top'][0]
+    for k in ('real', 'fake'):                                                     # the stretches add up to the score, and name no sealed draw
+        for r in y[k]['top']: assert abs(sum(s[1]*s[2] for s in r['path'])/r['draws']-r['average']) < 1e-4 and sum(s[1] for s in r['path']) == r['draws'] and all(len(s) == (5 if k == 'real' else 3) for s in r['path']) and not any(d in formulas.SEALED for s in r['path'] for d in s[3:])
+    train.keep(q, dict(runs=[]), y); assert not os.listdir(kept)
 with tempfile.TemporaryDirectory() as t:                                           # a new set of blocks starts the scores again
     q = os.path.join(t, 'training.json'); json.dump(dict(formulas=7, updated='x', learned={'size': {'6': [1, .7]}}, best=[1], real=dict(replays=2, total=1., best=.8), fake=dict(replays=2, total=1., best=.8)), open(q, 'w'))
     x = train.start(q); assert x['blocks'] == 63 and x['formulas'] == x['real']['replays'] == 0 and x['earlier'][0]['blocks'] == 51 and not x['best'] and not x['learned']
