@@ -14,6 +14,7 @@ alter default privileges in schema public grant all on functions to anon, authen
 \ir ../supabase/migrations/20261227174402_forum.sql
 \ir ../supabase/migrations/20261229230000_forum_phones.sql
 \ir ../supabase/migrations/20261229233000_username_phones.sql
+\ir ../supabase/migrations/20261230090000_forum_agent.sql
 
 create function public.t(label text, ok boolean) returns void language plpgsql as $$ begin if ok is not true then raise exception 'FAILED: %', label; end if; raise notice 'ok: %', label; end $$;
 create function public.fails(label text, q text, want text) returns void language plpgsql as $$

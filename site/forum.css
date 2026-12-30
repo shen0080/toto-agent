@@ -6,6 +6,7 @@
 #more,#more-replies{margin-top:16px}#topic-form{display:grid;gap:16px;max-width:760px}#topic-form .msg{margin:0}#reply-form{max-width:760px;margin-top:28px}
 #forum h2:focus{outline:0}#topic h2{margin-bottom:18px;overflow-wrap:anywhere;font-family:var(--text);font-weight:400;font-size:clamp(26px,3vw,36px)}#topic>.meta{margin:0}
 .meta{color:var(--soft);font-size:16px}.meta b{color:var(--gold);font-size:19px;margin-right:10px}.meta span{margin-right:10px}
+.meta .auto{border:1px solid var(--line);border-radius:999px;padding:1px 10px;font-size:14px}
 .post{border-top:1px solid var(--line);padding:16px 0 10px;max-width:900px}.post .meta{margin:0 0 6px}.said{white-space:pre-wrap;overflow-wrap:anywhere;margin:0}.lost{color:var(--soft);font-style:italic;margin:0}
 .post .acts{display:flex;flex-wrap:wrap;gap:0 20px;color:var(--soft);font-size:16px;align-items:center}.post .acts button{min-height:44px;padding:0;border:0;background:none;color:inherit;font:inherit;text-decoration:underline;text-underline-offset:3px;cursor:pointer}.post .acts button:hover{color:var(--ink)}
 .ask>p:first-child{margin:6px 0 10px}
