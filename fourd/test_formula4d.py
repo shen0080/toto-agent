@@ -21,8 +21,9 @@ for game in Q.GAMES:
     for k in ('keys', 'ids', 'days', 'D', 'sealed'): setattr(g, k, getattr(g, k)[c:])
     names, F = Q.build(g.D, g.days, g.ids); assert len(names) == Q.blocks_of(g) == 57 and np.isfinite(F).all() and all(f'{x}: [' in shown for x in (*names, *Q.Agent.ones))
     F2 = Q.build(changed(g, slice(500, None), 1).D, g.days, g.ids)[1]; assert (F[:501] == F2[:501]).all() and not (F[501:] == F2[501:]).all(), 'a block sees a later result'
-    r, seen = life(g); assert r['draws'] == len(r['hits']) == 900-rsi.FIRST+int((~g.sealed[900:]).sum())
-    r2, seen2 = life(changed(g, np.flatnonzero(g.sealed), 2)); assert r2['hits'] == r['hits'] and all((a == b).all() for a, b in zip(seen, seen2)), 'a sealed draw was used'
+    old = 900-rsi.FIRST; r, seen = life(g); assert r['draws'] == len(r['hits']) == old+int((~g.sealed[900:]).sum())
+    # A live draw comes after the sealed ones, so they are part of the history it is picked from, as for every real pick. They are never picked for, scored or trained on.
+    r2, seen2 = life(changed(g, np.flatnonzero(g.sealed), 2)); assert r2['draws'] == r['draws'] and r2['hits'][:old] == r['hits'][:old] and len(seen) == len(seen2) and all((a == b).all() for a, b in zip(seen, seen2)), 'a sealed draw was used'
     r3, seen3 = life(changed(g, slice(700, 900), 3)); k = 300//S['block']; assert r3['hits'][:300] == r['hits'][:300] and all((a == b).all() for a, b in zip(seen[:k+1], seen3[:k+1])) and not (seen[k+1] == seen3[k+1]).all()
     m = r['moment']; assert m['win'] in {Q.number(x) for x in g.D[g.keys.index(m['draw'])]} and re.fullmatch(r'\d{4}', m['ticket'])
 

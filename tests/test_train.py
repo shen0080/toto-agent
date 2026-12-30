@@ -95,7 +95,8 @@ for game, bonus in (('star', True), ('power', False), ('supreme', False)):
     def with_(M): g2 = types.SimpleNamespace(**{**vars(g), 'M': M}); formulas.lottery = lambda *a: g2; calls.clear(); r = train.replay((5, S, True, game)); return r, [c.copy() for c in calls]
     M4 = g.M.copy(); M4[s] = train.fake((len(s), g.n), np.random.default_rng(3))[0]; r, seen = with_(g.M); r4, seen4 = with_(M4)
     k = len(g.M)-1; M5 = g.M.copy(); M5[s[0]-60:s[0]] = train.fake((60, g.n), np.random.default_rng(4))[0]; r5, seen5 = with_(M5); formulas.lottery = lot
-    assert r['draws'] == 650-rsi.FIRST and r['hits'] == r4['hits'] and all((p == q).all() for p, q in zip(seen, seen4)), 'a sealed draw was used'
+    # A live draw comes after the sealed ones, so they are part of the history it is picked from, as for every real pick. They are never picked for, scored or trained on.
+    old = 650-rsi.FIRST; assert r['draws'] == r4['draws'] == old+int((~g.sealed[650:]).sum()) and r['hits'][:old] == r4['hits'][:old] and len(seen) == len(seen4) and all((p == q).all() for p, q in zip(seen, seen4)), 'a sealed draw was used'
     assert r['hits'][:150] == r5['hits'][:150] and len(r['hits']) == len(r5['hits'])                                      # results changed later move no earlier pick
     assert r['moment']['win'] == [int(i)+1 for i in np.flatnonzero(g.M[g.keys.index(r['moment']['draw'])])] and all(1 <= n <= g.n for n in r['moment']['ticket'])
 assert train.worth('supreme', [1, 2, 3, 4, 50, 51], [1, 2, 3, 4, 5, 6], None) == 78 and train.worth('star', [1, 2, 3, 7, 50, 49], [1, 2, 3, 4, 5, 6], 7) == 17 and train.worth('singapore', [1, 2, 3, 40, 41, 42], [1, 2, 3, 4, 5, 6], 7) == 9
