@@ -1,6 +1,6 @@
 {
  "game": "sportstoto",
- "updated": "2026-12-30T17:06:19+08:00",
+ "updated": "2026-12-30T17:26:18+08:00",
  "last_draw": 20261229,
  "last": {
   "date": "2026-12-29",
@@ -1353,6 +1353,10 @@
    "draw": 20261229
   }
  ],
+ "winners": {
+  "totals": {},
+  "draws": []
+ },
  "champion": {
   "version": 1,
   "recipe": "All methods weighted equally",
