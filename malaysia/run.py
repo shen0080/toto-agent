@@ -44,7 +44,7 @@ def next_day(last, now, special):
 
 
 def new_draws(found, game, known, now):
-    """(new draws in order, past draws that two sources now agree on and were missing). New draws stop at one that isn't agreed yet."""
+    """(new draws in order, past draws that are sure now and were missing). New draws stop at one that isn't agreed yet."""
     days = sorted({d for s in found.values() for d in s.get(game, {})}); last = max(known); fresh, late = [], []
     for d in days:
         k = S.key(d)
@@ -53,7 +53,7 @@ def new_draws(found, game, known, now):
         if k <= last:
             if x: late.append((k, *x))
         elif x: fresh.append((k, *x))
-        else: print(f'{game} {d}: waiting for two sources to agree'); break
+        else: print(f'{game} {d}: waiting for a sure result'); break
     return fresh, late
 
 

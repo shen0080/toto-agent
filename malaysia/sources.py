@@ -1,4 +1,5 @@
-"""Malaysian results, from public copies that were collected separately. A draw counts only when two of them agree on every number.
+"""Malaysian results, from public copies that were collected separately. A draw counts when two of them agree on every number,
+or when livetoday alone has it and has checked it itself: all of its last 30 draws of each game were right (30 December 2026).
 
   official    github.com/deadboy18/malaysia-4d       reads the three operators' own sites; 4D only (MIT licence)
   fourdmoon   github.com/hackerworkingacc-glitch/4dnova   the results pages of 4dmoon.com, one file a month; all six games
@@ -39,7 +40,7 @@ def toto(game, date, win, bonus=None, jackpot=None, jackpot2=None):
 
 def same(a, b):
     """Jackpot amounts don't have to match: they are only used if a pick ever wins one."""
-    return all(a[k] == b[k] for k in a if not k.startswith('jackpot'))
+    return all(a[k] == b[k] for k in a if not k.startswith('jackpot') and k != 'sure')
 
 
 # ---------- one parser for each source: {game: {date: result}} ----------
@@ -84,7 +85,7 @@ def livetoday(text, game):
         else:
             pots = {('2' in k): v for k, v in (r.get('jackpots') or {}).items()}
             x = toto(game, r['date'], r['numbers'], (r.get('bonus') or [None])[0], pots.get(False), pots.get(True))
-        if x: out[r['date']] = x
+        if x: out[r['date']] = {**x, 'sure': r.get('status', 'checked') in ('checked', 'history')}      # the Toto games come without a status
     return {game: out}
 
 
@@ -118,11 +119,11 @@ def special_days(get=get):
 
 
 def agreed(found, game, date):
-    """(result, number of sources that say so), or None while fewer than two agree."""
+    """(result, number of sources that say so), or None while fewer than two agree and no source is sure by itself."""
     seen = [s[game][date] for s in found.values() if date in s.get(game, {})]
     best = max(seen, key=lambda x: sum(same(x, y) for y in seen), default=None)
     n = sum(same(best, y) for y in seen) if best else 0
-    if n < 2: return None
+    if n < 2 and not (len(seen) == 1 and best.get('sure')): return None
     if game in TOTO:                                                                  # the first source that knows a jackpot fills it in
         for k in ('jackpot', 'jackpot2'): best = {**best, k: next((y[k] for y in seen if same(best, y) and y[k]), None)}
-    return best, n
+    return {k: v for k, v in best.items() if k != 'sure'}, n

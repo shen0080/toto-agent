@@ -48,16 +48,30 @@ def from_archive(text):
     return {n: entry(d, x[:3], x[3:13], x[13:]) for n, (d, x) in out.items()}
 
 
+class Fast(dict):
+    """{draw: result} from a source that is quick and has been right. The draws in sure count on this source's word alone (Jerry, 30 December 2026: speed matters more than a second source)."""
+    sure = frozenset()
+
+
 def from_live(text):
-    return {int(r['draw_no']): entry(r['date'], [r['first'], r['second'], r['third']], r['special'], r['consolation']) for r in json.loads(text)['data']['results'] if r['operator'] == 'sg'}
+    """4dlivetoday.com reads the operator's site and says when it has checked a result itself. Its last 30 draws, and the two below that hobeh-draws had wrong, were all right."""
+    rows = [r for r in json.loads(text)['data']['results'] if r['operator'] == 'sg']
+    out = Fast({int(r['draw_no']): entry(r['date'], [r['first'], r['second'], r['third']], r['special'], r['consolation']) for r in rows}); out.sure = {int(r['draw_no']) for r in rows if r['status'] in ('checked', 'history')}
+    return out
+
+
+def from_hobeh(text):
+    """When the same number comes up twice it can put the year in its place (2 of 171 draws: 2014 in draw 5454, 2027 in 5543), so a draw with a number like a year isn't sure."""
+    out = Fast({d['draw_no']: entry(d['draw_date'], [d['first'], d['second'], d['third']], d['starters'], d['consolations']) for d in json.loads(text)['fourD']})
+    out.sure = {n for n, r in out.items() if not any('2000' <= x <= '2039' for x in A.flat(r))}
+    return out
 
 
 SOURCES = {
     RAW+'bernardsoh-cmyk/SG-4D/HEAD/data/history.json': lambda t: {d['draw']: entry(d['date'], [d['first'], d['second'], d['third']], d['starter'], d['consolation']) for d in json.loads(t)['fourd']},
-    # This one mixes up a draw in which the same number comes up twice, so it never counts on its own.
-    RAW+'darrentan90/hobeh-draws/HEAD/latest.json': lambda t: {d['draw_no']: entry(d['draw_date'], [d['first'], d['second'], d['third']], d['starters'], d['consolations']) for d in json.loads(t)['fourD']},
+    RAW+'darrentan90/hobeh-draws/HEAD/latest.json': from_hobeh,
     RAW+'playingmeow/SingaporePools/HEAD/4d_prizes.csv': from_archive,
-    # The newest result only, soon after the draw. With hobeh-draws it gives two sources the same evening; the other two follow overnight or later. CC BY 4.0, credited on the site.
+    # The newest result only, soon after the draw, like hobeh-draws. The other two follow overnight or later. CC BY 4.0, credited on the site.
     'https://4dlivetoday.com/api/v1/latest': from_live}
 
 
@@ -67,7 +81,7 @@ def fetch():
         try:
             with urllib.request.urlopen(urllib.request.Request(url, headers={'User-Agent': '4d-agent'}), timeout=60) as r: found.append(parse(r.read().decode()))
         except Exception as e: print(f'{url} failed: {e!r}')
-    if len(found) < 2: sys.exit('fewer than two results sources could be read')
+    if not found: sys.exit('no results source could be read')
     return found
 
 
@@ -78,13 +92,14 @@ def same(a, b): return {**a, 'starter': sorted(a['starter']), 'consolation': sor
 
 
 def new_results(found, known):
-    """Consecutive new draws that two sources agree on, as (draw, result, number of sources). A draw that isn't agreed yet waits for the next run."""
+    """Consecutive new draws, as (draw, result, number of sources). One counts when two sources agree on it, or when a fast source is sure and nobody says otherwise. The rest wait for the next run."""
     out, n = [], max(known)+1
     while True:
         seen = [f[n] for f in found if n in f and valid(f[n])]
         agreed = next((x for x in seen if sum(same(x, y) for y in seen) >= 2), None)
+        if not agreed and len(seen) == 1 and any(n in f and valid(f[n]) and n in getattr(f, 'sure', ()) for f in found): agreed = seen[0]
         if not agreed:
-            if seen: print(f'draw {n}: waiting for two sources to agree ({len(seen)} so far)')
+            if seen: print(f'draw {n}: waiting for a sure result ({len(seen)} sources so far)')
             return out
         out.append((n, agreed, sum(same(agreed, y) for y in seen))); n += 1
 

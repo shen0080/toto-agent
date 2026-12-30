@@ -14,6 +14,9 @@ moon = S.fourdmoon(json.dumps({'2026-12-30': dict(a=page), '2026-12-31': dict(a=
 assert moon['star']['2026-12-30'] == dict(date='2026-12-30', win=[1, 2, 3, 4, 5, 6], bonus=7, jackpot=1680870.26, jackpot2=112880.1) and moon['power']['2026-12-30']['win'][-1] == 55
 live = S.livetoday(json.dumps(dict(data=dict(results=[dict(date='2026-12-30', numbers=[6, 5, 4, 3, 2, 1], bonus=[7], jackpots={})]))), 'star')
 found = dict(a=moon, b=live, c={}); r, n = S.agreed(found, 'star', '2026-12-30'); assert n == 2 and r['jackpot'] == 1680870.26
+assert 'sure' not in r and S.agreed(dict(a=moon), 'star', '2026-12-30') is None and S.agreed(dict(b=live), 'star', '2026-12-30')[1] == 1      # only livetoday counts alone,
+row = dict(date='2026-12-30', first='8572', second='3622', third='9285', special=[f'{i:04}' for i in range(10)], consolation=[f'{i:04}' for i in range(10, 20)])
+for status, sure in (('checked', True), ('verifying', False)): assert bool(S.agreed(dict(b=S.livetoday(json.dumps(dict(data=dict(results=[dict(row, status=status)]))), 'magnum')), 'magnum', '2026-12-30')) == sure      # and only once it has checked a 4D result
 assert S.agreed(found, 'power', '2026-12-30') is None and S.agreed(dict(a=moon, b={'star': {'2026-12-30': dict(r, bonus=8)}}), 'star', '2026-12-30') is None
 assert S.toto('star', 'd', [1, 2, 3, 4, 5, 51], 7) is None and S.toto('star', 'd', [1, 2, 3, 4, 5, 6], None) is None and S.toto('power', 'd', [1, 2, 3, 4, 5, 5]) is None
 

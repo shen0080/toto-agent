@@ -66,7 +66,7 @@ window.Games = (() => {
     draw(); from.then(c => { if (!picked) { now = list.find(g => g.country === c) || list[0]; draw(); change(now); } });
   }
   /* The top 3 members in the chosen game, under its live record. title(bet) names a bet type; page is where a member makes a method. */
-  const fresh = () => L(' New, and not yet checked against a second source. Scores and the next picks follow soon.', '这是刚公布的结果，尚未与第二个来源核对。得分和下期选号稍后更新。');
+  const fresh = () => L(' Just in. Scores and the next picks follow in a few minutes.', '结果刚公布，得分和下期选号几分钟后更新。');
   function top3(box, title, page) {
     if (!window.Members) return;
     const g = now, safe = s => String(s).replace(/[&<>"']/g, c => `&#${c.charCodeAt()};`);

@@ -85,9 +85,14 @@ class Update(unittest.TestCase):
     def load(self, *a):
         with open(os.path.join(self.tmp.name, *a)) as f: return json.load(f)
     def test_live_source(self):
-        nums = lambda a: [f'{i:04}' for i in range(a, a+10)]; row = dict(operator='sg', date='2026-12-30', draw_no='5581', first='9167', second='0847', third='5780', special=nums(10)[::-1], consolation=nums(20))
+        nums = lambda a: [f'{i:04}' for i in range(a, a+10)]; row = dict(operator='sg', date='2026-12-30', draw_no='5581', first='9167', second='0847', third='5780', special=nums(10)[::-1], consolation=nums(20), status='checked')
         got = U.from_live(json.dumps(dict(data=dict(results=[dict(row, operator='magnum', draw_no='470/26'), row]))))
         self.assertEqual(got, {5581: U.entry('2026-12-30', ['9167', '0847', '5780'], nums(10), nums(20))}); self.assertTrue(U.valid(got[5581]))
+        known, plain = {5580: 0}, dict(got); draws = lambda *f: [(n, k) for n, _, k in U.new_results(f, known)]; self.assertEqual((draws(got), draws(plain), draws(got, plain)), ([(5581, 1)], [], [(5581, 2)]))      # sure on its own, unless it is contradicted
+        self.assertEqual(draws(got, {5581: U.entry('2026-12-30', ['9168', '0847', '5780'], nums(10), nums(20))}), [])
+        wait = U.from_live(json.dumps(dict(data=dict(results=[dict(row, status='verifying')])))); self.assertEqual(draws(wait), [])
+        hobeh = lambda last: U.from_hobeh(json.dumps(dict(fourD=[dict(draw_no=5581, draw_date='2026-12-30', first='9167', second='0847', third='5780', starters=nums(10), consolations=nums(20)[:9]+[last])])))
+        self.assertEqual((draws(hobeh('5555')), draws(hobeh('2027'))), ([(5581, 1)], []))                                 # a number like a year may be its known mistake
 
     def at(self, n, hour, days=0): return dt.datetime.combine(dt.date.fromisoformat(self.all[n]['date'])+dt.timedelta(days=days), dt.time(hour), U.SGT)
 

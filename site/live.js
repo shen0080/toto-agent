@@ -1,6 +1,6 @@
 /* A new Singapore result on the home page before the site has scored it. The after-draw update brings the checked result, the scores and the next picks;
    until then this reads one public copy (github.com/darrentan90/hobeh-draws, which GitHub keeps for up to 5 minutes) once a minute while the page is in view.
-   It is only shown, marked as not double-checked, and never scored.
+   It is only shown here. The update does the scoring.
    Live.watch('toto' | '4d', next, show)   next: the draw the site is waiting for, {draw, date}. show(result) is called once. Live.stop() when another game is chosen. */
 (function (root, make) { if (typeof module === 'object' && module.exports) module.exports = make(); else root.Live = make(); })(typeof self !== 'undefined' ? self : this, () => {
   const FROM = 'https://raw.githubusercontent.com/darrentan90/hobeh-draws/HEAD/latest.json', EVERY = 6e4;
