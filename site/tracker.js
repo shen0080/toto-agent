@@ -5,7 +5,7 @@ const money = (x, cur) => cur + x.toLocaleString('en-SG', {maximumFractionDigits
 // What differs between the games. A new game needs its line in games.js, its results in a results.json, its prizes in prizes.js and its costs in the database's bet_cost.
 // lotto: numbers from 1 to balls. four: one number of 4 digits. g is the game's own line in games.js.
 const lotto = (id, g) => ({
-  types: g.my ? Bets.TYPES.filter(t => t !== 'roll') : Bets.TYPES, type: Bets.name, methods: ['agent', 'random_rival'], groups: FAMILIES, about: k => NAMES[k]?.[0] || k,
+  types: g.my ? Bets.TYPES.filter(t => t !== 'roll') : Bets.TYPES, type: Bets.name, methods: ['agent', 'random_rival'], groups: FAMILIES.map(([f, ks]) => [f, ks.filter(k => !TEST_ONLY.includes(k))]), about: k => NAMES[k]?.[0] || k,
   ask: t => t === 'roll' ? L('Your 5 numbers', '您的 5 个号码') : L(`Your ${t} numbers`, `您的 ${t} 个号码`), units: L('How many of this ticket?', '同样的彩票买了几张？'),
   // Malaysian picks have six numbers, so only an Ordinary bet can be filled in from them.
   site: (k, t) => { const n = next[id], list = n?.lists?.[k] || (t === '6' && n?.tickets?.[k]); return list && Bets.numbers(list, t); }, mine: (m, t) => { const x = next[id]?.parts && Pick.ranked(m.rules, next[id], me); return x && Bets.numbers(x, t); },

@@ -8,6 +8,7 @@ sys.path[:0] = [os.path.join(ROOT, 'fourd')]                                 # u
 sys.path += [os.path.join(ROOT, 'toto', p) for p in ('', 'metaphysical', 'astrophysics')]
 sys.path += [os.path.join(ROOT, 'agent'), os.path.join(ROOT, 'toto', 'divination')]
 from own_formula import formulas, spell
+from invented_picks import BEST, REST, next_lists, play
 import update as U                                                           # before bazi, which puts agent/ and its own update.py on the path
 import streams, toto_agent as T
 from bazi import element_ticket
@@ -130,10 +131,14 @@ class Game:
         """Every method on past draws. The newest sealed draws are never scored."""
         rec = self.record(0); T_ = {d: dict(self.picks[d]) for d in rec.draws}
         for d, a in zip(rec.draws, rec.picks(FIRST)): T_[d]['agent'] = [int(x)+1 for x in a]
+        for m in BEST+REST:                                                      # the twelve the agent invented itself; it doesn't use them
+            own = play(m, self.M)
+            for i, k in enumerate(self.keys):
+                if k in T_: T_[k][m] = own[i][:6]
         n = len(rec.draws); each = TOTO[self.game]['cost']; r = np.random.default_rng(4); p = P_WIN[self.n]
         wins = r.binomial(n, p, 400000); tiers = tier_chances(self.game); money = r.multinomial(n, [q for q, _ in tiers]+[1-sum(q for q, _ in tiers)], 400000)[:, :-1] @ np.array([x for _, x in tiers])
         out = {}
-        for m in ['agent', *METHODS, *VOTES]:
+        for m in ['agent', *METHODS, *VOTES, *BEST, *REST]:
             pays = [toto_prize(self.game, T_[d][m], self.results[d]) for d in rec.draws if m in T_[d]]
             if len(pays) < n: continue
             w = sum(x > 0 for x in pays); out[m] = dict(wins=w, spent=n*each, prizes=sum(pays), best=max(pays), luck=float((wins >= w).mean()), money_luck=float((money >= sum(pays)).mean()))
@@ -163,7 +168,7 @@ class Game:
             v = replay_weights(r, rec.hits, rec.there, self.n)[-1] @ X
             return sorted(int(x)+1 for x in np.argsort(-(v/max(v.max(), 1e-12)+shuffle(self.game, key)))[:6])
         own = U.lock_picks(state, mine, lambda f: sorted(formulas('ticket', key, day, self.game, formula=f)[:6]), self.game)
-        return {**own, 'random_rival': rival(self.game, key), **methods}
+        return {**own, 'random_rival': rival(self.game, key), **methods, **{k: sorted(t[:6]) for k, t in next_lists(self.M).items()}}
 
     @staticmethod
     def extra(game, key):

@@ -2,13 +2,14 @@
 import json, os, random, subprocess, sys
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__))); sys.path.insert(0, os.path.join(ROOT, 'agent'))
 from methods import SIDE, browser_parts, method_ranked, method_ticket
+from invented_picks import BEST, REST
 from recipes import METHODS, rows
 
 with open(os.path.join(ROOT, 'agent', 'history_tickets.json')) as f: H = {int(k): v for k, v in json.load(f).items()}
 days = {r['draw']: r['date'] for r in rows()}; rnd = random.Random(4); draws = rnd.sample(sorted(H), 60); cases = []
 for i in range(3000):
     d = rnd.choice(draws); own = rnd.sample(range(1, 50), rnd.choice([0, 0, 1, 3, 6])); rest = [n for n in range(1, 50) if n not in own]
-    w = {m: rnd.randint(1, 5) for m in rnd.sample(METHODS+['my_bazi']*8, rnd.choice([1, 1, 2, 4, 9]))}
+    w = {m: rnd.randint(1, 5) for m in rnd.sample(METHODS+BEST+['my_bazi']*8, rnd.choice([1, 1, 2, 4, 9]))}
     rules = dict(weights=w, own=own, avoid=rnd.sample(rest, rnd.choice([0, 0, 2, 9, 18])), bet=rnd.choice([6, 6, 7, 9, 12]), mix=rnd.choice(['any', 'odd_even', 'low_high']), check=rnd.choice(['none', 'plum_blossom', 'bazi_element']))
     birth = [[rnd.randrange(60) for _ in range(rnd.choice([3, 4]))], rnd.choice([None, [rnd.choice([1, -1]), rnd.randint(1950, 2020)*100+rnd.randint(1, 12)]])]
     cases.append([rules, d, birth, rnd.sample([n for n in range(1, 50) if n not in rules['avoid']], rnd.randint(1, 3))])
@@ -28,3 +29,11 @@ for (r, d, (p, l), keep), (mine, kept, full) in zip(cases, got):
     assert set(keep) <= set(kept) and len(set(kept)) == r['bet'] and not set(kept) & set(r['avoid']), (r, d, keep, kept)      # a dream's numbers stay in
     if r['mix'] != 'any': assert abs(2*sum(map(SIDE[r['mix']], kept))-r['bet']) <= 1, (r, kept)
 print(f'pick: {len(cases)} methods gave the same numbers in the browser ({none} had no ingredient with numbers for the draw)')
+
+# the invented methods: the site, the database and the test on past draws must agree on them
+names = subprocess.run(['node', '-e', 'const L = x => x;'+open(os.path.join(ROOT, 'site', 'names.js')).read()+';console.log(JSON.stringify([FAMILIES.at(-1)[1], INVENTED_WINS, TEST_ONLY, FAMILIES.flatMap(f => f[1]).filter(k => !NAMES[k])]))'], capture_output=True, text=True, check=True)
+with open(os.path.join(ROOT, 'toto', 'bet_scores.json')) as f: past = json.load(f)['bets']['6']
+assert json.loads(names.stdout) == [BEST+REST, {k: past[k]['wins'] for k in BEST}, REST, []], names.stdout
+with open(os.path.join(ROOT, 'supabase', 'migrations', '20261230160000_invented_methods.sql')) as f: assert ','.join(f"'{k}'" for k in BEST) in f.read()
+assert all(sum(len(set(t[k]) & set(r['win'])) >= 3 for r in rows() for t in [H.get(r['draw'], {})] if k in t) == past[k]['wins'] for k in BEST)
+print('invented methods: the site, the database and the past test agree')

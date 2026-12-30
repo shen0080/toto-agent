@@ -1,7 +1,7 @@
 """Members' methods. A method is a small set of settings, so nothing a member types is ever run.
 
-rules = {"weights": {"moon_phase": 3, ...},   strength 1-5 for any of the agent's 24 methods, or for
-                                             my_bazi, the member's own BaZi set against the draw's (bazi.py)
+rules = {"weights": {"moon_phase": 3, ...},   strength 1-5 for any of the agent's 24 methods, for one of the
+                                             ten it invented itself (invented_picks.BEST), or for my_bazi, the member's own BaZi set against the draw's (bazi.py)
          "own":     [8, 18],                  up to 6 numbers of their own, each worth strength 5
          "avoid":   [4, 14],                  up to 18 numbers never to pick
          "bet":     6,                        6 is an ordinary bet, 7 to 12 a System bet
@@ -11,7 +11,7 @@ rules = {"weights": {"moon_phase": 3, ...},   strength 1-5 for any of the agent'
 import numpy as np
 from bazi import bazi_ticket, element_ticket
 from checks import day_values, redraw
-from recipes import CHECKS, METHODS, onehot
+from recipes import CHECKS, marks
 from streams import CYCLE
 
 SIDE = dict(odd_even=lambda n: n % 2 == 1, low_high=lambda n: n <= 24)
@@ -20,7 +20,9 @@ SIDE = dict(odd_even=lambda n: n % 2 == 1, low_high=lambda n: n <= 24)
 def method_ranked(rules, tickets, draw, date, birth=None):
     """The method's 12 numbers, best first, or None if none of the methods it relies on has a pick for this draw.
     A bet on n numbers uses the first n. birth is (pillars, luck), for my_bazi only."""
-    votes = np.array([rules['weights'].get(m, 0) for m in METHODS], float) @ onehot(tickets)
+    votes = np.zeros(49)
+    for k, w in rules['weights'].items():
+        if k in tickets: votes += w*marks(tickets[k])
     if 'my_bazi' in rules['weights'] and birth: votes[np.array(bazi_ticket(*birth, date), int)-1] += rules['weights']['my_bazi']
     votes[np.array(rules['own'], int)-1] += 5
     if not votes.any(): return None

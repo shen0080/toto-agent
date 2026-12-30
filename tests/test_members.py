@@ -24,7 +24,7 @@ for _ in range(1500):
 assert method_ticket(dict(BASE, own=[1, 2, 3, 4, 5, 6]), H[draws[0]], draws[0], R[draws[0]]['date']) == [1, 2, 3, 4, 5, 6]
 assert method_ticket(dict(BASE, weights={'sunspots': 1}), {}, 1, dt.date(2026, 1, 1)) is None
 # one method alone repeats that method's published result
-for m, k in dict(chinese_iching=28, moon_phase=25, hot_all=19).items(): assert replay_wins(dict(BASE, weights={m: 3}), H, R) == k, m
+for m, k in dict(chinese_iching=28, moon_phase=25, hot_all=19, chord=27, ball_diary=17).items(): assert replay_wins(dict(BASE, weights={m: 3}), H, R) == k, m
 
 # a member's own 八字: six numbers with the He Tu digits of the element it favours for that draw, and the element does change
 els = [draw_element(*BORN, R[d]['date']) for d in draws]; assert len(set(els)) > 1

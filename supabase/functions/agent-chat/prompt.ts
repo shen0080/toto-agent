@@ -9,6 +9,12 @@ export const METHODS: Record<string, string> = {
   moon_direction: "Moon's direction from Singapore", moon_distance: "Moon's distance", tidal_force: "strength of the tides",
   planet_pull_direction: "direction of the planets' combined pull", planet_pull_strength: "strength of the planets' pull",
   sunspots: "sunspot count", solar_radio_flux: "radio signal from the Sun", magnetic_storms: "magnetic storms on Earth",
+  // the ten the agent invented itself
+  chord: "invented by you: numbers as musical notes, picking those in harmony with the last draw", quantum_walk: "invented by you: a quantum particle nudged round the numbers by every draw",
+  riemann: "invented by you: waves tuned to the Riemann zeta zeros", slime_mould: "invented by you: paths grow between draws that follow each other",
+  time_mirror: "invented by you: reads the history backwards", parallel_worlds: "invented by you: 3,000 random worlds, keeping the closest to recent draws",
+  frozen_magnet: "invented by you: numbers pull on each other like magnets", children: "invented by you: averages of two past draws",
+  sandpile: "invented by you: drawn numbers drop sand that topples over", ball_diary: "invented by you: what followed each number's last 8 draws",
 };
 const num = { type: "integer", enum: Array.from({ length: 49 }, (_, i) => i + 1) };
 const obj = (properties: Record<string, unknown>) => ({ type: "object", properties, required: Object.keys(properties), additionalProperties: false });

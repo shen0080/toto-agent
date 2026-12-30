@@ -32,7 +32,8 @@ The four 4D games train too (`fourd/formula4d.py`, files `training-4d-GAME.json`
 | `toto/rsi/drills.py`, `agent/debate.json`, `docs/debates/` | the practice drills that teach the search its settings, and the formulas and record of the debate between AI models |
 | `agent/train.py`, `agent/formulas.py`, `toto/rsi/` | the agent's search for its own formulas, and the first experiment with it |
 | `toto/` | the prediction methods, their test scores and all past results |
-| `picks/` | saved picks, one file per draw; never edited |
+| `agent/invented_picks.py` | the twelve methods the agent invented itself, tested on past draws. The ten that won most often have picks and can be used in members' methods; the agent's own pick doesn't use them |
+| `picks/` | saved picks, one file per draw; never edited. `picks/extra/` holds numbers for methods added after a draw's picks were saved but before the draw: shown and usable by members, never in the agent's record |
 | `state.json` | versions, challengers and live scores |
 | `site/` | the website: `index.html` (content), `style.css` (all styling), `app.js` (fills in `data.json`), `dream.html` (dream decipherer, runs in the browser and stores nothing) |
 | `site/crowd.js`, `toto/new-angles/` | the crowd score on the picks, and the study of players it comes from |

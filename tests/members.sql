@@ -15,6 +15,7 @@ alter default privileges in schema public grant all on functions to anon, authen
 \ir ../supabase/migrations/20261229230000_forum_phones.sql
 \ir ../supabase/migrations/20261229233000_username_phones.sql
 \ir ../supabase/migrations/20261230090000_forum_agent.sql
+\ir ../supabase/migrations/20261230160000_invented_methods.sql
 
 create function public.t(label text, ok boolean) returns void language plpgsql as $$ begin if ok is not true then raise exception 'FAILED: %', label; end if; raise notice 'ok: %', label; end $$;
 create function public.fails(label text, q text, want text) returns void language plpgsql as $$
@@ -26,6 +27,8 @@ begin
 end $$;
 insert into auth.users select ('00000000-0000-0000-0000-00000000000'||i)::uuid from generate_series(1, 6) i;
 \set r '\'{"weights":{"moon_phase":3},"own":[8],"avoid":[4],"bet":6,"mix":"any","check":"none"}\''
+
+select t('the invented methods are ingredients, the two left out are not', rules_ok(replace(:r, 'moon_phase', 'chord')::jsonb) and rules_ok(replace(:r, 'moon_phase', 'ball_diary')::jsonb) and not rules_ok(replace(:r, 'moon_phase', 'wind')::jsonb));
 
 set role anon;
 select fails('visitor cannot read profiles', 'select * from profiles', 'permission denied');

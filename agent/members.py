@@ -8,7 +8,7 @@ import database as DB
 from methods import method_ticket, replay_wins
 from money_score import NotPublished, cost, prize
 from recipes import ROOT, rows
-from update import SGT, draw_time, prize_shares
+from update import SGT, draw_time, prize_shares, with_extra
 
 
 def settle(tickets, r, shares):
@@ -34,7 +34,7 @@ def sync(now):
         born = {p['id']: (tuple(p['bazi']), p['luck'] and tuple(p['luck'])) for p in DB.every('profiles?select=id,bazi,luck&bazi=not.is.null&order=id')}
     n = max(results)+1; path = os.path.join(ROOT, 'picks', f'{n}.json')
     if os.path.exists(path):
-        with open(path) as f: x = json.load(f)
+        with open(path) as f: x = with_extra(json.load(f))
         day = dt.date.fromisoformat(x['date'])
         if now < draw_time(day):
             have = {t['method_id'] for t in DB.every(f'tickets?select=method_id&draw=eq.{n}&order=method_id')}

@@ -6,7 +6,9 @@ const SHARED: Record<string, string> = {
   egyptian_decans: "Egyptian decans", metaphysical_vote: "Metaphysics vote", season: "Season", moon_phase: "Moon phase", moon_direction: "Moon direction",
   moon_distance: "Moon distance", tidal_force: "Tidal force", planet_pull_direction: "Planets: direction", planet_pull_strength: "Planets: strength", astrophysics_vote: "Sky vote",
 };
-const TOTO: Record<string, string> = { ...SHARED, hot_all: "Hot numbers", overdue: "Overdue", all_streams_vote: "Statistics and metaphysics vote", sunspots: "Sunspots", solar_radio_flux: "Solar radio flux", magnetic_storms: "Magnetic storms" };
+const TOTO: Record<string, string> = { ...SHARED, hot_all: "Hot numbers", overdue: "Overdue", all_streams_vote: "Statistics and metaphysics vote", sunspots: "Sunspots", solar_radio_flux: "Solar radio flux", magnetic_storms: "Magnetic storms",
+  chord: "Chord", quantum_walk: "Quantum walk", riemann: "Riemann zeros", slime_mould: "Slime mould", time_mirror: "Time mirror", parallel_worlds: "Parallel worlds",
+  frozen_magnet: "Frozen magnet", children: "Children", sandpile: "Sandpile", ball_diary: "Ball diary", wind: "Wind", magic_deck: "Magic deck" };
 const FOUR_D: Record<string, string> = { ...SHARED, hot_digits: "Hot digits", hot_number: "Hot number", overdue_number: "Overdue number" };
 const CHECK: Record<string, string> = { plum_blossom: "Plum Blossom check", bazi_element: "BaZi check", moon_blocks: "Moon blocks (a coin toss)" };
 
@@ -24,5 +26,5 @@ export function findMethod(game: Game, keys: string[], asked: string): string | 
   return keys.find((k) => plain(k) === plain(asked) || plain(nameOf(game, k)) === plain(asked)) ?? null;
 }
 
-/** What a member's method can be made of: every method on the site except the agent, the votes and the member's own 八字. */
-export const ingredients = (game: Game): string[] => Object.keys(game === "toto" ? TOTO : FOUR_D).filter((k) => !/^(agent|random_rival)$|_vote$/.test(k));
+/** What a member's method can be made of: every method on the site except the agent, the votes, the two inventions that came last in the test and the member's own 八字. */
+export const ingredients = (game: Game): string[] => Object.keys(game === "toto" ? TOTO : FOUR_D).filter((k) => !/^(agent|random_rival|wind|magic_deck)$|_vote$/.test(k));

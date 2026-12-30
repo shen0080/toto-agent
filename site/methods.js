@@ -19,7 +19,7 @@ const TOTO = () => {
     const u = [...new Set(n)]; if (u.length > most) throw Error(what + L(`: use ${most} at most.`, `：最多 ${most} 个。`)); return u;
   }
   return {
-    data: 'data.json', groups: FAMILIES.map(([f, ks]) => [f, ks.filter(k => !k.endsWith('_vote'))]), about: k => NAMES[k], ready: next => !!next?.parts, pick: Pick, soon: L('usually by about 10:40pm', '通常在晚上 10 时 40 分左右'),
+    data: 'data.json', groups: FAMILIES.map(([f, ks]) => [f, ks.filter(k => !k.endsWith('_vote') && !TEST_ONLY.includes(k))]), about: k => NAMES[k], wins: k => INVENTED_WINS[k], ready: next => !!next?.parts, pick: Pick, soon: L('usually by about 10:40pm', '通常在晚上 10 时 40 分左右'),
     bet: r => betName(r.bet) + L(', ', '，') + L('', '每期 ') + `S$${C(r.bet, 6).toLocaleString('en-SG')}` + L(' a draw', ''),
     recipe: r => [r.own.length && L('own numbers ', '自选号码 ') + r.own.join(comma), r.avoid.length && L('avoids ', '避开 ') + r.avoid.join(comma), MIX[r.mix], CHECK[r.check]],
     show: scored, saved: t => scored(t.numbers), result: t => L(`, ${+t.matches} matched`, `，对中 ${+t.matches} 个`),
@@ -198,7 +198,7 @@ $('chart').addEventListener('click', e => {
 
 // ---------- the settings form ----------
 $('bet').innerHTML = G.options();
-$('ingredients').insertAdjacentHTML('beforeend', G.groups.map(([f, ks], i) => `<details ${i ? '' : 'open'}><summary>${f}</summary>${ks.map(k => `<div class="ing"><label for="w-${k}">${esc(G.about(k)[0])}<small>${esc(G.about(k)[1])}</small></label><input type="range" id="w-${k}" data-k="${k}" min="0" max="5" value="0"><output for="w-${k}">${L('off', '关')}</output></div>`).join('')}</details>`).join(''));
+$('ingredients').insertAdjacentHTML('beforeend', G.groups.map(([f, ks], i) => `<details ${i ? '' : 'open'}><summary>${f}</summary>${G.wins?.(ks[0]) ? `<p class="small">${L("Ten methods the agent made up itself, best first by how often each matched 3 or more on 1,048 past Singapore draws. Random picks average 19.5 times, so the order is mostly luck. The agent's own pick doesn't use them.", '智能体自己想出的十种方法，按过往 1,048 期新加坡开彩中对中 3 个或以上的次数排列。随机选号平均 19.5 次，所以排名大多是运气。智能体自己的选号不使用它们。')}</p>` : ''}${ks.map(k => `<div class="ing"><label for="w-${k}">${esc(G.about(k)[0])}<small>${esc(G.about(k)[1])}</small>${G.wins?.(k) ? `<small>${L(`${G.wins(k)} past wins`, `过往中 ${G.wins(k)} 次`)}</small>` : ''}</label><input type="range" id="w-${k}" data-k="${k}" min="0" max="5" value="0"><output for="w-${k}">${L('off', '关')}</output></div>`).join('')}</details>`).join(''));
 const sliders = [...document.querySelectorAll('[data-k]')], mark = s => { s.nextElementSibling.value = +s.value || L('off', '关'); };
 sliders.forEach(s => s.addEventListener('input', () => mark(s)));
 const read = () => G.read(Object.fromEntries(sliders.filter(s => +s.value).map(s => [s.dataset.k, +s.value])));

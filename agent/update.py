@@ -12,10 +12,12 @@ Usage: python3 agent/update.py            (needs network)
 import csv, datetime as dt, glob, json, math, os, subprocess, sys, tempfile, urllib.request
 import numpy as np
 import recipes as R
+from invented_picks import BEST, REST, next_lists
 from lists import BETS, ranked_lists, rival
 from methods import browser_parts
 from money_score import NotPublished, cost, prize, score as money, shares_from_draw
 from recipes import META, METHODS, P_WIN, ROOT, SKY, STAT, Record, rows
+from toto_agent import load as load_draws
 from checks import cast
 from streams import TRIGRAMS, hexagram
 
@@ -237,6 +239,7 @@ def make_tickets(n, day):
     if not os.path.exists(p(d, f)): run(p('toto', 'divination', 'run_checked.py'), str(n), str(day), p(m, f), p(d, f))
     if not os.path.exists(p(a, f)): run(p('toto', 'astrophysics', 'next_draw.py'), CSV, str(day), a)
     for path in (p(s, f), p(m, f), p(a, f), p(d, f)): out.update(load(path)['picks'])
+    out.update({k: sorted(t[:6]) for k, t in next_lists(load_draws(CSV)[1]).items()})
     if os.path.exists(p(a, 'solar_'+f)): out.update(load(p(a, 'solar_'+f))['picks'])
     else:
         try:
@@ -245,6 +248,14 @@ def make_tickets(n, day):
                 run(p('agent', 'sky_tickets.py'), 'solar', str(day), p(t, 'x.json')); out.update(load(p(t, 'x.json')))
         except (Exception, SystemExit) as e: print(f'no solar tickets for draw {n}: {e!r}')      # the other methods go on
     return out
+
+
+def with_extra(x):
+    """Saved picks plus picks/extra/DRAW.json: numbers worked out after the picks were saved but before the draw. The site shows them and
+    members' methods can use them, but the agent's own record never scores them. A saved pick always wins over an extra one."""
+    path = p('picks', 'extra', f"{x['draw']}.json")
+    if not os.path.exists(path): return x
+    e = load(path); return {**x, 'tickets': {**e.get('tickets', {}), **x['tickets']}, 'lists': {**e['lists'], **x.get('lists', {})}}
 
 
 def recipes_of(state): return {'agent': state['champion']['recipe'], **{f"challenger_{c['id']}": c['recipe'] for c in state['challengers']}}
@@ -298,12 +309,13 @@ def site_data(state, known, now):
     cash = f('money_scores.json')
     replay = [dict(method='agent', wins=state['agent_replay_wins'])]+[dict(method=k, wins=v['wins']) for k, v in replayed.items()]
     for x in replay: x['net'] = cash['methods'].get(x['method'], {}).get('net_money')
+    past = f('bet_scores.json'); n_past = past['draws']; mine = {k: past['bets']['6'][k] for k in BEST+REST}
+    replay += [dict(method=k, wins=v['wins'], net=v['prizes']-n_past) for k, v in mine.items()]
     picks = [load(x) for x in glob.glob(p('picks', '*.json'))]
     nxt = max(picks, key=lambda x: x['draw']) if picks else None
     if nxt and nxt['draw'] <= max(known): nxt = None
     if nxt:
-        saved = 'lists' in nxt; extra = p('picks', 'extra', f"{nxt['draw']}.json")          # a draw saved before bet types had lists can still show them, unscored
-        if not saved and os.path.exists(extra): nxt = {**nxt, 'lists': load(extra)['lists']}
+        saved = 'lists' in nxt; nxt = with_extra(nxt)          # a draw saved before a bet type or method was added can still show it, unscored
         lists = nxt.get('lists', {})
         nxt = {**nxt, 'lists_saved': saved, 'any_wins': {b: any_win([t[:size] for t in lists.values()], 100000) for b, size in BETS.items() if lists and b != '6'}}
         nxt = {**nxt, 'any_win': any_win(nxt['tickets'].values()), 'parts': browser_parts(nxt['draw'], dt.date.fromisoformat(nxt['date']))}
@@ -317,14 +329,14 @@ def site_data(state, known, now):
         for b, m in r.get('bets', {}).items():
             for k, v in m.items():
                 a = live_bets.setdefault(b, {}).setdefault(k, dict(draws=0, wins=0, prizes=0, waiting=0)); a['draws'] += 1; a['wins'] += v != 0; a['prizes'] += v or 0; a['waiting'] += v is None
-    past = f('bet_scores.json'); n_past = past['draws']
     replay_bets = {b: dict(methods=m, expected=n_past*chance_of(BETS[b]), **luck(max(x['wins'] for x in m.values()), n_past, len(m), chance_of(BETS[b]))) for b, m in past['bets'].items() if b != '6'}
     by = {x['draw']: x for x in picks}
     history = [dict(draw=r['draw'], date=r['date'], win=r['win'], additional=r['additional'], sources=r['sources'], counted=r['counted'], version=r.get('version'),
                     agent=by[r['draw']]['tickets']['agent'] if r['counted'] else None, agent_list=by[r['draw']].get('lists', {}).get('agent') if r['counted'] else None,
                     bets={b: dict(prize=m['agent'], winners=[k for k, v in m.items() if v != 0], tickets=len(m)) for b, m in r.get('bets', {}).items() if 'agent' in m}, winners=[k for k, s in r['scores'].items() if s == 1],
                     net=r.get('money', {}).get('agent'), tickets=len(r['scores']), notes=r.get('notes', [])) for r in reversed(state['results'])]
-    money_test = dict(typical=cash['random_net_low_mid_high'][1], best_by_luck=cash['random_best_of_this_many_as_good'], compared=len(cash['methods']))
+    rich = max(cash['methods'].values(), key=lambda v: v['net_money']); tried = len(cash['methods'])+len(mine)          # none of the invented ones made more than rich
+    money_test = dict(typical=cash['random_net_low_mid_high'][1], best_by_luck=1-(1-rich['random_pickers_at_least_as_good'])**tried, compared=tried)
     return dict(updated=now.isoformat(timespec='seconds'), chance=P_WIN, last_draw=max(known), next=nxt,
                 champion=dict(version=f"{state['champion']['version']}.{state['learned']}", recipe=R.describe(state['champion']['recipe'])),
                 challengers=[dict(id=c['id'], recipe=R.describe(c['recipe']), from_draw=c['from_draw'], replay_wins=c['replay_wins'], replay_draws=c['replay_draws'], draws=c['draws'], wins=c['wins'],

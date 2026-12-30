@@ -1,5 +1,5 @@
 """Rebuild history_tickets.json: every method's ticket for draws 3095-4142, each made from earlier draws only.
-Only needed if the file is lost. Needs solar_activity.txt (see toto/astrophysics/solar.py)."""
+Only needed if the file is lost. Then run invented_picks.py too, for the invented methods. Needs solar_activity.txt (see toto/astrophysics/solar.py)."""
 import json, os, subprocess, sys, tempfile
 from recipes import META, ROOT, STAT, rows
 from toto_agent import WARMUP, load, replay

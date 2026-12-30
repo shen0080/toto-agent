@@ -8,6 +8,7 @@ import numpy as np
 import recipes as R
 import streams
 from checks import CHECKS, checked_ranked
+from invented_picks import next_lists
 from toto_agent import load, predictors, ranked_all
 
 CSV = os.path.join(R.ROOT, 'toto', 'toto_results_clean.csv')
@@ -33,7 +34,7 @@ def with_votes(stat, day):
 
 def ranked_lists(draw, day, recipes, rec, tickets):
     """recipes: {'agent': recipe, 'challenger_1': ...}. tickets: every method's ticket for this draw."""
-    ids, M = load(CSV); out = with_votes(ranked_all(predictors(), M, np.random.default_rng(ids[-1]+1)), day)
+    ids, M = load(CSV); out = {**with_votes(ranked_all(predictors(), M, np.random.default_rng(ids[-1]+1)), day), **next_lists(M)}
     with tempfile.TemporaryDirectory() as t:                                       # the sky methods need modules of their own
         f = os.path.join(t, 'x.json')
         r = subprocess.run([sys.executable, os.path.join(R.ROOT, 'agent', 'sky_tickets.py'), 'lists', str(day), f], capture_output=True, text=True)

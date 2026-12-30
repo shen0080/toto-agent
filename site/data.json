@@ -1,5 +1,5 @@
 {
- "updated": "2026-12-30T15:07:31+08:00",
+ "updated": "2026-12-30T15:10:22+08:00",
  "chance": 0.01863754500202234,
  "last_draw": 4247,
  "next": {
@@ -8,6 +8,86 @@
   "locked_at": "2026-12-28T19:40:08+08:00",
   "version": "1.1",
   "tickets": {
+   "chord": [
+    32,
+    38,
+    41,
+    46,
+    47,
+    49
+   ],
+   "quantum_walk": [
+    15,
+    16,
+    19,
+    24,
+    33,
+    36
+   ],
+   "riemann": [
+    19,
+    20,
+    24,
+    31,
+    34,
+    45
+   ],
+   "slime_mould": [
+    3,
+    17,
+    20,
+    24,
+    26,
+    29
+   ],
+   "time_mirror": [
+    2,
+    10,
+    19,
+    27,
+    33,
+    43
+   ],
+   "parallel_worlds": [
+    4,
+    5,
+    14,
+    19,
+    36,
+    37
+   ],
+   "frozen_magnet": [
+    19,
+    29,
+    33,
+    42,
+    45,
+    47
+   ],
+   "children": [
+    2,
+    10,
+    22,
+    25,
+    29,
+    38
+   ],
+   "sandpile": [
+    3,
+    14,
+    15,
+    25,
+    29,
+    40
+   ],
+   "ball_diary": [
+    6,
+    11,
+    22,
+    26,
+    35,
+    39
+   ],
    "agent": [
     1,
     4,
@@ -314,6 +394,146 @@
    ]
   },
   "lists": {
+   "chord": [
+    41,
+    46,
+    47,
+    32,
+    49,
+    38,
+    44,
+    20,
+    42,
+    40,
+    29,
+    34
+   ],
+   "quantum_walk": [
+    19,
+    24,
+    15,
+    16,
+    36,
+    33,
+    17,
+    14,
+    48,
+    32,
+    20,
+    8
+   ],
+   "riemann": [
+    31,
+    45,
+    19,
+    20,
+    24,
+    34,
+    43,
+    47,
+    9,
+    49,
+    25,
+    14
+   ],
+   "slime_mould": [
+    3,
+    26,
+    24,
+    17,
+    29,
+    20,
+    25,
+    39,
+    22,
+    30,
+    48,
+    43
+   ],
+   "time_mirror": [
+    33,
+    43,
+    19,
+    10,
+    2,
+    27,
+    36,
+    9,
+    40,
+    49,
+    30,
+    6
+   ],
+   "parallel_worlds": [
+    36,
+    14,
+    4,
+    37,
+    5,
+    19,
+    45,
+    23,
+    31,
+    6,
+    40,
+    43
+   ],
+   "frozen_magnet": [
+    29,
+    33,
+    45,
+    42,
+    19,
+    47,
+    41,
+    25,
+    26,
+    2,
+    37,
+    14
+   ],
+   "children": [
+    29,
+    2,
+    10,
+    38,
+    25,
+    22,
+    37,
+    32,
+    35,
+    31,
+    1,
+    46
+   ],
+   "sandpile": [
+    14,
+    15,
+    40,
+    3,
+    25,
+    29,
+    31,
+    16,
+    45,
+    47,
+    11,
+    28
+   ],
+   "ball_diary": [
+    22,
+    6,
+    26,
+    39,
+    35,
+    11,
+    3,
+    46,
+    25,
+    29,
+    24,
+    17
+   ],
    "agent": [
     40,
     46,
@@ -865,37 +1085,37 @@
   "lists_saved": true,
   "any_wins": {
    "roll": {
-    "chance": 0.967,
-    "different": 36
+    "chance": 0.988,
+    "different": 46
    },
    "7": {
-    "chance": 0.599,
-    "different": 36
+    "chance": 0.711,
+    "different": 46
    },
    "8": {
-    "chance": 0.738,
-    "different": 35
+    "chance": 0.837,
+    "different": 45
    },
    "9": {
-    "chance": 0.852,
-    "different": 35
+    "chance": 0.926,
+    "different": 45
    },
    "10": {
-    "chance": 0.923,
-    "different": 34
+    "chance": 0.969,
+    "different": 44
    },
    "11": {
-    "chance": 0.962,
-    "different": 34
+    "chance": 0.987,
+    "different": 44
    },
    "12": {
-    "chance": 0.985,
-    "different": 34
+    "chance": 0.997,
+    "different": 44
    }
   },
   "any_win": {
-   "chance": 0.436,
-   "different": 36
+   "chance": 0.531,
+   "different": 46
   },
   "parts": {
    "ties": [
@@ -1025,39 +1245,7 @@
    "needed": 120
   }
  ],
- "training": {
-  "updated": "2026-12-30T14:46:14+08:00",
-  "blocks": 63,
-  "formulas": 10294912,
-  "real": {
-   "replays": 752,
-   "average": 0.7367802460017608,
-   "best": 0.8104138851802403
-  },
-  "fake": {
-   "replays": 752,
-   "average": 0.7348432661989037,
-   "best": 0.829105473965287
-  },
-  "chance": 0.7346938775510204,
-  "earlier": [
-   {
-    "updated": "2026-12-29T00:47:48+08:00",
-    "blocks": 51,
-    "formulas": 3782000,
-    "real": {
-     "replays": 184,
-     "average": 0.7327451094212573,
-     "best": 0.8037383177570093
-    },
-    "fake": {
-     "replays": 184,
-     "average": 0.7350670459162945,
-     "best": 0.8024032042723631
-    }
-   }
-  ]
- },
+ "training": null,
  "live": {
   "agent": {
    "draws": 1,
@@ -1462,12 +1650,72 @@
     "method": "magnetic_storms",
     "wins": 17,
     "net": -838
+   },
+   {
+    "method": "chord",
+    "wins": 27,
+    "net": -708
+   },
+   {
+    "method": "quantum_walk",
+    "wins": 24,
+    "net": -723
+   },
+   {
+    "method": "riemann",
+    "wins": 24,
+    "net": -778
+   },
+   {
+    "method": "slime_mould",
+    "wins": 23,
+    "net": -668
+   },
+   {
+    "method": "time_mirror",
+    "wins": 22,
+    "net": -733
+   },
+   {
+    "method": "parallel_worlds",
+    "wins": 21,
+    "net": -823
+   },
+   {
+    "method": "frozen_magnet",
+    "wins": 21,
+    "net": -728
+   },
+   {
+    "method": "children",
+    "wins": 20,
+    "net": -768
+   },
+   {
+    "method": "sandpile",
+    "wins": 20,
+    "net": -808
+   },
+   {
+    "method": "ball_diary",
+    "wins": 17,
+    "net": -838
+   },
+   {
+    "method": "wind",
+    "wins": 17,
+    "net": -823
+   },
+   {
+    "method": "magic_deck",
+    "wins": 15,
+    "net": -858
    }
   ],
   "money": {
    "typical": -793.0,
-   "best_by_luck": 0.29935,
-   "compared": 25
+   "best_by_luck": 0.4086888548874186,
+   "compared": 37
   },
   "bets": {
    "roll": {
@@ -1716,12 +1964,96 @@
       "waiting": 0,
       "best": 4875,
       "tops": 0
+     },
+     "chord": {
+      "wins": 117,
+      "prizes": 12710,
+      "waiting": 0,
+      "best": 575,
+      "tops": 0
+     },
+     "quantum_walk": {
+      "wins": 121,
+      "prizes": 9720,
+      "waiting": 0,
+      "best": 575,
+      "tops": 0
+     },
+     "riemann": {
+      "wins": 113,
+      "prizes": null,
+      "waiting": 1,
+      "best": 575,
+      "tops": 0
+     },
+     "slime_mould": {
+      "wins": 115,
+      "prizes": 17961,
+      "waiting": 0,
+      "best": 6501,
+      "tops": 0
+     },
+     "time_mirror": {
+      "wins": 104,
+      "prizes": null,
+      "waiting": 1,
+      "best": 2363,
+      "tops": 0
+     },
+     "parallel_worlds": {
+      "wins": 109,
+      "prizes": 10725,
+      "waiting": 0,
+      "best": 575,
+      "tops": 0
+     },
+     "frozen_magnet": {
+      "wins": 113,
+      "prizes": 11775,
+      "waiting": 0,
+      "best": 575,
+      "tops": 0
+     },
+     "children": {
+      "wins": 121,
+      "prizes": 18651,
+      "waiting": 0,
+      "best": 6236,
+      "tops": 0
+     },
+     "sandpile": {
+      "wins": 101,
+      "prizes": 8145,
+      "waiting": 0,
+      "best": 575,
+      "tops": 0
+     },
+     "ball_diary": {
+      "wins": 106,
+      "prizes": 10485,
+      "waiting": 0,
+      "best": 575,
+      "tops": 0
+     },
+     "wind": {
+      "wins": 110,
+      "prizes": null,
+      "waiting": 1,
+      "best": 575,
+      "tops": 0
+     },
+     "magic_deck": {
+      "wins": 125,
+      "prizes": 10175,
+      "waiting": 0,
+      "best": 575,
+      "tops": 0
      }
     },
     "expected": 112.02026342451875,
     "low": 93,
     "high": 132,
-    "best_by_luck": 0.9986034969763861
+    "best_by_luck": 0.9951778412927512
    },
    "7": {
     "methods": {
@@ -1969,12 +2301,96 @@
       "waiting": 0,
       "best": 190,
       "tops": 0
+     },
+     "chord": {
+      "wins": 42,
+      "prizes": 2070,
+      "waiting": 0,
+      "best": 190,
+      "tops": 0
+     },
+     "quantum_walk": {
+      "wins": 37,
+      "prizes": 1810,
+      "waiting": 0,
+      "best": 190,
+      "tops": 0
+     },
+     "riemann": {
+      "wins": 31,
+      "prizes": 1480,
+      "waiting": 0,
+      "best": 190,
+      "tops": 0
+     },
+     "slime_mould": {
+      "wins": 41,
+      "prizes": 2420,
+      "waiting": 0,
+      "best": 190,
+      "tops": 0
+     },
+     "time_mirror": {
+      "wins": 34,
+      "prizes": 1945,
+      "waiting": 0,
+      "best": 190,
+      "tops": 0
+     },
+     "parallel_worlds": {
+      "wins": 33,
+      "prizes": 1995,
+      "waiting": 0,
+      "best": 190,
+      "tops": 0
+     },
+     "frozen_magnet": {
+      "wins": 33,
+      "prizes": 5800,
+      "waiting": 0,
+      "best": 4130,
+      "tops": 0
+     },
+     "children": {
+      "wins": 40,
+      "prizes": 2275,
+      "waiting": 0,
+      "best": 190,
+      "tops": 0
+     },
+     "sandpile": {
+      "wins": 34,
+      "prizes": 2155,
+      "waiting": 0,
+      "best": 190,
+      "tops": 0
+     },
+     "ball_diary": {
+      "wins": 34,
+      "prizes": 1855,
+      "waiting": 0,
+      "best": 190,
+      "tops": 0
+     },
+     "wind": {
+      "wins": 26,
+      "prizes": null,
+      "waiting": 1,
+      "best": 190,
+      "tops": 0
+     },
+     "magic_deck": {
+      "wins": 27,
+      "prizes": 1230,
+      "waiting": 0,
+      "best": 190,
+      "tops": 0
      }
     },
     "expected": 32.43746571036118,
     "low": 22,
     "high": 44,
-    "best_by_luck": 0.8732958066834202
+    "best_by_luck": 0.93760116664711
    },
    "8": {
     "methods": {
@@ -2222,12 +2638,96 @@
       "waiting": 0,
       "best": 460,
       "tops": 0
+     },
+     "chord": {
+      "wins": 62,
+      "prizes": 8180,
+      "waiting": 0,
+      "best": 460,
+      "tops": 0
+     },
+     "quantum_walk": {
+      "wins": 51,
+      "prizes": 8775,
+      "waiting": 0,
+      "best": 1615,
+      "tops": 0
+     },
+     "riemann": {
+      "wins": 41,
+      "prizes": 5360,
+      "waiting": 0,
+      "best": 460,
+      "tops": 0
+     },
+     "slime_mould": {
+      "wins": 62,
+      "prizes": null,
+      "waiting": 1,
+      "best": 460,
+      "tops": 0
+     },
+     "time_mirror": {
+      "wins": 50,
+      "prizes": null,
+      "waiting": 1,
+      "best": 460,
+      "tops": 0
+     },
+     "parallel_worlds": {
+      "wins": 47,
+      "prizes": 6860,
+      "waiting": 0,
+      "best": 460,
+      "tops": 0
+     },
+     "frozen_magnet": {
+      "wins": 50,
+      "prizes": null,
+      "waiting": 1,
+      "best": 6670,
+      "tops": 0
+     },
+     "children": {
+      "wins": 60,
+      "prizes": 14295,
+      "waiting": 0,
+      "best": 6505,
+      "tops": 0
+     },
+     "sandpile": {
+      "wins": 55,
+      "prizes": 8020,
+      "waiting": 0,
+      "best": 460,
+      "tops": 0
+     },
+     "ball_diary": {
+      "wins": 52,
+      "prizes": 7000,
+      "waiting": 0,
+      "best": 460,
+      "tops": 0
+     },
+     "wind": {
+      "wins": 38,
+      "prizes": null,
+      "waiting": 1,
+      "best": 460,
+      "tops": 0
+     },
+     "magic_deck": {
+      "wins": 49,
+      "prizes": 11953,
+      "waiting": 0,
+      "best": 6433,
+      "tops": 0
      }
     },
     "expected": 49.214379823075475,
     "low": 36,
     "high": 63,
-    "best_by_luck": 0.9204996334819472
+    "best_by_luck": 0.8531932104291844
    },
    "9": {
     "methods": {
@@ -2475,12 +2975,96 @@
       "waiting": 0,
       "best": 2892,
       "tops": 0
+     },
+     "chord": {
+      "wins": 75,
+      "prizes": 21500,
+      "waiting": 0,
+      "best": 900,
+      "tops": 0
+     },
+     "quantum_walk": {
+      "wins": 73,
+      "prizes": 22360,
+      "waiting": 0,
+      "best": 2560,
+      "tops": 0
+     },
+     "riemann": {
+      "wins": 58,
+      "prizes": null,
+      "waiting": 1,
+      "best": 900,
+      "tops": 0
+     },
+     "slime_mould": {
+      "wins": 79,
+      "prizes": null,
+      "waiting": 1,
+      "best": 6156,
+      "tops": 0
+     },
+     "time_mirror": {
+      "wins": 72,
+      "prizes": null,
+      "waiting": 2,
+      "best": 900,
+      "tops": 0
+     },
+     "parallel_worlds": {
+      "wins": 69,
+      "prizes": 21900,
+      "waiting": 0,
+      "best": 900,
+      "tops": 0
+     },
+     "frozen_magnet": {
+      "wins": 77,
+      "prizes": null,
+      "waiting": 1,
+      "best": 9660,
+      "tops": 0
+     },
+     "children": {
+      "wins": 80,
+      "prizes": 31340,
+      "waiting": 0,
+      "best": 9440,
+      "tops": 0
+     },
+     "sandpile": {
+      "wins": 69,
+      "prizes": 22000,
+      "waiting": 0,
+      "best": 900,
+      "tops": 0
+     },
+     "ball_diary": {
+      "wins": 70,
+      "prizes": 22904,
+      "waiting": 0,
+      "best": 3004,
+      "tops": 0
+     },
+     "wind": {
+      "wins": 63,
+      "prizes": null,
+      "waiting": 1,
+      "best": 900,
+      "tops": 0
+     },
+     "magic_deck": {
+      "wins": 72,
+      "prizes": 27644,
+      "waiting": 0,
+      "best": 9344,
+      "tops": 0
      }
     },
     "expected": 69.94682653147039,
     "low": 55,
     "high": 86,
-    "best_by_luck": 0.3657721952586771
+    "best_by_luck": 0.4574451392980827
    },
    "10": {
     "methods": {
@@ -2728,12 +3312,96 @@
       "waiting": 0,
       "best": 10690,
       "tops": 0
+     },
+     "chord": {
+      "wins": 95,
+      "prizes": 48925,
+      "waiting": 0,
+      "best": 1550,
+      "tops": 0
+     },
+     "quantum_walk": {
+      "wins": 90,
+      "prizes": 428958,
+      "waiting": 0,
+      "best": 378568,
+      "tops": 0
+     },
+     "riemann": {
+      "wins": 81,
+      "prizes": null,
+      "waiting": 1,
+      "best": 1550,
+      "tops": 0
+     },
+     "slime_mould": {
+      "wins": 112,
+      "prizes": null,
+      "waiting": 1,
+      "best": 8820,
+      "tops": 0
+     },
+     "time_mirror": {
+      "wins": 86,
+      "prizes": null,
+      "waiting": 2,
+      "best": 1550,
+      "tops": 0
+     },
+     "parallel_worlds": {
+      "wins": 91,
+      "prizes": null,
+      "waiting": 1,
+      "best": 13535,
+      "tops": 0
+     },
+     "frozen_magnet": {
+      "wins": 97,
+      "prizes": null,
+      "waiting": 3,
+      "best": 13200,
+      "tops": 0
+     },
+     "children": {
+      "wins": 113,
+      "prizes": 71775,
+      "waiting": 0,
+      "best": 12925,
+      "tops": 0
+     },
+     "sandpile": {
+      "wins": 101,
+      "prizes": 70700,
+      "waiting": 0,
+      "best": 15245,
+      "tops": 0
+     },
+     "ball_diary": {
+      "wins": 86,
+      "prizes": null,
+      "waiting": 1,
+      "best": 111287,
+      "tops": 0
+     },
+     "wind": {
+      "wins": 86,
+      "prizes": null,
+      "waiting": 1,
+      "best": 3770,
+      "tops": 0
+     },
+     "magic_deck": {
+      "wins": 99,
+      "prizes": 59705,
+      "waiting": 0,
+      "best": 12805,
+      "tops": 0
      }
     },
     "expected": 94.60362922395433,
     "low": 77,
     "high": 113,
-    "best_by_luck": 0.918976415458974
+    "best_by_luck": 0.7517249183093161
    },
    "11": {
     "methods": {
@@ -2981,12 +3649,96 @@
       "waiting": 0,
       "best": 14378,
       "tops": 0
+     },
+     "chord": {
+      "wins": 119,
+      "prizes": null,
+      "waiting": 1,
+      "best": 5324,
+      "tops": 0
+     },
+     "quantum_walk": {
+      "wins": 124,
+      "prizes": null,
+      "waiting": 2,
+      "best": 5259247,
+      "tops": 1
+     },
+     "riemann": {
+      "wins": 116,
+      "prizes": null,
+      "waiting": 1,
+      "best": 2450,
+      "tops": 0
+     },
+     "slime_mould": {
+      "wins": 138,
+      "prizes": null,
+      "waiting": 1,
+      "best": 12134,
+      "tops": 0
+     },
+     "time_mirror": {
+      "wins": 113,
+      "prizes": null,
+      "waiting": 3,
+      "best": 2450,
+      "tops": 0
+     },
+     "parallel_worlds": {
+      "wins": 133,
+      "prizes": null,
+      "waiting": 2,
+      "best": 17792,
+      "tops": 0
+     },
+     "frozen_magnet": {
+      "wins": 121,
+      "prizes": null,
+      "waiting": 3,
+      "best": 389890,
+      "tops": 0
+     },
+     "children": {
+      "wins": 134,
+      "prizes": 442796,
+      "waiting": 0,
+      "best": 326106,
+      "tops": 0
+     },
+     "sandpile": {
+      "wins": 130,
+      "prizes": null,
+      "waiting": 3,
+      "best": 19844,
+      "tops": 0
+     },
+     "ball_diary": {
+      "wins": 116,
+      "prizes": null,
+      "waiting": 2,
+      "best": 118205,
+      "tops": 0
+     },
+     "wind": {
+      "wins": 112,
+      "prizes": null,
+      "waiting": 1,
+      "best": 5624,
+      "tops": 0
+     },
+     "magic_deck": {
+      "wins": 127,
+      "prizes": 131675,
+      "waiting": 0,
+      "best": 16916,
+      "tops": 0
      }
     },
     "expected": 123.0537861768204,
     "low": 103,
     "high": 144,
-    "best_by_luck": 0.8283184595589902
+    "best_by_luck": 0.9061696963219797
    },
    "12": {
     "methods": {
@@ -3234,18 +3986,102 @@
       "waiting": 0,
       "best": 266289,
       "tops": 0
+     },
+     "chord": {
+      "wins": 145,
+      "prizes": null,
+      "waiting": 1,
+      "best": 7973,
+      "tops": 0
+     },
+     "quantum_walk": {
+      "wins": 156,
+      "prizes": null,
+      "waiting": 3,
+      "best": 5279658,
+      "tops": 1
+     },
+     "riemann": {
+      "wins": 152,
+      "prizes": null,
+      "waiting": 1,
+      "best": 3640,
+      "tops": 0
+     },
+     "slime_mould": {
+      "wins": 176,
+      "prizes": null,
+      "waiting": 3,
+      "best": 16198,
+      "tops": 0
+     },
+     "time_mirror": {
+      "wins": 141,
+      "prizes": null,
+      "waiting": 3,
+      "best": 20944,
+      "tops": 0
+     },
+     "parallel_worlds": {
+      "wins": 170,
+      "prizes": null,
+      "waiting": 4,
+      "best": 22799,
+      "tops": 0
+     },
+     "frozen_magnet": {
+      "wins": 156,
+      "prizes": null,
+      "waiting": 6,
+      "best": 397365,
+      "tops": 0
+     },
+     "children": {
+      "wins": 161,
+      "prizes": null,
+      "waiting": 2,
+      "best": 332786,
+      "tops": 0
+     },
+     "sandpile": {
+      "wins": 162,
+      "prizes": null,
+      "waiting": 6,
+      "best": 25193,
+      "tops": 0
+     },
+     "ball_diary": {
+      "wins": 143,
+      "prizes": null,
+      "waiting": 2,
+      "best": 126023,
+      "tops": 0
+     },
+     "wind": {
+      "wins": 140,
+      "prizes": null,
+      "waiting": 2,
+      "best": 7553,
+      "tops": 0
+     },
+     "magic_deck": {
+      "wins": 163,
+      "prizes": null,
+      "waiting": 1,
+      "best": 21777,
+      "tops": 0
      }
     },
     "expected": 155.08100964715211,
     "low": 133,
     "high": 178,
-    "best_by_luck": 0.9417782665130368
+    "best_by_luck": 0.8499891066520757
    }
   },
   "expected": 19.53214716211941,
   "low": 11,
   "high": 29,
-  "best_by_luck": 0.6816119833126753,
+  "best_by_luck": 0.8050433011982038,
   "checks": {
    "plum_blossom": {
     "before": 305,

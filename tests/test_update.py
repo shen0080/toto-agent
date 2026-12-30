@@ -41,6 +41,7 @@ class Update(unittest.TestCase):
             self.assertEqual(saved['date'], real[n][0])
             for m in u.META+['season', 'moon_phase', 'tidal_force']:          # live tickets equal the replayed ones
                 self.assertEqual(saved['tickets'][m], self.history[str(n)][m], m)
+            for m in u.BEST: self.assertEqual(saved['tickets'][m], self.history[str(n)][m], m)          # the invented ones too
             for t in saved['tickets'].values(): self.assertTrue(len(set(t)) == 6 and min(t) >= 1 and max(t) <= 49)
             self.assertGreaterEqual(set(saved['lists']), {'agent', 'random_rival', 'hot_all', 'combined_vote', 'all_streams_vote', 'chinese_bazi+plum_blossom', 'moon_phase', 'astrophysics_vote'})
             for k, t in saved['lists'].items(): self.assertTrue(len(set(t)) == 12 and sorted(t[:6]) == saved['tickets'][k], k)     # every list starts with the ticket
@@ -66,6 +67,11 @@ class Update(unittest.TestCase):
         u.update([{n: self.real[n], n+1: self.real[n+1]}], self.at(n+1, hour=22)); s = self.load('state.json')
         self.assertEqual(s['live'], live); self.assertEqual([r['counted'] for r in s['results'][-2:]], [False, False])
         self.assertTrue(os.path.exists(u.p('picks', f'{n+2}.json')))
+
+    def test_2b_extra_picks(self):
+        u = self.u; u.save(u.p('picks', 'extra', '7.json'), dict(draw=7, tickets=dict(a=[1], b=[2]), lists=dict(b=[2])))
+        self.assertEqual(u.with_extra(dict(draw=7, tickets=dict(a=[9]))), dict(draw=7, tickets=dict(a=[9], b=[2]), lists=dict(b=[2])))      # a saved pick wins
+        self.assertEqual(u.with_extra(dict(draw=8, tickets={})), dict(draw=8, tickets={})); os.remove(u.p('picks', 'extra', '7.json'))
 
     def test_3_bad_results_stop_the_update(self):
         u, known = self.u, self.u.read_known(); n = max(known)+1; d, w, x = self.real[n]
