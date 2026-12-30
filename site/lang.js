@@ -168,7 +168,7 @@ const Lang = (() => {
     "The last training": "上次训练",
     "Every replay in one picture": "所有重演一览",
     "Play again": "重播",
-    "Each dot is one replay. The further right it lands, the more numbers it matched. The best 3 on each side carry their place.": "每个圆点是一次重演，落点越靠右，对中的号码越多。上下两组的前三名标有名次。",
+    "Each dot is one replay. The further right it sits, the better it did. The dashed line is what pure luck scores.": "每个圆点是一次重演，越靠右表现越好。虚线是纯凭运气的得分。",
     "The best 3 of that hour": "该小时的前三名",
     "Hour by hour": "逐小时对比",
     "Show as a table": "以表格显示",
@@ -187,7 +187,6 @@ const Lang = (() => {
     "What the formulas are made of": "公式由什么组成",
     // the 4D training page, where it differs
     "Hourly training at 4D Prediction": "4D 预测的每小时训练",
-    "Each dot is one replay. The score is how many of a winning number's four digits it had in the right place, averaged over all 23 winning numbers of every draw. Luck gives 0.4. The best 3 on each side carry their place.": "每个圆点是一次重演。得分是中奖号码四位数字中位置正确的个数，按每期全部 23 个中奖号码平均，单凭运气为 0.4。上下两组的前三名标有名次。",
     "That formula picks a 4D number for each of the next 100 to 400 draws, with the results hidden.": "用这个公式为接下来的 100 至 400 期各选一个 4D 号码，结果保持隐藏。",
     "The results open and the digits in the right place are counted.": "公开结果，计算位置正确的数字。",
     "Doing well here proves nothing yet, because the best of many tries always looks good. A formula becomes a new revision only by winning on future draws. <a href=\"4d.html#versions\">See the revisions</a>": "在这里表现好还不能证明什么，因为多次尝试中最好的总会好看。公式只有在未来的开彩中获胜，才会成为新的修订版。<a href=\"4d.html#versions\">查看修订版</a>",

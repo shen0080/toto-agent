@@ -63,7 +63,7 @@ function last(d) {
   $('last-title').innerHTML = Math.abs(gap) < .002 * fine() ? L('Last training: real and <span class="whole">made-up</span> draws finished level', '上次训练：真实与虚构开彩不分上下') : gap > 0 ? L('Last training: real draws finished slightly ahead', '上次训练：真实开彩略为领先') : L('Last training: <span class="whole">made-up</span> draws finished slightly ahead', '上次训练：虚构开彩略为领先');
   $('last-text').textContent = L(`It ended on ${day(r.ended)} at ${clock(r.ended)} and took ${mins} ${mins === 1 ? 'minute' : 'minutes'}. If ${title()} held a pattern the agent could use, real draws would stay ahead hour after hour. One hour proves nothing, because luck moves both sides too.`, `训练于 ${day(r.ended)} ${clock(r.ended)} 结束，用时 ${mins} 分钟。如果 ${title()} 有智能体能利用的规律，真实开彩会一小时接一小时地保持领先。单单一小时不能证明什么，因为运气也会让两边有高有低。`);
   $('last-numbers').innerHTML = [[many(r.formulas), L('formulas tried on real past draws', '个公式在真实过往开彩上试过')], [avg(R), tag('real') + say('matches a draw on real draws', '真实开彩每期平均对中')], [avg(F), tag('fake') + say('matches a draw on made-up draws', '虚构开彩每期平均对中')], [avg(chance), say('matches a draw by pure chance', '纯凭运气每期平均对中')]].map(([b, s]) => `<div><b>${b}</b><span>${s}</span></div>`).join('');
-  $('last').hidden = false; race(r, true);
+  $('last').hidden = false; race(r, true); read(r);
   $('best-text').textContent = L(`Each side ran ${n} replays, and these scored highest. Three always come out on top, even on made-up draws where there is nothing to find. So a place here isn't a prediction.`, `每边各进行 ${n} 次重演，以下得分最高。即使在毫无规律的虚构开彩上，也总有三个名列前茅，所以上榜并不是预测。`);
   $('duel').innerHTML = SIDES.map(([k, t]) => `<h3>${tag(k)}${t}</h3>`).join('') + [0, 1, 2].flatMap(i => SIDES.map(([k, t]) => r[k].top[i] ? entry(r[k].top[i], i, k, t) : '<div></div>')).join('');
   $('best').hidden = false; lights();
@@ -111,6 +111,24 @@ function hint(box, x, y, html) {
   let t = box.querySelector('.tip'); if (!html) return void t?.remove();
   if (!t) { t = document.createElement('div'); t.className = 'tip'; box.append(t); }
   t.innerHTML = html; const half = t.offsetWidth / 2; t.style.left = Math.max(half, Math.min(box.clientWidth - half, x)) + 'px'; t.style.top = y + 'px';
+}
+// The chart in plain words, with what this run shows.
+function read(r) {
+  const s = r.real.scores, n = s.length, R = Training.mean(s), F = Training.mean(r.fake.scores), past = s.filter(x => x > chance).length, c = avg(chance), b = game.balls;
+  const usual = 2 * (game.digits ? Training.SPREAD_4D(draws) : Training.spread(b, draws)), far = R - chance;       // every real replay plays the same draws, so many of them are no surer than one
+  const rows = [
+    [L('One dot', '一个圆点'), L('One replay. The agent goes through past draws without seeing the results, picks with formulas it writes itself, and gets a score.', '一次重演。智能体在看不到结果的情况下走过往期开彩，用自己写的公式选号，然后得到一个分数。')],
+    [L('Left to right', '左右位置'), game.digits ? L("The score: how many of a winning number's 4 digits it had in the right place, on average. Only left and right count. Dots sit higher or lower just so they don't overlap.", '得分：中奖号码的 4 位数字中，平均有几位对位。只看左右；上下错开只是为了不重叠。')
+      : L("The score: how many of the 6 winning numbers it matched, on average. Only left and right count. Dots sit higher or lower just so they don't overlap.", '得分：6 个中奖号码中，平均对中几个。只看左右；上下错开只是为了不重叠。')],
+    [L(`Dashed line, ${c}`, `虚线 ${c}`), game.digits ? L('Pure luck. Each digit has a 1 in 10 chance of being right, and there are 4 digits: 4 × 1/10 = 0.4.', '纯凭运气。每位数字有十分之一的机会猜对，共 4 位：4 × 1/10 = 0.4。')
+      : L(`Pure luck. Each of the 6 numbers it picks has a 6 in ${b} chance of being drawn: 6 × 6/${b} = about ${c}.`, `纯凭运气。所选 6 个号码各有 6/${b} 的机会开出：6 × 6/${b}，约 ${c}。`)],
+    [tag('real') + L('Orange row', '橙色一行'), L('Real past draws.', '真实的过往开彩。')],
+    [tag('fake') + L('Blue row', '蓝色一行'), L('Made-up random draws with no pattern in them. They show what luck alone looks like.', '随机虚构的开彩，其中没有规律，用来显示单凭运气会是什么样子。')],
+    ['1, 2, 3', L('The best three replays in each row.', '每行得分最高的三次重演。')],
+    [L('A real pattern', '若真有规律'), L('The orange dots would sit clearly to the right of both the line and the blue dots, run after run. One orange dot past the line can just be luck.', '橙点会一次又一次明显落在虚线和蓝点的右边。单单一个橙点越过虚线，可能只是运气。')]];
+  $('read').innerHTML = `<h4>${L('How to read this', '怎样看这张图')}</h4><dl>${rows.map(([k, v]) => `<div><dt>${k}</dt><dd>${v}</dd></div>`).join('')}</dl><p><strong>${L('This run:', '本次训练：')}</strong> ${L(`${past} of ${n} orange dots ${past === 1 ? 'is' : 'are'} to the right of the line. Real draws averaged ${avg(R)}, made-up draws ${avg(F)}, and luck gives ${c}.`, `${n} 个橙点中有 ${past} 个在虚线右边。真实开彩平均 ${avg(R)}，虚构开彩平均 ${avg(F)}，运气为 ${c}。`)} ${
+    Math.abs(far) <= usual ? L('Real draws are as close to the line as luck usually lands. The chart is zoomed in, so small gaps look big.', '真实开彩与虚线的距离在运气的正常范围内。图表经过放大，小差距看起来会很大。')
+    : far > 0 ? L('Real draws are further right than luck usually lands. That only means something if it lasts, run after run.', '真实开彩比运气通常的范围更靠右。只有一次又一次保持，才有意义。') : L('Real draws did worse than luck usually does, so there is nothing here to use.', '真实开彩比运气通常的范围更差，所以没有可利用的规律。')}</p>`;
 }
 let raceSeen = false;
 function race(r, fresh) {
