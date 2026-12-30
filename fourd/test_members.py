@@ -2,7 +2,8 @@
 import contextlib, datetime as dt, io, json, os, random, re, subprocess
 import members as M, replay as R
 from bets import BETS, orders
-from member_methods import HE_TU, ROOT, draw_element, history, member_number, past_test, ties
+from extra import BEST, SOLAR
+from member_methods import ALL, CHECKS, HE_TU, MIXES, ROOT, cast, draw_element, history, member_number, past_test, reading, signs, ties
 from methods import METHODS
 
 H, RES = history(), R.read(); draws = sorted(H); day_of = lambda d: dt.date.fromisoformat(RES[d]['date'])
@@ -14,24 +15,37 @@ rnd = random.Random(1); some = rnd.sample(draws, 40); cases = []
 for _ in range(3000):
     avoid = ''.join(sorted(rnd.sample('0123456789', rnd.choice([0, 0, 1, 3, 5])))); free = [c for c in '0123456789' if c not in avoid]
     own = ''.join(rnd.choice(free) if rnd.random() < .25 else '_' for _ in range(4))
-    w = {m: rnd.randint(1, 5) for m in rnd.sample(METHODS+['my_bazi']*6, rnd.choice([1, 1, 2, 4, 9]))}
+    w = {m: rnd.randint(1, 5) for m in rnd.sample(METHODS+BEST+SOLAR+['my_bazi']*6, rnd.choice([1, 1, 2, 4, 9]))}
     birth = ([rnd.randrange(60) for _ in range(rnd.choice([3, 4]))], rnd.choice([None, [rnd.choice([1, -1]), rnd.randint(1950, 2020)*100+rnd.randint(1, 12)]]))
-    cases.append((dict(weights=w, own=own, avoid=avoid, bet=rnd.choice(BETS)), rnd.choice(some), birth))
+    cases.append((dict(weights=w, own=own, avoid=avoid, bet=rnd.choice(BETS), **({'mix': rnd.choice(list(MIXES))} if rnd.random() < .3 else {}), **({'check': rnd.choice(list(CHECKS))} if rnd.random() < .3 else {})), rnd.choice(some), birth))
 mine = [member_number(r, H[d], d, day_of(d), (tuple(p), l and tuple(l))) for r, d, (p, l) in cases]
 for (r, d, _), n in zip(cases, mine): assert len(n) == 4 and not set(n) & set(r['avoid']) and all(o in ('_', c) for o, c in zip(r['own'], n)), (r, n)
 js = 'globalThis.window = globalThis;'+''.join(open(os.path.join(ROOT, 'site', f)).read()+'\n;' for f in ('bazi.js', 'pick4d.js'))+'''
 const {cases, nexts} = JSON.parse(require('fs').readFileSync(0));
 console.log(JSON.stringify(cases.map(([r, d, [bazi, luck]]) => Pick4D.ticket(r, nexts[d], {bazi, luck}))));'''
-nexts = {d: dict(draw=d, date=RES[d]['date'], tickets=H[d], ties=ties(d)) for d in some}
+nexts = {d: dict(draw=d, date=RES[d]['date'], tickets=H[d], ties=ties(d), signs=signs(day_of(d))) for d in some}
 assert mine == json.loads(subprocess.run(['node', '-e', js], input=json.dumps(dict(cases=cases, nexts=nexts)), capture_output=True, text=True, check=True).stdout)
 
+# a number passes its mix and check whenever any allowed number can, and a method without them is as before
+dig = lambda n: ALL[int(n)]
+free = [(r, d, n) for (r, d, _), n in zip(cases, mine) if r['own'] == '____' and not r['avoid']]; assert sum('check' in r for r, *_ in free) > 100
+for r, d, n in free:
+    if 'mix' in r: assert MIXES[r['mix']][int(n)], (r, n)
+    if 'check' in r: assert CHECKS[r['check']](dig(n), signs(day_of(d))), (r, n)
+x = reading('0361', dt.date(2026, 12, 27)); up, low, move = cast(dig('0361'), signs(dt.date(2026, 12, 27))['count']); assert (up, low) == (2, 6) and x['moving_line'] == move+1 and len(x['lines']) == 6
+
 d = draws[0]
-for m in METHODS: assert member_number(dict(BASE, weights={m: 2}), H[d], d, day_of(d)) == H[d][m]                      # one method alone repeats its own pick
+for m in METHODS+BEST+SOLAR: assert member_number(dict(BASE, weights={m: 2}), H[d], d, day_of(d)) == H[d][m]                      # one method alone repeats its own pick
 assert member_number(dict(BASE, own='0880'), H[d], d, day_of(d)) == '0880' and member_number(dict(BASE, weights={'my_bazi': 3}), H[d], d, day_of(d)) is None
 assert set(member_number(dict(BASE, weights={'my_bazi': 3}), H[d], d, day_of(d), BORN)) <= set(map(str, HE_TU[draw_element(*BORN, day_of(d))]))
 with open(os.path.join(R.HERE, 'scores.json')) as f: S = json.load(f)['bets']                                         # the past test agrees with the published one
-for m in ('hot_digits', 'moon_phase'):
+for m in ('hot_digits', 'moon_phase', 'chord', 'sunspots'):
     for b in BETS: x = past_test(dict(BASE, weights={m: 1}, bet=b), RES); assert (x['replay_wins'], x['replay_luck']) == (S[b][m]['wins'], S[b][m]['expected']), (m, b, x)
+
+inv = {m: S['ibet'][m] for m in history()[draws[0]] if m not in METHODS+SOLAR}                                          # the ten furthest above luck, best first, and the figures the site shows
+assert sorted(inv, key=lambda m: inv[m]['expected']-inv[m]['wins'])[:10] == BEST and len(inv) == 12
+with open(os.path.join(ROOT, 'site', '4d-names.js')) as f: shown = re.search(r'INVENTED = \{(.*?)\};', f.read())[1]
+assert {k: [int(a), float(b)] for k, a, b in re.findall(r'(\w+): \[(\d+), ([\d.]+)\]', shown)} == {m: [inv[m]['wins'], inv[m]['expected']] for m in BEST}
 
 # the job: score every bet, save new numbers before the draw only, never twice
 last = max(RES); nxt = last+1; r = RES[last]

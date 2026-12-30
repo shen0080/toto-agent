@@ -9,7 +9,7 @@ Each game has its own agent, record and revisions. One that fails doesn't stop t
 
 Usage: python malaysia/run.py            (needs network)
        python malaysia/run.py --offline  (no new results)
-       python malaysia/run.py --test     (the past test again, writes scores/; takes a few minutes)
+       python malaysia/run.py --test     (the past test again, writes scores/; takes a few minutes. For the 4D games, run fourd/extra.py after it)
 """
 import datetime as dt, json, os, sys, urllib.request
 from concurrent.futures import ProcessPoolExecutor
@@ -85,7 +85,8 @@ def site_data(game, E, state, results, now):
         history.append(x)
     files = [int(f[:-5]) for f in os.listdir(at('picks', game)) if f.endswith('.json')] if os.path.isdir(at('picks', game)) else []
     nxt = picks(max(files)) if files and max(files) > last else None
-    if nxt: nxt.update(E.Game.extra(game, nxt['draw']), **({} if four else dict(any_win=E.any_win(game, nxt['tickets'].values()))))
+    if nxt and four: nxt = E.with_extra(at('picks', game), nxt); nxt.update(E.Game.extra(game, nxt))
+    elif nxt: nxt.update(E.Game.extra(game, nxt['draw']), any_win=E.any_win(game, nxt['tickets'].values()))
     who = lambda c: {**c, 'recipe': E.describe(c['recipe'])}; bar = lambda c: 20*c['id']*(c['id']+1)
     return dict(game=game, updated=now.isoformat(timespec='seconds'), last_draw=last, last=results[last], next=nxt, replay=E.tested_for_site(load(at('scores', game+'.json'))),
                 training=training_data(game), live={b: live.get(b, {}) for b in E.BET_NAMES} if four else live.get('one', {}), history=history, winners=E.winners(done, lambda k: picks(k)['tickets'], results, game), champion=who(state['champion']), challengers=[{**who(c), 'needed': bar(c)} for c in state['challengers']])
@@ -111,6 +112,7 @@ def update_game(game, found, now, special):
             T = G.tickets(state, key, day); os.makedirs(os.path.dirname(pick), exist_ok=True)
             if dt.datetime.now(SGT) < closes(day) or now < closes(day) and '--offline' in sys.argv:            # the methods take a minute, and the draw may have closed meanwhile
                 save(pick, dict(game=game, draw=key, date=str(day), locked_at=now.isoformat(timespec='seconds'), version=f"{state['champion']['version']}.{state['learned']}", tickets=T)); print(f"{game}: saved picks for {day}, agent {T['agent']}")
+    if game in FOUR and os.path.exists(pick) and now < closes(day) and E.lacks_extra(at('picks', game), load(pick)): E.add_extra(at('picks', game), load(pick), known, now)      # saved before the newest methods were added
     data = site_data(game, E, state, known, now)                                 # everything is worked out before anything is written
     if fresh or late: B.write(game, known, at('results'))
     save(path, state); site = os.path.join(ROOT, 'site', 'my', game+'.json')

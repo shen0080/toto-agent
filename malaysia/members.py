@@ -10,6 +10,7 @@ from bets import cost as cost_4d, hits, prize as prize_4d, terms
 from checks import CHECKS, redraw
 from games import FOUR, GAMES, PRIZES_4D, TOTO, toto_prize
 from member_methods import draw_element, member_number
+from four import with_extra
 from run import HERE, SGT, closes, load
 import streams
 import database as DB
@@ -60,9 +61,10 @@ def sync_game(game, methods, born, now):
     for d in sorted(results)[-12:]:                                          # safe to repeat: scored tickets stay as they are
         waiting = DB.every(f"{table}?select=method_id,{'number,bet' if side else 'numbers'}&game=eq.{game}&draw=eq.{d}&prize=is.null&order=method_id")
         if waiting: print(f"{game} {d}: scored {DB.api(f'rpc/score_draw{side}_abroad', dict(p_game=game, p_draw=d, p_results=[scored(game, t, results[d]) for t in waiting]))} member tickets")
-    folder = os.path.join(HERE, 'picks', game); keys = sorted(int(f[:-5]) for f in os.listdir(folder)) if os.path.isdir(folder) else []
+    folder = os.path.join(HERE, 'picks', game); keys = sorted(int(f[:-5]) for f in os.listdir(folder) if f.endswith('.json')) if os.path.isdir(folder) else []
     if not keys or keys[-1] <= last: return
     x = load(os.path.join(folder, f'{keys[-1]}.json')); day = dt.date.fromisoformat(x['date'])
+    if game in FOUR: x = with_extra(folder, x)
     if now >= closes(day): return
     have = {t['method_id'] for t in DB.every(f'{table}?select=method_id&game=eq.{game}&draw=eq.{keys[-1]}&order=method_id')}
     parts = None if side else lotto.Game.extra(game, keys[-1])['parts']

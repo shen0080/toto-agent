@@ -6,7 +6,8 @@ sys.path.insert(0, os.path.join(ROOT, 'fourd'))
 import agent as A, replay as R, update as U
 from own_formula import formulas
 from bets import BETS, cost, prize
-from member_methods import ties
+from extra import extras
+from update import add_extra, lacks_extra, site_extra, with_extra
 from methods import METHODS, VOTES, sky
 from games import ALIKE, FIRST_LIVE, FOUR, PRIZES_4D
 
@@ -39,10 +40,10 @@ class Game:
     def tickets(self, state, key, day):
         methods = self.past.picks(day, sky(day)); X = A.onehot(methods); good = self.record(key).good; tie = key*10+FOUR[self.game]['seed']
         mine = lambda r: A.combine(A.weights(r, good)[-1], X, tie)
-        return {**U.lock_picks(state, mine, lambda f: formulas('ticket', key, day, '4d-'+self.game, formula=f), self.game), 'random_rival': rival(self.game, key), **methods}
+        return {**U.lock_picks(state, mine, lambda f: formulas('ticket', key, day, '4d-'+self.game, formula=f), self.game), 'random_rival': rival(self.game, key), **methods, **extras({k: r for k, r in self.results.items() if k < key}, methods, key, day)}
 
     @staticmethod
-    def extra(game, key): return dict(ties=ties(key))                       # settles equal votes for a member's method, as in Singapore 4D
+    def extra(game, x): return site_extra(x)                                # as in Singapore 4D
 
 
 fresh, try_formula = U.fresh, U.try_formula

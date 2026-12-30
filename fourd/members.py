@@ -7,7 +7,7 @@ import datetime as dt, os, sys
 import replay as R
 from bets import cost, hits, prize, terms
 from member_methods import member_number, past_test
-from update import HERE, SGT, draw_time, load
+from update import HERE, SGT, draw_time, load, with_extra
 import database as DB
 
 
@@ -26,7 +26,7 @@ def sync(now):
         born = {p['id']: (tuple(p['bazi']), p['luck'] and tuple(p['luck'])) for p in DB.every('profiles?select=id,bazi,luck&bazi=not.is.null&order=id')}
     n = last+1; path = os.path.join(HERE, 'picks', f'{n}.json')
     if os.path.exists(path):
-        x = load(path); day = dt.date.fromisoformat(x['date'])
+        x = with_extra(os.path.join(HERE, 'picks'), load(path)); day = dt.date.fromisoformat(x['date'])
         if now < draw_time(day):
             have = {t['method_id'] for t in DB.every(f'tickets_4d?select=method_id&draw=eq.{n}&order=method_id')}
             new = [dict(method_id=m['id'], draw=n, date=str(day), number=t, bet=m['rules']['bet'], cost=cost(t, m['rules']['bet'])) for m in methods if m['id'] not in have

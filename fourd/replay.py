@@ -2,7 +2,7 @@
 
 Results start on 6 April 1991, the first date from which two public sources agree on every draw. The first 100 draws only warm up the
 statistics. The newest SEALED draws before the live record are set aside for one final check: nothing here scores them.
-Usage: python fourd/replay.py
+Usage: python fourd/replay.py   (then python fourd/extra.py, which adds the newer methods)
 """
 import csv, datetime as dt, json, math, os
 from collections import Counter

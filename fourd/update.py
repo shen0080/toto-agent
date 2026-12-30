@@ -15,12 +15,14 @@ from own_formula import formulas
 from winners import showcase
 from bets import BETS, SINGAPORE, chance, cost, prize
 from methods import METHODS, VOTES, rival, sky
-from member_methods import ties
+from extra import SOLAR_FILE, extras
+from member_methods import reading, signs, ties
 
 HERE = R.HERE
 TRAINING = os.path.join(os.path.dirname(HERE), 'training-4d-singapore.json')      # the workflow copies it here from the training branch; without it the update goes on
 SITE = os.path.join(os.path.dirname(HERE), 'site', '4d.json')
 SGT = dt.timezone(dt.timedelta(hours=8))
+SOLAR = 'https://kp.gfz.de/app/files/Kp_ap_Ap_SN_F107_since_1932.txt'
 RAW = 'https://raw.githubusercontent.com/'
 MAX_CHALLENGERS = 5
 MAX_FORMULAS, FORMULA_TRIAL = 5, 26              # own formulas on trial at once, and the draws before one that is behind can be replaced, as in agent/update.py
@@ -187,11 +189,42 @@ def learn(state, rec, draw):
 
 
 # ---------- 4. next picks ----------
-def lock(state, rec, past, n, day, now):
+def with_extra(folder, x):
+    """Saved picks plus extra/DRAW.json: numbers of methods added after the picks were saved but before the draw. The site shows them and members'
+    methods can use them, but the agent's own record never scores them. A saved pick always wins over an extra one."""
+    path = os.path.join(folder, 'extra', f"{x['draw']}.json")
+    return {**x, 'tickets': {**load(path)['tickets'], **x['tickets']}} if os.path.exists(path) else x
+
+
+def add_extra(folder, x, results, now):
+    """Writes extra/DRAW.json when the saved picks x are from before the methods in extra.py."""
+    os.makedirs(os.path.join(folder, 'extra'), exist_ok=True); before = {k: r for k, r in results.items() if k < x['draw']}
+    save(os.path.join(folder, 'extra', f"{x['draw']}.json"), dict(draw=x['draw'], saved_at=now.isoformat(timespec='seconds'), tickets=extras(before, x['tickets'], x['draw'], dt.date.fromisoformat(x['date']))))
+
+
+def lacks_extra(folder, x): return 'all_streams_vote' not in x['tickets'] and not os.path.exists(os.path.join(folder, 'extra', f"{x['draw']}.json"))
+
+
+def solar():
+    """The sunspot file for the solar methods. agent/update.py may have fetched it already in the same run."""
+    if os.path.exists(SOLAR_FILE): return
+    try:
+        with urllib.request.urlopen(urllib.request.Request(SOLAR, headers={'User-Agent': '4d-agent'}), timeout=60) as r: text = r.read()
+        with open(SOLAR_FILE, 'wb') as f: f.write(text)
+    except Exception as e: print(f'no solar readings: {e!r}')                         # the other methods go on
+
+
+def site_extra(x):
+    """What the site needs beside the numbers: what settles equal votes and the checks for a member's method, and the reading of the agent's pick."""
+    day = dt.date.fromisoformat(x['date'])
+    return dict(ties=ties(x['draw']), signs=signs(day), reading=reading(x['tickets']['agent'], day))
+
+
+def lock(state, rec, past, n, day, now, results):
     methods = past.picks(day, sky(day)); X = A.onehot(methods)
     mine = lambda r: A.combine(A.weights(r, rec.good)[-1], X, n)
     t = {**lock_picks(state, mine, lambda f: formulas('ticket', n, day, '4d-singapore', formula=f), '4D'), 'random_rival': rival(n)}
-    x = dict(draw=n, date=str(day), locked_at=now.isoformat(timespec='seconds'), version=f"{state['champion']['version']}.{state['learned']}", tickets={**t, **methods})
+    x = dict(draw=n, date=str(day), locked_at=now.isoformat(timespec='seconds'), version=f"{state['champion']['version']}.{state['learned']}", tickets={**t, **methods, **extras(results, methods, n, day)})
     save(os.path.join(HERE, 'picks', f'{n}.json'), x)
     return x
 
@@ -225,7 +258,7 @@ def site_data(state, known, now):
         history.append(x)
     who = lambda c: {**c, 'recipe': A.describe(c['recipe'])}
     last = max(known)
-    return dict(updated=now.isoformat(timespec='seconds'), last_draw=last, last=known[last], next={**load(path), 'ties': ties(last+1)} if os.path.exists(path) else None, replay=s, training=training_data(training(TRAINING), .4), live=live, history=history, winners=winners([r for r in state['results'] if r['counted']], lambda n: load(os.path.join(HERE, 'picks', f'{n}.json'))['tickets'], known),
+    return dict(updated=now.isoformat(timespec='seconds'), last_draw=last, last=known[last], next={**(x := with_extra(os.path.join(HERE, 'picks'), load(path))), **site_extra(x)} if os.path.exists(path) else None, replay=s, training=training_data(training(TRAINING), .4), live=live, history=history, winners=winners([r for r in state['results'] if r['counted']], lambda n: load(os.path.join(HERE, 'picks', f'{n}.json'))['tickets'], known),
                 champion=who(state['champion']), challengers=[{**who(c), 'needed': bar(c)} for c in state['challengers']])
 
 
@@ -245,7 +278,9 @@ def update(found, now):
             if res['counted']: state['learned'] += 1; res['notes'] = learn(state, record(d), d)+try_formula(state, d, training(TRAINING))
             else: res['notes'] = ['No pick was saved before this draw, so it was not scored.']
             print(f"draw {d}: {'scored' if res['counted'] else 'not scored'}")
-        if due: print(f"saved picks for draw {n} on {day}: agent {lock(state, record(max(known)), past, n, day, now)['tickets']['agent']}")
+        if due: print(f"saved picks for draw {n} on {day}: agent {lock(state, record(max(known)), past, n, day, now, known)['tickets']['agent']}")
+    waiting = os.path.join(HERE, 'picks', f'{n}.json')                          # a pick saved before the newest methods were added
+    if os.path.exists(waiting) and now < draw_time(day) and lacks_extra(os.path.join(HERE, 'picks'), load(waiting)): add_extra(os.path.join(HERE, 'picks'), load(waiting), known, now)
     data = site_data(state, known, now)                                        # everything is worked out before anything is written
     if fresh_draws:
         with open(csv_path, 'a', newline='') as f:
@@ -256,4 +291,4 @@ def update(found, now):
     save(SITE, data)
 
 
-if __name__ == '__main__': update([] if '--offline' in sys.argv else fetch(), dt.datetime.now(SGT))
+if __name__ == '__main__': '--offline' in sys.argv or solar(); update([] if '--offline' in sys.argv else fetch(), dt.datetime.now(SGT))

@@ -1,7 +1,7 @@
 """Checks for the 4D agent. Usage: python fourd/test_fourd.py   (no network needed)"""
 import copy, datetime as dt, json, os, shutil, sys, tempfile, unittest
 import numpy as np
-import agent as A, bets as B, replay as R, update as U
+import agent as A, bets as B, extra as X, replay as R, update as U
 from methods import METHODS, Past, VOTES, sky
 
 RESULT = dict(date='2026-12-27', first='0361', second='4361', third='8783', starter='0557 1507 2057 3798 4914 5791 5882 6956 9484 9912'.split(),
@@ -42,6 +42,16 @@ class Agent(unittest.TestCase):
         for p in self.picks.values():
             self.assertEqual(set(p), {*METHODS, *VOTES})
             for x in p.values(): self.assertRegex(x, r'^\d{4}$')
+
+    def test_the_newer_methods(self):
+        """The same numbers one draw at a time as in the past test, and none of them can see its own draw. Without solar readings the rest go on."""
+        ks = sorted(self.few); D = X.digits_of([self.few[k]['first'] for k in ks]); old = X.inventions(D[:201], 150); other = D.copy(); other[180:] = 9; new = X.inventions(other, 150)
+        for t in range(150, 181): self.assertEqual(old[t], new[t])
+        self.assertNotEqual(old[185], new[185]); self.assertEqual(set(old[150]), {*X.BEST, *X.REST})
+        day = dt.date.fromisoformat(self.few[ks[200]]['date']); keep = X.SOLAR_FILE; X.SOLAR_FILE = '/none'; self.addCleanup(setattr, X, 'SOLAR_FILE', keep)
+        got = X.extras({k: self.few[k] for k in ks[:200]}, self.picks[ks[200]], ks[200], day); self.assertEqual({k: got[k] for k in old[200]}, old[200])
+        self.assertEqual(set(got), {*old[200], 'all_streams_vote', *(f'{m}+{c}' for m, c in X.CHECKED)})
+        for x in got.values(): self.assertRegex(x, r'^\d{4}$')
 
     def test_weights_use_earlier_draws_only(self):
         draws = sorted(self.picks); rec = A.Record(draws, self.picks, self.few); r = dict(half_life=50, strength=1, groups=[1, 1, 1])
@@ -85,6 +95,10 @@ class Update(unittest.TestCase):
             self.assertEqual((r['draw'], r['counted']), (d, True)); self.assertEqual(json.dumps(self.load('picks', f'{d}.json')), before)
             for m, x in saved['tickets'].items():
                 for b in B.BETS: self.assertEqual(r['prizes'][b][m], B.prize(x, b, self.all[d]))
+        x = self.load('picks', f'{n[3]}.json'); full = x['tickets']; x['tickets'] = {k: v for k, v in full.items() if k in {*METHODS, *VOTES, 'agent', 'random_rival'}}      # as if saved before the newer methods
+        with open(os.path.join(self.tmp.name, 'picks', f'{n[3]}.json'), 'w') as f: json.dump(x, f)
+        U.update([one, one], self.at(d, 23)); self.assertEqual(self.load('picks', 'extra', f'{n[3]}.json')['tickets']['chord'], full['chord']); self.assertEqual(self.load('4d.json')['next']['tickets']['chord'], full['chord'])
+        self.assertEqual(self.load('picks', f'{n[3]}.json')['tickets'], x['tickets'])                                     # the saved picks stay as they were
         U.update([one, one], self.at(d, 23)); self.assertEqual(len(self.load('state.json')['results']), 3)                # running again changes nothing
         page = self.load('4d.json'); self.assertEqual(page['live']['big']['agent']['draws'], 3); self.assertEqual(page['next']['draw'], n[3])
         won = {(d, m) for d in n[:3] for m, x in self.load('picks', f'{d}.json')['tickets'].items() if m != 'random_rival' and any(B.prize(x, b, self.all[d]) for b in B.BETS)}
