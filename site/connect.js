@@ -22,3 +22,14 @@
     };
   }
 })();
+/* Which agents this member has connected, each with a Disconnect button. The section stays hidden while accounts are switched off. */
+if (window.Members?.agents) {
+  const {$, tell, drawAgents} = MemberUI, M = window.Members;
+  $('enter').addEventListener('click', () => { try { sessionStorage.setItem('toto-back', 'connect'); } catch {} });     // methods.js brings them back
+  const load = async () => {
+    const member = await M.ready(); $('agents-guest').hidden = member; $('agents-mine').hidden = !member; $('connected').hidden = false;
+    if (member) await drawAgents();
+  };
+  const start = () => load().catch(e => { console.error(e); tell('agent-msg', L("Your agents didn't load. Please refresh the page.", '您的智能体未能载入，请刷新页面。'), true); });
+  M.onChange(start); start();
+}

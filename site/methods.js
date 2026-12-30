@@ -62,7 +62,7 @@ async function load() {
   if (!me.name) return show('naming');
   let back = ''; try { back = sessionStorage.getItem('toto-back'); sessionStorage.removeItem('toto-back'); } catch {}
   try { const a = JSON.parse(localStorage.getItem('toto-allow')); localStorage.removeItem('toto-allow'); if (a?.until > Date.now()) back = 'allow#' + a.id; } catch {}      // an agent is waiting for their answer (allow.js)
-  if (/^(forum(#\w+)?|allow#[\w-]+|account|gut|tracker|owner)$/.test(back)) return location.replace(back.replace(/^\w+/, '$&.html'));            // they came here from another page to log in
+  if (/^(forum(#\w+)?|allow#[\w-]+|account|gut|tracker|owner|connect)$/.test(back)) return location.replace(back.replace(/^\w+/, '$&.html'));            // they came here from another page to log in
   const first = $('member').hidden;
   show('member'); if (first && ['#maker', '#bazi'].includes(location.hash)) $(location.hash.slice(1)).scrollIntoView();
   $('hello').textContent = me.name + L("'s methods", ' 的方法');

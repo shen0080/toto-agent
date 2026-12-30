@@ -26,5 +26,17 @@ function watchName(current) {
     }, 400);
   });
 }
-return {$, cash, tell, act, score, remember, watchName};
+// Lists the agents this member has allowed, each with a Disconnect button, and gives back how many there are. For the account page and connect.html.
+async function drawAgents() {
+  const list = await Members.agents.list(); if ($('agent-none')) $('agent-none').hidden = !!list.length;
+  $('agent-list').replaceChildren(...list.map(g => {
+    const li = document.createElement('li'), words = document.createElement('span'), b = document.createElement('button'), name = g.client.name || L('An agent', '某个智能体');
+    words.textContent = name + L(`, since ${g.granted_at.slice(0, 10)}`, `，连接于 ${g.granted_at.slice(0, 10)}`);
+    b.className = 'btn quiet'; b.textContent = L('Disconnect', '断开'); b.setAttribute('aria-label', L('Disconnect ', '断开 ') + name);
+    b.addEventListener('click', act('agent-msg', async () => { await Members.agents.disconnect(g.client.id); await drawAgents(); tell('agent-msg', L(`${name} is disconnected.`, `已断开 ${name}。`)); }));
+    li.append(words, b); return li;
+  }));
+  return list.length;
+}
+return {$, cash, tell, act, score, remember, watchName, drawAgents};
 })();

@@ -12,6 +12,7 @@
 <link rel="stylesheet" href="style.css">
 <link rel="stylesheet" href="scene.css">
 <link rel="stylesheet" href="methods.css">
+<link rel="stylesheet" href="allow.css">
 <link rel="stylesheet" href="connect.css">
 </head>
 <body>
@@ -30,6 +31,11 @@
   <p class="do"><a class="btn" href="#agents">Choose your agent</a> <a class="btn line" href="#tutorial">See the tutorial</a></p></div>
 </header>
 <main id="connect">
+<section class="band" id="connected" hidden><h2>Your connected agents</h2>
+  <div id="agents-guest" hidden><p>Log in to see the agents you've connected and disconnect any of them.</p><a class="btn" id="enter" href="methods.html#login">Log in or join</a></div>
+  <div id="agents-mine" hidden><p id="agent-none" hidden>You haven't connected an agent yet. Follow the steps below and it will show here.</p><ul class="agents" id="agent-list"></ul></div>
+  <p class="msg" id="agent-msg" role="status"></p>
+</section>
 <section class="band"><h2>Give your agent this address</h2>
   <p>The connector uses MCP, a shared standard for AI agents. Any agent that accepts a remote MCP server can use this address.</p>
   <div class="copy"><code>https://mcp.tiobehpio.com/member</code><button type="button" class="btn quiet" data-copy>Copy address</button></div>
@@ -65,13 +71,17 @@
 <section class="band"><h2>What your agent can see</h2>
   <div class="cols">
     <div><h3>What it can do</h3><p>It can read our results, picks and records. It can also see your methods, their scores and your email address, and save new methods.</p></div>
-    <div><h3>What it can't do</h3><p>It can't see your 八字 or the bets you record, change or delete anything, post in the forum or buy tickets. You can disconnect it at any time on <a href="account.html">your account page</a>.</p></div>
+    <div><h3>What it can't do</h3><p>It can't see your 八字 or the bets you record, change or delete anything, post in the forum or buy tickets. You can disconnect it at any time <a href="#connected">at the top of this page</a>.</p></div>
     <div><h3>Your AI company's rules</h3><p>What you ask, and what your agent reads here, is handled under your AI company's own terms.</p></div>
   </div>
 </section>
 </main>
 <footer class="band foot"><p>This is an experiment with simulated money. It isn't betting advice and isn't connected to Singapore Pools. If gambling is causing worry, the <a href="https://www.msf.gov.sg/ncpg/services/national-problem-gambling-helpline-and-webchat">National Problem Gambling Helpline</a> is open daily, 8am to 11pm.</p><p><a href="privacy.html">Privacy</a></p></footer>
 <script>Lang.page()</script>
+<script src="config.js"></script>
+<script src="supabase.js"></script>
+<script src="members.js"></script>
+<script src="member-ui.js"></script>
 <script src="connect.js"></script>
 <script src="scene.js" defer></script>
 <script src="menu.js"></script>

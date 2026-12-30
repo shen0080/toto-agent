@@ -119,7 +119,10 @@ const Lang = (() => {
     "What it can do": "它可以做什么",
     "What it can't do": "它不可以做什么",
     "It can read our results, picks and records. It can also see your methods, their scores and your email address, and save new methods.": "它可以读取本站的成绩、选号和往绩，也可以查看您的方法、得分和电邮地址，并保存新方法。",
-    "It can't see your 八字 or the bets you record, change or delete anything, post in the forum or buy tickets. You can disconnect it at any time on <a href=\"account.html\">your account page</a>.": "它看不到您的八字和投注记录，不能更改或删除任何内容，不能在论坛发帖，也不能买彩票。您可以随时在<a href=\"account.html\">账户页面</a>断开它。",
+    "It can't see your 八字 or the bets you record, change or delete anything, post in the forum or buy tickets. You can disconnect it at any time <a href=\"#connected\">at the top of this page</a>.": "它看不到您的八字和投注记录，不能更改或删除任何内容，不能在论坛发帖，也不能买彩票。您可以随时在<a href=\"#connected\">本页顶部</a>断开它。",
+    "Your connected agents": "您已连接的智能体",
+    "Log in to see the agents you've connected and disconnect any of them.": "登录后可查看您已连接的智能体，并可断开任何一个。",
+    "You haven't connected an agent yet. Follow the steps below and it will show here.": "您还没有连接智能体。按下面的步骤连接后，它会显示在这里。",
     "You can run 3 methods at a time for each game. Methods that use your 八字 can only be made on this site.": "每种游戏最多同时使用 3 个方法。使用您八字的方法只能在本站设计。",
     // connect tutorial
     "Look up a result": "查开彩成绩",
