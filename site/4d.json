@@ -1,5 +1,5 @@
 {
- "updated": "2026-12-30T17:48:44+08:00",
+ "updated": "2026-12-30T19:40:26+08:00",
  "last_draw": 5580,
  "last": {
   "date": "2026-12-27",
@@ -115,7 +115,26 @@
     9,
     0
    ]
-  ]
+  ],
+  "signs": {
+   "count": 50,
+   "lucky": "fire"
+  },
+  "reading": {
+   "lines": [
+    1,
+    1,
+    1,
+    1,
+    1,
+    1
+   ],
+   "hexagram": 1,
+   "changed": 13,
+   "moving_line": 2,
+   "plum_blossom": true,
+   "bazi": true
+  }
  },
  "replay": {
   "draws": 4818,
@@ -412,10 +431,186 @@
       "prizes": 1610,
       "best": 250,
       "money_luck": 0.8281
+     },
+     "ball_diary": {
+      "wins": 9,
+      "expected": 11.1,
+      "low": 5,
+      "high": 18,
+      "luck": 0.7744105947285105,
+      "spent": 4818,
+      "prizes": 1860,
+      "best": 1000,
+      "money_luck": 0.75895
+     },
+     "children": {
+      "wins": 9,
+      "expected": 11.1,
+      "low": 5,
+      "high": 18,
+      "luck": 0.7744105947285105,
+      "spent": 4818,
+      "prizes": 1110,
+      "best": 250,
+      "money_luck": 0.9371
+     },
+     "chord": {
+      "wins": 14,
+      "expected": 11.1,
+      "low": 5,
+      "high": 18,
+      "luck": 0.22494978186637882,
+      "spent": 4818,
+      "prizes": 5420,
+      "best": 2000,
+      "money_luck": 0.10915
+     },
+     "frozen_magnet": {
+      "wins": 10,
+      "expected": 11.1,
+      "low": 5,
+      "high": 18,
+      "luck": 0.6672088977703948,
+      "spent": 4818,
+      "prizes": 5240,
+      "best": 2000,
+      "money_luck": 0.12145
+     },
+     "magic_deck": {
+      "wins": 18,
+      "expected": 11.1,
+      "low": 5,
+      "high": 18,
+      "luck": 0.033696694107479774,
+      "spent": 4818,
+      "prizes": 4350,
+      "best": 2000,
+      "money_luck": 0.2231
+     },
+     "parallel_worlds": {
+      "wins": 19,
+      "expected": 11.1,
+      "low": 5,
+      "high": 18,
+      "luck": 0.01859221907838149,
+      "spent": 4818,
+      "prizes": 6100,
+      "best": 1000,
+      "money_luck": 0.0593
+     },
+     "quantum_walk": {
+      "wins": 14,
+      "expected": 11.1,
+      "low": 5,
+      "high": 18,
+      "luck": 0.22494978186637882,
+      "spent": 4818,
+      "prizes": 6180,
+      "best": 2000,
+      "money_luck": 0.05895
+     },
+     "riemann": {
+      "wins": 9,
+      "expected": 11.1,
+      "low": 5,
+      "high": 18,
+      "luck": 0.7744105947285105,
+      "spent": 4818,
+      "prizes": 2430,
+      "best": 1000,
+      "money_luck": 0.6046
+     },
+     "sandpile": {
+      "wins": 12,
+      "expected": 11.1,
+      "low": 5,
+      "high": 18,
+      "luck": 0.4290053219852511,
+      "spent": 4818,
+      "prizes": 2990,
+      "best": 1000,
+      "money_luck": 0.48565
+     },
+     "slime_mould": {
+      "wins": 7,
+      "expected": 11.1,
+      "low": 5,
+      "high": 18,
+      "luck": 0.9244176813451179,
+      "spent": 4818,
+      "prizes": 990,
+      "best": 250,
+      "money_luck": 0.9571
+     },
+     "time_mirror": {
+      "wins": 6,
+      "expected": 11.1,
+      "low": 5,
+      "high": 18,
+      "luck": 0.9641531931823623,
+      "spent": 4818,
+      "prizes": 550,
+      "best": 250,
+      "money_luck": 0.99355
+     },
+     "wind": {
+      "wins": 9,
+      "expected": 11.1,
+      "low": 5,
+      "high": 18,
+      "luck": 0.7744105947285105,
+      "spent": 4818,
+      "prizes": 1490,
+      "best": 250,
+      "money_luck": 0.85605
+     },
+     "sunspots": {
+      "wins": 15,
+      "expected": 11.1,
+      "low": 5,
+      "high": 18,
+      "luck": 0.15078932226556896,
+      "spent": 4818,
+      "prizes": 4360,
+      "best": 2000,
+      "money_luck": 0.2198
+     },
+     "solar_radio_flux": {
+      "wins": 12,
+      "expected": 11.1,
+      "low": 5,
+      "high": 18,
+      "luck": 0.4290053219852511,
+      "spent": 4818,
+      "prizes": 5550,
+      "best": 2000,
+      "money_luck": 0.09685
+     },
+     "magnetic_storms": {
+      "wins": 18,
+      "expected": 11.1,
+      "low": 5,
+      "high": 18,
+      "luck": 0.033696694107479774,
+      "spent": 4818,
+      "prizes": 4540,
+      "best": 2000,
+      "money_luck": 0.19205
+     },
+     "all_streams_vote": {
+      "wins": 17,
+      "expected": 11.1,
+      "low": 5,
+      "high": 18,
+      "luck": 0.05828889079616162,
+      "spent": 4818,
+      "prizes": 5420,
+      "best": 2000,
+      "money_luck": 0.1086
      }
     },
-    "best_by_luck": 0.9276933274588363,
-    "rich_by_luck": 0.8721030420562317
+    "best_by_luck": 0.5453482477072662,
+    "rich_by_luck": 0.9220648528954108
    },
    "small": {
     "methods": {
@@ -704,10 +899,186 @@
       "prizes": 0,
       "best": 0,
       "money_luck": 1.0
+     },
+     "ball_diary": {
+      "wins": 1,
+      "expected": 1.4,
+      "low": 0,
+      "high": 4,
+      "luck": 0.7643652340929625,
+      "spent": 4818,
+      "prizes": 2000,
+      "best": 2000,
+      "money_luck": 0.62465
+     },
+     "children": {
+      "wins": 0,
+      "expected": 1.4,
+      "low": 0,
+      "high": 4,
+      "luck": 1.0,
+      "spent": 4818,
+      "prizes": 0,
+      "best": 0,
+      "money_luck": 1.0
+     },
+     "chord": {
+      "wins": 3,
+      "expected": 1.4,
+      "low": 0,
+      "high": 4,
+      "luck": 0.17752138341895884,
+      "spent": 4818,
+      "prizes": 7000,
+      "best": 3000,
+      "money_luck": 0.0716
+     },
+     "frozen_magnet": {
+      "wins": 2,
+      "expected": 1.4,
+      "low": 0,
+      "high": 4,
+      "luck": 0.42371061479723315,
+      "spent": 4818,
+      "prizes": 6000,
+      "best": 3000,
+      "money_luck": 0.1258
+     },
+     "magic_deck": {
+      "wins": 1,
+      "expected": 1.4,
+      "low": 0,
+      "high": 4,
+      "luck": 0.7643652340929625,
+      "spent": 4818,
+      "prizes": 3000,
+      "best": 3000,
+      "money_luck": 0.44865
+     },
+     "parallel_worlds": {
+      "wins": 4,
+      "expected": 1.4,
+      "low": 0,
+      "high": 4,
+      "luck": 0.05893293268875932,
+      "spent": 4818,
+      "prizes": 6800,
+      "best": 2000,
+      "money_luck": 0.08775
+     },
+     "quantum_walk": {
+      "wins": 3,
+      "expected": 1.4,
+      "low": 0,
+      "high": 4,
+      "luck": 0.17752138341895884,
+      "spent": 4818,
+      "prizes": 7000,
+      "best": 3000,
+      "money_luck": 0.0725
+     },
+     "riemann": {
+      "wins": 1,
+      "expected": 1.4,
+      "low": 0,
+      "high": 4,
+      "luck": 0.7643652340929625,
+      "spent": 4818,
+      "prizes": 2000,
+      "best": 2000,
+      "money_luck": 0.62445
+     },
+     "sandpile": {
+      "wins": 1,
+      "expected": 1.4,
+      "low": 0,
+      "high": 4,
+      "luck": 0.7643652340929625,
+      "spent": 4818,
+      "prizes": 2000,
+      "best": 2000,
+      "money_luck": 0.62345
+     },
+     "slime_mould": {
+      "wins": 0,
+      "expected": 1.4,
+      "low": 0,
+      "high": 4,
+      "luck": 1.0,
+      "spent": 4818,
+      "prizes": 0,
+      "best": 0,
+      "money_luck": 1.0
+     },
+     "time_mirror": {
+      "wins": 0,
+      "expected": 1.4,
+      "low": 0,
+      "high": 4,
+      "luck": 1.0,
+      "spent": 4818,
+      "prizes": 0,
+      "best": 0,
+      "money_luck": 1.0
+     },
+     "wind": {
+      "wins": 0,
+      "expected": 1.4,
+      "low": 0,
+      "high": 4,
+      "luck": 1.0,
+      "spent": 4818,
+      "prizes": 0,
+      "best": 0,
+      "money_luck": 1.0
+     },
+     "sunspots": {
+      "wins": 1,
+      "expected": 1.4,
+      "low": 0,
+      "high": 4,
+      "luck": 0.7643652340929625,
+      "spent": 4818,
+      "prizes": 3000,
+      "best": 3000,
+      "money_luck": 0.45505
+     },
+     "solar_radio_flux": {
+      "wins": 2,
+      "expected": 1.4,
+      "low": 0,
+      "high": 4,
+      "luck": 0.42371061479723315,
+      "spent": 4818,
+      "prizes": 6000,
+      "best": 3000,
+      "money_luck": 0.1251
+     },
+     "magnetic_storms": {
+      "wins": 1,
+      "expected": 1.4,
+      "low": 0,
+      "high": 4,
+      "luck": 0.7643652340929625,
+      "spent": 4818,
+      "prizes": 3000,
+      "best": 3000,
+      "money_luck": 0.4577
+     },
+     "all_streams_vote": {
+      "wins": 2,
+      "expected": 1.4,
+      "low": 0,
+      "high": 4,
+      "luck": 0.42371061479723315,
+      "spent": 4818,
+      "prizes": 5000,
+      "best": 3000,
+      "money_luck": 0.2137
      }
     },
-    "best_by_luck": 0.9937878775604027,
-    "rich_by_luck": 0.7216695908660269
+    "best_by_luck": 0.9220054651910639,
+    "rich_by_luck": 0.8733072298477936
    },
    "ibet": {
     "methods": {
@@ -996,10 +1367,186 @@
       "prizes": 3563,
       "best": 335,
       "money_luck": 0.18525
+     },
+     "ball_diary": {
+      "wins": 208,
+      "expected": 188.5,
+      "low": 163,
+      "high": 215,
+      "luck": 0.08008934493122255,
+      "spent": 4818,
+      "prizes": 3624,
+      "best": 250,
+      "money_luck": 0.15505
+     },
+     "children": {
+      "wins": 175,
+      "expected": 174.4,
+      "low": 150,
+      "high": 200,
+      "luck": 0.49197303884790633,
+      "spent": 4818,
+      "prizes": 2922,
+      "best": 166,
+      "money_luck": 0.6794
+     },
+     "chord": {
+      "wins": 37,
+      "expected": 37.2,
+      "low": 26,
+      "high": 50,
+      "luck": 0.537591628006303,
+      "spent": 4818,
+      "prizes": 3782,
+      "best": 1000,
+      "money_luck": 0.27395
+     },
+     "frozen_magnet": {
+      "wins": 95,
+      "expected": 114.3,
+      "low": 94,
+      "high": 135,
+      "luck": 0.9728186274778035,
+      "spent": 4818,
+      "prizes": 3294,
+      "best": 250,
+      "money_luck": 0.3907
+     },
+     "magic_deck": {
+      "wins": 201,
+      "expected": 191.1,
+      "low": 165,
+      "high": 218,
+      "luck": 0.24202867482768586,
+      "spent": 4818,
+      "prizes": 3197,
+      "best": 93,
+      "money_luck": 0.4529
+     },
+     "parallel_worlds": {
+      "wins": 206,
+      "expected": 191.8,
+      "low": 166,
+      "high": 219,
+      "luck": 0.1553162431746148,
+      "spent": 4818,
+      "prizes": 3308,
+      "best": 166,
+      "money_luck": 0.35475
+     },
+     "quantum_walk": {
+      "wins": 189,
+      "expected": 197.9,
+      "low": 171,
+      "high": 225,
+      "luck": 0.7519796265264472,
+      "spent": 4818,
+      "prizes": 2866,
+      "best": 166,
+      "money_luck": 0.75375
+     },
+     "riemann": {
+      "wins": 197,
+      "expected": 193.4,
+      "low": 167,
+      "high": 220,
+      "luck": 0.4050773403987302,
+      "spent": 4818,
+      "prizes": 2769,
+      "best": 166,
+      "money_luck": 0.8168
+     },
+     "sandpile": {
+      "wins": 186,
+      "expected": 194.6,
+      "low": 168,
+      "high": 222,
+      "luck": 0.7462988590019624,
+      "spent": 4818,
+      "prizes": 2930,
+      "best": 166,
+      "money_luck": 0.6914
+     },
+     "slime_mould": {
+      "wins": 166,
+      "expected": 190.0,
+      "low": 164,
+      "high": 217,
+      "luck": 0.9674636966896684,
+      "spent": 4818,
+      "prizes": 2566,
+      "best": 166,
+      "money_luck": 0.9179
+     },
+     "time_mirror": {
+      "wins": 165,
+      "expected": 187.8,
+      "low": 162,
+      "high": 214,
+      "luck": 0.9608757450640446,
+      "spent": 4818,
+      "prizes": 2918,
+      "best": 166,
+      "money_luck": 0.7006
+     },
+     "wind": {
+      "wins": 193,
+      "expected": 186.1,
+      "low": 160,
+      "high": 213,
+      "luck": 0.31165124377221964,
+      "spent": 4818,
+      "prizes": 2746,
+      "best": 85,
+      "money_luck": 0.8214
+     },
+     "sunspots": {
+      "wins": 186,
+      "expected": 186.7,
+      "low": 161,
+      "high": 213,
+      "luck": 0.5300606600894924,
+      "spent": 4818,
+      "prizes": 2421,
+      "best": 166,
+      "money_luck": 0.96685
+     },
+     "solar_radio_flux": {
+      "wins": 195,
+      "expected": 191.5,
+      "low": 165,
+      "high": 218,
+      "luck": 0.40724011541712424,
+      "spent": 4818,
+      "prizes": 3396,
+      "best": 166,
+      "money_luck": 0.2871
+     },
+     "magnetic_storms": {
+      "wins": 201,
+      "expected": 182.7,
+      "low": 157,
+      "high": 209,
+      "luck": 0.09079212346618393,
+      "spent": 4818,
+      "prizes": 3060,
+      "best": 166,
+      "money_luck": 0.57585
+     },
+     "all_streams_vote": {
+      "wins": 209,
+      "expected": 189.4,
+      "low": 163,
+      "high": 216,
+      "luck": 0.07949720629129253,
+      "spent": 4818,
+      "prizes": 3048,
+      "best": 109,
+      "money_luck": 0.58205
      }
     },
-    "best_by_luck": 0.4181890834204097,
-    "rich_by_luck": 0.5915315536363611
+    "best_by_luck": 0.5830996645297444,
+    "rich_by_luck": 0.7645647728926442
    },
    "system": {
     "methods": {
@@ -1288,25 +1835,218 @@
       "prizes": 59960,
       "best": 2000,
       "money_luck": 0.2308
+     },
+     "ball_diary": {
+      "wins": 208,
+      "expected": 188.5,
+      "low": 163,
+      "high": 215,
+      "luck": 0.08008934493122255,
+      "spent": 83776,
+      "prizes": 61520,
+      "best": 2000,
+      "money_luck": 0.1842
+     },
+     "children": {
+      "wins": 175,
+      "expected": 174.4,
+      "low": 150,
+      "high": 200,
+      "luck": 0.49197303884790633,
+      "spent": 77420,
+      "prizes": 51670,
+      "best": 2060,
+      "money_luck": 0.45335
+     },
+     "chord": {
+      "wins": 37,
+      "expected": 37.2,
+      "low": 26,
+      "high": 50,
+      "luck": 0.537591628006303,
+      "spent": 16297,
+      "prizes": 12390,
+      "best": 2000,
+      "money_luck": 0.28035
+     },
+     "frozen_magnet": {
+      "wins": 95,
+      "expected": 114.3,
+      "low": 94,
+      "high": 135,
+      "luck": 0.9728186274778035,
+      "spent": 50412,
+      "prizes": 35630,
+      "best": 2000,
+      "money_luck": 0.3177
+     },
+     "magic_deck": {
+      "wins": 201,
+      "expected": 191.1,
+      "low": 165,
+      "high": 218,
+      "luck": 0.24202867482768586,
+      "spent": 84952,
+      "prizes": 62290,
+      "best": 2250,
+      "money_luck": 0.18885
+     },
+     "parallel_worlds": {
+      "wins": 206,
+      "expected": 191.8,
+      "low": 166,
+      "high": 219,
+      "luck": 0.1553162431746148,
+      "spent": 85248,
+      "prizes": 54870,
+      "best": 2250,
+      "money_luck": 0.564
+     },
+     "quantum_walk": {
+      "wins": 189,
+      "expected": 197.9,
+      "low": 171,
+      "high": 225,
+      "luck": 0.7519796265264472,
+      "spent": 88021,
+      "prizes": 51520,
+      "best": 2000,
+      "money_luck": 0.81265
+     },
+     "riemann": {
+      "wins": 197,
+      "expected": 193.4,
+      "low": 167,
+      "high": 220,
+      "luck": 0.4050773403987302,
+      "spent": 85976,
+      "prizes": 47470,
+      "best": 2060,
+      "money_luck": 0.903
+     },
+     "sandpile": {
+      "wins": 186,
+      "expected": 194.6,
+      "low": 168,
+      "high": 222,
+      "luck": 0.7462988590019624,
+      "spent": 86528,
+      "prizes": 51950,
+      "best": 2490,
+      "money_luck": 0.75355
+     },
+     "slime_mould": {
+      "wins": 166,
+      "expected": 190.0,
+      "low": 164,
+      "high": 217,
+      "luck": 0.9674636966896684,
+      "spent": 84436,
+      "prizes": 46000,
+      "best": 2000,
+      "money_luck": 0.9205
+     },
+     "time_mirror": {
+      "wins": 165,
+      "expected": 187.8,
+      "low": 162,
+      "high": 214,
+      "luck": 0.9608757450640446,
+      "spent": 83429,
+      "prizes": 51210,
+      "best": 2000,
+      "money_luck": 0.6924
+     },
+     "wind": {
+      "wins": 193,
+      "expected": 186.1,
+      "low": 160,
+      "high": 213,
+      "luck": 0.31165124377221964,
+      "spent": 82680,
+      "prizes": 47730,
+      "best": 2000,
+      "money_luck": 0.8333
+     },
+     "sunspots": {
+      "wins": 186,
+      "expected": 186.7,
+      "low": 161,
+      "high": 213,
+      "luck": 0.5300606600894924,
+      "spent": 82916,
+      "prizes": 43620,
+      "best": 2000,
+      "money_luck": 0.9491
+     },
+     "solar_radio_flux": {
+      "wins": 195,
+      "expected": 191.5,
+      "low": 165,
+      "high": 218,
+      "luck": 0.40724011541712424,
+      "spent": 85110,
+      "prizes": 54880,
+      "best": 2060,
+      "money_luck": 0.55195
+     },
+     "magnetic_storms": {
+      "wins": 201,
+      "expected": 182.7,
+      "low": 157,
+      "high": 209,
+      "luck": 0.09079212346618393,
+      "spent": 81138,
+      "prizes": 52920,
+      "best": 2250,
+      "money_luck": 0.5202
+     },
+     "all_streams_vote": {
+      "wins": 209,
+      "expected": 189.4,
+      "low": 163,
+      "high": 216,
+      "luck": 0.07949720629129253,
+      "spent": 84182,
+      "prizes": 60910,
+      "best": 2310,
+      "money_luck": 0.21835
      }
     },
-    "best_by_luck": 0.4181890834204097,
-    "rich_by_luck": 0.11989420169214393
+    "best_by_luck": 0.5830996645297444,
+    "rich_by_luck": 0.1864158072117501
+   }
+  },
+  "checks": {
+   "methods": 3,
+   "before": {
+    "wins": 585,
+    "luck": 587.3
+   },
+   "after": {
+    "plum_blossom": {
+     "after": 580,
+     "luck": 589.5
+    },
+    "bazi_element": {
+     "after": 612,
+     "luck": 624.8
+    }
    }
   }
  },
  "training": {
-  "updated": "2026-12-30T17:46:18+08:00",
+  "updated": "2026-12-30T18:56:18+08:00",
   "blocks": 57,
-  "formulas": 5210000,
+  "formulas": 5429000,
   "chance": 0.4,
   "real": {
-   "replays": 216,
-   "average": 0.39961058432222124
+   "replays": 226,
+   "average": 0.39956488014850977
   },
   "fake": {
-   "replays": 216,
-   "average": 0.39995818301316144
+   "replays": 226,
+   "average": 0.3999278419646201
   }
  },
  "live": {
