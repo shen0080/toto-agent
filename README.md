@@ -54,6 +54,9 @@ Draws are on Wednesdays, Saturdays and Sundays; special Tuesdays go in `malaysia
 
 A visitor who hasn't chosen a game sees their own country's first, or Singapore's if we have none for it. `site/games.js` asks `/where` on the Cloudflare Worker (`cloudflare/mcp.js`), which answers with two letters and keeps nothing. If it doesn't answer within a second, the device's time zone decides.
 
+## News ticker
+`site/ticker.js` runs a slim news line along the foot of every page except `allow.html`: the best past return, the live record, the last training and a countdown to the next, the revision, the next draw, the last result and the odds. It follows the side and game the visitor chose and reads the same files as the pages. The best return uses only the plainest bet (Ordinary or Big), because one jackpot decides the bigger ones, and it always says how much of it is luck. Visitors can pause it, and it stands still for those who asked for less motion.
+
 ## Sharing numbers
 `site/share.js` puts a Share button beside the picks, a method's numbers and dream numbers. It opens WhatsApp, Teams, Telegram and other apps with the message filled in; the visitor picks the friend and presses Send there, and nothing passes through us. The message carries the odds, and never a dream's words, a 八字 or a method's settings. Teams takes 200 characters and only opens this way on a computer, so phones use their own list of apps for it. LINE opens on phones only.
 
