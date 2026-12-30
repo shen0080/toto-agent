@@ -52,7 +52,7 @@ const percent = x => (x < 0 ? '−' : x > 0 ? '+' : '') + Math.abs(x * 100).toLo
 const day = d => new Date(d + 'T00:00:00Z').toLocaleDateString(L('en-GB', 'zh-CN'), {timeZone: 'UTC', weekday: 'short', day: 'numeric', month: L('short', 'long'), year: 'numeric'}).replace(',', '');
 
 // ---------- the record ----------
-const checked = () => me.bets.map(b => { const r = results[b.game][b.draw]; return {...b, r, s: r ? Prizes.score(b, r) : null}; });
+const checked = (list = me.bets) => list.map(b => { const r = results[b.game][b.draw]; return {...b, r, s: r ? Prizes.score(b, r) : null}; });
 const sum = list => { const done = list.filter(b => b.s && b.s.prize !== null), open = list.filter(b => !done.includes(b)), spent = done.reduce((t, b) => t + +b.cost, 0), won = done.reduce((t, b) => t + b.s.prize, 0); return {bets: list.length, done: done.length, spent, won, roi: spent ? (won - spent) / spent : null, open, waiting: open.reduce((t, b) => t + +b.cost, 0)}; };
 function tally(list, key, name, head, cur) {
   const groups = new Map(); for (const b of list) { const k = key(b); if (!groups.has(k)) groups.set(k, []); groups.get(k).push(b); }
@@ -66,7 +66,7 @@ function draw() {
   for (const c in COUNTRIES) { const g = used.filter(x => x.country === c); if (g.length > 1) views.push([c, `${COUNTRIES[c]}${L(', ', '，')}${g[0].cur}`]); views.push(...g.map(x => [x.id, x.name])); }
   if (!views.some(v => v[0] === view)) { const b = all[0]; view = !b ? '' : views.some(v => v[0] === GAMES[b.game].country) ? GAMES[b.game].country : b.game; }
   const list = all.filter(b => b.game === view || GAMES[b.game].country === view), t = sum(list), cur = list.length ? GAMES[list[0].game].cur : '', prefix = b => view in COUNTRIES ? GAMES[b.game].name + L(': ', '：') : '';
-  $('summary').hidden = $('save').hidden = !all.length; $('game-tabs').hidden = views.length < 2;
+  $('summary').hidden = !all.length; $('save').hidden = !all.length && !me.removed.length; $('game-tabs').hidden = views.length < 2;
   tabs($('game-tabs'), views, view, k => { view = k; shown = SOME; draw(); });
   $('stats').innerHTML = [[money(t.spent, cur), L('Spent', '投注额')], [money(t.won, cur), L('Won', '奖金')], [cash(t.won - t.spent, cur), L('Net', '净得')], [t.roi === null ? '–' : percent(t.roi), L('ROI', '投资回报率（ROI）')]].map(([a, b]) => `<div><b>${a}</b><small>${b}</small></div>`).join('');
   $('stats-note').textContent = (t.done ? L(`From ${t.done} ${t.done === 1 ? 'bet' : 'bets'} with a result. ROI is what you won minus what you spent, divided by what you spent. One lucky draw can change it a lot.`, `根据 ${t.done} 注已有结果的投注计算。投资回报率 =（奖金 − 投注额）÷ 投注额，一次幸运中奖就可能大幅改变它。`) : L('Your return appears after the first result.', '首次开彩结果公布后，就会显示您的回报。'))
@@ -76,16 +76,17 @@ function draw() {
   $('list').innerHTML = !list.length ? `<p class="none">${L('No bets yet. Add your first one, and it will be checked when the result is in.', '还没有投注记录。加入第一注，开彩结果公布后就会自动核对。')}</p>`
     : list.slice(0, shown).map(one).join('') + (list.length > shown ? `<button type="button" class="btn quiet" data-do="more">${L('Show more', '显示更多')}</button>` : '');
 }
-/* The whole record for tracker-save.js, every game together, with a currency beside each amount. Only prizes that are known are counted, as on the page. */
+/* The whole record for tracker-save.js, every game together, with a currency beside each amount. Only prizes that are known are counted, as on the page.
+   Removed bets stay in the spreadsheets, marked as deleted and crossed out, but never in a total or the PDF. */
 function record() {
   const all = checked().sort((a, b) => b.date.localeCompare(a.date) || b.id - a.id), cents = x => Math.round(x * 100) / 100, today = new Date(Date.now() + 288e5).toISOString().slice(0, 10), used = Object.values(GAMES).filter(g => all.some(b => b.game === g.id));
   const numbers = b => GAMES[b.game].write(b.numbers), status = b => !b.s ? L('Waiting for the result', '等待开彩结果') : b.s.prize === null ? L("Won, amount isn't out yet", '已中奖，数额尚未公布') : b.s.prize ? L('Won', '中奖') : L('No prize', '没有中奖');
   const groups = Object.keys(COUNTRIES).flatMap(c => { const g = used.filter(x => x.country === c); return [...(g.length > 1 ? [[L(`${COUNTRIES[c]}, all games`, `${COUNTRIES[c]}，所有游戏`), g[0].cur, all.filter(b => GAMES[b.game].country === c)]] : []), ...g.map(x => [x.name, x.cur, all.filter(b => b.game === x.id)])]; }).map(([n, cur, list]) => ({n, cur, t: sum(list)}));
   return {
     name: L(`My bets ${today}`, `我的投注 ${today}`),
-    bets: [[L('Draw date', '开彩日期'), L('Game', '游戏'), L('Draw', '期数'), L('Method', '方法'), L('Bet type', '投注类型'), L('Numbers', '号码'), L('Quantity', '数量'), L('Currency', '货币'), L('Bet', '投注额'), L('Won', '奖金'), L('Net', '净得'), 'ROI', L('Status', '状态'), L('Result', '开彩结果'), L("Changed the method's numbers", '修改过方法的号码'), L('Added after the draw', '开彩后才加入')],
-      ...all.map(b => { const g = GAMES[b.game], known = b.s && b.s.prize !== null, yes = x => x ? L('Yes', '是') : L('No', '否');
-        return [{date: b.date}, g.name, g.my ? null : +b.draw, methodName(b), g.type(b.bet), numbers(b), +b.units, g.cur, {money: +b.cost}, known ? {money: cents(b.s.prize)} : null, known ? {money: cents(b.s.prize - b.cost)} : null, known ? {percent: (b.s.prize - b.cost) / b.cost} : null, status(b), b.r ? g.result(b.r) : null, yes(b.changed), yes(isLate(b))]; })],
+    bets: [[L('Draw date', '开彩日期'), L('Game', '游戏'), L('Draw', '期数'), L('Method', '方法'), L('Bet type', '投注类型'), L('Numbers', '号码'), L('Quantity', '数量'), L('Currency', '货币'), L('Bet', '投注额'), L('Won', '奖金'), L('Net', '净得'), 'ROI', L('Status', '状态'), L('Result', '开彩结果'), L("Changed the method's numbers", '修改过方法的号码'), L('Added after the draw', '开彩后才加入'), L('Deleted on', '删除日期')],
+      ...[...all, ...checked(me.removed)].sort((a, b) => b.date.localeCompare(a.date) || b.id - a.id).map(b => { const g = GAMES[b.game], gone = !!b.removed_at, known = !gone && b.s && b.s.prize !== null, yes = x => x ? L('Yes', '是') : L('No', '否');
+        return Object.assign([{date: b.date}, g.name, g.my ? null : +b.draw, methodName(b), g.type(b.bet), numbers(b), +b.units, g.cur, {money: +b.cost}, known ? {money: cents(b.s.prize)} : null, known ? {money: cents(b.s.prize - b.cost)} : null, known ? {percent: (b.s.prize - b.cost) / b.cost} : null, gone ? L('Deleted', '已删除') : status(b), b.r ? g.result(b.r) : null, yes(b.changed), yes(isLate(b)), gone ? {date: new Date(Date.parse(b.removed_at) + 288e5).toISOString().slice(0, 10)} : null], {gone}); })],
     summary: [[L('Game', '游戏'), L('Currency', '货币'), L('Bets', '注数'), L('Bets with a result', '已有结果的注数'), L('Spent', '投注额'), L('Won', '奖金'), L('Net', '净得'), 'ROI', L('Still waiting', '等待结果')],
       ...groups.map(({n, cur, t}) => [n, cur, t.bets, t.done, {money: cents(t.spent)}, {money: cents(t.won)}, {money: cents(t.won - t.spent)}, t.roi === null ? null : {percent: t.roi}, {money: cents(t.waiting)}])],
     print: {
@@ -112,7 +113,7 @@ $('list').addEventListener('click', e => {
   const ask = a.querySelector('.ask');
   if (go === 'remove') { ask.innerHTML = `${L('Remove this bet?', '删除这注投注？')} <button type="button" class="text" data-do="yes">${L('Yes, remove', '确定删除')}</button><button type="button" class="text" data-do="no">${L('Keep it', '保留')}</button>`; return ask.querySelector('[data-do=no]').focus(); }
   if (go === 'no') { draw(); return $('list').querySelector(`[data-id="${a.dataset.id}"] [data-do=remove]`)?.focus(); }
-  act('list-msg', async () => { await M.bets.remove(+a.dataset.id); me.bets = me.bets.filter(b => b.id !== +a.dataset.id); draw(); SaveBets.follow(record()); tell('list-msg', L('Removed.', '已删除。')); })({preventDefault() {}, submitter: e.target});
+  act('list-msg', async () => { const id = +a.dataset.id; await M.bets.remove(id); me.removed.push({...me.bets.find(b => b.id === id), removed_at: new Date().toISOString()}); me.bets = me.bets.filter(b => b.id !== id); draw(); SaveBets.follow(record()); tell('list-msg', L('Removed. Your spreadsheet will show it as deleted.', '已删除。您的表格会将它标为“已删除”。')); })({preventDefault() {}, submitter: e.target});
 });
 
 // ---------- the form ----------

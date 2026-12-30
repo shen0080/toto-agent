@@ -4,6 +4,8 @@ create or replace function public.from_agent() returns boolean language sql stab
 grant execute on function public.from_agent() to anon, authenticated, service_role;
 \ir ../supabase/migrations/20261229130000_bets.sql
 \ir ../supabase/migrations/20261229200000_bets_malaysia.sql
+\ir ../supabase/migrations/20261230120000_bets_removed_at.sql
+\ir ../supabase/migrations/20261230121000_bets_keep_removed.sql
 insert into auth.users select ('30000000-0000-0000-0000-00000000000'||i)::uuid from generate_series(1, 3) i;
 \set day '(now() at time zone \'Asia/Singapore\')::date'
 
@@ -42,8 +44,9 @@ select fails('cannot remove another''s bet', format('select remove_bet(%s)', :on
 select fails('cannot use another''s method', format('select add_bet(%L, 4248, %L, %L, false, %L, %L, 1)', 'toto', :day, 'mine:'||:mine, '6', '{1,2,3,4,5,6}'), 'Method not found');
 set "test.user" = '30000000-0000-0000-0000-000000000001';
 set request.jwt.claims = '{"client_id":"x"}'; select t('an agent sees no bets', (select count(*) = 0 from bets)); reset request.jwt.claims;
-select remove_bet(:one); select t('removed', (select count(*) = 1 from bets));
-select add_bet('toto', 4248, :day, 'own', false, '6', '{1,2,3,4,5,6}', 1) from generate_series(1, 199) \g /dev/null
+select remove_bet(:one); select t('removed bets are kept and marked', (select count(*) filter (where removed_at is null) = 1 and bool_or(id = :one and removed_at is not null) from bets));
+select fails('cannot remove a bet twice', format('select remove_bet(%s)', :one), 'not found');
+select add_bet('toto', 4248, :day, 'own', false, '6', '{1,2,3,4,5,6}', 1) from generate_series(1, 197) \g /dev/null
 select fails('200 a day', format('select add_bet(%L, 4248, %L, %L, false, %L, %L, 1)', 'toto', :day, 'own', '6', '{1,2,3,4,5,6}'), '200 bets');
 select delete_me(); reset role;
 select t('deleting the account deletes its bets', (select count(*) = 0 from bets));

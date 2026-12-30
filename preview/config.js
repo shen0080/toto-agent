@@ -60,14 +60,14 @@
   };
   // The sample bets: made-up stakes on real past draws, so the prizes and returns are worked out for real.
   let betId = 1; const bet = (game, draw, date, method, kind, numbers, units, cost, more = {}) => ({id: betId++, game, draw, date, method, method_name: null, changed: false, bet: kind, numbers: numbers.split(' '), units, cost, created_at: date + 'T10:00:00+08:00', ...more});
-  let sampleBets = [bet('toto', 4247, '2026-12-28', 'mine:2', '7', '3 11 17 21 26 38 45', 1, 7), bet('toto', 4247, '2026-12-28', 'site:chinese_iching', '6', '5 12 24 26 33 47', 2, 2), bet('toto', 4246, '2026-12-24', 'mine:1', '6', '2 8 18 25 33 41', 1, 1),
+  const goneBets = []; let sampleBets = [bet('toto', 4247, '2026-12-28', 'mine:2', '7', '3 11 17 21 26 38 45', 1, 7), bet('toto', 4247, '2026-12-28', 'site:chinese_iching', '6', '5 12 24 26 33 47', 2, 2), bet('toto', 4246, '2026-12-24', 'mine:1', '6', '2 8 18 25 33 41', 1, 1),
     bet('toto', 4246, '2026-12-24', 'dream', 'roll', '3 8 13 18 33', 1, 44), bet('toto', 4245, '2026-12-21', 'mine:1', '6', '8 14 18 27 36 41', 1, 1, {changed: true}), bet('4d', 5580, '2026-12-27', 'site:moon_phase', 'ibet', '2043', 1, 1), bet('4d', 5580, '2026-12-27', 'own', 'big', '1234', 40, 40),
     bet('4d', 5579, '2026-12-26', 'own', 'small', '8888', 10, 10, {created_at: '2026-12-28T10:00:00+08:00'}), bet('toto', 4248, '2027-01-01', 'site:agent', '8', '1 4 9 22 26 28 40 46', 1, 28),
     bet('magnum', 20261227, '2026-12-27', 'site:moon_phase', 'big', '1325', 1, 1), bet('damacai', 20261227, '2026-12-27', 'own', 'ibet', '9021', 10, 10), bet('star', 20261227, '2026-12-27', 'mine:1', '7', '6 11 18 22 27 35 49', 1, 7), bet('supreme', 20261226, '2026-12-26', 'quick', '6', '4 13 22 31 40 57', 10, 20), bet('sportstoto', 20261230, '2026-12-30', 'own', 'small', '0361', 5, 5)];
   const bothSides = {toto: FOUR ? [{id: 1, name: 'Moon over Bedok', rules: {...base, weights: {moon_phase: 4}}}, {id: 2, name: 'Dragon in balance', rules: {...base, weights: {chinese_iching: 5}, bet: 7}}] : methods, '4d': FOUR ? methods : [{id: 1, name: 'Moon over Bedok 4D', rules: {weights: {moon_phase: 4}, own: '8___', avoid: '4', bet: 'big'}}]};
   const bets = {
-    mine: () => wait({name, bazi, luck, methods: bothSides, bets: [...sampleBets]}),
-    add: async b => { sampleBets.push({...b, id: betId++, method_name: null, created_at: new Date().toISOString()}); return wait(betId - 1); }, remove: async id => { sampleBets = sampleBets.filter(b => b.id !== id); }
+    mine: () => wait({name, bazi, luck, methods: bothSides, bets: [...sampleBets], removed: [...goneBets]}),
+    add: async b => { sampleBets.push({...b, id: betId++, method_name: null, created_at: new Date().toISOString()}); return wait(betId - 1); }, remove: async id => { goneBets.push({...sampleBets.find(b => b.id === id), removed_at: new Date().toISOString()}); sampleBets = sampleBets.filter(b => b.id !== id); }
   };
   window.Members = {
     providers: ['google', 'facebook', 'email'],

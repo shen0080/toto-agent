@@ -55,9 +55,9 @@ if (window.TOTO_ACCOUNTS) {
       // The member's own record of real bets (tracker.js), with their methods on both sides, retired ones too, for the names.
       bets: {
         mine: async () => {
-          const bets = async () => { const out = []; for (;;) { const page = got(await db.from('bets').select('id,game,draw,date,method,method_name,changed,bet,numbers,units,cost,created_at').order('id').range(out.length, out.length + 999)); out.push(...page); if (page.length < 1000) return out; } };
+          const bets = async () => { const out = []; for (;;) { const page = got(await db.from('bets').select('id,game,draw,date,method,method_name,changed,bet,numbers,units,cost,created_at,removed_at').order('id').range(out.length, out.length + 999)); out.push(...page); if (page.length < 1000) return out; } };
           const [profile, a, b, list] = await Promise.all([db.from('profiles').select('display_name,bazi,luck').maybeSingle().then(got), db.from('methods').select('id,name,rules,retired_at').order('id').then(got), db.from('methods_4d').select('id,name,rules,retired_at').order('id').then(got), bets()]);
-          return {name: profile?.display_name, bazi: profile?.bazi, luck: profile?.luck, methods: {toto: a, '4d': b}, bets: list};
+          return {name: profile?.display_name, bazi: profile?.bazi, luck: profile?.luck, methods: {toto: a, '4d': b}, bets: list.filter(x => !x.removed_at), removed: list.filter(x => x.removed_at)};
         },
         add: async b => got(await db.rpc('add_bet', {p_game: b.game, p_draw: b.draw, p_date: b.date, p_method: b.method, p_changed: b.changed, p_bet: b.bet, p_numbers: b.numbers, p_units: b.units})),
         remove: async id => got(await db.rpc('remove_bet', {p_id: id}))

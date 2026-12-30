@@ -1,6 +1,6 @@
 // The files the bet tracker makes: the CSV's quoting, and the Excel and PDF files read back by Python's own zip and XML readers.
 const assert = require('assert'), fs = require('fs'), os = require('os'), path = require('path'), {execFileSync} = require('child_process'), Files = require('../site/files.js');
-const rows = [['Date', 'Method', 'Number', 'Bet', 'ROI', 'Note'], [{date: '2026-12-30'}, '=1+1 "月", <b>&', '0361', {money: 12.5}, {percent: -.4}, null], [{date: '2024-02-29'}, 'a\u0001b', '9999', {money: 0}, {percent: 0}, 3]];
+const rows = [['Date', 'Method', 'Number', 'Bet', 'ROI', 'Note'], [{date: '2026-12-30'}, '=1+1 "月", <b>&', '0361', {money: 12.5}, {percent: -.4}, null], [{date: '2024-02-29'}, 'a\u0001b', '9999', {money: 0}, {percent: 0}, 3]]; rows[2].gone = true;
 const csv = Buffer.from(Files.csv(rows)).toString();
 assert.strictEqual(csv, '\ufeffDate,Method,Number,Bet,ROI,Note\r\n2026-12-30,"\'=1+1 ""月"", <b>&",0361,12.5,-40%,\r\n2024-02-29,a\u0001b,9999,0,0%,3\r\n');
 const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'files-')), x = path.join(dir, 'a.xlsx'); fs.writeFileSync(x, Files.xlsx([{name: 'Bets', rows}, {name: '总结', rows: [['A'], ['B']]}]));

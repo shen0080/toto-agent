@@ -26,24 +26,24 @@
   const xml = s => String(s).replace(/[\u0000-\u0008\u000b\u000c\u000e-\u001f\ufffe\uffff]/g, '').replace(/[&<>"]/g, c => `&#${c.charCodeAt()};`), HEAD = '<?xml version="1.0" encoding="UTF-8" standalone="yes"?>\n';
   const letter = i => (i > 25 ? letter(Math.floor(i / 26) - 1) : '') + String.fromCharCode(65 + i % 26);
   const MAIN = 'http://schemas.openxmlformats.org/spreadsheetml/2006/main', REL = 'http://schemas.openxmlformats.org/officeDocument/2006/relationships', PACK = 'http://schemas.openxmlformats.org/package/2006/';
-  function cell(c, at, top) {
+  function cell(c, at, top, gone) {
     if (c === null || c === undefined || c === '') return '';
-    const num = (v, s) => `<c r="${at}" s="${s}"><v>${v}</v></c>`;
+    const num = (v, s) => `<c r="${at}" s="${s + gone}"><v>${v}</v></c>`;
     if (typeof c === 'number') return num(c, 0);
     if (c.date) return num(Date.parse(c.date + 'T00:00:00Z') / 864e5 + 25569, 2);
     if (c.money != null) return num(c.money, 3); if (c.percent != null) return num(c.percent, 4);
-    return typeof c === 'string' ? `<c r="${at}" s="${top ? 1 : 5}" t="inlineStr"><is><t xml:space="preserve">${xml(c)}</t></is></c>` : '';
+    return typeof c === 'string' ? `<c r="${at}" s="${(top ? 1 : 5) + gone}" t="inlineStr"><is><t xml:space="preserve">${xml(c)}</t></is></c>` : '';
   }
   const wide = c => { const s = c?.date ? '2026-12-30' : String(plain(c)); let n = 0; for (const x of s) n += x > '\u2e7f' ? 2 : 1; return n; };
-  // sheets: [{name, rows}]. The first row of each is its heading. Texts stay texts, so 0361 keeps its zero.
+  // sheets: [{name, rows}]. The first row of each is its heading. Texts stay texts, so 0361 keeps its zero. A row with gone: true is grey and crossed out.
   function xlsx(sheets) {
-    const sheet = ({rows}) => `${HEAD}<worksheet xmlns="${MAIN}"><sheetViews><sheetView workbookViewId="0"><pane ySplit="1" topLeftCell="A2" activePane="bottomLeft" state="frozen"/></sheetView></sheetViews><cols>${rows[0].map((_, i) => `<col min="${i + 1}" max="${i + 1}" width="${Math.min(44, Math.max(...rows.map(r => wide(r[i]))) + 3)}" customWidth="1"/>`).join('')}</cols><sheetData>${rows.map((r, y) => `<row r="${y + 1}">${r.map((c, x) => cell(c, letter(x) + (y + 1), !y)).join('')}</row>`).join('')}</sheetData></worksheet>`;
+    const sheet = ({rows}) => `${HEAD}<worksheet xmlns="${MAIN}"><sheetViews><sheetView workbookViewId="0"><pane ySplit="1" topLeftCell="A2" activePane="bottomLeft" state="frozen"/></sheetView></sheetViews><cols>${rows[0].map((_, i) => `<col min="${i + 1}" max="${i + 1}" width="${Math.min(44, Math.max(...rows.map(r => wide(r[i]))) + 3)}" customWidth="1"/>`).join('')}</cols><sheetData>${rows.map((r, y) => `<row r="${y + 1}">${r.map((c, x) => cell(c, letter(x) + (y + 1), !y, r.gone ? 6 : 0)).join('')}</row>`).join('')}</sheetData></worksheet>`;
     return zip([
       ['[Content_Types].xml', `${HEAD}<Types xmlns="${PACK}content-types"><Default Extension="rels" ContentType="application/vnd.openxmlformats-package.relationships+xml"/><Default Extension="xml" ContentType="application/xml"/><Override PartName="/xl/workbook.xml" ContentType="application/vnd.openxmlformats-officedocument.spreadsheetml.sheet.main+xml"/><Override PartName="/xl/styles.xml" ContentType="application/vnd.openxmlformats-officedocument.spreadsheetml.styles+xml"/>${sheets.map((_, i) => `<Override PartName="/xl/worksheets/sheet${i + 1}.xml" ContentType="application/vnd.openxmlformats-officedocument.spreadsheetml.worksheet+xml"/>`).join('')}</Types>`],
       ['_rels/.rels', `${HEAD}<Relationships xmlns="${PACK}relationships"><Relationship Id="rId1" Type="${REL}/officeDocument" Target="xl/workbook.xml"/></Relationships>`],
       ['xl/workbook.xml', `${HEAD}<workbook xmlns="${MAIN}" xmlns:r="${REL}"><sheets>${sheets.map((s, i) => `<sheet name="${xml(s.name)}" sheetId="${i + 1}" r:id="rId${i + 1}"/>`).join('')}</sheets></workbook>`],
       ['xl/_rels/workbook.xml.rels', `${HEAD}<Relationships xmlns="${PACK}relationships">${sheets.map((_, i) => `<Relationship Id="rId${i + 1}" Type="${REL}/worksheet" Target="worksheets/sheet${i + 1}.xml"/>`).join('')}<Relationship Id="rId${sheets.length + 1}" Type="${REL}/styles" Target="styles.xml"/></Relationships>`],
-      ['xl/styles.xml', `${HEAD}<styleSheet xmlns="${MAIN}"><numFmts count="2"><numFmt numFmtId="164" formatCode="yyyy\\-mm\\-dd"/><numFmt numFmtId="165" formatCode="0.0%"/></numFmts><fonts count="2"><font><sz val="11"/><name val="Calibri"/></font><font><b/><sz val="11"/><name val="Calibri"/></font></fonts><fills count="2"><fill><patternFill patternType="none"/></fill><fill><patternFill patternType="gray125"/></fill></fills><borders count="1"><border><left/><right/><top/><bottom/><diagonal/></border></borders><cellStyleXfs count="1"><xf numFmtId="0" fontId="0" fillId="0" borderId="0"/></cellStyleXfs><cellXfs count="6">${[[0, 0], [49, 1], [164, 0], [4, 0], [165, 0], [49, 0]].map(([n, f]) => `<xf numFmtId="${n}" fontId="${f}" fillId="0" borderId="0" xfId="0" applyNumberFormat="1" applyFont="1"/>`).join('')}</cellXfs></styleSheet>`],
+      ['xl/styles.xml', `${HEAD}<styleSheet xmlns="${MAIN}"><numFmts count="2"><numFmt numFmtId="164" formatCode="yyyy\\-mm\\-dd"/><numFmt numFmtId="165" formatCode="0.0%"/></numFmts><fonts count="3"><font><sz val="11"/><name val="Calibri"/></font><font><b/><sz val="11"/><name val="Calibri"/></font><font><strike/><sz val="11"/><color rgb="FF808080"/><name val="Calibri"/></font></fonts><fills count="2"><fill><patternFill patternType="none"/></fill><fill><patternFill patternType="gray125"/></fill></fills><borders count="1"><border><left/><right/><top/><bottom/><diagonal/></border></borders><cellStyleXfs count="1"><xf numFmtId="0" fontId="0" fillId="0" borderId="0"/></cellStyleXfs><cellXfs count="12">${[[0, 0], [49, 1], [164, 0], [4, 0], [165, 0], [49, 0], [0, 2], [49, 2], [164, 2], [4, 2], [165, 2], [49, 2]].map(([n, f]) => `<xf numFmtId="${n}" fontId="${f}" fillId="0" borderId="0" xfId="0" applyNumberFormat="1" applyFont="1"/>`).join('')}</cellXfs></styleSheet>`],
       ...sheets.map((s, i) => [`xl/worksheets/sheet${i + 1}.xml`, sheet(s)])]);
   }
 
