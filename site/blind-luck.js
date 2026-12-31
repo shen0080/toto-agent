@@ -1,15 +1,18 @@
 /* The 盲派 luck index on the gut feeling pages: does the draw's day bring wealth (财) to the member's own side of the chart? Out of 100, beside
    the traditional index in bazi.js. The ideas are 盲派 ones: 宾主 (day and hour are the host's, year and month the guest's), 合 冲 穿 between
-   branches, 财库, and 拱夹 (a branch implied by its neighbours). 盲派 reads a chart by judgment; this fixed rule and its points are our own simple
+   branches, 财库, and 拱夹暗带 (a branch implied by two pillars). 盲派 reads a chart by judgment; this fixed rule and its points are our own simple
    version, set by its spread over made-up charts and never compared with a draw's result. Worked out in the browser, saved nowhere. Needs bazi.js; tests/test_blind_luck.js. */
 var BlindLuck = (() => {
   const mod = (a, n) => (a % n + n) % n, EL = b => Bazi.CYCLE.indexOf(Bazi.cell(b).branchEl), START = 50;
   const LU = [2, 3, 5, 6, 5, 6, 8, 9, 11, 0];                              // 禄, by day stem from 甲
   const STORE = [7, 10, 10, 1, 4];                                         // the 库 of wood, fire, earth (kept with fire), metal and water
-  // 拱: the two ends of a 三合 imply its middle. 夹: two branches one apart imply the one between.
-  function implied(a, b) {
-    const d = mod(b - a, 12); if (d === 2) return (a + 1) % 12; if (d === 10) return (b + 1) % 12;
-    const mid = d === 8 ? (a + 4) % 12 : d === 4 ? (b + 4) % 12 : -1; return mid >= 0 && mid % 3 === 0 ? mid : -1;
+  // 拱 and 夹 need two pillars with the same stem: 拱 implies the middle of a 三合 from its two ends, 夹 the branch between two that are one apart.
+  // 暗带: two pillars two steps apart in the cycle of sixty carry the one between them, as 甲子 and 丙寅 carry 乙丑. Returns the implied branch, or -1.
+  function implied(p, q) {
+    const a = p % 12, b = q % 12, d = mod(b - a, 12);
+    if (mod(q - p, 60) === 2 || mod(p - q, 60) === 2 || p % 10 === q % 10 && (d === 2 || d === 10)) return ((d === 2 ? a : b) + 1) % 12;
+    if (p % 10 !== q % 10 || d !== 4 && d !== 8) return -1;
+    const mid = ((d === 8 ? a : b) + 4) % 12; return mid % 3 === 0 ? mid : -1;
   }
   function against(pillars, theirs) {
     const stem = pillars[2] % 10, me = stem >> 1, day = theirs[2], s = day % 10 >> 1, b = day % 12, wealth = (me + 2) % 5, signs = [], add = (kind, points, more = {}) => signs.push({kind, points, ...more});
@@ -26,10 +29,8 @@ var BlindLuck = (() => {
       if (mod(c - b, 4) === 0 && x && (c % 3 === 0 || b % 3 === 0)) add('half', host ? 6 : 2, {i, host});       // half a 三合, with its middle
       if ((c + b) % 12 === 7) add('pierce', host ? -16 : -6, {i, host});                       // 穿, also called 六害
     });
-    // 拱夹: 财 that isn't written in the chart. Once at most for each.
-    const seen = c => branches.includes(c) || c === b, money = c => c >= 0 && EL(c) === wealth;
-    for (let i = 0; i + 1 < branches.length; i++) { const c = implied(branches[i], branches[i + 1]); if (money(c) && c === b && !branches.includes(c)) { add('arrive', 10, {i, branch: c}); break; } }
-    for (let i = branches.length - 1; i > 1; i--) { const c = implied(branches[i], b); if (money(c) && !seen(c)) { add('hidden', 8, {i, host: true, branch: c}); break; } }
+    // 拱夹暗带: the day and a pillar on the host's side imply a 财 branch that isn't in sight. Once at most.
+    for (let i = pillars.length - 1; i > 1; i--) { const c = implied(pillars[i], day); if (c >= 0 && EL(c) === wealth && c !== b && !branches.includes(c)) { add('hidden', 8, {i, host: true, branch: c}); break; } }
     const score = Math.max(0, Math.min(100, START + signs.reduce((t, x) => t + x.points, 0)));
     return {score, verdict: score >= LuckIndex.LUCKY ? 'lucky' : score < LuckIndex.UNLUCKY ? 'unlucky' : 'even', signs, theirs, wealth: Bazi.CYCLE[wealth]};
   }

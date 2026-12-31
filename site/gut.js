@@ -58,8 +58,7 @@ function blindSign(x, day) {
     join: () => L(`The day's ${b} joins ${mine} in your ${at} pillar (六合).`, `当日的${b}与您${at}柱的${mine}六合。`) + side,
     half: () => L(`The day's ${b} and ${mine} in your ${at} pillar make half a 三合.`, `当日的${b}与您${at}柱的${mine}半三合。`) + side,
     pierce: () => L(`The day's ${b} pierces ${mine} in your ${at} pillar (穿).`, `当日的${b}穿您${at}柱的${mine}。`) + side,
-    arrive: () => L(`Your ${at} pillar and the next one imply ${un}, a 财 that isn't written in your chart (拱夹), and the day brings it.`, `您的${at}柱与下一柱拱夹出命局没有的财星${un}，当日正好到位。`),
-    hidden: () => L(`${mine} in your ${at} pillar and the day's ${b} imply ${un}, a hidden 财 (拱夹).`, `您${at}柱的${mine}与当日的${b}拱夹出暗财${un}。`)
+    hidden: () => L(`Your ${at} pillar and the day imply ${un}, a hidden 财 (拱夹暗带).`, `您的${at}柱与当日拱夹暗带出财星${un}。`)
   }[x.kind]();
 }
 function luck() {
