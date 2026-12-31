@@ -21,6 +21,19 @@ async function totals() {
   const box = (n, text) => `<div><dt>${text}</dt><dd>${+n}</dd></div>`;
   $('totals').innerHTML = box(d.members, L('Signed up in total', '注册会员总数')) + box(d.week, L('New in the last 7 days', '近 7 天新增')) + box(d.month, L('New in the last 30 days', '近 30 天新增')) + box(d.started, L("Asked for a code but didn't finish", '索取验证码但未完成')) + box(d.posts, L('Forum posts and replies', '论坛帖子与回复')) + box(d.todo, L('Posts to check', '待查看的帖子'));
 }
+// Visits, counted by visit.js since the day it went live.
+const PAGE = {index: L('TOTO home and picks', 'TOTO 首页与选号'), '4d': L('4D home and picks', '4D 首页与选号'), gut: L('Gut feeling, TOTO', 'TOTO 直觉测试'), '4d-gut': L('Gut feeling, 4D', '4D 直觉测试'), methods: L('Methods, TOTO', 'TOTO 选号方法'), '4d-methods': L('Methods, 4D', '4D 选号方法'), dream: L('Dreams, TOTO', 'TOTO 解梦'), '4d-dream': L('Dreams, 4D', '4D 解梦'),
+  training: L('Training, TOTO', 'TOTO 训练'), '4d-training': L('Training, 4D', '4D 训练'), 'training-run': L('One training run, TOTO', 'TOTO 单次训练'), '4d-training-run': L('One training run, 4D', '4D 单次训练'), forum: L('Forum', '论坛'), tracker: L('Your bets', '投注记录'), account: L('Your account', '我的账户'), connect: L('Connect an AI agent', '连接 AI 智能体'), allow: L('Allow an AI agent', '允许 AI 智能体'), privacy: L('Privacy', '隐私'), 'bet-size': L('How much to bet', '投注多少')};
+async function visits() {
+  const v = await O.visits(), n = x => (+x).toLocaleString('en-SG'), box = (x, text) => `<div><dt>${text}</dt><dd>${n(x)}</dd></div>`, date = (d, o) => new Intl.DateTimeFormat(L('en-SG', 'zh-CN'), {...o, timeZone: 'UTC'}).format(new Date(d));
+  // Up to 8 countries with their share, then the rest together, then visits whose country didn't arrive.
+  const names = new Intl.DisplayNames(LANG === 'zh' ? 'zh-Hans' : 'en', {type: 'region'}), land = c => { if (c === 'T1') return L('Tor network', 'Tor 网络'); try { return names.of(c); } catch { return c; } };
+  const places = v => { const list = v.countries.filter(c => !['XX', 'ZZ'].includes(c.country)), sum = a => a.reduce((s, c) => s + +c.visits, 0), known = sum(list), all = Math.max(+v.month, known), rest = sum(list.slice(8));
+    return bars([...list.slice(0, 8).map(c => [land(c.country), c.visits]), ...(rest ? [[L('Other places', '其他地区'), rest]] : []), ...(all > known ? [[L('Not known', '不详'), all - known]] : [])], all); };
+  const bars = (rows, share) => { const top = Math.max(1, ...rows.map(r => +r[1])), pc = x => +x && x / share < .01 ? '<1%' : Math.round(x / share * 100) + '%'; return `<ol${share ? ' class="part"' : ''}>${rows.map(([name, x]) => `<li><span>${esc(name)}</span><i style="width:${+x / top * 100}%"${+x ? '' : ' class="none"'}></i><b>${n(x)}${share ? ` <small>${pc(+x)}</small>` : ''}</b></li>`).join('')}</ol>`; };
+  $('visits').innerHTML = box(v.today, L('Today', '今天')) + box(v.week, L('Last 7 days', '近 7 天')) + box(v.month, L('Last 30 days', '近 30 天')) + box(v.total, v.since ? L('Since ', '自 ') + date(v.since, {day: 'numeric', month: 'short', year: 'numeric'}) + L('', ' 起') : L('In total', '总数')) + box(v.views, L('Pages opened in total', '页面打开总次数'));
+  $('traffic').innerHTML = v.pages.length ? `<div><h3>${L('Visits by day', '每日访问')}</h3>${bars(v.days.map(d => [date(d.day, {weekday: 'short', day: 'numeric', month: 'short'}), d.visits]))}</div><div><h3>${L('Where visits come from, last 30 days', '近 30 天访问来源')}</h3>${places(v)}<h3>${L('Pages opened most, last 30 days', '近 30 天最常打开的页面')}</h3>${bars(v.pages.map(p => [PAGE[p.page] || p.page, p.views]))}</div>` : `<p>${L('No visits counted yet.', '尚未有访问记录。')}</p>`;
+}
 function person(p) {
   const banned = p.banned_until && (p.banned_until === 'infinity' ? L('Banned for good', '已永久禁言') : L('Banned until ', '禁言至 ') + time(p.banned_until));
   const tags = (p.owner ? tag(L('Owner', '站长')) : p.moderator ? tag(L('Moderator', '版主')) : '') + (banned ? tag(esc(banned), true) : '') + (p.hidden ? tag(L('All posts hidden', '帖子已全部隐藏'), true) : '');
@@ -66,7 +79,7 @@ async function start() {
   try {
     if (!await M.ready()) return show('guest');
     await totals();                                                // refused unless this is the owner or a moderator
-    show('desk'); await Promise.all([members(), posts()]);
+    show('desk'); visits().catch(x => tell('visits-msg', wrong(x), true)); await Promise.all([members(), posts()]);
   } catch (x) { console.error(x); if (/Only a moderator/.test(x.message)) return show('closed'); show('desk'); tell('people-msg', wrong(x), true); }
 }
 if (!O) show('closed');

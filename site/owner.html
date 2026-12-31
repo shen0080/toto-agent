@@ -31,6 +31,7 @@
 <section class="band tight" id="guest" hidden><h2>Log in to manage the site</h2><a class="btn" id="enter" href="methods.html#login">Log in</a></section>
 <section class="band tight" id="desk" hidden>
   <h2>Members at a glance</h2><dl class="totals" id="totals"></dl>
+  <h2>Visits</h2><dl class="totals" id="visits"></dl><div class="traffic" id="traffic"></div><p class="small">A visit starts when someone opens the site after 30 minutes or more away. You and the moderators aren't counted once this browser knows your role. Ad blockers and bots can shift the numbers a little.</p><p class="msg" id="visits-msg" role="status"></p>
   <h2 id="members-title">Members</h2>
   <form id="search" role="search"><div class="inline"><input id="find" type="search" maxlength="20" autocapitalize="none" spellcheck="false" aria-label="Search by username" placeholder="Search by username"><button class="btn quiet">Search</button></div></form>
   <div id="people"></div><button class="btn quiet" id="more-people" hidden>Show more members</button><p class="msg" id="people-msg" role="status"></p>
@@ -47,6 +48,7 @@
 <script src="owner.js"></script>
 <script src="scene.js" defer></script>
 <script src="menu.js"></script>
+<script src="visit.js"></script>
 <script src="ticker.js"></script>
 </body>
 </html>

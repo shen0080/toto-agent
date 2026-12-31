@@ -84,6 +84,14 @@
     me: () => wait({email: 'mei@example.com', name, bazi, luck, methods: [...methods]}), setName: async n => { username(n); if (taken(n)) throw Error('That name is taken.'); name = n; }, setBazi: async (p, l) => { bazi = p; luck = l; try { localStorage.setItem('toto-sample-bazi', JSON.stringify([p, l])); } catch {} methods = methods.filter(m => !m.rules.weights.my_bazi); },
     add: async (n, rules) => { methods.push({id: next++, name: n, rules, replay_wins: null, tickets: []}); },
     rename: async (id, n) => { methods.find(m => m.id === id).name = n; }, retire: async id => { methods = methods.filter(m => m.id !== id); },
+    // The sample owner's page: made-up members and visits. Its buttons change nothing.
+    owner: {
+      overview: () => wait({owner: true, members: 14, week: 5, month: 14, started: 2, posts: 7, todo: 2}),
+      visits: () => { const day = i => new Date(Date.now() + 288e5 - i * 864e5).toISOString().slice(0, 10), seen = [31, 44, 52, 18, 27, 39, 0, 22, 61, 35, 12, 9, 17, 24]; return wait({since: day(40), today: 31, week: 211, month: 640, total: 802, views: 2964, days: seen.map((visits, i) => ({day: day(i), visits})),
+        countries: [['SG', 418], ['MY', 121], ['US', 27], ['CN', 22], ['ID', 14], ['AU', 9], ['GB', 6], ['TW', 4], ['JP', 3], ['DE', 2]].map(([country, visits]) => ({country, visits})), pages: [['index', 902], ['4d', 611], ['methods', 268], ['gut', 190], ['dream', 154], ['forum', 98], ['4d-gut', 77]].map(([page, views]) => ({page, views}))}); },
+      members: () => wait([{id: 'a', name: 'SampleMei', joined: ago(9000), seen: ago(20), way: 'google', methods: 2, posts: 0, owner: true}, {id: 'b', name: 'SampleWei', joined: ago(6000), seen: ago(300), way: 'email', methods: 1, posts: 2}]),
+      posts: () => wait([]), member: () => wait(), erase: () => wait()
+    },
     usernameFree: n => wait(username(n) && !taken(n)), forum, gut, bets,
     chat: () => wait(FOUR ? {reply: 'This is a sample answer, because the real agent isn\'t connected in this preview.\n\nI\'d use the Moon\'s phase at strength 4 with the Vedic lunar mansion at strength 2, start with your 8, avoid 4, and keep two odd and two even digits. No method has beaten luck so far, so treat it as an experiment.',
       method: {name: 'Full Moon 8', rules: {weights: {moon_phase: 4, indian_vedic: 2}, own: '8___', avoid: '4', bet: 'big', mix: 'odd_even'}}, left: 19} : {reply: 'This is a sample answer, because the real agent isn\'t connected in this preview.\n\nI\'d mix the Moon\'s phase at strength 4 with the Vedic lunar mansion at strength 2, add your 8 and 18, and avoid 4. No method has beaten random picks so far, so treat it as an experiment.',

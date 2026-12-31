@@ -4,3 +4,6 @@
 .totals dt{color:var(--soft);font-size:15px;line-height:1.3}.totals dd{margin:4px 0 0;font-size:32px;line-height:1.1;font-variant-numeric:lining-nums tabular-nums}
 #owner .post{max-width:none}#owner .tag{border:1px solid var(--line);border-radius:999px;padding:1px 10px;font-size:14px}#owner .tag.bad{color:var(--hot);border-color:currentColor}#owner .acts a{display:inline-flex;align-items:center;min-height:44px}
 #owner .tag{white-space:nowrap}#people .small{max-width:none}
+.traffic{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:20px 48px;margin:22px 0 14px}.traffic h3{margin:0 0 8px}.traffic ol+h3{margin-top:26px}.traffic ol{list-style:none;margin:0;padding:0}
+.traffic li{display:grid;grid-template-columns:minmax(0,9em) minmax(0,1fr) 3.5em;gap:12px;align-items:center;padding:5px 0;font-size:16px}.traffic li b{text-align:right;font-variant-numeric:lining-nums tabular-nums}.traffic i{display:block;height:10px;border-radius:5px;background:var(--el);min-width:2px}.traffic .part li{grid-template-columns:minmax(0,9em) minmax(0,1fr) 6em}.traffic small{display:inline-block;min-width:3em;color:var(--soft);font-weight:400;font-size:15px}.traffic i.none{visibility:hidden}
+@media(max-width:760px){.traffic{grid-template-columns:minmax(0,1fr)}}
