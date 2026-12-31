@@ -20,6 +20,15 @@ assert P.beats(1048, 19.5, 28) > P.beats(1048, 19.5, 27) and abs(P.beats(1048, 5
 own = P.test('toto', dict(T, own=[1, 2, 3, 4, 5, 6], bet=12, check='plum_blossom', mix='odd_even'), None, data['toto'], amounts); assert own['spent'] == 1048*924 and len(own['best']) == 3
 assert P.test('toto', dict(T, weights={'my_bazi': 1}), None, data['toto']) is None                   # its 八字 is gone
 
+# what each of the biggest wins matched, so its card can mark the numbers
+for g, (h, r) in data.items():
+    for b in ((6, 7) if g in ('toto', *TOTO) else ('big', 'small', 'ibet', 'system')):
+        x = P.test(g, dict(T if g in ('toto', *TOTO) else F, weights={'chinese_iching': 1}, bet=b), None, data[g], amounts); assert len(x['best']) == min(P.BEST, x['wins'])
+        for d, date, t, p, m in x['best']:
+            w = r[d]
+            if g in ('toto', *TOTO): e = w['extra'] if g == 'toto' else w['bonus']; assert set(m[0]) == set(t) & set(w['win']) and len(m[0]) >= 3 and m[1] == (e if e in t else None), (g, b, t, m)
+            else: assert m and all(y in ([w[k]] if isinstance(w[k], str) else w[k]) and (y == t if b in ('big', 'small') else sorted(y) == sorted(t)) for k, y in m) and (b != 'small' or all(k in ('first', 'second', 'third') for k, _ in m)), (g, b, t, m)
+
 # the job: every method without a result, once, a new one that comes meanwhile too; a game that fails doesn't stop the others
 db = dict(methods=[dict(id=1, user_id='u', rules=dict(T, weights={'chord': 1}), past=None), dict(id=2, user_id='u', rules=dict(T, weights={'my_bazi': 1}), past=None), dict(id=3, user_id='u', rules=T, past={})], methods_4d=[dict(id=1, user_id='u', rules=dict(F, own='1234'), past=None)]); saved = []
 

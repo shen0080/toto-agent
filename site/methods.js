@@ -99,17 +99,26 @@ setInterval(() => $('mine').querySelectorAll('[data-do="retire"]:disabled').forE
 let bars = null, checking = false;
 const side = () => window.Methods4D ? '4d' : 'toto', gameKey = () => Games.now.my ? Games.now.id : side(), about = k => { const [a, c] = k.split('+'); return (G.about(a)?.[0] || a) + (c ? L(' with ', '＋') + CHECK[c] : ''); };
 const barOf = m => bars && (bars.find(b => b.game === gameKey() && b.bet === String(m.rules.bet)) || bars.find(b => b.game === gameKey() && b.bet === '6'));
+// A past win's numbers, with the ones that won marked, and what they matched. h comes from past_test.py: for TOTO [its winning numbers, the additional number or null], for 4D [[prize, number drawn], ...].
+const PRIZE4 = {first: L('1st prize', '头奖'), second: L('2nd prize', '二奖'), third: L('3rd prize', '三奖'), starter: L('Starter', '入围奖'), consolation: L('Consolation', '安慰奖')};
+function pastWin([, date, t, p, h]) {
+  const four = window.Methods4D, tier = k => k === 'starter' && Games.now.my ? L('Special', '特别奖') : PRIZE4[k];
+  const nums = four ? (h ? G.show(t).replace('"num"', '"num hit"') : G.show(t)) : `<span class="mini">${t.map(v => `<b${h?.[0].includes(v) ? ' class="hit"' : h && h[1] === v ? ' class="extra"' : ''}>${+v}</b>`).join('')}</span>`;
+  const what = !h ? '' : four ? h.map(([k, y]) => tier(k) + (y === t ? L(', exact', '，完全对中') : L(` ${y}, in another order`, ` ${y}，顺序不同`))).join(L('; ', '；'))
+    : L(`matched ${h[0].length}${h[1] === null ? '' : ` plus the additional number, ${+h[1]}`}`, `对中 ${h[0].length} 个${h[1] === null ? '' : `，另加附加号码 ${+h[1]}`}`);
+  return `<li>${nums} <small>${[date, p === null ? L('amount being collected', '数额收集中') : Games.money(+p), what].filter(Boolean).map(esc).join(L(', ', '，'))}</small></li>`;
+}
 function result(m) {
   const g = Games.now, x = m.past?.[gameKey()], n = v => (+v).toLocaleString('en-SG'), end = L('.', '。');
   if (!m.past) return `<h4>${L('Test on past draws', '过往开彩测试')}</h4><p class="testing">${L('Testing now. It usually takes 1 to 2 minutes, and the result appears here by itself.', '正在测试，通常需要 1 至 2 分钟，结果会自动显示在这里。')}</p>`;
   if (!x) return `<h4>${L('Test on past draws', '过往开彩测试')}</h4><p>${L("This method couldn't be tested on this game's past draws.", '这个方法无法用该游戏的过往开彩测试。')}</p>`;
-  const b = barOf(m), ahead = b && +x.beats > +b.beats, same = b && b.bet === String(m.rules.bet), num = w => window.Methods4D ? G.show(w) : `<span class="mini">${w.map(v => `<b>${+v}</b>`).join('')}</span>`;
+  const b = barOf(m), ahead = b && +x.beats > +b.beats, same = b && b.bet === String(m.rules.bet);
   const money = x.won === null ? L(`It would have cost ${Games.money(+x.spent)}. ${x.waiting === 1 ? 'One prize amount is' : `${+x.waiting} prize amounts are`} still being collected.`, `总投注 ${Games.money(+x.spent)}，有 ${+x.waiting} 笔奖金数额仍在收集。`)
     : L(`It would have cost ${Games.money(+x.spent)} and won ${Games.money(+x.won)}, so ${Games.cash(+x.won - x.spent)} in all.`, `总投注 ${Games.money(+x.spent)}，奖金 ${Games.money(+x.won)}，合计 ${Games.cash(+x.won - x.spent)}。`);
   return `<h4>${L('Result on past draws', '过往开彩成绩')}</h4><dl><div><dt>${L('Wins', '中奖')}</dt><dd>${n(x.wins)}</dd></div><div><dt>${L('Luck gives', '运气平均')}</dt><dd>${+x.luck}</dd></div><div><dt>${L('Beats random pickers', '胜过随机选号者')}</dt><dd>${Games.share(x.beats)}</dd></div></dl>
     ${b ? `<p>${ahead ? `<strong>${L('It beats every method on this site, so it counts for the top 3.', '它胜过本站所有方法，可以进入前三名评比。')}</strong> ` : L('Not in the top 3: it has to beat every method on this site. ', '未能进入前三名：须胜过本站所有方法。')}${same ? L(`The best one, ${esc(about(b.method))}, has ${n(b.wins)} wins with this bet type and beats ${Games.share(b.beats)}.`, `其中最好的是“${esc(about(b.method))}”，同一投注类型中 ${n(b.wins)} 次，胜过 ${Games.share(b.beats)}。`) : L(`The best one, ${esc(about(b.method))}, beats ${Games.share(b.beats)}.`, `其中最好的是“${esc(about(b.method))}”，胜过 ${Games.share(b.beats)}。`)}</p>` : ''}
     <details><summary>${L('More about this test', '测试详情')}</summary><p>${L(`${n(x.draws)} ${esc(g.name)} draws from ${esc(x.first)} to ${esc(x.last)}, simulated. A win is ${window.Methods4D ? 'any prize' : '3 or more matches'}. ${money}`, `${esc(g.name)} 共 ${n(x.draws)} 期，${esc(x.first)} 至 ${esc(x.last)}（模拟）。${window.Methods4D ? '得到任何奖项' : '对中 3 个或以上'}即算中奖。${money}`)}</p>
-      ${x.best.length ? `<p>${L('Biggest past wins', '最大的过往中奖')}</p><ul>${x.best.map(([d, date, t, p]) => `<li>${num(t)} <small>${esc(date)}${L(', ', '，')}${p === null ? L('amount being collected', '数额收集中') : Games.money(+p)}</small></li>`).join('')}</ul>` : ''}</details>
+      ${x.best.length ? `<p>${L('Biggest past wins', '最大的过往中奖')}</p><ul>${x.best.map(pastWin).join('')}</ul>` : ''}</details>
     <p class="small">${L("These draws were already known, so a good result doesn't improve your odds in the next one.", '这些开彩结果早已公布，成绩好并不代表下一期更容易中奖。')}</p>`;
 }
 const drawResults = () => $('mine').querySelectorAll('.past').forEach(e => { const m = me?.methods.find(x => x.id === +e.closest('article').dataset.id); if (m) e.innerHTML = result(m); });

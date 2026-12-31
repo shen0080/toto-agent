@@ -19,7 +19,8 @@
   try { [bazi, luck] = JSON.parse(localStorage.getItem('toto-sample-bazi')) || [null, null]; } catch {}
   // Made-up results of the test on past draws, for every game of the side. hours: how long ago the method was saved.
   const tried = (wins, luck, beats, draws, best) => Object.fromEntries((window.SITE_SIDE === '4d' ? ['4d', 'magnum', 'sportstoto', 'damacai'] : ['toto', 'star', 'power', 'supreme']).map((g, i) => [g, {draws, first: '2015-09-24', last: '2025-12-25', wins: wins - i, luck, beats: beats - i * 3, spent: draws, won: i === 2 ? null : 410 - i, waiting: i === 2 ? 1 : 0, best}])), hours = h => new Date(Date.now() - h * 36e5).toISOString();
-  const balls = [[3500, '2019-08-12', [8, 18, 23, 34, 41, 48], 50], [3158, '2016-05-02', [3, 8, 14, 18, 27, 33], 25]], digits = [[2065, '2004-04-28', '8348', 1000], [2071, '2004-05-09', '8293', 60]];
+  const balls = [[3158, '2016-05-02', [2, 6, 7, 8, 14, 20, 23], 190, [[6, 7, 8, 14], null]], [3207, '2016-10-20', [3, 4, 6, 25, 26, 41], 25, [[3, 6, 25], 41]], [3184, '2016-08-01', [6, 14, 15, 37, 39, 40], 10]],
+    digits = [[4327, '2018-10-10', '0829', 2250, [['first', '8092'], ['starter', '2098']]], [2065, '2004-04-28', '8348', 250, [['starter', '8348']]], [2071, '2004-05-09', '8293', 60]];      // the last of each is from before the winning numbers were saved
   let methods = [
     {id: 1, name: 'Moon over Bedok', rules: {...base, weights: {moon_phase: 4, tidal_force: 2}, own: [8, 18], avoid: [4]}, past: tried(31, 19.5, 99.31, 1048, balls), created_at: hours(200), tickets: past(1, 6, 1, 9)},
     {id: 2, name: 'Dragon in balance', rules: {...base, weights: {chinese_iching: 5}, bet: 7, mix: 'odd_even', check: 'plum_blossom'}, past: tried(38, 32.4, 85.4, 1048, balls), created_at: hours(5.3), tickets: past(2, 7, 0, 5)}];

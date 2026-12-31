@@ -19,7 +19,7 @@ import numpy as np
 import members as M                                                # puts the 4D and TOTO folders on the path
 import build_results as B, lotto
 import replay as R4
-from bets import SINGAPORE, chance as chance_4d, cost as cost_4d, prize as prize_4d
+from bets import SINGAPORE, TIERS, orders, chance as chance_4d, cost as cost_4d, prize as prize_4d
 from checks import day_values
 from games import FOUR, PRIZES_4D, TOTO, toto_prize
 from member_methods import history as history_4d, member_number, uses_bazi
@@ -77,6 +77,15 @@ def paid(game, t, bet, r, amounts):
     except NotPublished: return None
 
 
+def matched(game, t, bet, r):
+    """What the bet matched, for its card. TOTO: [its winning numbers, the additional number or None]. 4D: [[prize, the number drawn], ...]."""
+    if game != '4d' and game not in FOUR:
+        extra = r['extra'] if game == 'toto' else r['bonus']
+        return [[int(x) for x in t if x in r['win']], int(extra) if extra in t else None]
+    tiers = TIERS[:3] if bet == 'small' else TIERS
+    return [[k, y] for k in tiers for y in ([r[k]] if isinstance(r[k], str) else r[k]) if y == t or bet in ('ibet', 'system') and y in orders(t)]
+
+
 def test(game, rules, birth=None, data=None, amounts=None):
     """How the method would have done, or None if it never had numbers. birth is (pillars, luck), for bazi.WAYS only."""
     h, results = data or past(game); four = game == '4d' or game in FOUR; bet = rules['bet']; played, luck, spent, won = [], 0., 0, []
@@ -88,7 +97,7 @@ def test(game, rules, birth=None, data=None, amounts=None):
         if four: luck += chance_4d(t, bet)
         elif len(set(t) & set(r['win'])) < 3: continue
         p = paid(game, t, bet, r, amounts or {})
-        if p != 0: won.append([d, r['date'], t, p])
+        if p != 0: won.append([d, r['date'], t, p, matched(game, t, bet, r)])
     if not played: return None
     n = len(played); luck = round(luck, 1) if four else round(n*toto_luck(49 if game == 'toto' else TOTO[game]['balls'], bet), 1); wait = sum(w[3] is None for w in won)
     return dict(draws=n, first=results[played[0]]['date'], last=results[played[-1]]['date'], wins=len(won), luck=luck, beats=beats(n, luck, len(won)), spent=spent,
