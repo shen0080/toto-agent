@@ -197,6 +197,7 @@ Games.use(d => { next = d.next; redraw(); getAbroad(); }, () => { next = null; r
 $('born').max = new Date(Date.now() - 18 * 365.25 * 864e5).toISOString().slice(0, 10);
 function drawBazi() {
   const x = draft || (me?.bazi && {pillars: me.bazi, luck: me.luck}), has = !!me?.bazi;
+  $('bazi-form').hidden = has; $('chart').parentElement.classList.toggle('kept', has);   // once saved, the form comes back only when the 八字 is removed
   for (const k of Object.keys(Bazi.WAYS)) {                                         // a method can only use pillars that are saved
     const w = way(k), e = has && next && Bazi.lucky(k, me.bazi, me.luck, next.date); w.disabled = !has; if (!has) w.value = 0; mark(w);
     w.parentElement.querySelector('small').textContent = !has ? L('save your 八字 above to use this', '请先在上方保存您的八字') : NAMES[k][1] + (e ? L(`. Next draw: ${el(e)}`, `。下一期：${el(e)}`) : '');
@@ -209,7 +210,7 @@ function drawBazi() {
     <p>${L(`Your day master is ${el(b.master)}, and it is ${b.strong ? 'strong' : 'weak'} in this chart. On its own, the chart favours <strong>${el(b.lucky)}</strong>.`, `您的日主属${el(b.master)}，在命局中偏${b.strong ? '强' : '弱'}。单看命局，喜用五行为<strong>${el(b.lucky)}</strong>。`)}</p>
     ${x.unsure ? `<p><strong>${L('The solar month changed around the time you were born, so please check the month and year pillars with an almanac.', '您出生前后正逢节气交接，请用万年历核对月柱和年柱。')}</strong></p>` : ''}
     <div class="inline">${draft ? `<button class="btn" data-bazi="save">${L('Save to my account', '保存到我的账户')}</button><button class="btn quiet" data-bazi="drop">${L("Don't save", '不保存')}</button>`
-      : `<button class="btn" data-bazi="use">${L('Use it in a method', '用于选号方法')}</button><button class="btn quiet" data-bazi="remove">${L('Remove my 八字', '移除我的八字')}</button>`}</div><div class="ask" id="bazi-ask"></div>`;
+      : `<button class="btn" data-bazi="use">${L('Use it in a method', '用于选号方法')}</button><button class="btn quiet" data-bazi="remove">${L('Remove my 八字', '移除我的八字')}</button>`}</div>${has && !draft ? `<p class="small">${L('To enter a different birth date or time, remove this 八字 first.', '如要输入其他出生日期或时间，请先移除此八字。')}</p>` : ''}<div class="ask" id="bazi-ask"></div>`;
 }
 // 大运, 流年 and what they do with the next draw's own 八字.
 function fortune({pillars, luck}) {

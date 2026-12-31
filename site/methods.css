@@ -23,6 +23,7 @@ fieldset{border:0;padding:0}details{border-top:1px solid var(--line)}summary{pad
 .pillars{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));border-radius:var(--round);background:rgb(var(--wash)/.06);box-shadow:inset 0 0 0 1px var(--line);margin-bottom:14px}.pillars>div{display:grid;justify-items:center;align-content:start;padding:12px 4px 14px}.pillars>div+div{border-left:1px solid var(--line)}
 .pillars span{color:var(--soft);font-size:16px}.pillars b{font:500 clamp(36px,4.8vw,52px)/1.3 'Noto Serif SC','Songti SC',serif}.pillars small{font-size:15px;color:var(--soft)}.pillars i{align-self:center;color:var(--soft);padding:40px 4px;text-align:center}
 .count{display:flex;flex-wrap:wrap;gap:4px 20px}#bazi .wood{color:#7ed08f}#bazi .fire{color:#ff8468}#bazi .earth{color:#e3b45c}#bazi .metal{color:#f3ead9}#bazi .water{color:#86b8f0}
+.birth.kept{grid-template-columns:minmax(0,1fr)}.birth.kept .inline+.small{margin-top:12px}
 @media(max-width:820px){.birth{grid-template-columns:minmax(0,1fr)}}
 #bazi-form label[for=sex]{margin-top:16px}#bazi-form select+.small{margin:8px 0 0}
 .fortune{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:28px 56px;margin-top:32px}.fortune:empty{display:none}.fortune h3{font-size:24px}.fortune .strip+.small{margin:8px 0 22px}
