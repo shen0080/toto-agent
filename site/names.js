@@ -11,7 +11,7 @@ const NAMES = {
   ball_diary: [L('Ball diary', '球的日记'), L("what followed each number's last 8 draws", '每个号码近 8 期之后发生的事')], wind: [L('Wind', '风'), L('pressure from recent draws blows sideways', '近期开彩的气压向两旁吹')], magic_deck: [L('Magic deck', '魔术牌'), L('numbered cards, shuffled by each draw', '编号的牌，由每期结果洗牌')],
   my_bazi: [L('Your 八字', '我的八字'), L('with 大运 and 流年, against the draw', '结合大运、流年与开彩时辰')],
   // The other ways to choose the helpful element from the member's own 八字 (WAYS in bazi.js).
-  bazi_bridge: [L('Your 八字: 通关', '我的八字：通关'), L('bridges the two strongest elements that clash, when your luck index is below 60', '幸运指数低于 60 时，取两大相克五行之间的通关五行')],
+  bazi_bridge: [L('Your 八字: 通关', '我的八字：通关'), L('bridges the two strongest elements that clash, when your traditional luck index is below 60', '传统幸运指数低于 60 时，取两大相克五行之间的通关五行')],
   bazi_season: [L('Your 八字: 调候', '我的八字：调候'), L('warms a winter birth with fire, cools a summer one with water', '冬生取火暖局，夏生取水润局')],
   bazi_medicine: [L('Your 八字: 病药', '我的八字：病药'), L('the element that controls the one you have too much of', '以克制过旺五行者为药')],
   bazi_follow: [L('Your 八字: 从旺', '我的八字：从旺'), L('goes with an element that clearly dominates', '某一五行明显独旺时，顺从其势')],

@@ -17,7 +17,7 @@ export const METHODS: Record<string, string> = {
   sandpile: "invented by you: drawn numbers drop sand that topples over", ball_diary: "invented by you: what followed each number's last 8 draws",
   // from the member's own saved BaZi, five ways to choose the helpful element (用神); the site works them out, so the AI never sees the pillars
   my_bazi: "the member's own BaZi (八字) with 大运 and 流年 against the draw's: supports a weak day master, drains a strong one (扶抑)",
-  bazi_bridge: "own BaZi, 通关: the element that bridges the two strongest that clash, used when the member's luck index for the draw is below 60, otherwise as my_bazi",
+  bazi_bridge: "own BaZi, 通关: the element that bridges the two strongest that clash, used when the member's traditional luck index for the draw is below 60, otherwise as my_bazi",
   bazi_season: "own BaZi, 调候: fire for a winter birth, water for a summer one", bazi_medicine: "own BaZi, 病药: the element that controls the most common one",
   bazi_follow: "own BaZi, 从旺: goes with an element that clearly dominates, otherwise as my_bazi",
 };

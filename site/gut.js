@@ -45,16 +45,36 @@ function sign(x, day) {
     harm: () => L(`${mine} in your ${at} pillar harms the day's ${b} (六害).`, `您${at}柱的${mine}与当日地支${b}相害（六害）。`)
   }[x.kind]();
 }
+// The 盲派 index (blind-luck.js). mine and at: the member's branch that takes part, and its pillar.
+function blindSign(x, day) {
+  const mine = x.i === undefined ? '' : zh(Bazi.cell(me.bazi[x.i]).branch), at = PILLAR[x.i], stem = zh(Bazi.cell(me.bazi[2]).stem), d = zh(day.stem), b = zh(day.branch), c = x.part === 'stem' ? d : b, un = x.branch === undefined ? '' : zh(Bazi.cell(x.branch).branch);
+  const side = x.host ? L(' This is your own side.', '这是您的主位。') : L(' This is the outer side, so it counts less.', '这是宾位，比重较小。');
+  return {
+    wealth: () => L(`The day's ${c} is your 财.`, `当日的${c}是您的财星。`), source: () => L(`The day's ${c} is your 食伤, which makes 财.`, `当日的${c}是您的食伤，能生财。`), rival: () => L(`The day's ${c} is your 比劫, which competes for 财.`, `当日的${c}是您的比劫，会争财。`),
+    take: () => L(`Your day master ${stem} combines with the day's 财, ${d}.`, `您的日主${stem}与当日的财星${d}相合。`),
+    open: () => L(`The day's ${b} clashes with ${mine} in your ${at} pillar and opens your 财库.`, `当日的${b}冲开您${at}柱的财库${mine}。`) + side,
+    hurt: () => L(`The day's ${b} clashes with ${mine} in your ${at} pillar, which is your 禄.`, `当日的${b}冲您${at}柱的禄神${mine}。`) + side,
+    clash: () => L(`The day's ${b} clashes with ${mine} in your ${at} pillar.`, `当日的${b}冲您${at}柱的${mine}。`),
+    join: () => L(`The day's ${b} joins ${mine} in your ${at} pillar (六合).`, `当日的${b}与您${at}柱的${mine}六合。`) + side,
+    half: () => L(`The day's ${b} and ${mine} in your ${at} pillar make half a 三合.`, `当日的${b}与您${at}柱的${mine}半三合。`) + side,
+    pierce: () => L(`The day's ${b} pierces ${mine} in your ${at} pillar (穿).`, `当日的${b}穿您${at}柱的${mine}。`) + side,
+    arrive: () => L(`Your ${at} pillar and the next one imply ${un}, a 财 that isn't written in your chart (拱夹), and the day brings it.`, `您的${at}柱与下一柱拱夹出命局没有的财星${un}，当日正好到位。`),
+    hidden: () => L(`${mine} in your ${at} pillar and the day's ${b} imply ${un}, a hidden 财 (拱夹).`, `您${at}柱的${mine}与当日的${b}拱夹出暗财${un}。`)
+  }[x.kind]();
+}
 function luck() {
   const n = stats.next, page = `${FOUR ? '4d-' : ''}methods.html`, title = n ? L(`Are you lucky on ${day(n.date)}?`, `${day(n.date)}，您走运吗？`) : L('Is the next draw your lucky day?', '下一期开彩日，您走运吗？'); $('luck').hidden = false;
   if (!me?.name) { $('luck-index').innerHTML = `<h2>${title}</h2><p>${L('Your luck index compares your 八字 with the day of the draw and gives you a score out of 100. It needs your 八字, so log in first, then add your birth date.', '幸运指数把您的八字与开彩日对照，满分 100 分。测算需要您的八字，请先登录，再输入出生日期。')}</p><p><a class="btn" href="${page}#login" data-do="login">${me ? L('Choose a username first', '请先选用户名') : L('Log in to test your luck', '登录后测运气')}</a></p>`; return; }
   if (!me.bazi) { $('luck-index').innerHTML = `<h2>${title}</h2><p>${L("You haven't saved your 八字 yet, so we can't test your luck. Get your 八字 from your birth date and time, press Save, then come back here for your score out of 100.", '您还没有保存八字，因此无法测算运气。请用出生日期和时间排出八字，按“保存到我的账户”，再回到这里查看满分 100 分的幸运指数。')}</p><p><a class="btn" href="${page}#bazi">${L('Get my 八字', '排我的八字')}</a></p>`; return; }
   if (!n) { $('luck-index').innerHTML = `<h2>${title}</h2><p>${L('Your luck index appears here once the next draw opens.', '下一期开放后，您的幸运指数会显示在这里。')}</p>`; return; }
-  const x = LuckIndex.on(me.bazi, n.date), today = Bazi.cell(x.theirs[2]), verdict = {lucky: L('Lucky day', '走运'), even: L('Neither lucky nor unlucky', '平平'), unlucky: L('Not your lucky day', '不走运')}[x.verdict];
-  $('luck-index').innerHTML = `<h2>${title}</h2><div class="index"><div><p class="score"><b>${x.score}</b> / 100</p><p class="verdict">${verdict}</p>
-      <div class="gauge" aria-hidden="true"><i style="width:${x.score}%"></i></div><p class="small">${L(`${LuckIndex.LUCKY} or more is lucky, below ${LuckIndex.UNLUCKY} is unlucky.`, `${LuckIndex.LUCKY} 分或以上为走运，低于 ${LuckIndex.UNLUCKY} 分为不走运。`)}</p></div>
-    <div><h3>${L(`Your 八字 against a ${zh(today.stem + today.branch)} day`, `您的八字对照${zh(today.stem + today.branch)}日`)}</h3><ul class="signs"><li><span>${L('Everyone starts at', '起始分')}</span><b>50</b></li>${x.signs.map(s => `<li><span>${sign(s, today)}</span><b>${signed(s.points)}</b></li>`).join('')}</ul></div></div>
-    <p class="small">${L("The signs come from the 八字 tradition, but the points are our own, and a 八字 master may read the day differently. The draw is random, so a high score doesn't improve your odds and isn't a reason to bet more. Your browser works this out. We don't save the score, and nobody else sees it.", '这些征象出自八字传统，分数则由我们自订，命理师可能有不同判断。开彩是随机的，分数高不会提高中奖机会，也不是多下注的理由。指数由您的浏览器计算，我们不会保存，其他人也看不到。')}</p>`;
+  const old = LuckIndex.on(me.bazi, n.date), blind = BlindLuck.on(me.bazi, n.date), today = Bazi.cell(old.theirs[2]);
+  const VERDICT = {lucky: L('Lucky day', '走运'), even: L('Neither lucky nor unlucky', '平平'), unlucky: L('Not your lucky day', '不走运')};
+  const one = (name, asks, x, start, say) => `<div><h3>${name}</h3><p class="small">${asks}</p><p class="score"><b>${x.score}</b> / 100</p><p class="verdict">${VERDICT[x.verdict]}</p><div class="gauge" aria-hidden="true"><i style="width:${x.score}%"></i></div>
+    <ul class="signs"><li><span>${L('Everyone starts at', '起始分')}</span><b>${start}</b></li>${x.signs.map(s => `<li><span>${say(s, today, x)}</span><b>${signed(s.points)}</b></li>`).join('')}</ul></div>`;
+  const pair = old.verdict === blind.verdict ? L('The two schools agree on this day.', '两派对这一天的看法一致。') : L('The two schools read this day differently, because they ask different questions.', '两派对这一天的看法不同，因为它们看的重点不同。');
+  $('luck-index').innerHTML = `<h2>${title}</h2><p>${L(`Your 八字 against a ${zh(today.stem + today.branch)} day, read in two ways. ${pair}`, `您的八字对照${zh(today.stem + today.branch)}日，用两派的看法来读。${pair}`)}</p>
+    <div class="index two">${one(L('Traditional 八字', '传统八字'), L('Does the day suit you? It goes by whether your day master is strong or weak.', '这一天适合您吗？以日主的强弱来判断。'), old, 50, sign)}${one(L('盲派 (blind school) 八字', '盲派八字'), L(`Does the day bring wealth (财) to you? Your 财 is ${ELEMENTS[blind.wealth]}. Your day and hour pillars count most, as your own side.`, `这一天会把财带到您这边吗？您的财星属${ELEMENTS[blind.wealth]}。日柱和时柱是您自己的一方（主位），比重最大。`), blind, BlindLuck.START, blindSign)}</div>
+    <p class="small">${L(`${LuckIndex.LUCKY} or more is lucky, below ${LuckIndex.UNLUCKY} is unlucky. `, `${LuckIndex.LUCKY} 分或以上为走运，低于 ${LuckIndex.UNLUCKY} 分为不走运。`)}${L("The signs come from the two traditions, but the points are our own, and a 八字 master may read the day differently, above all in 盲派, which relies on the reader's judgment. The draw is random, so a high score doesn't improve your odds and isn't a reason to bet more. Your browser works this out. We don't save the scores, and nobody else sees them.", '这些征象出自两派传统，分数则由我们自订，命理师可能有不同判断，盲派尤其讲究师傅的功力。开彩是随机的，分数高不会提高中奖机会，也不是多下注的理由。指数由您的浏览器计算，我们不会保存，其他人也看不到。')}</p>`;
 }
 
 function mine() {
