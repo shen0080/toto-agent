@@ -19,10 +19,11 @@
     const rows = [[oneIn(p), L('to be ahead', '盈利机会'), 'main'], [sure(b.any[time]), L('any prize', '中任何奖'), ''], [brief(b.cost * n), L('spent', '投注总额'), ''], [brief(b.typical[time]), L('usual result', '通常结果'), '']];
     $('pick').textContent = L(`With ${each(b)} on each draw${n > 1 ? `, ${n.toLocaleString()} draws` : ''}`, `每期投注${each(b)}，共 ${n.toLocaleString()} 期`);
     box.innerHTML = rows.map(([v, t, c]) => `<div class="${c}"><dt>${t}</dt><dd>${v}</dd></div>`).join('');
+    const few = b.bet === 'sroll' ? [L('Matching 2 of your 5 numbers', '所选 5 个号码对中 2 个时，滚动号码会补上第三个，'), L('Matching 2 of your 5 numbers, the most common win,', '最常见的是所选 5 个号码对中 2 个，由滚动号码补上第三个，')] : [L('Matching 3 numbers', '对中 3 个号码'), L('Matching 3 numbers, the most common win,', '最常见的是对中 3 个号码，')];
     // The commonest win, 3 matches, can pay less than the bet.
     const note = $('win-note'); note.hidden = b.three > b.cost;
-    note.textContent = b.three === b.cost ? L(`Winning a prize doesn't always put you ahead. Matching 3 numbers pays ${money(b.three)}, exactly what this bet costs.`, `中奖不一定盈利。对中 3 个号码得 ${money(b.three)}，刚好等于这个投注额。`)
-      : L(`Winning a prize doesn't always put you ahead. Matching 3 numbers, the most common win, pays ${money(b.three)}, but this bet costs ${money(b.cost)}. You'd still lose ${money(b.cost - b.three)}.`, `中奖不一定盈利。最常见的是对中 3 个号码，奖金 ${money(b.three)}，但这个投注要 ${money(b.cost)}，仍亏 ${money(b.cost - b.three)}。`);
+    note.textContent = b.three === b.cost ? L(`Winning a prize doesn't always put you ahead. ${few[0]} pays ${money(b.three)}, exactly what this bet costs.`, `中奖不一定盈利。${few[0]}得 ${money(b.three)}，刚好等于这个投注额。`)
+      : L(`Winning a prize doesn't always put you ahead. ${few[1]} pays ${money(b.three)}, but this bet costs ${money(b.cost)}. You'd still lose ${money(b.cost - b.three)}.`, `中奖不一定盈利。${few[1]}奖金 ${money(b.three)}，但这个投注要 ${money(b.cost)}，仍亏 ${money(b.cost - b.three)}。`);
     const why = time === 0 ? L(' Any prize then beats what you spent.', '任何奖金都超过这个投注额。') : L(` The usual result is still a loss of ${money(-best.typical[time])}.`, `但通常结果仍是亏损 ${money(-best.typical[time])}。`);
     $('best-text').textContent = (b === best ? L(`You chose the best amount: ${each(b)} has the highest chance of being ahead, ${pct(p)}.`, `您选了最佳投注额：${each(b)}的盈利机会最高，为 ${pct(p)}。`)
       : L(`Your ${each(b)} has a ${pct(p)} chance of being ahead. The best is ${each(best)}, at ${pct(best.ahead[time])}.`, `您选的${each(b)}盈利机会为 ${pct(p)}。最高的是${each(best)}，为 ${pct(best.ahead[time])}。`)) + why;

@@ -1,7 +1,8 @@
 """python3 toto/bet-size/bet_size.py DRAWS-ALL.json - how much to bet on each TOTO draw. Writes site/bet-size.json.
 
 For every way to bet and every length of play: the chance of any prize (any), and the chance that all prizes together come to
-more than all the money spent (ahead). three is what the bet pays when exactly 3 numbers match.
+more than all the money spent (ahead). three is what the bet pays when exactly 3 numbers match
+(2 of the 5 chosen in System Roll, where the rolling number adds the third).
 Tickets are random (no method has beaten random picks). Prize money is what draws 3832-4142 really paid (draws from 4143
 are sealed and not read): a player meets one of those draws at random each time, and shares each of the top four prizes with
 the people who really won it.
@@ -16,7 +17,7 @@ import json, os, sys
 from math import comb
 import numpy as np
 HERE = os.path.dirname(os.path.abspath(__file__)); ROOT = os.path.dirname(os.path.dirname(HERE)); sys.path.insert(0, os.path.join(ROOT, 'agent'))
-from money_score import shares_from_draw, winning_shares
+from money_score import cost, shares_from_draw, winning_shares
 
 LAST = 4142; ALL = comb(49, 6)
 SINGLES = (1, 2, 5, 9, 10, 20, 50, 100); SYSTEMS = (7, 8, 9, 10, 11, 12)
@@ -36,7 +37,7 @@ def paid(path):
 
 
 def bet_prizes(size, draws):
-    """{prize money: chance} of one bet of 6 to 12 numbers on one draw taken at random"""
+    """{prize money: chance} of one bet of 6 to 12 numbers, or 5 for System Roll, on one draw taken at random"""
     out = {}; win = range(1, 7); other = list(range(8, 50))      # 7 is the additional number
     for m in range(7):
         for a in (0, 1):
@@ -72,9 +73,9 @@ def mean(prizes, top=None): return sum(x*p for x, p in prizes.items() if top is 
 def main():
     draws = paid(sys.argv[1]); one = bet_prizes(6, draws); assert abs(sum(one.values())-1) < 1e-9
     out = dict(first=LAST-len(draws)+1, last=LAST, draws=len(draws), back=round(mean(one), 3), lengths=LENGTHS, bets=[])
-    for name, size, k in [(f'{k}', 6, k) for k in SINGLES]+[(f's{s}', s, 1) for s in SYSTEMS]:
-        pr = one if size == 6 else bet_prizes(size, draws); c = k*comb(size, 6); assert abs(mean(pr)/comb(size, 6)-mean(one)) < 1e-6
-        r = [ahead(pr, k*n, c*n, True) for n in LENGTHS]; out['bets'].append(dict(bet=name, cost=c, three=10*comb(size-3, 3), any=[round(1-pr[0]**(k*n), 5) for n in LENGTHS], ahead=[round(p, 4) for p, _ in r], typical=[t for _, t in r]))
+    for name, size, k in [(f'{k}', 6, k) for k in SINGLES]+[(f's{s}', s, 1) for s in SYSTEMS]+[('sroll', 5, 1)]:
+        pr = one if size == 6 else bet_prizes(size, draws); line = cost(range(1, size+1)); c = k*line; assert abs(mean(pr)/line-mean(one)) < 1e-6
+        r = [ahead(pr, k*n, c*n, True) for n in LENGTHS]; out['bets'].append(dict(bet=name, cost=c, three=40 if size == 5 else 10*comb(size-3, 3), any=[round(1-pr[0]**(k*n), 5) for n in LENGTHS], ahead=[round(p, 4) for p, _ in r], typical=[t for _, t in r]))
     # Total money spent on single tickets against the chance to be ahead, here and in the Selbees' game
     p3, p4 = comb(6, 3)*comb(43, 3)/ALL, comb(6, 4)*comb(43, 2)/ALL; fall = {0: 1-p3-p4, 50: p3, 1000: p4}
     grid = sorted({int(round(10**(i/12))) for i in range(0, 49)})
@@ -84,6 +85,7 @@ def main():
     out['past'] = dict(draws=past['draws'], methods=len(past['bets']['6']), ahead={b: sum((m['prizes'] or 0) > (44 if b == 'roll' else comb(int(b), 6))*past['draws'] for m in ms.values()) for b, ms in past['bets'].items()})
     at = {b['bet']: b['ahead'] for b in out['bets']}
     for k, i in (('1', 2), ('10', 2), ('1', 4), ('100', 2)): n = LENGTHS[i]*int(k); print('check', k, LENGTHS[i], at[k][i], simulate(one, n, n, 60_000 if n > 2000 else 200_000))
+    print('check System Roll, 1 year', at['sroll'][2], simulate(bet_prizes(5, draws), 104, 4576))
     print('check System 7, 1 year', at['s7'][2], simulate(bet_prizes(7, draws), 104, 728))
     print('check Winfall 1000', ahead(fall, 1000, 1000), simulate(fall, 1000, 1000))
     json.dump(out, open(os.path.join(ROOT, 'site', 'bet-size.json'), 'w'), separators=(',', ':'))
