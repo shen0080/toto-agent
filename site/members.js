@@ -1,6 +1,6 @@
 /* Talks to the member database. window.Members stays undefined while accounts are switched off. */
 if (window.TOTO_ACCOUNTS) {
-  const {url, key, providers, chat} = window.TOTO_ACCOUNTS;
+  const {url, key, providers, chat, google} = window.TOTO_ACCOUNTS;
   const FOUR = window.SITE_SIDE === '4d', tail = FOUR ? '_4d' : '';      // the 4D side has its own methods, tickets and ranking
   // The home page only needs the public ranking, so it doesn't load the sign-in library.
   const open = (name, ask = {}) => fetch(`${url}/rest/v1/rpc/${name}`, {method: 'POST', headers: {apikey: key, 'Content-Type': 'application/json'}, body: JSON.stringify(ask)}).then(r => { if (!r.ok) throw Error(r.status); return r.json(); });
@@ -16,6 +16,7 @@ if (window.TOTO_ACCOUNTS) {
       ready: async () => !!(await db.auth.getSession()).data.session,
       onChange: f => db.auth.onAuthStateChange((event) => { if (event === 'SIGNED_IN' || event === 'SIGNED_OUT') setTimeout(f); }),
       withProvider: async p => got(await db.auth.signInWithOAuth({provider: p, options: {redirectTo: page}})),
+      google, withGoogle: async (token, nonce) => got(await db.auth.signInWithIdToken({provider: 'google', token, nonce})),      // the answer of Google's own button (methods.js)
       sendCode: async email => got(await db.auth.signInWithOtp({email, options: {emailRedirectTo: page}})),
       checkCode: async (email, token) => got(await db.auth.verifyOtp({email, token, type: 'email'})),
       // This browser only. Without 'local' it ends every login of the member, their connected agents' too.

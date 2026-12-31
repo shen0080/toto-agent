@@ -52,7 +52,22 @@ const pass = (m, t, at, g = Games.now) => { const four = !!window.Methods4D, b =
     draw: g.my ? L(`draw on ${at.date}`, at.date) : L(`draw ${+at.draw} on ${at.date}`, `第 ${+at.draw} 期，${at.date}`), odds: four ? Bets4D.said(b, String(t), g) + Games.adults(g) : Games.said(g, b), page: four ? '4d-methods.html' : 'methods.html'}); };
 const open = new Set();                          // methods whose list of all bet types is open
 let me = null, talk = [], draft = null, fresh = 0;          // draft: pillars worked out but not saved; fresh: id of the method just saved
-function show(id) { for (const s of ['closed', 'signin', 'naming', 'member']) $(s).hidden = s !== id; }
+function show(id) { for (const s of ['closed', 'signin', 'naming', 'member']) $(s).hidden = s !== id; if (id === 'signin') googleButton(); }
+/* Google's own button. Its window says it is for tiobehpio.com; the redirect through Supabase showed supabase.co, which looked like a scam to members.
+   Google gets the nonce's hash and Supabase the nonce itself, so a stolen answer can't be used again. If Google's script doesn't load or the login fails, the old button comes back. */
+let asking = false;
+async function googleButton() {
+  const old = $('providers').querySelector('[data-p="google"]'); if (!M.google || !old || asking) return;
+  asking = true; const spot = document.createElement('div'); spot.className = 'google'; old.hidden = true; old.before(spot);
+  try {
+    await new Promise((yes, no) => { const s = document.createElement('script'); s.src = 'https://accounts.google.com/gsi/client'; s.onload = yes; s.onerror = no; setTimeout(no, 8000); document.head.append(s); });
+    const hex = b => [...b].map(x => x.toString(16).padStart(2, '0')).join(''), nonce = hex(crypto.getRandomValues(new Uint8Array(32)));
+    const hash = hex(new Uint8Array(await crypto.subtle.digest('SHA-256', new TextEncoder().encode(nonce))));
+    google.accounts.id.initialize({client_id: M.google, nonce: hash, ux_mode: 'popup', auto_select: false,
+      callback: r => act('signin-msg', () => M.withGoogle(r.credential, nonce).catch(x => { old.hidden = false; throw x; }))({preventDefault() {}, submitter: old})});          // the page then goes on by itself: M.onChange
+    google.accounts.id.renderButton(spot, {type: 'standard', theme: 'outline', size: 'large', shape: 'pill', text: 'continue_with', locale: L('en', 'zh_CN'), width: Math.min(400, Math.max(200, Math.floor(spot.clientWidth || 320)))});
+  } catch { spot.remove(); old.hidden = false; }
+}
 const remember = name => MemberUI.remember(name, me);
 const asked = () => location.hash === '#login';
 addEventListener('hashchange', () => { if (asked() && !$('signin').hidden) $('signin').scrollIntoView(); });
