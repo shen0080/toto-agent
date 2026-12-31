@@ -17,14 +17,17 @@
   let signed = false; try { signed = !!localStorage.getItem('toto-member'); } catch {}
   let name = 'SampleMei', next = 3, bazi = null, luck = null;
   try { [bazi, luck] = JSON.parse(localStorage.getItem('toto-sample-bazi')) || [null, null]; } catch {}
+  // Made-up results of the test on past draws, for every game of the side. hours: how long ago the method was saved.
+  const tried = (wins, luck, beats, draws, best) => Object.fromEntries((window.SITE_SIDE === '4d' ? ['4d', 'magnum', 'sportstoto', 'damacai'] : ['toto', 'star', 'power', 'supreme']).map((g, i) => [g, {draws, first: '2015-09-24', last: '2025-12-25', wins: wins - i, luck, beats: beats - i * 3, spent: draws, won: i === 2 ? null : 410 - i, waiting: i === 2 ? 1 : 0, best}])), hours = h => new Date(Date.now() - h * 36e5).toISOString();
+  const balls = [[3500, '2019-08-12', [8, 18, 23, 34, 41, 48], 50], [3158, '2016-05-02', [3, 8, 14, 18, 27, 33], 25]], digits = [[2065, '2004-04-28', '8348', 1000], [2071, '2004-05-09', '8293', 60]];
   let methods = [
-    {id: 1, name: 'Moon over Bedok', rules: {...base, weights: {moon_phase: 4, tidal_force: 2}, own: [8, 18], avoid: [4]}, replay_wins: 21, tickets: past(1, 6, 1, 9)},
-    {id: 2, name: 'Dragon in balance', rules: {...base, weights: {chinese_iching: 5}, bet: 7, mix: 'odd_even', check: 'plum_blossom'}, replay_wins: 38, tickets: past(2, 7, 0, 5)}];
+    {id: 1, name: 'Moon over Bedok', rules: {...base, weights: {moon_phase: 4, tidal_force: 2}, own: [8, 18], avoid: [4]}, past: tried(31, 19.5, 99.31, 1048, balls), created_at: hours(200), tickets: past(1, 6, 1, 9)},
+    {id: 2, name: 'Dragon in balance', rules: {...base, weights: {chinese_iching: 5}, bet: 7, mix: 'odd_even', check: 'plum_blossom'}, past: tried(38, 32.4, 85.4, 1048, balls), created_at: hours(5.3), tickets: past(2, 7, 0, 5)}];
   // The 4D side has its own sample methods.
   const FOUR = window.SITE_SIDE === '4d', past4 = (id, number, bet, cost, wins, n) => Array.from({length: n}, (_, i) => ({method_id: id, draw: 5580 - i, date: 'sample draw', number, bet, cost, hits: i < wins ? 1 : 0, prize: i < wins ? 60 : 0}));
   if (FOUR) methods = [
-    {id: 1, name: 'Moon over Bedok 4D', rules: {weights: {moon_phase: 4, tidal_force: 2}, own: '8___', avoid: '4', bet: 'big'}, replay_wins: 12, replay_luck: 11.1, tickets: past4(1, '8293', 'big', 1, 1, 9)},
-    {id: 2, name: 'Any order', rules: {weights: {chinese_iching: 5}, own: '____', avoid: '', bet: 'system', mix: 'odd_even', check: 'plum_blossom'}, replay_wins: 217, replay_luck: 221.4, tickets: past4(2, '1924', 'system', 24, 0, 5)}];
+    {id: 1, name: 'Moon over Bedok 4D', rules: {weights: {moon_phase: 4, tidal_force: 2}, own: '8___', avoid: '4', bet: 'big'}, past: tried(20, 11.1, 99.1, 4818, digits), created_at: hours(200), tickets: past4(1, '8293', 'big', 1, 1, 9)},
+    {id: 2, name: 'Any order', rules: {weights: {chinese_iching: 5}, own: '____', avoid: '', bet: 'system', mix: 'odd_even', check: 'plum_blossom'}, past: tried(217, 221.4, 38.2, 4818, digits), created_at: hours(5.3), tickets: past4(2, '1924', 'system', 24, 0, 5)}];
   const taken = n => ['samplewei', 'sampleravi', 'sampleaishah'].includes(n.toLowerCase());
   const username = n => { if (!/^[A-Za-z0-9_\u3400-\u9fff]+$/.test(n)) throw Error('Use only letters, numbers, underscores or Chinese characters, with no spaces.'); if (n.length > 20 || n.length < (/[\u3400-\u9fff]/.test(n) ? 2 : 3)) throw Error('Use 3 to 20 characters, or at least 2 if the name has Chinese characters.'); return true; };
   // The sample forum. You see it as a moderator, so its extra buttons show. A stand-in for the bot bans you if you post an obvious advert; the real one never bans moderators.
@@ -77,12 +80,14 @@
   };
   window.Members = {
     providers: ['google', 'facebook', 'email'],
-    top: game => game ? wait(game === 'damacai' || game === 'supreme' ? [] : FOUR ? [{display_name: 'SampleMei', method: 'Moon over Bedok 4D', bet: 'ibet', draws: 9, wins: 1, net: 96}] : [{display_name: 'SampleMei', method: 'Moon over Bedok', bet: 6, draws: 9, wins: 2, net: 7}, {display_name: 'SampleTan', method: 'Lucky 8s', bet: 7, draws: 6, wins: 1, net: -10}]) : wait(FOUR ? [{display_name: 'SampleMei', method: 'Moon over Bedok 4D', bet: 'big', draws: 9, wins: 1, net: 51}, {display_name: 'SampleTan', method: 'Lucky 8s', bet: 'ibet', draws: 12, wins: 1, net: -2}] : [{display_name: 'SampleWei', method: 'Overdue and patient', bet: 6, draws: 7, wins: 1, net: 3}, {display_name: 'SampleMei', method: 'Moon over Bedok', bet: 6, draws: 9, wins: 1, net: 1}, {display_name: 'SampleRavi', method: 'Lunar mansions System 7', bet: 7, draws: 12, wins: 1, net: -44}]),
+    top: game => wait(game === 'damacai' || game === 'supreme' ? [] : FOUR ? [{display_name: 'SampleMei', draws: 4818, wins: 20, luck: 11.1, beats: 99.1}] : [{display_name: 'SampleWei', draws: 1048, wins: 33, luck: 19.5, beats: 99.81}, {display_name: 'SampleMei', draws: 1048, wins: 31, luck: 19.5, beats: 99.31}, {display_name: 'SampleRavi', draws: 1048, wins: 45, luck: 32.4, beats: 98.44}]),
+    bars: () => wait(FOUR ? ['4d', 'magnum', 'sportstoto', 'damacai'].flatMap(game => ['big', 'small', 'ibet', 'system'].map(bet => ({game, bet, method: 'parallel_worlds', wins: 19, luck: 11.1, beats: 98.54}))) : [['toto', '6', 'chinese_iching', 28, 19.5, 96.78], ['toto', '7', 'chinese_iching+plum_blossom', 42, 32.4, 95.16], ['star', '6', 'chord', 37, 22, 99.85], ['power', '6', 'chord', 51, 35.8, 99.23], ['supreme', '6', 'overdue', 44, 29.8, 99.31]].map(([game, bet, method, wins, luck, beats]) => ({game, bet, method, wins, luck, beats}))),
+    past: async ids => Object.fromEntries(methods.filter(m => ids.includes(m.id) && Date.now() - Date.parse(m.created_at) > 6000).map(m => [m.id, m.past = tried(18, 19.5, 41.2, 1048, FOUR ? digits : balls)])),
     abroad: async (game, ids) => ids.flatMap((id, i) => Array.from({length: 6}, (_, k) => ({method_id: id, draw: 20261227 - k, date: `2026-12-${27 - k}`, cost: 1, prize: k === 2 + i ? (FOUR ? 60 : 8) : 0, number: '8293', bet: 'big', hits: 0, numbers: [3, 8, 14, 18, 27, 33], matches: 0}))),
     ready: () => wait(signed), signOut: async () => { signed = false; }, deleteMe: async () => { signed = false; },
     withProvider: async () => { throw Error(L('Sign-in is switched off in this preview.', '预览版不能使用此登录方式。')); }, sendCode: () => wait(), checkCode: async () => { signed = true; },
     me: () => wait({email: 'mei@example.com', name, bazi, luck, methods: [...methods]}), setName: async n => { username(n); if (taken(n)) throw Error('That name is taken.'); name = n; }, setBazi: async (p, l) => { bazi = p; luck = l; try { localStorage.setItem('toto-sample-bazi', JSON.stringify([p, l])); } catch {} methods = methods.filter(m => !m.rules.weights.my_bazi); },
-    add: async (n, rules) => { methods.push({id: next++, name: n, rules, replay_wins: null, tickets: []}); },
+    add: async (n, rules) => { methods.push({id: next++, name: n, rules, past: null, created_at: hours(0), tickets: []}); },
     rename: async (id, n) => { methods.find(m => m.id === id).name = n; }, retire: async id => { methods = methods.filter(m => m.id !== id); },
     // The sample owner's page: made-up members and visits. Its buttons change nothing.
     owner: {
@@ -90,6 +95,7 @@
       visits: () => { const day = i => new Date(Date.now() + 288e5 - i * 864e5).toISOString().slice(0, 10), seen = [31, 44, 52, 18, 27, 39, 0, 22, 61, 35, 12, 9, 17, 24]; return wait({since: day(40), today: 31, week: 211, month: 640, total: 802, views: 2964, days: seen.map((visits, i) => ({day: day(i), visits})),
         countries: [['SG', 418], ['MY', 121], ['US', 27], ['CN', 22], ['ID', 14], ['AU', 9], ['GB', 6], ['TW', 4], ['JP', 3], ['DE', 2]].map(([country, visits]) => ({country, visits})), pages: [['index', 902], ['4d', 611], ['methods', 268], ['gut', 190], ['dream', 154], ['forum', 98], ['4d-gut', 77]].map(([page, views]) => ({page, views}))}); },
       members: () => wait([{id: 'a', name: 'SampleMei', joined: ago(9000), seen: ago(20), way: 'google', methods: 2, posts: 0, owner: true}, {id: 'b', name: 'SampleWei', joined: ago(6000), seen: ago(300), way: 'email', methods: 1, posts: 2}]),
+      methods: () => wait(methods.map(m => ({side: FOUR ? '4d' : 'toto', author: 'SampleMei', tested_at: m.created_at, ...m, past: Object.fromEntries(Object.entries(m.past || {}).map(([g, x], i) => [g, {...x, ranks: !i && x.beats > 97}]))}))),
       posts: () => wait([]), member: () => wait(), erase: () => wait()
     },
     usernameFree: n => wait(username(n) && !taken(n)), forum, gut, bets,

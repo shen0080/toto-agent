@@ -51,12 +51,3 @@ def browser_parts(draw, date):
     count, lucky = day_values(date)
     return dict(ties=[int(i)+1 for i in np.argsort(-np.random.default_rng(draw).random(49))], count=int(count), lucky=lucky,
                 elements={e: element_ticket(e, date) for e in CYCLE})
-
-
-def replay_wins(rules, history, results, birth=None):
-    """Past test draws with 3 or more matches. Shown to the member, never used for the ranking."""
-    wins = 0
-    for d, tickets in history.items():
-        t = method_ticket(rules, tickets, d, results[d]['date'], birth)
-        wins += t is not None and len(set(t) & set(results[d]['win'])) >= 3
-    return wins

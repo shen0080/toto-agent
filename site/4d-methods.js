@@ -11,7 +11,6 @@ window.Methods4D = ($, comma) => {
     bet: r => title(r.bet) + L(', ', '，') + L('', '每期 ') + (price[r.bet] || 'S$1') + L(' a draw', ''),
     recipe: r => [r.own !== '____' && L('own digits ', '自选数字 ') + r.own.replace(/_/g, '?'), r.avoid && L('avoids ', '避开 ') + [...r.avoid].join(comma), MIX[r.mix], CHECK[r.check]],
     show: num, saved: t => num(t.number), result: t => +t.prize ? L(`, won S$${(+t.prize).toLocaleString('en-SG')}`, `，中奖 S$${(+t.prize).toLocaleString('en-SG')}`) : L(', no prize', '，没有中奖'),
-    past: m => L(`On 4,818 past draws it would have won ${+m.replay_wins} times. Luck averages ${+m.replay_luck}.`, `在 4,818 期过往开彩中，它会中奖 ${+m.replay_wins} 次，单凭运气平均 ${+m.replay_luck} 次。`),
     every(m, next, me) {
       const n = Pick4D.ticket(m.rules, next, me); if (!n) return null;
       return `<p>${num(n)}</p><div class="bet-table" role="table"><div class="bet-row head" role="row"><span role="columnheader">${L('Bet', '投注')}</span><span role="columnheader">${L('Cost', '费用')}</span><span role="columnheader">${L('Chance', '机会')}</span></div>${Object.keys(BETS).map(b =>

@@ -1,11 +1,12 @@
 """Scores members' tickets and saves new ones before each draw. Runs after update.py.
+The test on past draws is in malaysia/past_test.py.
 
 Needs SUPABASE_URL and SUPABASE_SECRET_KEY; does nothing without them. Only method settings and numbers
 are read here, and the 八字 of members whose methods use it, never names or email addresses. Nothing about members is written to the repository.
 """
 import datetime as dt, json, os, sys
 import database as DB
-from methods import method_ticket, replay_wins
+from methods import method_ticket
 from money_score import NotPublished, cost, prize
 from recipes import ROOT, rows
 from update import SGT, draw_time, prize_shares, with_extra
@@ -28,7 +29,7 @@ def sync(now):
         if shares is None: shares = prize_shares()
         done = settle(waiting, results[d], shares.get(d))
         if done: print(f"draw {d}: scored {DB.api('rpc/score_draw', dict(p_draw=d, p_results=done))} member tickets")
-    methods = DB.every('methods?select=id,user_id,rules,replay_wins&retired_at=is.null&order=id')
+    methods = DB.every('methods?select=id,user_id,rules&retired_at=is.null&order=id')
     born = {}
     if any('my_bazi' in m['rules']['weights'] for m in methods):
         born = {p['id']: (tuple(p['bazi']), p['luck'] and tuple(p['luck'])) for p in DB.every('profiles?select=id,bazi,luck&bazi=not.is.null&order=id')}
@@ -42,11 +43,6 @@ def sync(now):
                    for t in [method_ticket(m['rules'], x['tickets'], n, day, born.get(m['user_id']))] if t]
             for i in range(0, len(new), DB.PAGE): DB.api('tickets', new[i:i+DB.PAGE], prefer='resolution=ignore-duplicates')
             print(f'draw {n}: saved {len(new)} member tickets')
-    todo = [m for m in methods if m['replay_wins'] is None][:200]
-    if todo:
-        with open(os.path.join(ROOT, 'agent', 'history_tickets.json')) as f: h = {int(k): v for k, v in json.load(f).items()}
-        for m in todo: DB.api(f"methods?id=eq.{m['id']}", dict(replay_wins=replay_wins(m['rules'], h, results, born.get(m['user_id']))), 'PATCH')
-        print(f'tested {len(todo)} new methods on past draws')
 
 
 def sync_gut(now):

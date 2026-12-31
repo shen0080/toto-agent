@@ -54,6 +54,25 @@ function post(p) {
   const acts = [p.hidden ? button('show', L('Show again', '恢复显示')) : p.todo ? button('show', L('Keep it', '保留')) : '', !p.hidden ? button('hide', L('Hide', '隐藏')) : p.todo ? button('hide', L('Keep hidden', '保持隐藏')) : '', owner ? button('erase', L('Delete for good', '永久删除')) : ''].join('');
   return `<article class="post" data-id="${+p.id}"><p class="meta"><b>${esc(author)}</b> <span>${esc(time(p.created_at))}</span>${notes}</p><p class="small">${p.starts ? L('Topic: ', '话题：') : L('Reply in: ', '回复于：')}${esc(p.title || L('Removed topic', '已移除的话题'))}${p.starts ? L(` (${+p.replies} ${+p.replies === 1 ? 'reply' : 'replies'})`, `（${+p.replies} 则回复）`) : ''}</p><p class="said">${esc(p.body)}</p><div class="acts">${acts}<a href="forum.html#t${+p.topic}">${L('Open in forum', '在论坛打开')}</a></div><div class="ask"></div></article>`;
 }
+// ---------- members' methods, with their settings and results on past draws ----------
+const GAME = {toto: 'SG TOTO 6/49', star: 'MY Star 6/50', power: 'MY Power 6/55', supreme: 'MY Supreme 6/58', '4d': 'SG Pools', magnum: 'MY Magnum', sportstoto: 'MY Sports Toto 4D', damacai: 'MY Da Ma Cai'};
+const BET4 = {big: L('Big', '大'), small: L('Small', '小'), ibet: 'iBet Big', system: L('System Big', '系统大')}, MIX = {odd_even: L('half odd, half even', '单双各半'), low_high: L('half low, half high', '大小各半')};
+function recipe(m) {
+  const four = m.side === '4d', r = m.rules, about = k => (four ? Names4D.about(k) : NAMES[k])?.[0] || k, comma = L(', ', '、'), own = k => k === 'my_bazi' ? L('their 八字', '本人八字') : about(k);
+  return [Object.entries(r.weights).sort((a, b) => b[1] - a[1]).map(([k, w]) => `${own(k)} ${+w}`).join(comma), four ? r.own !== '____' && L('own digits ', '自选数字 ') + r.own.replace(/_/g, '?') : r.own.length && L('own numbers ', '自选号码 ') + r.own.join(comma),
+    r.avoid.length && L('avoids ', '避开 ') + [...r.avoid].join(comma), MIX[r.mix], CHECK[r.check], four ? BET4[r.bet] : r.bet > 6 ? L('System ', '系统 ') + r.bet : L('Ordinary bet', '普通投注')].filter(Boolean).join(L('; ', '；'));
+}
+function method(m) {
+  const pc = x => (Math.floor(+x * 10) / 10).toFixed(1) + '%', rows = Object.keys(GAME).filter(g => m.past[g]).map(g => { const x = m.past[g]; return `<li><b>${GAME[g]}</b> ${L(`${+x.wins} wins in ${+x.draws} draws, luck gives ${+x.luck}, beats ${pc(x.beats)} of random pickers`, `${+x.draws} 期中 ${+x.wins} 次，运气平均 ${+x.luck} 次，胜过 ${pc(x.beats)} 的随机选号者`)}${x.ranks ? tag(L('Beats every site method', '胜过本站所有方法')) : ''}</li>`; }).join('');
+  return `<article class="post"><p class="meta"><b>${esc(m.name)}</b> <span>${esc(m.author)}${L(', ', '，')}${m.side === '4d' ? '4D' : 'TOTO'}${L(', saved ', '，保存于 ')}${time(m.created_at)}</span></p><p class="small">${esc(recipe(m))}${L('.', '。')}</p>${rows ? `<ul class="small">${rows}</ul>` : `<p class="small">${m.tested_at ? L("Couldn't be tested.", '无法测试。') : L('Its test on past draws is running.', '正在用过往开彩测试。')}</p>`}</article>`;
+}
+let shown = 0;
+async function methods(more) {
+  if (!more) shown = 0;
+  const list = await O.methods(shown); if (!more) $('methods').replaceChildren();
+  $('methods').insertAdjacentHTML('beforeend', list.map(method).join('')); shown += list.length; $('more-methods').hidden = list.length < 50;
+  tell('methods-msg', shown ? '' : L('No methods yet.', '还没有方法。'));
+}
 // "To check" can sit anywhere in the list, so that tab reads on until it has them all.
 async function posts(more) {
   if (!more) oldest = null;
@@ -79,7 +98,7 @@ async function start() {
   try {
     if (!await M.ready()) return show('guest');
     await totals();                                                // refused unless this is the owner or a moderator
-    show('desk'); visits().catch(x => tell('visits-msg', wrong(x), true)); await Promise.all([members(), posts()]);
+    show('desk'); visits().catch(x => tell('visits-msg', wrong(x), true)); methods().catch(x => tell('methods-msg', wrong(x), true)); await Promise.all([members(), posts()]);
   } catch (x) { console.error(x); if (/Only a moderator/.test(x.message)) return show('closed'); show('desk'); tell('people-msg', wrong(x), true); }
 }
 if (!O) show('closed');
@@ -88,6 +107,7 @@ else {
   clicks('posts', (id, what) => what === 'erase' ? O.erase(+id) : M.forum.moderate(+id, what));
   $('search').addEventListener('submit', act('people-msg', async () => { found = $('find').value.trim(); await members(); }));
   $('more-people').addEventListener('click', act('people-msg', () => members(true)));
+  $('more-methods').addEventListener('click', act('methods-msg', () => methods(true)));
   $('more-posts').addEventListener('click', act('posts-msg', () => posts(true)));
   $('which').addEventListener('click', e => { const b = e.target.closest('[data-w]'); if (!b) return; which = b.dataset.w; $('which').querySelectorAll('button').forEach(x => x.setAttribute('aria-pressed', x === b)); posts().catch(x => tell('posts-msg', wrong(x), true)); });
   $('enter').addEventListener('click', () => { try { sessionStorage.setItem('toto-back', 'owner'); } catch {} });     // methods.js brings them back

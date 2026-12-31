@@ -11,12 +11,11 @@ const mini = (t, win = []) => `<span class="mini">${t.map(n => `<b class="${win.
 const big = (list, t, win) => `<span class="mini">${Bets.balls(list, t, win)}</span>`;
 
 const cash = x => x == null ? '–' : (x < 0 ? '−' : x > 0 ? '+' : '') + 'S$' + Math.abs(x).toLocaleString('en-SG', {maximumFractionDigits: 2});
-const betName = b => b > 6 ? L('System ', '系统 ') + +b : L('Ordinary bet', '普通投注');
 // The hero's panel: the chosen game's newest result, then its top 3 members.
 function hero(g, date, draw, win, extra, fresh = '') {
   $('latest-balls').innerHTML = `<span class="mini">${win.map(n => `<b class="hit">${+n}</b>`).join('')}${extra == null ? '' : `<span class="plus">+</span><b>${+extra}</b>`}</span>`;
   $('latest-note').textContent = L(`${draw ? `Draw ${+draw}` : g.name}, ${day(date)}.${extra == null ? '' : ` The number after the plus is the ${g.my ? 'bonus' : 'additional'} number.`} Always check with ${g.by}.${fresh}`, `${draw ? `第 ${+draw} 期` : g.name}，${day(date)}。${extra == null ? '' : `加号后为附加号码。`}请以${g.by}公布为准。${fresh}`) + Games.adults(g);
-  if (!fresh) Games.top3($('home-top'), betName, 'methods.html');
+  if (!fresh) Games.top3($('home-top'), 'methods.html');
 }
 
 $('hetu').innerHTML = ART.hetu();

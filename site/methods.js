@@ -7,7 +7,6 @@ const comma = L(', ', '、');
 // The TOTO side. Every method ranks 12 numbers, and its bet takes the first 6 to 12 of them.
 const TOTO = () => {
   const C = (n, k) => { let r = 1; for (let i = 0; i < k; i++) r = r * (n - i) / (i + 1); return r; };
-  const chance = b => [3, 4, 5, 6].reduce((s, k) => s + C(6, k) * C(43, b - k) / C(49, b), 0);     // of 3 or more matches with b numbers
   const betName = b => b > 6 ? L('System ', '系统 ') + b : L('Ordinary bet', '普通投注');
   const MIX = {odd_even: L('half odd, half even', '单双各半'), low_high: L('half 1–24, half 25–49', '1–24 与 25–49 各半')};
   const balls = t => `<span class="mini">${t.map(n => `<b>${+n}</b>`).join('')}</span>`;
@@ -23,7 +22,6 @@ const TOTO = () => {
     bet: r => betName(r.bet) + L(', ', '，') + L('', '每期 ') + `S$${C(r.bet, 6).toLocaleString('en-SG')}` + L(' a draw', ''),
     recipe: r => [r.own.length && L('own numbers ', '自选号码 ') + r.own.join(comma), r.avoid.length && L('avoids ', '避开 ') + r.avoid.join(comma), MIX[r.mix], CHECK[r.check]],
     show: scored, saved: t => scored(t.numbers), result: t => L(`, ${+t.matches} matched`, `，对中 ${+t.matches} 个`),
-    past: m => L(`On 1,048 past draws it would have matched 3 or more ${+m.replay_wins} times. Random picks average ${(1048 * chance(m.rules.bet)).toFixed(1)}.`, `在 1,048 期过往开彩中，它会对中 3 个或以上 ${+m.replay_wins} 次，随机选号平均 ${(1048 * chance(m.rules.bet)).toFixed(1)} 次。`),
     every(m, next, me) { const list = Pick.ranked(m.rules, next, me); return list && Bets.table(list, t => (t === String(m.rules.bet) ? L('Scored', '计分') : L('Not scored', '不计分')) + L(', crowd score ', '，人气分 ') + Crowd.score(list, t)) + `<p class="small">${Bets.ROLL}${L(' ', '')}${Bets.WHY}</p>`; },
     hetu: (p, q) => L(`the numbers ending in ${p} and ${q}`, `尾数 ${p} 和 ${q}`),
     options: () => [6, 7, 8, 9, 10, 11, 12].map(b => `<option value="${b}">${betName(b)}${L(', ', '，')}S$${C(b, 6)}</option>`).join(''),
@@ -44,7 +42,7 @@ const recipe = r => [Object.entries(r.weights).sort((a, b) => b[1] - a[1]).map((
 // The method's numbers for all bet types. Only the type it was saved with counts for its score.
 function everyBet(m) {
   const list = G.every(m, next, me); if (!list) return `<p>${L(`None of its ingredients has numbers for draw ${+next.draw}.`, `它所用的成分在第 ${+next.draw} 期都没有号码。`)}</p>`;
-  return `<p class="small">${L(`Draw ${+next.draw}, ${esc(next.date)}. Only the bet type you saved this method with counts for its score and the top 3.`, `第 ${+next.draw} 期，${esc(next.date)}。只有您保存此方法时所选的投注类型计入得分和前三名。`)}</p>${list}`;
+  return `<p class="small">${L(`Draw ${+next.draw}, ${esc(next.date)}. Only the bet type you saved this method with counts for its score and its test.`, `第 ${+next.draw} 期，${esc(next.date)}。只有您保存此方法时所选的投注类型计入得分和测试。`)}</p>${list}`;
 }
 // The share button for a method's numbers t. The message holds the method's name but not its settings.
 const pass = (m, t, at, g = Games.now) => { const four = !!window.Methods4D, b = m.rules.bet, bet = four ? Bets4D.title(b, g) : b > 6 ? L('System ', '系统 ') + b : L('Ordinary', '普通');
@@ -81,13 +79,50 @@ async function load() {
   const first = $('member').hidden;
   show('member'); if (first && ['#maker', '#bazi'].includes(location.hash)) $(location.hash.slice(1)).scrollIntoView();
   $('hello').textContent = me.name + L("'s methods", ' 的方法');
-  const free = 3 - me.methods.length;
+  const early = me.early || [], free = Math.max(0, 3 - me.methods.length - early.length), opens = early.length && !free && me.methods.length < 3 ? new Date(Date.parse(early[0]) + DAY) : null;      // early: when methods that stopped before their 24 hours were saved. They keep their place until then
   $('slots').textContent = free === 3 ? L("You don't have a method yet. Design your first one below.", '您还没有方法。请在下面设计第一个。')
-    : free ? L(`You can add ${free} more.`, `您还可以加入 ${free} 个。`) : L('You have 3 methods, the most you can run at once. Retire one to add another.', '您已有 3 个方法，这是上限。停用一个后才能再加入。');
-  $('save').disabled = !free; $('save').toggleAttribute('data-off', !free); drawCards(); getAbroad();
+    : free ? L(`You can add ${free} more.`, `您还可以加入 ${free} 个。`) : opens ? L(`Your next place opens at ${clock(opens)}, 24 hours after its method was saved.`, `下一个名额将在 ${clock(opens)} 开放，即该方法保存满 24 小时后。`)
+    : L('You have 3 methods, the most you can run at once. You can retire one 24 hours after you saved it, and then add another.', '您已有 3 个方法，这是上限。方法保存满 24 小时后可以停用，再加入新的。');
+  $('save').disabled = !free; $('save').toggleAttribute('data-off', !free); drawCards(); getAbroad(); waitForTests(); if (!bars) M.bars?.().then(b => { bars = b; drawResults(); }).catch(console.error);
   drawBazi();
 }
 function drawCards() { $('mine').innerHTML = me.methods.map(card).join(''); }
+// ---------- the 24 hours: the Retire button counts down until the method may be replaced. The database checks it again ----------
+const DAY = 864e5, clock = t => new Intl.DateTimeFormat(L('en-SG', 'zh-CN'), {weekday: 'short', hour: 'numeric', minute: '2-digit', timeZone: 'Asia/Singapore'}).format(t), two = n => String(n).padStart(2, '0');
+const left = m => m.created_at ? Math.max(0, Math.ceil((Date.parse(m.created_at) + DAY - Date.now()) / 1000)) : 0;
+const retireWords = s => s ? L('Retire in ', '可停用倒计时 ') + `${two(Math.floor(s / 3600))}:${two(Math.floor(s / 60) % 60)}:${two(s % 60)}` : L('Retire', '停用');
+const retireButton = m => { const s = left(m); return `<button class="btn quiet" data-do="retire"${s ? ` disabled title="${L('You can retire a method 24 hours after you saved it.', '方法保存满 24 小时后才能停用。')}"` : ''}>${retireWords(s)}</button>`; };
+setInterval(() => $('mine').querySelectorAll('[data-do="retire"]:disabled').forEach(b => {
+  const m = me?.methods.find(x => x.id === +b.closest('article').dataset.id), s = m ? left(m) : 0; b.textContent = retireWords(s); if (!s) { b.disabled = false; b.removeAttribute('title'); }
+}), 1000);
+// ---------- the test on past draws (malaysia/past_test.py): m.past is null until it is done, then {game: result} ----------
+let bars = null, checking = false;
+const side = () => window.Methods4D ? '4d' : 'toto', gameKey = () => Games.now.my ? Games.now.id : side(), about = k => { const [a, c] = k.split('+'); return (G.about(a)?.[0] || a) + (c ? L(' with ', '＋') + CHECK[c] : ''); };
+const barOf = m => bars && (bars.find(b => b.game === gameKey() && b.bet === String(m.rules.bet)) || bars.find(b => b.game === gameKey() && b.bet === '6'));
+function result(m) {
+  const g = Games.now, x = m.past?.[gameKey()], n = v => (+v).toLocaleString('en-SG'), end = L('.', '。');
+  if (!m.past) return `<h4>${L('Test on past draws', '过往开彩测试')}</h4><p class="testing">${L('Testing now. It usually takes 1 to 2 minutes, and the result appears here by itself.', '正在测试，通常需要 1 至 2 分钟，结果会自动显示在这里。')}</p>`;
+  if (!x) return `<h4>${L('Test on past draws', '过往开彩测试')}</h4><p>${L("This method couldn't be tested on this game's past draws.", '这个方法无法用该游戏的过往开彩测试。')}</p>`;
+  const b = barOf(m), ahead = b && +x.beats > +b.beats, same = b && b.bet === String(m.rules.bet), num = w => window.Methods4D ? G.show(w) : `<span class="mini">${w.map(v => `<b>${+v}</b>`).join('')}</span>`;
+  const money = x.won === null ? L(`It would have cost ${Games.money(+x.spent)}. ${x.waiting === 1 ? 'One prize amount is' : `${+x.waiting} prize amounts are`} still being collected.`, `总投注 ${Games.money(+x.spent)}，有 ${+x.waiting} 笔奖金数额仍在收集。`)
+    : L(`It would have cost ${Games.money(+x.spent)} and won ${Games.money(+x.won)}, so ${Games.cash(+x.won - x.spent)} in all.`, `总投注 ${Games.money(+x.spent)}，奖金 ${Games.money(+x.won)}，合计 ${Games.cash(+x.won - x.spent)}。`);
+  return `<h4>${L('Result on past draws', '过往开彩成绩')}</h4><dl><div><dt>${L('Wins', '中奖')}</dt><dd>${n(x.wins)}</dd></div><div><dt>${L('Luck gives', '运气平均')}</dt><dd>${+x.luck}</dd></div><div><dt>${L('Beats random pickers', '胜过随机选号者')}</dt><dd>${Games.share(x.beats)}</dd></div></dl>
+    ${b ? `<p>${ahead ? `<strong>${L('It beats every method on this site, so it counts for the top 3.', '它胜过本站所有方法，可以进入前三名评比。')}</strong> ` : L('Not in the top 3: it has to beat every method on this site. ', '未能进入前三名：须胜过本站所有方法。')}${same ? L(`The best one, ${esc(about(b.method))}, has ${n(b.wins)} wins with this bet type and beats ${Games.share(b.beats)}.`, `其中最好的是“${esc(about(b.method))}”，同一投注类型中 ${n(b.wins)} 次，胜过 ${Games.share(b.beats)}。`) : L(`The best one, ${esc(about(b.method))}, beats ${Games.share(b.beats)}.`, `其中最好的是“${esc(about(b.method))}”，胜过 ${Games.share(b.beats)}。`)}</p>` : ''}
+    <details><summary>${L('More about this test', '测试详情')}</summary><p>${L(`${n(x.draws)} ${esc(g.name)} draws from ${esc(x.first)} to ${esc(x.last)}, simulated. A win is ${window.Methods4D ? 'any prize' : '3 or more matches'}. ${money}`, `${esc(g.name)} 共 ${n(x.draws)} 期，${esc(x.first)} 至 ${esc(x.last)}（模拟）。${window.Methods4D ? '得到任何奖项' : '对中 3 个或以上'}即算中奖。${money}`)}</p>
+      ${x.best.length ? `<p>${L('Biggest past wins', '最大的过往中奖')}</p><ul>${x.best.map(([d, date, t, p]) => `<li>${num(t)} <small>${esc(date)}${L(', ', '，')}${p === null ? L('amount being collected', '数额收集中') : Games.money(+p)}</small></li>`).join('')}</ul>` : ''}</details>
+    <p class="small">${L("These draws were already known, so a good result doesn't improve your odds in the next one.", '这些开彩结果早已公布，成绩好并不代表下一期更容易中奖。')}</p>`;
+}
+const drawResults = () => $('mine').querySelectorAll('.past').forEach(e => { const m = me?.methods.find(x => x.id === +e.closest('article').dataset.id); if (m) e.innerHTML = result(m); });
+// Looks every 8 seconds, for 15 minutes at most, until every method here has its result.
+async function waitForTests() {
+  if (checking || !M.past) return; checking = true;
+  for (let i = 0; i < 112; i++) {
+    const todo = me?.methods.filter(m => !m.past).map(m => m.id) || []; if (!todo.length) break;
+    await new Promise(r => setTimeout(r, 8000)); if (document.hidden) continue;
+    try { const done = await M.past(todo); if (Object.keys(done).length) { me?.methods.forEach(m => { if (done[m.id]) m.past = done[m.id]; }); drawResults(); } } catch (e) { console.error(e); }
+  }
+  checking = false;
+}
 function card(m) {
   if (Games.now.my) return malaysian(m, Games.now);
   const waiting = G.ready(next) && m.tickets[0]?.draw !== next.draw;        // no numbers saved for the next draw yet
@@ -96,9 +131,9 @@ function card(m) {
     ${last ? `<p>${L(`Draw ${+last.draw}, ${esc(last.date)}`, `第 ${+last.draw} 期，${esc(last.date)}`)}${last.prize === null ? '' : G.result(last)}</p>${G.saved(last)}${last.prize === null ? `<div class="got">${pass(m, last.numbers || last.number, last)}</div>` : ''}` : L('<p>Its first numbers are saved on the next update, before the next draw.</p>', '<p>它的第一组号码会在下次更新时、下一期开彩前保存。</p>')}
     ${waiting ? `<div class="now" aria-live="polite"><button class="btn" data-do="now">${L('Show my numbers now', '立即显示我的号码')}</button></div>` : ''}
     ${G.ready(next) ? `<details class="all-bets"${open.has(m.id) ? ' open' : ''}><summary>${L('Numbers for every bet type', '每种投注类型的号码')}</summary><div>${open.has(m.id) ? everyBet(m) : ''}</div></details>` : ''}
-    <dl><div><dt>${L('Net score', '净得分')}</dt><dd>${cash(sum('prize') - sum('cost')) }</dd></div><div><dt>${L('Draws', '期数')}</dt><dd>${done.length}</dd></div><div><dt>${L('Wins', '中奖')}</dt><dd>${done.filter(t => t.prize > 0).length}</dd></div></dl>
-    <p class="small">${m.replay_wins === null ? L('A test on past draws is coming with the next update.', '过往开彩的测试会在下次更新时完成。') : G.past(m) + L(" Past draws don't count for the ranking.", '过往开彩不计入排名。')}</p>
-    <div class="acts"><a class="btn quiet" href="tracker.html#add-${+m.id}">${L('Record a bet', '记录投注')}</a><button class="btn quiet" data-do="rename">${L('Rename', '改名')}</button><button class="btn quiet" data-do="retire">${L('Retire', '停用')}</button></div><div class="ask"></div></article>`;
+    <div class="past">${result(m)}</div>
+    <h4>${L('Live, since you saved it', '保存后的实战')}</h4><dl><div><dt>${L('Net score', '净得分')}</dt><dd>${cash(sum('prize') - sum('cost')) }</dd></div><div><dt>${L('Draws', '期数')}</dt><dd>${done.length}</dd></div><div><dt>${L('Wins', '中奖')}</dt><dd>${done.filter(t => t.prize > 0).length}</dd></div></dl>
+    <div class="acts"><a class="btn quiet" href="tracker.html#add-${+m.id}">${L('Record a bet', '记录投注')}</a><button class="btn quiet" data-do="rename">${L('Rename', '改名')}</button>${retireButton(m)}</div><div class="ask"></div></article>`;
 }
 // The same method on a Malaysian game: its next numbers, and its own score there in RM. tickets are its saved numbers, null while they load.
 const abroad = {};                               // {game id: every method's saved numbers}
@@ -117,9 +152,10 @@ function malaysian(m, g) {
     ${t ? `<p>${esc(g.name)}${L(', ', '，')}${esc(next.date)}</p><div class="got">${balls(t)}${pass(m, t, next, g)}</div><p>${L(`${bet}, ${Games.money(price)}. About a 1 in ${Games.count(odds)} chance of any prize, by luck.`, `${bet}，${Games.money(price)}。单凭运气，中奖机会约为 ${Games.count(odds)} 分之 1。`)} ${saved ? L('Saved for its score.', '已保存，用来计分。') : G.pick.closes(next) - Date.now() < 90 * 6e4 ? L('It may be too late for this draw to count in its score. The next one will.', '这一期可能来不及计入得分，下一期会计入。') : L('The next update saves these numbers for its score.', '下次更新会保存这组号码，用来计分。')}</p>`
       : open ? `<p>${L('None of its ingredients has numbers for this draw.', '它所用的成分在这一期都没有号码。')}</p>` : `<p>${L(`Its ${g.name} numbers for the next draw appear here after the latest result is in, usually by about 10:40pm.`, `最新开彩结果公布后，这里会显示它下一期的 ${g.name} 号码，通常在晚上 10 时 40 分左右。`)}</p>`}
     ${last ? `<p>${L(`Last scored, ${esc(last.date)}: `, `最近计分，${esc(last.date)}：`)}${+last.prize ? L(`won ${Games.money(+last.prize)}`, `中奖 ${Games.money(+last.prize)}`) : L('no prize', '没有中奖')}</p>${balls(four ? last.number : last.numbers)}` : ''}
-    ${mine ? `<dl><div><dt>${L('Net score', '净得分')}</dt><dd>${Games.cash(sum('prize') - sum('cost'))}</dd></div><div><dt>${L('Draws', '期数')}</dt><dd>${done.length}</dd></div><div><dt>${L('Wins', '中奖')}</dt><dd>${done.filter(x => +x.prize > 0).length}</dd></div></dl>` : ''}
-    <p class="small">${L(`This score counts ${esc(g.name)} draws only. Each game has its own score and top 3.`, `此得分只计 ${esc(g.name)} 的开彩。每种游戏各有自己的得分和前三名。`)}</p>
-    <div class="acts"><button class="btn quiet" data-do="rename">${L('Rename', '改名')}</button><button class="btn quiet" data-do="retire">${L('Retire', '停用')}</button></div><div class="ask"></div></article>`;
+    <div class="past">${result(m)}</div>
+    ${mine ? `<h4>${L('Live, since you saved it', '保存后的实战')}</h4><dl><div><dt>${L('Net score', '净得分')}</dt><dd>${Games.cash(sum('prize') - sum('cost'))}</dd></div><div><dt>${L('Draws', '期数')}</dt><dd>${done.length}</dd></div><div><dt>${L('Wins', '中奖')}</dt><dd>${done.filter(x => +x.prize > 0).length}</dd></div></dl>` : ''}
+    <p class="small">${L(`This score counts ${esc(g.name)} draws only. Each game has its own score, test and top 3.`, `此得分只计 ${esc(g.name)} 的开彩。每种游戏各有自己的得分、测试和前三名。`)}</p>
+    <div class="acts"><button class="btn quiet" data-do="rename">${L('Rename', '改名')}</button>${retireButton(m)}</div><div class="ask"></div></article>`;
 }
 // The same numbers the next update will save, worked out here so the member doesn't have to wait.
 function numbersNow(m) {
@@ -140,7 +176,7 @@ $('mine').addEventListener('click', async e => {
   if (go === 'now') return void (b.parentElement.innerHTML = numbersNow(m));
   if (go === 'cancel') return void (ask.innerHTML = '');
   if (go === 'rename') { ask.innerHTML = `<form><label for="rn${m.id}">${L('New name', '新名称')}</label><div class="inline"><input id="rn${m.id}" value="${esc(m.name)}" required minlength="3" maxlength="40"><button class="btn">${L('Save name', '保存名称')}</button></div></form><p class="msg" role="status"></p>`; return ask.querySelector('input').focus(); }
-  if (go === 'retire') { ask.innerHTML = `<p>${L("Its score leaves the ranking and can't be brought back.", '它的得分会退出排名，而且无法恢复。')}</p><div class="acts"><button class="btn" data-do="retire-yes">${L('Retire it', '确定停用')}</button><button class="btn quiet" data-do="cancel">${L('Keep it', '保留')}</button></div><p class="msg" role="status"></p>`; return; }
+  if (go === 'retire') { ask.innerHTML = `<p>${L("Its results leave the top 3 and can't be brought back.", '它的成绩会退出前三名，而且无法恢复。')}</p><div class="acts"><button class="btn" data-do="retire-yes">${L('Retire it', '确定停用')}</button><button class="btn quiet" data-do="cancel">${L('Keep it', '保留')}</button></div><p class="msg" role="status"></p>`; return; }
   b.disabled = true;
   try { await M.retire(m.id); await load(); } catch (x) { b.disabled = false; ask.querySelector('.msg').textContent = Lang.tr(x.message); }
 });

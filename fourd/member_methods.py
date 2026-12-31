@@ -15,7 +15,6 @@ site/pick4d.js runs the same rule in the browser; test_members.py compares the t
 import csv, datetime as dt, os, sys
 from functools import lru_cache
 import numpy as np
-from bets import chance, prize
 from methods import METHODS, ROOT
 sys.path += [os.path.join(ROOT, 'agent'), os.path.join(ROOT, 'toto', 'divination')]                      # after this folder, so its own modules come first
 from bazi import HE_TU, draw_element
@@ -108,12 +107,3 @@ def history():
         with open(path) as f:
             for r in csv.DictReader(f): out.setdefault(int(r.pop('draw')), {}).update(r)
     return out
-
-
-def past_test(rules, results, birth=None):
-    """Past draws won with the method's bet type, and the number luck gives on average. Shown to the member, never used for the ranking."""
-    wins, luck = 0, 0.0
-    for d, tickets in history().items():
-        n = member_number(rules, tickets, d, dt.date.fromisoformat(results[d]['date']), birth)
-        if n: wins += prize(n, rules['bet'], results[d]) > 0; luck += chance(n, rules['bet'])
-    return dict(replay_wins=wins, replay_luck=round(luck, 1))

@@ -9,7 +9,7 @@ sys.path += [os.path.join(ROOT, 'toto', p) for p in ('', 'metaphysical', 'astrop
 sys.path += [os.path.join(ROOT, 'agent'), os.path.join(ROOT, 'toto', 'divination')]
 from own_formula import formulas, spell
 from winners import showcase
-from invented_picks import BEST, REST, next_lists, play
+from invented_picks import BEST, KEPT, REST, next_lists, play
 import update as U                                                           # before bazi, which puts agent/ and its own update.py on the path
 import streams, toto_agent as T
 from bazi import element_ticket

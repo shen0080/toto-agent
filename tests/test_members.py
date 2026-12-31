@@ -2,7 +2,7 @@
 import datetime as dt, io, json, os, random, re, sys, contextlib
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__))); sys.path.insert(0, os.path.join(ROOT, 'agent'))
 import members
-from methods import SIDE, method_ticket, replay_wins
+from methods import SIDE, method_ticket
 from recipes import METHODS, rows
 from bazi import bazi_ticket, draw_element
 from streams import HE_TU
@@ -24,7 +24,6 @@ for _ in range(1500):
 assert method_ticket(dict(BASE, own=[1, 2, 3, 4, 5, 6]), H[draws[0]], draws[0], R[draws[0]]['date']) == [1, 2, 3, 4, 5, 6]
 assert method_ticket(dict(BASE, weights={'sunspots': 1}), {}, 1, dt.date(2026, 1, 1)) is None
 # one method alone repeats that method's published result
-for m, k in dict(chinese_iching=28, moon_phase=25, hot_all=19, chord=27, ball_diary=17).items(): assert replay_wins(dict(BASE, weights={m: 3}), H, R) == k, m
 
 # a member's own 八字: six numbers with the He Tu digits of the element it favours for that draw, and the element does change
 els = [draw_element(*BORN, R[d]['date']) for d in draws]; assert len(set(els)) > 1
@@ -36,7 +35,7 @@ assert method_ticket(dict(BASE, weights={'my_bazi': 3}), H[draws[0]], draws[0], 
 last = max(R); nxt = last+1; win, extra = R[last]['win'], R[last]['extra']
 with open(os.path.join(ROOT, 'picks', f'{nxt}.json')) as f: day = dt.date.fromisoformat(json.load(f)['date'])
 miss = [n for n in range(1, 50) if n not in win and n != extra]
-db = dict(methods=[dict(id=i, user_id='u', rules=dict(BASE, weights={w: 1}, bet=b), replay_wins=None) for i, b, w in ((1, 6, 'hot_all'), (2, 7, 'my_bazi'), (3, 6, 'hot_all'))],
+db = dict(methods=[dict(id=i, user_id='u', rules=dict(BASE, weights={w: 1}, bet=b)) for i, b, w in ((1, 6, 'hot_all'), (2, 7, 'my_bazi'), (3, 6, 'hot_all'))],
           tickets=[dict(method_id=1, draw=last, numbers=win[:3]+miss[:3], prize=None), dict(method_id=2, draw=last, numbers=miss[:7], prize=None), dict(method_id=3, draw=last, numbers=win, prize=None)])
 
 
@@ -60,7 +59,6 @@ with contextlib.redirect_stdout(io.StringIO()):
     members.prize_shares = lambda: {last: {1: 1234567}}; members.sync(at(17, 9))
 new = [t for t in db['tickets'] if t['draw'] == nxt]
 assert [(len(t['numbers']), t['cost']) for t in new] == [(6, 1), (7, 7), (6, 1)] and db['tickets'][2]['prize'] == 1234567
-assert all(m['replay_wins'] is not None for m in db['methods'])
 
 # the gut feeling test: a draw with a result is scored, the next one opens until half an hour before it is drawn
 calls = []

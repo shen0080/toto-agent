@@ -31,5 +31,5 @@ for f in "$HERE"/supabase/migrations/*.sql; do case $f in *update_timer*) ;; *) 
 setsid nohup "$AUTH" serve >$W/auth.log 2>&1 </dev/null & echo $! >$W/auth.pid
 printf 'db-uri = "postgres://authenticator@127.0.0.1:5498/postgres"\ndb-schemas = "public"\ndb-anon-role = "anon"\njwt-secret = "@%s/jwks.json"\nserver-port = 3301\n' $W >$W/rest.conf
 setsid nohup "$REST" $W/rest.conf >$W/rest.log 2>&1 </dev/null & echo $! >$W/rest.pid
-for i in $(seq 20); do curl -sf localhost:9998/health >/dev/null && curl -sf -XPOST localhost:3301/rpc/top_members >/dev/null && echo "The copy is ready." && exit 0; sleep .5; done
+for i in $(seq 20); do curl -sf localhost:9998/health >/dev/null && curl -sf -XPOST -H 'Content-Type: application/json' -d '{"p_game":"toto"}' localhost:3301/rpc/top_past >/dev/null && echo "The copy is ready." && exit 0; sleep .5; done
 tail -3 $W/*.log; exit 1

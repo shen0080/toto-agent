@@ -80,7 +80,7 @@ export async function retire(t: string, a: { game: Game; id: number; name: strin
   return { retired: true, name: m.name, note: "Its place is free for a new method. Its score can't be brought back." };
 }
 
-const NAME = z.string().min(3).max(40).describe("The method's name, 3 to 40 characters. Other members can see it if it reaches the top 3, so no personal details");
+const NAME = z.string().min(3).max(40).describe("The method's name, 3 to 40 characters. Other members can't see it, but the site's owner and moderators can, so no personal details");
 const MINE = "Your 八字";
 const recipe = (g: Game) => z.array(z.object({ name: z.enum([MINE, ...ingredients(g).map((k) => nameOf(g, k))] as [string, ...string[]]), strength: z.number().int().min(1).max(5) })).max(24).default([]).describe(`What the method goes by, each with a strength from 1 to 5. "${MINE}" is the member's own, and works only if they saved it and let you use it`);
 const weights = (g: Game, list: { name: string; strength: number }[]) => Object.fromEntries(list.map((i) => [i.name === MINE ? "my_bazi" : findMethod(g, ingredients(g), i.name)!, i.strength]));
@@ -102,7 +102,7 @@ export const FourDMethod = z.object({
 });
 async function save(t: string, game: Game, name: string, rules: Any) {
   await rpc(t, "agent_save_method", { p_game: game, p_name: name, p_rules: rules });
-  return { saved: true, game, name, ...describe(game, rules), next: await (async () => coming(game, rules, rules.weights.my_bazi ? await birthOf(t) : null))().catch(() => null), note: `A saved method can't be edited, only renamed or retired. It also plays the Malaysian ${game === "4d" ? "4D" : "Toto"} games. ${NOTE}` };
+  return { saved: true, game, name, ...describe(game, rules), next: await (async () => coming(game, rules, rules.weights.my_bazi ? await birthOf(t) : null))().catch(() => null), note: `A saved method can't be edited, only renamed, or retired from 24 hours after it was saved. Its test on past draws shows on the member's methods page in a few minutes. It also plays the Malaysian ${game === "4d" ? "4D" : "Toto"} games. ${NOTE}` };
 }
 export const saveToto = (t: string, a: z.infer<typeof TotoMethod>) => {
   if (!a.ingredients.length && !a.own_numbers.length) throw new Tell("Add at least one ingredient or one number of the member's own.");

@@ -7,3 +7,4 @@
 .traffic{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:20px 48px;margin:22px 0 14px}.traffic h3{margin:0 0 8px}.traffic ol+h3{margin-top:26px}.traffic ol{list-style:none;margin:0;padding:0}
 .traffic li{display:grid;grid-template-columns:minmax(0,9em) minmax(0,1fr) 3.5em;gap:12px;align-items:center;padding:5px 0;font-size:16px}.traffic li b{text-align:right;font-variant-numeric:lining-nums tabular-nums}.traffic i{display:block;height:10px;border-radius:5px;background:var(--el);min-width:2px}.traffic .part li{grid-template-columns:minmax(0,9em) minmax(0,1fr) 6em}.traffic small{display:inline-block;min-width:3em;color:var(--soft);font-weight:400;font-size:15px}.traffic i.none{visibility:hidden}
 @media(max-width:760px){.traffic{grid-template-columns:minmax(0,1fr)}}
+#methods ul{margin:8px 0 0;padding-left:1.1em;max-width:none}#methods li{margin:3px 0}#methods .small{max-width:none}

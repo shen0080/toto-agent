@@ -4,10 +4,13 @@ if (window.TOTO_ACCOUNTS) {
   const FOUR = window.SITE_SIDE === '4d', tail = FOUR ? '_4d' : '';      // the 4D side has its own methods, tickets and ranking
   // The home page only needs the public ranking, so it doesn't load the sign-in library.
   const open = (name, ask = {}) => fetch(`${url}/rest/v1/rpc/${name}`, {method: 'POST', headers: {apikey: key, 'Content-Type': 'application/json'}, body: JSON.stringify(ask)}).then(r => { if (!r.ok) throw Error(r.status); return r.json(); });
+  let bars;
   window.Members = {
     providers,
     gut: {stats: () => open('gut_stats' + tail)},
-    top: game => game ? open('top_members' + tail + '_abroad', {p_game: game}) : open('top_members' + tail)      // game: one outside Singapore, by its id in games.js
+    top: game => open('top_past', {p_game: game || (FOUR ? '4d' : 'toto')}),      // game: one outside Singapore, by its id in games.js
+    // The best of the site's own methods on past draws, for each bet type of each game: what a member's method has to beat to enter the top 3.
+    bars: () => bars ||= fetch(`${url}/rest/v1/past_bars?select=game,bet,method,wins,luck,beats`, {headers: {apikey: key}}).then(r => { if (!r.ok) throw Error(r.status); return r.json(); }).catch(e => { bars = null; throw e; })
   };
   if (window.supabase) {
     const db = supabase.createClient(url, key), page = new URL('methods.html', location.href).href;      // the one address sign-in providers may return to; side.js knows who started on the 4D side
@@ -22,14 +25,17 @@ if (window.TOTO_ACCOUNTS) {
       // This browser only. Without 'local' it ends every login of the member, their connected agents' too.
       signOut: async () => got({data: null, ...await db.auth.signOut({scope: 'local'})}),
       me: async () => {
-        const [profile, methods, tickets, other] = await Promise.all([db.from('profiles').select('display_name,bazi,luck,owner,moderator').maybeSingle(), db.from('methods' + tail).select('id,name,rules,replay_wins' + (FOUR ? ',replay_luck' : '')).is('retired_at', null).order('id'),
+        const [profile, methods, tickets, other, early] = await Promise.all([db.from('profiles').select('display_name,bazi,luck,owner,moderator').maybeSingle(), db.from('methods' + tail).select('id,name,rules,past,created_at').is('retired_at', null).order('id'),
           db.from('tickets' + tail).select('method_id,draw,date,cost,prize,' + (FOUR ? 'number,bet,hits' : 'numbers,matches')).order('draw', {ascending: false}).limit(1000),
-          db.from(FOUR ? 'methods' : 'methods_4d').select('name,rules').is('retired_at', null)]).then(r => r.map(got));
+          db.from(FOUR ? 'methods' : 'methods_4d').select('name,rules').is('retired_at', null),
+          db.from('methods' + tail).select('created_at').not('retired_at', 'is', null).gt('created_at', new Date(Date.now() - 864e5).toISOString()).order('created_at')]).then(r => r.map(got));
         const email = (await db.auth.getSession()).data.session?.user.email;
-        return {email, name: profile?.display_name, staff: !!(profile?.owner || profile?.moderator), bazi: profile?.bazi, luck: profile?.luck, elsewhere: other.filter(m => m.rules.weights.my_bazi).map(m => m.name), methods: methods.map(m => ({...m, tickets: tickets.filter(t => t.method_id === m.id)}))};
+        return {email, name: profile?.display_name, staff: !!(profile?.owner || profile?.moderator), bazi: profile?.bazi, luck: profile?.luck, early: early.map(m => m.created_at), elsewhere: other.filter(m => m.rules.weights.my_bazi).map(m => m.name), methods: methods.map(m => ({...m, tickets: tickets.filter(t => t.method_id === m.id)}))};
       },
       // The numbers and scores of the member's current methods in one game outside Singapore, newest first.
       abroad: async (game, ids) => { const out = []; for (;;) { const page = got(await db.from('tickets' + tail + '_abroad').select('method_id,draw,date,cost,prize,' + (FOUR ? 'number,bet,hits' : 'numbers,matches')).eq('game', game).in('method_id', ids).order('draw', {ascending: false}).order('method_id').range(out.length, out.length + 999)); out.push(...page); if (page.length < 1000) return out; } },
+      // {method id: its result on past draws}, for those that have one.
+      past: async ids => Object.fromEntries(got(await db.from('methods' + tail).select('id,past').in('id', ids).not('past', 'is', null)).map(m => [m.id, m.past])),
       usernameFree: async name => got(await db.rpc('username_free', {p_name: name})),
       setName: async (name, adult) => got(await db.rpc('set_profile', {p_name: name, p_adult: adult})),
       add: async (name, rules) => got(await db.rpc('add_method' + tail, {p_name: name, p_rules: rules})),
@@ -50,6 +56,7 @@ if (window.TOTO_ACCOUNTS) {
         overview: async () => got(await db.rpc('owner_overview')),
         visits: async () => got(await db.rpc('owner_visits')),
         members: async (search, skip) => got(await db.rpc('owner_members', {p_search: search || '', p_skip: skip || 0})),
+        methods: async skip => got(await db.rpc('owner_methods', {p_skip: skip || 0})),
         posts: async before => got(await db.rpc('owner_posts', {p_before: before || null})),
         member: async (id, what) => got(await db.rpc('owner_member', {p_user: id, p_do: what})),
         erase: async id => got(await db.rpc('owner_erase', {p_id: id}))

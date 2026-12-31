@@ -1,0 +1,21 @@
+name: Test members' new methods
+# Tries each new method on past draws (malaysia/past_test.py) and saves the result in the member database, never here. The database starts this within
+# seconds of a method being saved, through supabase/functions/update-timer. One that comes while another runs waits, and finds what is left.
+on:
+  workflow_dispatch:
+concurrency: {group: test-methods}
+permissions: {contents: read}
+jobs:
+  test:
+    if: github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with: {python-version: '3.13', cache: pip}
+      - run: pip install -r requirements.txt
+      - run: python malaysia/past_test.py
+        env:
+          SUPABASE_URL: https://jhmzlsohbsyhvolkijru.supabase.co
+          SUPABASE_SECRET_KEY: ${{ secrets.SUPABASE_SECRET_KEY }}

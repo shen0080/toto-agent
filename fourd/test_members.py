@@ -3,7 +3,7 @@ import contextlib, datetime as dt, io, json, os, random, re, subprocess
 import members as M, replay as R
 from bets import BETS, orders
 from extra import BEST, SOLAR
-from member_methods import ALL, CHECKS, HE_TU, MIXES, ROOT, cast, draw_element, history, member_number, past_test, reading, signs, ties
+from member_methods import ALL, CHECKS, HE_TU, MIXES, ROOT, cast, draw_element, history, member_number, reading, signs, ties
 from methods import METHODS
 
 H, RES = history(), R.read(); draws = sorted(H); day_of = lambda d: dt.date.fromisoformat(RES[d]['date'])
@@ -38,9 +38,7 @@ d = draws[0]
 for m in METHODS+BEST+SOLAR: assert member_number(dict(BASE, weights={m: 2}), H[d], d, day_of(d)) == H[d][m]                      # one method alone repeats its own pick
 assert member_number(dict(BASE, own='0880'), H[d], d, day_of(d)) == '0880' and member_number(dict(BASE, weights={'my_bazi': 3}), H[d], d, day_of(d)) is None
 assert set(member_number(dict(BASE, weights={'my_bazi': 3}), H[d], d, day_of(d), BORN)) <= set(map(str, HE_TU[draw_element(*BORN, day_of(d))]))
-with open(os.path.join(R.HERE, 'scores.json')) as f: S = json.load(f)['bets']                                         # the past test agrees with the published one
-for m in ('hot_digits', 'moon_phase', 'chord', 'sunspots'):
-    for b in BETS: x = past_test(dict(BASE, weights={m: 1}, bet=b), RES); assert (x['replay_wins'], x['replay_luck']) == (S[b][m]['wins'], S[b][m]['expected']), (m, b, x)
+with open(os.path.join(R.HERE, 'scores.json')) as f: S = json.load(f)['bets']                                         
 
 inv = {m: S['ibet'][m] for m in history()[draws[0]] if m not in METHODS+SOLAR}                                          # the ten furthest above luck, best first, and the figures the site shows
 assert sorted(inv, key=lambda m: inv[m]['expected']-inv[m]['wins'])[:10] == BEST and len(inv) == 12
@@ -51,7 +49,7 @@ assert {k: [int(a), float(b)] for k, a, b in re.findall(r'(\w+): \[(\d+), ([\d.]
 last = max(RES); nxt = last+1; r = RES[last]
 with open(os.path.join(R.HERE, 'picks', f'{nxt}.json')) as f: x = json.load(f)
 day = dt.date.fromisoformat(x['date']); turned = next(o for o in sorted(orders(r['first'])) if o != r['first'])
-db = dict(methods=[dict(id=i+1, user_id='u', rules=dict(BASE, weights={w: 1}, bet=b), replay_wins=None) for i, (w, b) in enumerate((('hot_digits', 'big'), ('moon_phase', 'system'), ('my_bazi', 'ibet')))],
+db = dict(methods=[dict(id=i+1, user_id='u', rules=dict(BASE, weights={w: 1}, bet=b)) for i, (w, b) in enumerate((('hot_digits', 'big'), ('moon_phase', 'system'), ('my_bazi', 'ibet')))],
           tickets=[dict(method_id=i+1, draw=last, number=n, bet=b, prize=None) for i, (n, b) in enumerate(((r['first'], 'small'), (turned, 'system'), (turned, 'big')))])
 
 
@@ -72,7 +70,6 @@ with contextlib.redirect_stdout(io.StringIO()):
     M.sync(at(17, 7)); M.sync(at(17, 8))
 a, b, c = db['tickets'][:3]; assert a['prize'] >= 3000 and b['prize'] >= 2000 and b['hits'] >= 1 and c['prize'] == M.scored(c, r)['prize']
 new = [t for t in db['tickets'] if t['draw'] == nxt]; assert len(new) == 3 and new[0]['number'] == x['tickets']['hot_digits'] and new[1]['cost'] == len(orders(new[1]['number']))
-assert all(m['replay_wins'] is not None for m in db['methods'])
 
 # the gut feeling test: a draw with a result is scored, the next one opens until half an hour before it is drawn
 calls = []
