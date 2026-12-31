@@ -1,6 +1,6 @@
 {
  "game": "star",
- "updated": "2026-12-30T22:15:32+08:00",
+ "updated": "2026-12-31T09:44:10+08:00",
  "last_draw": 20261230,
  "last": {
   "date": "2026-12-30",
@@ -815,17 +815,17 @@
   "rich_by_luck": 0.6414834566429484
  },
  "training": {
-  "updated": "2026-12-30T21:56:37+08:00",
+  "updated": "2026-12-31T08:56:16+08:00",
   "blocks": 63,
-  "formulas": 6305157,
+  "formulas": 8347868,
   "chance": 0.72,
   "real": {
-   "replays": 354,
-   "average": 0.7140486801293564
+   "replays": 470,
+   "average": 0.7145746273852247
   },
   "fake": {
-   "replays": 354,
-   "average": 0.7230112483616575
+   "replays": 470,
+   "average": 0.723432660300169
   }
  },
  "live": {
@@ -1019,7 +1019,7 @@
  "history": [
   {
    "date": "2026-12-30",
-   "sources": 1,
+   "sources": 2,
    "counted": true,
    "notes": [
     "Tried 20 new recipes. The best became challenger 2 and now has to prove itself on future draws.",

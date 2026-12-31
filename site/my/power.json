@@ -1,6 +1,6 @@
 {
  "game": "power",
- "updated": "2026-12-30T22:15:32+08:00",
+ "updated": "2026-12-31T09:44:10+08:00",
  "last_draw": 20261230,
  "last": {
   "date": "2026-12-30",
@@ -812,17 +812,17 @@
   "rich_by_luck": 0.9972507398742493
  },
  "training": {
-  "updated": "2026-12-30T22:08:04+08:00",
+  "updated": "2026-12-31T08:58:45+08:00",
   "blocks": 61,
-  "formulas": 6715219,
+  "formulas": 9476940,
   "chance": 0.6545454545454545,
   "real": {
-   "replays": 122,
-   "average": 0.649529744930922
+   "replays": 166,
+   "average": 0.6486996284068361
   },
   "fake": {
-   "replays": 122,
-   "average": 0.6549792908030606
+   "replays": 166,
+   "average": 0.6550107960015323
   }
  },
  "live": {
@@ -1016,7 +1016,7 @@
  "history": [
   {
    "date": "2026-12-30",
-   "sources": 1,
+   "sources": 2,
    "counted": true,
    "notes": [
     "Tried 20 new recipes. None beat the current challengers on past draws.",

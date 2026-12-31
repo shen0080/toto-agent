@@ -1,5 +1,5 @@
 {
- "updated": "2026-12-30T22:15:32+08:00",
+ "updated": "2026-12-31T09:44:09+08:00",
  "last_draw": 5581,
  "last": {
   "date": "2026-12-30",
@@ -2059,17 +2059,17 @@
   }
  },
  "training": {
-  "updated": "2026-12-30T21:56:20+08:00",
+  "updated": "2026-12-31T08:56:24+08:00",
   "blocks": 57,
-  "formulas": 6058000,
+  "formulas": 7963000,
   "chance": 0.4,
   "real": {
-   "replays": 254,
-   "average": 0.39942492669225166
+   "replays": 358,
+   "average": 0.39922943936938987
   },
   "fake": {
-   "replays": 254,
-   "average": 0.3999251563671554
+   "replays": 358,
+   "average": 0.3999182446371979
   }
  },
  "live": {
@@ -2758,7 +2758,7 @@
   {
    "draw": 5581,
    "date": "2026-12-30",
-   "sources": 2,
+   "sources": 3,
    "counted": true,
    "notes": [
     "Tried 20 new recipes. None beat the current challengers on past draws.",

@@ -1,6 +1,6 @@
 {
  "game": "magnum",
- "updated": "2026-12-30T22:15:32+08:00",
+ "updated": "2026-12-31T09:44:10+08:00",
  "last_draw": 20261230,
  "last": {
   "date": "2026-12-30",
@@ -2057,17 +2057,17 @@
   }
  },
  "training": {
-  "updated": "2026-12-30T21:56:27+08:00",
+  "updated": "2026-12-31T08:56:18+08:00",
   "blocks": 57,
-  "formulas": 7150000,
+  "formulas": 8763000,
   "chance": 0.4,
   "real": {
-   "replays": 468,
-   "average": 0.40219597135526225
+   "replays": 624,
+   "average": 0.40198445435517366
   },
   "fake": {
-   "replays": 468,
-   "average": 0.40014673312845495
+   "replays": 624,
+   "average": 0.4001834159026602
   }
  },
  "live": {
@@ -2755,7 +2755,7 @@
  "history": [
   {
    "date": "2026-12-30",
-   "sources": 1,
+   "sources": 3,
    "counted": true,
    "notes": [
     "Tried 20 new recipes. The best became challenger 2 and now has to prove itself on future draws.",
@@ -2820,7 +2820,7 @@
   },
   {
    "date": "2026-12-29",
-   "sources": 2,
+   "sources": 3,
    "counted": false,
    "notes": [
     "No pick was saved before this draw, so it was not scored."

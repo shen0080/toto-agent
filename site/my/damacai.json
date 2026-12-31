@@ -1,6 +1,6 @@
 {
  "game": "damacai",
- "updated": "2026-12-30T22:15:32+08:00",
+ "updated": "2026-12-31T09:44:10+08:00",
  "last_draw": 20261230,
  "last": {
   "date": "2026-12-30",
@@ -2056,17 +2056,17 @@
   }
  },
  "training": {
-  "updated": "2026-12-30T21:56:12+08:00",
+  "updated": "2026-12-31T08:56:10+08:00",
   "blocks": 57,
-  "formulas": 5258000,
+  "formulas": 7820000,
   "chance": 0.4,
   "real": {
-   "replays": 378,
-   "average": 0.40034750181106765
+   "replays": 540,
+   "average": 0.40020522972598116
   },
   "fake": {
-   "replays": 378,
-   "average": 0.4000719615652773
+   "replays": 540,
+   "average": 0.39988263675151586
   }
  },
  "live": {
@@ -2754,7 +2754,7 @@
  "history": [
   {
    "date": "2026-12-30",
-   "sources": 1,
+   "sources": 3,
    "counted": true,
    "notes": [
     "Tried 20 new recipes. None beat the current challengers on past draws.",
@@ -2823,7 +2823,7 @@
   },
   {
    "date": "2026-12-29",
-   "sources": 2,
+   "sources": 3,
    "counted": false,
    "notes": [
     "No pick was saved before this draw, so it was not scored."

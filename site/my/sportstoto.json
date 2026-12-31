@@ -1,6 +1,6 @@
 {
  "game": "sportstoto",
- "updated": "2026-12-30T22:15:32+08:00",
+ "updated": "2026-12-31T09:44:10+08:00",
  "last_draw": 20261230,
  "last": {
   "date": "2026-12-30",
@@ -2056,17 +2056,17 @@
   }
  },
  "training": {
-  "updated": "2026-12-30T21:55:59+08:00",
+  "updated": "2026-12-31T08:56:14+08:00",
   "blocks": 57,
-  "formulas": 5578000,
+  "formulas": 6840000,
   "chance": 0.4,
   "real": {
-   "replays": 196,
-   "average": 0.40172199816754295
+   "replays": 262,
+   "average": 0.40157279683518365
   },
   "fake": {
-   "replays": 196,
-   "average": 0.40005529196740347
+   "replays": 262,
+   "average": 0.4000305940742322
   }
  },
  "live": {
@@ -2754,7 +2754,7 @@
  "history": [
   {
    "date": "2026-12-30",
-   "sources": 1,
+   "sources": 3,
    "counted": true,
    "notes": [
     "Tried 20 new recipes. None beat the current challengers on past draws.",
