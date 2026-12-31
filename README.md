@@ -70,6 +70,8 @@ A visitor who hasn't chosen a game sees their own country's first, or Singapore'
 
 `site/4d-gut.html` is the same test for Singapore 4D, with the same scripts and bar. A member locks in one number, scored by its digits in the right place of the 1st prize (0.4 by luck). `fourd/members.py` opens and scores its draws, in the tables `gut_draws_4d` and `gut_picks_4d`.
 
+Both pages also show a luck index out of 100: the member's saved 八字 against the next draw's day (`site/luck-index.js`, points fixed on 31 December 2026). It runs in the browser, saves nothing and is used by no method. Members without a saved 八字 are sent to the page that works it out.
+
 ## Bet tracker
 `site/tracker.html`: members record the Singapore and Malaysian TOTO and 4D bets they really placed, with the method, bet type, numbers and stake, and see the return (ROI) for each method and bet type. It is private and apart from the simulated scores. S$ and RM are never added together. `agent/results_file.py` writes the results it needs to `site/results.json` and `site/my/results.json`, and `site/prizes.js` works out the prizes in the browser. `tests/test_prizes.py` compares those rules with the Python ones. "Save or share" makes a CSV, Excel or PDF file in the browser (`site/files.js`, `site/tracker-save.js`), hands it to an app on the device, or keeps one Google Sheet up to date once `drive` is set in `site/config.js` (docs/accounts.md, section 2). A bet the member removes stays in the table with `removed_at`: hidden on the page and out of every total, and crossed out in the spreadsheet. To add a game: its line in `games.js`, its results in a `results.json`, its prizes in `prizes.js`, and its costs in the database function `bet_cost`.
 
@@ -99,6 +101,7 @@ python tests/test_winners.py
 node tests/test_dream.js
 node tests/test_crowd.js
 node tests/test_gut.js
+node tests/test_luck_index.js
 node tests/test_share.js
 node tests/test_4d_dream.js
 node tests/test_live.js

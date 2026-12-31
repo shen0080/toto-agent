@@ -30,6 +30,33 @@ const keys = () => `<div class="slots big" aria-label="${L('Your number', '您�
     <div class="feel keys" role="group" aria-label="${L('Digits 0 to 9', '数字 0 至 9')}">${[1, 2, 3, 4, 5, 6, 7, 8, 9, 0].map(n => `<button type="button" data-n="${n}"${picked.length === 4 ? ' disabled' : ''}>${n}</button>`).join('')}</div>
     <p><button type="button" class="btn quiet" data-do="back"${picked.length ? '' : ' disabled'}>${L('Take back the last digit', '取消最后一个数字')}</button></p>`;
 const table = (draws, matches, rate) => `<dl class="facts"><div><dt>${draws[0]}</dt><dd>${draws[1]}</dd></div><div><dt>${FOUR ? L('digits right a draw', '平均每期对位') : L('matches a draw', '平均每期对中')}</dt><dd>${rate.toFixed(2)}</dd></div><div><dt>${FOUR ? L('digits right from luck alone', '单凭运气每期对位') : L('matches a draw from luck alone', '单凭运气每期对中')}</dt><dd>${MEAN.toFixed(2)}</dd></div></dl>`;
+// ---------- 八字 luck index: the member's saved pillars against the next draw's day (luck-index.js) ----------
+const PILLAR = [L('year', '年'), L('month', '月'), L('day', '日'), L('hour', '时')], signed = n => n > 0 ? `+${n}` : n < 0 ? `−${-n}` : '0', zh = c => `<b lang="zh">${c}</b>`, many = a => new Intl.ListFormat(LOCALE, {type: 'conjunction'}).format(a);
+function sign(x, day) {
+  const mine = x.i === undefined ? '' : zh(Bazi.cell(me.bazi[x.i]).branch), at = PILLAR[x.i], stem = zh(Bazi.cell(me.bazi[2]).stem), d = zh(day.stem), b = zh(day.branch);
+  if (x.kind === 'elements') return L(`${x.helpful} of the draw's 8 characters ${x.helpful === 1 ? 'is an element' : 'are elements'} that help${x.helpful === 1 ? 's' : ''} you (${many(x.good.map(e => ELEMENTS[e]))}). The draw day counts three times as much as the rest.`, `开彩八字中有 ${x.helpful} 个字属于对您有利的五行（${x.good.map(e => ELEMENTS[e]).join('、')}）。开彩日柱的比重是其他柱的三倍。`);
+  return {
+    bond: () => L(`Your day master ${stem} combines with the day's ${d} (五合).`, `您的日主${stem}与当日天干${d}相合（五合）。`),
+    attack: () => L(`The day's ${d} attacks your day master ${stem} (七杀).`, `当日天干${d}克您的日主${stem}（七杀）。`),
+    noble: () => L(`The day's ${b} is your nobleman star (天乙贵人).`, `当日地支${b}是您的天乙贵人。`),
+    pair: () => L(`${mine} in your ${at} pillar pairs with the day's ${b} (六合).`, `您${at}柱的${mine}与当日地支${b}六合。`),
+    trio: () => L(`${mine} in your ${at} pillar is in the same trio as the day's ${b} (三合).`, `您${at}柱的${mine}与当日地支${b}同属三合。`),
+    clash: () => L(`${mine} in your ${at} pillar clashes with the day's ${b} (六冲).`, `您${at}柱的${mine}与当日地支${b}相冲（六冲）。`),
+    harm: () => L(`${mine} in your ${at} pillar harms the day's ${b} (六害).`, `您${at}柱的${mine}与当日地支${b}相害（六害）。`)
+  }[x.kind]();
+}
+function luck() {
+  const n = stats.next, page = `${FOUR ? '4d-' : ''}methods.html`, title = n ? L(`Are you lucky on ${day(n.date)}?`, `${day(n.date)}，您走运吗？`) : L('Is the next draw your lucky day?', '下一期开彩日，您走运吗？'); $('luck').hidden = false;
+  if (!me?.name) { $('luck-index').innerHTML = `<h2>${title}</h2><p>${L('Your luck index compares your 八字 with the day of the draw and gives you a score out of 100. It needs your 八字, so log in first, then add your birth date.', '幸运指数把您的八字与开彩日对照，满分 100 分。测算需要您的八字，请先登录，再输入出生日期。')}</p><p><a class="btn" href="${page}#login" data-do="login">${me ? L('Choose a username first', '请先选用户名') : L('Log in to test your luck', '登录后测运气')}</a></p>`; return; }
+  if (!me.bazi) { $('luck-index').innerHTML = `<h2>${title}</h2><p>${L("You haven't saved your 八字 yet, so we can't test your luck. Get your 八字 from your birth date and time, press Save, then come back here for your score out of 100.", '您还没有保存八字，因此无法测算运气。请用出生日期和时间排出八字，按“保存到我的账户”，再回到这里查看满分 100 分的幸运指数。')}</p><p><a class="btn" href="${page}#bazi">${L('Get my 八字', '排我的八字')}</a></p>`; return; }
+  if (!n) { $('luck-index').innerHTML = `<h2>${title}</h2><p>${L('Your luck index appears here once the next draw opens.', '下一期开放后，您的幸运指数会显示在这里。')}</p>`; return; }
+  const x = LuckIndex.on(me.bazi, n.date), today = Bazi.cell(x.theirs[2]), verdict = {lucky: L('Lucky day', '走运'), even: L('Neither lucky nor unlucky', '平平'), unlucky: L('Not your lucky day', '不走运')}[x.verdict];
+  $('luck-index').innerHTML = `<h2>${title}</h2><div class="index"><div><p class="score"><b>${x.score}</b> / 100</p><p class="verdict">${verdict}</p>
+      <div class="gauge" aria-hidden="true"><i style="width:${x.score}%"></i></div><p class="small">${L(`${LuckIndex.LUCKY} or more is lucky, below ${LuckIndex.UNLUCKY} is unlucky.`, `${LuckIndex.LUCKY} 分或以上为走运，低于 ${LuckIndex.UNLUCKY} 分为不走运。`)}</p></div>
+    <div><h3>${L(`Your 八字 against a ${zh(today.stem + today.branch)} day`, `您的八字对照${zh(today.stem + today.branch)}日`)}</h3><ul class="signs"><li><span>${L('Everyone starts at', '起始分')}</span><b>50</b></li>${x.signs.map(s => `<li><span>${sign(s, today)}</span><b>${signed(s.points)}</b></li>`).join('')}</ul></div></div>
+    <p class="small">${L("The signs come from the 八字 tradition, but the points are our own, and a 八字 master may read the day differently. The draw is random, so a high score doesn't improve your odds and isn't a reason to bet more. Your browser works this out. We don't save the score, and nobody else sees it.", '这些征象出自八字传统，分数则由我们自订，命理师可能有不同判断。开彩是随机的，分数高不会提高中奖机会，也不是多下注的理由。指数由您的浏览器计算，我们不会保存，其他人也看不到。')}</p>`;
+}
+
 function mine() {
   const done = (me?.picks || []).filter(p => p.matches !== null && p.win), n = done.length; $('mine').hidden = !n; if (!n) return;
   const total = done.reduce((s, p) => s + p.matches, 0), p = LUCK.person(n, total), many = Math.max(1, +stats.strong);
@@ -51,11 +78,14 @@ function everyone() {
 
 async function load() {
   stats = await G.stats(); me = M.ready && await M.ready() ? await G.mine() : null;
-  now(); mine(); everyone();
+  now(); luck(); mine(); everyone();
 }
+// methods.js brings them back after logging in
+const leaving = () => { keep(); try { sessionStorage.setItem('toto-back', FOUR ? '4d-gut' : 'gut'); } catch {} };
+$('luck').addEventListener('click', e => { if (e.target.closest('[data-do=login]')) leaving(); });
 $('now').addEventListener('click', async e => {
   const b = e.target.closest('button,a'); if (!b) return; const n = b.dataset.n === undefined ? null : +b.dataset.n, go = b.dataset.do; let next = n !== null ? `[data-n="${n}"]` : '';
-  if (go === 'login') { keep(); try { sessionStorage.setItem('toto-back', FOUR ? '4d-gut' : 'gut'); } catch {} return; }      // methods.js brings them back
+  if (go === 'login') return leaving();
   tell('');
   if (FOUR && n !== null) { if (picked.length < 4) picked.push(n); if (picked.length === 4) next = '[data-do=lock],[data-do=login]'; sure = false; keep(); }
   else if (n) { if (picked.includes(n)) picked = picked.filter(x => x !== n); else if (picked.length < 6) picked.push(n); else return tell(L('You already have six. Tap one to take it out.', '您已选了六个。点一下其中一个可以取消。')); sure = false; keep(); }

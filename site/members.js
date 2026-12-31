@@ -55,9 +55,9 @@ if (window.TOTO_ACCOUNTS) {
       gut: {
         ...window.Members.gut,
         mine: async () => {
-          const [profile, picks, draws] = await Promise.all([db.from('profiles').select('display_name').maybeSingle(), db.from('gut_picks' + tail).select((FOUR ? 'number' : 'numbers') + ',draw,locked_at,matches').order('draw', {ascending: false}).limit(1000), db.from('gut_draws' + tail).select('draw,date,win').order('draw', {ascending: false}).limit(1000)]).then(r => r.map(got));
+          const [profile, picks, draws] = await Promise.all([db.from('profiles').select('display_name,bazi').maybeSingle(), db.from('gut_picks' + tail).select((FOUR ? 'number' : 'numbers') + ',draw,locked_at,matches').order('draw', {ascending: false}).limit(1000), db.from('gut_draws' + tail).select('draw,date,win').order('draw', {ascending: false}).limit(1000)]).then(r => r.map(got));
           const digits = n => n && [...n].map(Number), by = Object.fromEntries(draws.map(d => [d.draw, FOUR ? {...d, win: digits(d.win)} : d]));      // a 4D number as its four digits
-          return {name: profile?.display_name, picks: picks.map(p => ({...by[p.draw], ...p, ...(FOUR && {numbers: digits(p.number)})}))};
+          return {name: profile?.display_name, bazi: profile?.bazi, picks: picks.map(p => ({...by[p.draw], ...p, ...(FOUR && {numbers: digits(p.number)})}))};
         },
         save: async (draw, numbers) => got(await (FOUR ? db.rpc('save_gut_4d', {p_draw: draw, p_number: numbers.join('')}) : db.rpc('save_gut', {p_draw: draw, p_numbers: numbers})))
       },

@@ -55,14 +55,14 @@
   const felt = Array.from({length: 22}, (_, i) => { const win = six(), numbers = six(); return {draw: 4247 - i, date: new Date(Date.UTC(2026, 11, 28) - i * 3024e5).toISOString().slice(0, 10), numbers, win, matches: numbers.filter(n => win.includes(n)).length, locked_at: '2026-12-20T04:00:00Z'}; });
   const gut = {
     stats: () => wait({next: {draw: 4248, date: soon, closes_at: soon + 'T18:00:00+08:00', picks: 17 + (felt[0].draw === 4248)}, draws: 22, picks: 341, matches: 246, spread: 214.6, strong: 6, best: {draws: 21, matches: 20}}),
-    mine: () => wait({name, picks: [...felt]}),
+    mine: () => wait({name, bazi, picks: [...felt]}),
     save: async (draw, numbers) => { felt.unshift({draw, date: soon, numbers: [...numbers].sort((a, b) => a - b), locked_at: new Date().toISOString(), matches: null}); }
   };
   // The same for 4D: one number, scored by its digits in the right place.
   const four4 = () => Array.from({length: 4}, () => Math.floor(rnd() * 10)), felt4 = Array.from({length: 22}, (_, i) => { const win = four4(), numbers = four4(); return {draw: 5580 - i, date: new Date(Date.UTC(2026, 11, 27) - i * 2016e5).toISOString().slice(0, 10), numbers, win, matches: numbers.filter((n, k) => win[k] === n).length, locked_at: '2026-12-20T04:00:00Z'}; });
   if (FOUR) Object.assign(gut, {
     stats: () => wait({next: {draw: 5581, date: soon, closes_at: soon + 'T18:00:00+08:00', picks: 12 + (felt4[0].draw === 5581)}, draws: 22, picks: 268, matches: 112, spread: 97.3, strong: 5, best: {draws: 21, matches: 12}}),
-    mine: () => wait({name, picks: [...felt4]}), save: async (draw, numbers) => { felt4.unshift({draw, date: soon, numbers: [...numbers], locked_at: new Date().toISOString(), matches: null}); }
+    mine: () => wait({name, bazi, picks: [...felt4]}), save: async (draw, numbers) => { felt4.unshift({draw, date: soon, numbers: [...numbers], locked_at: new Date().toISOString(), matches: null}); }
   });
   // The sample bets: made-up stakes on real past draws, so the prizes and returns are worked out for real.
   let betId = 1; const bet = (game, draw, date, method, kind, numbers, units, cost, more = {}) => ({id: betId++, game, draw, date, method, method_name: null, changed: false, bet: kind, numbers: numbers.split(' '), units, cost, created_at: date + 'T10:00:00+08:00', ...more});
