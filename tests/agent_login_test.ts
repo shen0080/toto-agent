@@ -179,13 +179,13 @@ eq("use up the member's chat messages, while the member still can", [fromAgent(b
 
 // The second lock on its own, as if someone had switched the first one off.
 sql("alter role authenticator reset pgrst.db_pre_request"); sql("notify pgrst, 'reload config'");
-for (let i = 0; i < 40 && (await rpc(a.token, "top_members")).status === 403; i++) await new Promise((f) => setTimeout(f, 100));
-eq("first lock off", (await rpc(a.token, "top_members")).status, 200);
+for (let i = 0; i < 40 && (await rpc(a.token, "top_past", { p_game: "toto" })).status === 403; i++) await new Promise((f) => setTimeout(f, 100));
+eq("first lock off", (await rpc(a.token, "top_past", { p_game: "toto" })).status, 200);
 for (const t of ["profiles", "methods", "tickets", "methods_4d", "tickets_4d", "gut_picks", "bets", "agent_choices"]) eq(`second lock: ${t} stays empty`, (await http("GET", `/rest/v1/${t}?select=*`, a.token)).body, []);
 eq("second lock: account and 八字", [(await rpc(a.token, "delete_me")).status, (await rpc(a.token, "set_bazi", { p_pillars: null, p_luck: null })).status, (await rpc(a.token, "set_profile", { p_name: "Hacked", p_adult: true })).status], [403, 403, 403]);
 sql("alter role authenticator set pgrst.db_pre_request = 'public.agent_gate'"); sql("notify pgrst, 'reload config'");
-for (let i = 0; i < 40 && (await rpc(a.token, "top_members")).status === 200; i++) await new Promise((f) => setTimeout(f, 100));
-eq("first lock on again", (await rpc(a.token, "top_members")).status, 403);
+for (let i = 0; i < 40 && (await rpc(a.token, "top_past", { p_game: "toto" })).status === 200; i++) await new Promise((f) => setTimeout(f, 100));
+eq("first lock on again", (await rpc(a.token, "top_past", { p_game: "toto" })).status, 403);
 eq("nothing was changed by any of that", sql("select md5(string_agg(x::text, '' order by x::text)) from (select to_jsonb(p) x from profiles p union all select to_jsonb(m) from methods m union all select to_jsonb(m) from methods_4d m) q"), before);
 
 // ---------- tokens that must not work ----------
@@ -201,7 +201,7 @@ eq("and never asks for a login", (await fetch(MCP + "/.well-known/oauth-protecte
 // ---------- the member's side is as before, and Disconnect works at once ----------
 const mine = (await http("GET", "/rest/v1/profiles?select=display_name,bazi", ann)).body;
 eq("Ann still reads her 八字", mine, [{ display_name: "Ann_" + run, bazi: [6, 17, 59, 0] }]);
-eq("visitors still see the ranking", (await rpc(undefined, "top_members")).status, 200);
+eq("visitors still see the ranking", (await rpc(undefined, "top_past", { p_game: "toto" })).status, 200);
 const grants = (await http("GET", "/auth/v1/user/oauth/grants", ann)).body;
 eq("the account page lists the agent", grants.map((g: Any) => g.client.name), ["Ann's agent"]);
 const b = await connect(bob, "Bob's agent"); eq("Bob's agent sees only Bob's", (await call(b.c, "my_methods", { game: "toto" })).v.methods.map((m: Any) => m.name), ["Bob only"]);

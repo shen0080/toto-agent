@@ -65,7 +65,7 @@ window.Games = (() => {
     if (picked) { draw(); return change(now); }
     draw(); from.then(c => { if (!picked) { now = list.find(g => g.country === c) || list[0]; draw(); change(now); } });
   }
-  /* The top 3 members in the chosen game: those whose method did better on past draws than every method of this site. page is where a member makes a method.
+  /* The top 3 methods made by members for the chosen game: those that did better on past draws than every method of this site. page is where a member makes a method.
      share: how many random pickers a method does better than, rounded down so that 100% never shows. */
   const share = x => (Math.floor(+x * 10) / 10).toFixed(1) + '%';
   const fresh = () => L(' Just in. Scores and the next picks follow in a few minutes.', '结果刚公布，得分和下期选号几分钟后更新。');
@@ -75,7 +75,7 @@ window.Games = (() => {
     Members.top(g.my && g.id).then(rows => {
       if (g !== now) return;
       box.hidden = false;
-      box.lastElementChild.innerHTML = rows.length ? `<ol>${rows.map((r, i) => `<li><i>${i + 1}</i><div><b>${safe(r.display_name)}</b><small>${L(`${count(+r.wins)} wins in ${count(+r.draws)} past draws, luck gives ${+r.luck}`, `过往 ${count(+r.draws)} 期中 ${count(+r.wins)} 次，运气平均 ${+r.luck} 次`)}</small></div><strong>${share(r.beats)}</strong></li>`).join('')}</ol><p class="small">${box.id === 'home-top' ? L('Share of random pickers beaten on past draws. Only methods that beat all of ours get in.', '在过往开彩中胜过多少随机选号者。胜过本站所有方法才能上榜。') : L("The share of random pickers each member's method does better than on past draws. To enter, it must beat every method on this site. A good past doesn't improve anyone's odds.", '百分比是会员的方法在过往开彩中胜过多少随机选号者。须胜过本站所有方法才能上榜。过往成绩好并不会提高中奖机会。')}</p>`
+      box.lastElementChild.innerHTML = rows.length ? `<ol>${rows.map((r, i) => `<li><i>${i + 1}</i><div><b>${box.id === 'home-top' ? safe(r.display_name) : L(`${safe(r.display_name)}'s method`, `${safe(r.display_name)} 的方法`)}</b><small>${L(`${count(+r.wins)} wins in ${count(+r.draws)} past draws, luck gives ${+r.luck}`, `过往 ${count(+r.draws)} 期中 ${count(+r.wins)} 次，运气平均 ${+r.luck} 次`)}</small></div><strong>${share(r.beats)}</strong></li>`).join('')}</ol><p class="small">${box.id === 'home-top' ? L('Share of random pickers beaten on past draws. Only methods that beat all of ours get in.', '在过往开彩中胜过多少随机选号者。胜过本站所有方法才能上榜。') : L("The share of random pickers each member's method does better than on past draws. To enter, it must beat every method on this site. A good past doesn't improve anyone's odds.", '百分比是会员的方法在过往开彩中胜过多少随机选号者。须胜过本站所有方法才能上榜。过往成绩好并不会提高中奖机会。')}</p>`
         : `<p>${L('Nobody is on it yet. A method must do better on past draws than every method on this site.', '还没有人上榜。方法须在过往开彩中胜过本站所有方法。')} <a href="${page}">${L('Test your own method', '测试我的方法')}</a></p>`;
     }).catch(e => { console.error(e); if (g === now) box.hidden = true; });
   }

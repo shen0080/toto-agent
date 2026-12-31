@@ -284,7 +284,7 @@ const Lang = (() => {
     "Design up to 3 methods of your own, from the Moon, your 八字 or your lucky digits. They're scored after every draw with simulated money.": "用月亮、您的八字或幸运数字，设计最多 3 种自己的方法。每期开彩后以模拟金额计分。",
     'Can an agent predict <span class="toto">TOTO?</span> We test it in public.': '<span class="phrase">智能体能预测</span> <span class="phrase"><span class="toto">TOTO</span> 吗？</span><span class="phrase">我们公开测试。</span>',
     'It saves its picks before each draw, then gets scored against random picks. <strong>So far, no method has shown it can beat chance.</strong>': '它在每期开彩前保存选号，开彩后与随机选号比较得分。<strong>至今没有任何方法证明能胜过运气。</strong>',
-    'See the next pick': '看下期选号', 'Latest TOTO result': '最新 TOTO 开彩结果', 'Test your own method': '测试我的方法', '<span lang="zh">榜</span> Top 3 members': '前三名会员',
+    'See the next pick': '看下期选号', 'Latest TOTO result': '最新 TOTO 开彩结果', 'Test your own method': '测试我的方法', '<span lang="zh">榜</span> Top 3 methods': '前三名方法',
     'Simulated money, ranked by return per dollar. With few draws, a high place is mostly luck.': '金额为模拟，按每元回报排名。期数少时，名次高多半靠运气。',
     'Loading the latest picks…': '正在载入最新选号…', "These numbers don't improve your odds. An Ordinary ticket has about a 1 in 54 chance of matching 3 or more.": '这些号码不会提高您的中奖机会。普通投注对中 3 个或以上号码的机会都约为 54 分之 1。',
     'The reading behind the pick': '选号背后的卦象', "Six of the agent's methods come from old traditions, two of them, BaZi and the I Ching, built on these Chinese diagrams. The diagrams are traditional. Turning them into lottery numbers is our own rule.": '智能体有六种方法源自古老传统，其中八字与易经两种以下列中国图式为基础。图式是传统的，把它们化为彩票号码则是我们自订的规则。',

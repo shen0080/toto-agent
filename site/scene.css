@@ -52,7 +52,7 @@ main.band h2{font-size:clamp(22px,2.1vw,28px);margin-top:36px}main.band h2:first
 @media(prefers-reduced-motion:reduce){.track i{transition:none}}
 @media(min-aspect-ratio:19/20) and (max-height:700px){#trains h2{font-size:38px;max-width:none;margin-bottom:10px}#trains p{margin-block:8px}#trains .facts{margin:12px 0 8px}#trains .facts div{padding:8px 0}#trains-race .small{margin:4px 0 0}}
 @media(max-aspect-ratio:19/20){#trains{overflow-x:clip}#trains>div{position:relative}#trains>div::before{inset:calc(44svh - 64px) -60vw -9svh -5vw;height:auto;background:linear-gradient(rgb(var(--veil)/0),rgb(var(--veil)/.93) 64px)}}
-/* Home: the top 3 members under the latest result, one row on a wide screen. */
+/* Home: the top 3 methods under the latest result, one row on a wide screen. */
 .home-top:not([hidden]){grid-column:1/-1;display:grid;grid-template-columns:auto minmax(0,1fr);gap:8px 36px;align-items:center;border-top:1px solid var(--line);padding-top:10px}
 .home-top ol{grid-template-columns:repeat(3,minmax(0,1fr))}.home-top p{margin:0}.home-top li small{display:none}
 @media(max-width:900px){.home-top:not([hidden]){grid-template-columns:minmax(0,1fr)}}

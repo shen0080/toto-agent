@@ -153,7 +153,7 @@ button.top::after{content:'';width:9px;height:6px;background:currentColor;opacit
 .crowd{display:block;font-size:14px;line-height:1.4;color:var(--soft);font-weight:400}.crowd b{color:var(--ink);font-weight:500}.tray .crowd{font-size:16px}#crowd-note{margin-top:36px}
 .mine .crowd{margin-top:8px}
 .mine .mini+p{margin-top:12px}
-/* The top 3 members under a live record. */
+/* The top 3 methods under a live record. */
 .members-top{margin-top:34px;max-width:860px}.members-top a{color:var(--gold)}
 /* The microphone on the dream and methods pages (speak.js). */
 .speak{display:flex;flex-wrap:wrap;align-items:center;gap:8px 14px;margin:0 0 12px}.speak[hidden]{display:none}.speak p{margin:0;font-size:17px;flex:1 1 230px}
