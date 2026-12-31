@@ -1,6 +1,7 @@
 """python3 toto/bet-size/bet_size.py DRAWS-ALL.json - how much to bet on each TOTO draw. Writes site/bet-size.json.
 
-For every way to bet and every length of play: the chance that all prizes together come to more than all the money spent.
+For every way to bet and every length of play: the chance of any prize (any), and the chance that all prizes together come to
+more than all the money spent (ahead). three is what the bet pays when exactly 3 numbers match.
 Tickets are random (no method has beaten random picks). Prize money is what draws 3832-4142 really paid (draws from 4143
 are sealed and not read): a player meets one of those draws at random each time, and shares each of the top four prizes with
 the people who really won it.
@@ -73,7 +74,7 @@ def main():
     out = dict(first=LAST-len(draws)+1, last=LAST, draws=len(draws), back=round(mean(one), 3), lengths=LENGTHS, bets=[])
     for name, size, k in [(f'{k}', 6, k) for k in SINGLES]+[(f's{s}', s, 1) for s in SYSTEMS]:
         pr = one if size == 6 else bet_prizes(size, draws); c = k*comb(size, 6); assert abs(mean(pr)/comb(size, 6)-mean(one)) < 1e-6
-        r = [ahead(pr, k*n, c*n, True) for n in LENGTHS]; out['bets'].append(dict(bet=name, cost=c, ahead=[round(p, 4) for p, _ in r], typical=[t for _, t in r]))
+        r = [ahead(pr, k*n, c*n, True) for n in LENGTHS]; out['bets'].append(dict(bet=name, cost=c, three=10*comb(size-3, 3), any=[round(1-pr[0]**(k*n), 5) for n in LENGTHS], ahead=[round(p, 4) for p, _ in r], typical=[t for _, t in r]))
     # Total money spent on single tickets against the chance to be ahead, here and in the Selbees' game
     p3, p4 = comb(6, 3)*comb(43, 3)/ALL, comb(6, 4)*comb(43, 2)/ALL; fall = {0: 1-p3-p4, 50: p3, 1000: p4}
     grid = sorted({int(round(10**(i/12))) for i in range(0, 49)})

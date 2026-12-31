@@ -26,25 +26,26 @@
 <header class="opening inner">
   <div class="words"><h1>How much should you bet on each draw?</h1>
   <p class="lead">We worked out your chance of being ahead for every bet from S$1 to S$924, played once or for ten years. <strong>No amount makes TOTO pay in the long run.</strong></p>
-  <p class="do"><a class="btn" href="#amount">Try your amount</a><a class="btn line" href="#couple">See when a big bet did pay</a></p></div>
+  <p class="do"><a class="btn" href="#tool">Try your amount</a><a class="btn line" href="#couple">See when a big bet did pay</a></p></div>
 </header>
 <main id="size">
 <section class="band" id="amount"><h2>Try your amount</h2>
-  <div class="ask"><span id="bet-name">Your bet on each draw</span><div class="tabs" id="bet-tabs" role="group" aria-labelledby="bet-name"></div></div>
-  <div class="ask"><span id="time-name">How long you play</span><div class="tabs" id="time-tabs" role="group" aria-labelledby="time-name"></div></div>
-  <dl class="answer" id="answer" aria-live="polite"><div><dt>Loading…</dt></div></dl>
-  <p class="small">The usual result is the middle one: half of players would do better and half worse. Tickets are random, because no method has beaten random picks.</p>
-</section>
-<section class="band" id="best"><h2>The best amount for each length of play</h2><p id="best-text"></p>
-  <div class="grid-table" id="best-table"></div>
-  <p class="small">Each figure is the chance that all your prizes add up to more than you spent. The highest in each column is lit.</p>
+  <div class="tool" id="tool">
+    <div class="pinned"><div class="spell"><span id="time-name">How long you play</span><div class="tabs" id="time-tabs" role="group" aria-labelledby="time-name"></div></div>
+    <p class="pick" id="pick"></p>
+    <dl class="answer" id="answer" aria-live="polite"><div><dt>Loading…</dt></div></dl></div>
+    <div class="choose"><h3>Choose your bet on each draw</h3><div class="grid-table" id="best-table"></div></div>
+    <div class="notes"><p id="best-text"></p><p class="note" id="win-note" hidden></p>
+    <p class="small">The best chance of being ahead is lit. The usual result is the middle one: half of players would do better and half worse. Tickets are random, because no method has beaten random picks.</p></div>
+  </div>
 </section>
 <section class="band" id="couple"><h2>The couple who did win by betting big</h2>
   <p>Jerry and Marge Selbee, a retired couple from Michigan in the United States, made nearly US$8 million before tax over nine years, with a group of friends and family. They bet hundreds of thousands of dollars at a time.</p>
   <p>They didn't predict numbers. In their game, when nobody won a jackpot of about US$5 million, the money rolled down to the smaller prizes. Three matches then paid about US$50 instead of US$5. They bet only on those draws.</p>
   <h3>Chance of being ahead, by total money spent on tickets</h3>
-  <p class="key"><span><i class="tag is-them"></i>The Selbees' game, when the jackpot rolled down</span><span><i class="tag is-toto"></i>Singapore TOTO</span></p>
+  <p class="key"><span><i class="tag is-them"></i>The Selbees' game, when the jackpot rolled down</span><span><i class="tag is-toto"></i>Singapore TOTO</span><span><i class="tag is-yours"></i>Your choice above</span></p>
   <div class="plotbox" id="plot"></div>
+  <p id="plot-yours"></p>
   <p class="small" id="plot-note"></p>
   <p class="small">The jagged steps come from the prize sizes: one more prize is needed each time the spending passes one. The Selbees' line counts only 3 and 4 matches, at US$50 and US$1,000. They still lost most of one US$18,000 bet, when somebody else won the jackpot and nothing rolled down. Sources: <a href="https://www.cbsnews.com/news/jerry-and-marge-selbee-how-a-retired-couple-won-millions-using-a-lottery-loophole-60-minutes">CBS News</a> and the Huffington Post.</p>
 </section>
