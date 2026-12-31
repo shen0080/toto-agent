@@ -1,0 +1,9 @@
+{
+  "$schema": "https://static.modelcontextprotocol.io/schemas/2025-12-11/server.schema.json",
+  "name": "com.tiobehpio/toto-lottery-prediction",
+  "title": "TOTO Prediction",
+  "description": "Lottery prediction experiment for Singapore TOTO and 4D: results, picks, odds. 18+, free login.",
+  "version": "2.1.0",
+  "websiteUrl": "https://tiobehpio.com/connect.html",
+  "remotes": [{"type": "streamable-http", "url": "https://mcp.tiobehpio.com/member"}]
+}
