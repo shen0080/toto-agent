@@ -254,7 +254,11 @@ $('chart').addEventListener('click', e => {
 $('bet').innerHTML = G.options();
 $('own-bazi').insertAdjacentHTML('afterend', Object.keys(Bazi.WAYS).slice(1).map(k => `<div class="ing"><label for="w-${k}">${esc(NAMES[k][0])}<small></small></label><input type="range" id="w-${k}" data-k="${k}" min="0" max="5" value="0"><output for="w-${k}">${L('off', '关')}</output></div>`).join(''));
 $('ingredients').insertAdjacentHTML('beforeend', G.groups.map(([f, ks], i) => `<details ${i ? '' : 'open'}><summary>${f}</summary>${G.wins?.(ks[0]) ? `<p class="small">${G.invented}</p>` : ''}${ks.map(k => `<div class="ing"><label for="w-${k}">${esc(G.about(k)[0])}<small>${esc(G.about(k)[1])}</small>${G.wins?.(k) ? `<small>${L(`${G.wins(k)} past wins`, `过往中 ${G.wins(k)} 次`)}${G.luck ? L(`, luck ${G.luck(k)}`, `，运气 ${G.luck(k)} 次`) : ''}</small>` : ''}</label><input type="range" id="w-${k}" data-k="${k}" min="0" max="5" value="0"><output for="w-${k}">${L('off', '关')}</output></div>`).join('')}</details>`).join(''));
-const sliders = [...document.querySelectorAll('[data-k]')], mark = s => { s.nextElementSibling.value = +s.value || L('off', '关'); };
+$('ingredients').querySelector('legend').insertAdjacentHTML('afterend', `<p class="small">${L("Strength is how many votes an ingredient gets: 0 is off, 1 a light say, 3 medium, 5 the strongest. Only the comparison matters, so one ingredient alone gives the same numbers at 1 or 5. Higher isn't luckier.", '强度是每种成分的票数：0 为不用，1 最轻，3 适中，5 最重。只看相互比例，单独使用一种成分时，1 和 5 选出的号码相同。数字越高并不代表越幸运。')}</p><p class="small" id="mix-share" aria-live="polite"></p>`);
+const sliders = [...document.querySelectorAll('[data-k]')];
+const share = () => { const on = sliders.filter(s => +s.value).sort((a, b) => b.value - a.value), sum = on.reduce((n, s) => n + +s.value, 0);
+  $('mix-share').textContent = on.length ? L('Share of the votes: ', '票数占比：') + on.map(s => `${G.about(s.dataset.k)?.[0] || s.dataset.k} ${Math.round(100*s.value/sum)}%`).join(comma) : ''; };
+const mark = s => { s.nextElementSibling.value = +s.value || L('off', '关'); share(); };
 sliders.forEach(s => s.addEventListener('input', () => mark(s)));
 const read = () => G.read(Object.fromEntries(sliders.filter(s => +s.value).map(s => [s.dataset.k, +s.value])));
 function fill(name, r) {
