@@ -1,5 +1,5 @@
 # Listing the connector on MCP markets
-Status: a draft. Nothing is listed until Jerry says so.
+Status: Jerry approved publishing on 31 December 2026.
 
 ## The words
 **Name:** TOTO Prediction
