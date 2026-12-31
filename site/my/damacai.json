@@ -1,6 +1,6 @@
 {
  "game": "damacai",
- "updated": "2026-12-31T17:51:49+08:00",
+ "updated": "2026-12-31T18:43:53+08:00",
  "last_draw": 20261230,
  "last": {
   "date": "2026-12-30",
@@ -2056,17 +2056,17 @@
   }
  },
  "training": {
-  "updated": "2026-12-31T17:36:36+08:00",
+  "updated": "2026-12-31T18:36:30+08:00",
   "blocks": 57,
-  "formulas": 9512000,
+  "formulas": 9742000,
   "chance": 0.4,
   "real": {
-   "replays": 640,
-   "average": 0.40016263258143575
+   "replays": 654,
+   "average": 0.4001385377266746
   },
   "fake": {
-   "replays": 640,
-   "average": 0.39982789438892186
+   "replays": 654,
+   "average": 0.3998243080302399
   }
  },
  "live": {
