@@ -47,6 +47,7 @@ if (window.TOTO_ACCOUNTS) {
       // The owner's page (owner.js). The database answers these for the owner and moderators only.
       owner: {
         overview: async () => got(await db.rpc('owner_overview')),
+        visits: async () => got(await db.rpc('owner_visits')),
         members: async (search, skip) => got(await db.rpc('owner_members', {p_search: search || '', p_skip: skip || 0})),
         posts: async before => got(await db.rpc('owner_posts', {p_before: before || null})),
         member: async (id, what) => got(await db.rpc('owner_member', {p_user: id, p_do: what})),

@@ -28,7 +28,9 @@
 <p>Your email address, how you signed in, and, if you use Google or Facebook, the basic profile they share, such as your name and picture. We also store your username, your methods with their numbers and scores, your gut feeling picks, any bets you record, your 八字 if you save it, your forum posts and reports, and how many chat messages you sent each day.</p>
 <p>While you are logged in, your browser keeps your login, username, email address and net score, to show under your name. Logging out removes them. It also remembers the language and the lottery you choose.</p>
 <h2>How we know which country's games to show</h2>
-<p>Until you choose a lottery, the page asks Cloudflare, one of our service providers, which country your connection comes from, and opens that country's games. If there's no answer, it goes by your device's time zone. Your browser keeps only the two-letter country code, until you close the tab. We don't ask for your location, and we don't save your IP address or country.</p>
+<p>Until you choose a lottery, the page asks Cloudflare, one of our service providers, which country your connection comes from, and opens that country's games. If there's no answer, it goes by your device's time zone. Your browser keeps only the two-letter country code, until you close the tab. We don't ask for your location, and we don't save your IP address. We count countries only as daily totals, as described below.</p>
+<h2>How we count visits</h2>
+<p>We count how often each page is opened and how many visits the site gets each day, so the site's owner and moderators can see how busy it is. At the start of a visit, the page asks Cloudflare which country your connection comes from, and we add one to that country's number for the day. We save only these daily numbers, never who you are or your IP address, and the country isn't linked to you or to the pages you open. To tell a new visit from the last one, your browser keeps the time you last opened a page. The request goes to our Supabase service, which may keep technical logs for a short time, such as the network address it came from.</p>
 <h2>What others can see</h2>
 <p>If you reach the top 3, everyone sees your username, the method's name and its score. Anyone can read the forum, with the username of whoever wrote each post. The site's owner and moderators also see when you joined and last logged in, whether you used Google or email, and how many methods and posts you have. The site's pages show nobody else your email address, your 八字, your gut feeling picks, your recorded bets or your method's settings. The gut feeling test shows only totals, without names.</p>
 <h2>What happens to your birth date and time</h2>
@@ -55,6 +57,7 @@
 <script>Lang.page()</script>
 <script src="scene.js" defer></script>
 <script src="menu.js"></script>
+<script src="visit.js"></script>
 <script src="ticker.js"></script>
 </body>
 </html>
