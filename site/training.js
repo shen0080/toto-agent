@@ -29,7 +29,33 @@ const Training = (() => {
   // What each formula of a replay earned: its draws, its average, and the matches it scored above luck, best first. path: [[formula, draws, average, first, last], ...]
   const earned = (path, chance) => { const m = new Map(); for (const [f, n, a] of path) { const k = JSON.stringify(f), x = m.get(k) || {formula: f, draws: 0, sum: 0}; x.draws += n; x.sum += n * a; m.set(k, x); }
     return [...m.values()].map(x => ({formula: x.formula, draws: x.draws, average: x.sum / x.draws, gain: x.sum - x.draws * chance})).sort((a, b) => b.gain - a.gain); };
-  return {code, earned, place, CHANCE, spread, SPREAD_4D, next, state, parts, words, mean, swarm};
+  /* The Hour by hour chart. The zoom stops: the last one is always everything there is, so the slider never gets longer, only its last stop reaches further back.
+     A stop that would show nearly everything anyway is left out. */
+  const HOUR = 36e5, DAY = 24 * HOUR, KEPT = 3 * DAY + HOUR;       // up to 3 days the chart shows single runs, further out whole days, which are kept for good
+  const stops = age => [12 * HOUR, DAY, 3 * DAY, 7 * DAY, 30 * DAY, 91 * DAY, 365 * DAY].filter(x => x < age * .85).concat(Infinity);
+  const sgt = t => new Date(t + 8 * HOUR), monday = t => Math.floor((t + 8 * HOUR + 3 * DAY) / (7 * DAY));
+  // Runs or days put together so that at most room of them fit in the span. Each point: {from, to, t, runs, formulas, real: [replays, average], fake, run}. run is there when it is one single run.
+  const points = (d, span, room) => {
+    const near = span <= KEPT, items = near ? d.runs.map(x => { const t = +new Date(x.ended); return {...x, t, from: t, to: t, runs: 1, run: x}; })
+      : (d.days || days(d.runs)).map(x => { const m = x.day.length === 7, from = +new Date((m ? x.day + '-01' : x.day) + 'T00:00:00+08:00'), n = sgt(from), to = m ? +new Date(Date.UTC(n.getUTCFullYear(), n.getUTCMonth() + 1, 1)) - 8 * HOUR : from + DAY; return {...x, from, to, t: (from + to) / 2, run: null}; });
+    const hours = h => [h * HOUR, t => Math.floor((t + 8 * HOUR) / (h * HOUR))], month = k => t => { const x = sgt(t); return Math.floor((x.getUTCFullYear() * 12 + x.getUTCMonth()) / k); };
+    const sizes = near ? [[HOUR, null], ...[2, 3, 4, 6, 12, 24].map(hours)] : [hours(24), hours(72), [7 * DAY, monday], [14 * DAY, t => Math.floor(monday(t) / 2)], [30.4 * DAY, month(1)], [91 * DAY, month(3)], [182 * DAY, month(6)], [365 * DAY, month(12)], [5 * 365 * DAY, month(60)]];
+    const [size, key] = sizes.find(([z]) => span / z <= room + 1.5) || sizes[sizes.length - 1], out = new Map();
+    items.forEach((x, i) => { const k = key ? key(x.from) : i, a = out.get(k); out.set(k, a ? join(a, x) : x); });
+    return {size, list: [...out.values()], near};
+  };
+  const join = (a, b) => { const both = k => { const n = a[k][0] + b[k][0]; return [n, (a[k][0] * a[k][1] + b[k][0] * b[k][1]) / n]; }, runs = a.runs + b.runs;
+    return {from: a.from, to: b.to, t: (a.t * a.runs + b.t * b.runs) / runs, runs, formulas: a.formulas + b.formulas, real: both('real'), fake: both('fake'), run: null}; };
+  // The same as days() in agent/train.py, for a file saved before days were kept.
+  const days = runs => { const m = new Map(); for (const x of runs) { const day = x.ended.slice(0, 10), a = m.get(day), b = {...x, runs: 1}; m.set(day, {...(a ? join(a, b) : b), day}); } return [...m.values()]; };
+  /* How far luck moves an average of n replays, as one standard deviation. Many replays of one history don't average its luck away, because they all play the same draws.
+     The made-up histories that are replayed again and again show how much of it stays (between). one: how much a single replay varies. */
+  const luck = (twins, one, n) => {
+    const v = Object.entries(twins || {}).filter(([k, [m]]) => k !== 'real' && m >= 3).map(([, [m, sum]]) => [m, sum / m]), mid = mean(v.map(x => x[1]));
+    const between = v.length < 10 ? one * one / 9 : Math.max(0, v.reduce((a, x) => a + (x[1] - mid) ** 2, 0) / (v.length - 1) - one * one * mean(v.map(x => 1 / x[0])));
+    return Math.sqrt(between + one * one / n);
+  };
+  return {stops, points, luck, HOUR, DAY, KEPT, code, earned, place, CHANCE, spread, SPREAD_4D, next, state, parts, words, mean, swarm};
 })();
 if (typeof module !== 'undefined') module.exports = Training;
 else if (document.getElementById('training')) {                    // the home page borrows only the part above
@@ -184,8 +210,7 @@ function hours(d) {
   $('hours-text').textContent = say(`Over all ${many(d.real.replays)} replays since these ingredients were set: ${avg(tot('real'))} matches a draw on real draws, ${avg(tot('fake'))} on made-up draws and ${avg(chance)} by chance. Every real replay goes through the same past draws, so their scores move together and a small lead there isn't evidence.`,
     `自采用现有材料以来共 ${many(d.real.replays)} 次重演：真实开彩每期平均对中 ${avg(tot('real'))} 个，虚构开彩 ${avg(tot('fake'))} 个，运气为 ${avg(chance)} 个。真实开彩的每次重演都经过同样的过往开彩，得分会一同变动，所以小幅领先不算证据。`);
   $('hours-key').innerHTML = SIDES.map(([k, t]) => `<span class="is-${k}">${tag(k)}${t}</span>`).join('') + `<span><i class="dash"></i>${L('chance', '运气')}</span><span><i class="zone"></i>${L('where luck usually lands', '运气通常的范围')}</span>`;
-  $('hours-table').innerHTML = `<table><thead><tr>${[L('Run ended', '结束时间'), L('Formulas', '公式'), SIDES[0][1], SIDES[1][1], L('Details', '详情')].map(t => `<th scope="col">${t}</th>`).join('')}</tr></thead><tbody>${[...u].reverse().map(x => `<tr><td>${day(x.ended)}, ${clock(x.ended)}</td><td>${many(x.formulas)}</td><td>${avg(x.real[1])}</td><td>${avg(x.fake[1])}</td><td><a href="${page()}-run.html?game=${game.id}&run=${Training.code(x.ended)}">${L('Open', '打开')}<span class="sr"> ${day(x.ended)}, ${clock(x.ended)}</span></a></td></tr>`).join('')}</tbody></table>`;
-  chart(u);
+  chart(d);
   if (BACK && !hours.went) { hours.went = true; pick(BACK); rest($('hours-plot')); }
 }
 // Back from the page of one run, by its link or the browser's own button: the chart is in view again with that run picked.
@@ -200,35 +225,96 @@ const open = x => { const code = Training.code(x.ended); leave(code); location.h
 $('hours-table')?.addEventListener('click', e => { const a = e.target.closest('a'); if (a && !e.ctrlKey && !e.metaKey && !e.shiftKey) leave(new URL(a.href).searchParams.get('run')); });
 let pick = () => {};                                              // picks a run on the chart by its code
 let draws = 749;                                                  // blind draws in one replay
-function chart(u) {
-  const box = $('hours-plot'), w = box.clientWidth, H = 280, l = 48, r = 14, t = 14, b = 34; if (!w) return;
-  const T = u.map(x => +new Date(x.ended)), luck = x => 1.96 * (game.digits ? Training.SPREAD_4D(draws) : Training.spread(game.balls, draws)) / Math.sqrt(x.real[0]), span = Math.max(T[T.length - 1] - T[0], 36e5), off = Math.max(.012 * fine(), ...u.flatMap(x => [Math.abs(x.real[1] - chance), Math.abs(x.fake[1] - chance), luck(x)])) * 1.1;
-  const X = v => u.length === 1 ? (l + w - r) / 2 : l + 8 + (v - T[0]) / span * (w - l - r - 16), Y = v => t + (chance + off - v) / (2 * off) * (H - t - b);
-  const band = u.map((x, i) => `${X(T[i])},${Y(chance + luck(x))}`).concat(u.map((x, i) => `${X(T[i])},${Y(chance - luck(x))}`).reverse()).join(' ');
-  let s = [-.8, .8].map(k => chance + k * off).map(v => `<line class="grid" x1="${l}" x2="${w - r}" y1="${Y(v)}" y2="${Y(v)}"/><text x="0" y="${Y(v) + 5}">${avg(v)}</text>`).join('') + `<polygon class="luckband" points="${band}"/><line class="chance" x1="${l}" x2="${w - r}" y1="${Y(chance)}" y2="${Y(chance)}"/><text x="0" y="${Y(chance) + 5}">${avg(chance)}</text>`;
-  // A line joins runs that followed each other. A long gap means the timer missed some hours, so the line stops there.
-  for (const [k] of [...SIDES].reverse()) s += `<path class="line is-${k}" d="${u.map((x, i) => `${i && T[i] - T[i - 1] < 2.5 * 36e5 ? 'L' : 'M'}${X(T[i])} ${Y(x[k][1])}`).join('')}"/>` + u.map((x, i) => `<circle class="spot is-${k}" cx="${X(T[i])}" cy="${Y(x[k][1])}" r="${u.length > 40 ? 3 : 5}"/>`).join('');
-  let edge = -Infinity; u.forEach((x, i) => { const p = X(T[i]), lastOne = i === u.length - 1; if ((p - edge > 84 && (lastOne || X(T[u.length - 1]) - p > 84)) || lastOne) { s += `<text x="${p}" y="${H - 8}" text-anchor="${lastOne && u.length > 1 ? 'end' : i || u.length === 1 ? 'middle' : 'start'}">${clock(x.ended)}</text>`; edge = p; } });
-  box.innerHTML = `<svg height="${H}" viewBox="0 0 ${w} ${H}" role="img" aria-label="${say('Average matches a draw in each run, on real and made-up draws. The table below has the numbers.', '每次训练在真实与虚构开彩上的每期平均对中数，数字见下方表格。')}">${s}<line class="grid cross" y1="${t}" y2="${H - b}" visibility="hidden"/></svg>`;
-  // A mouse sees the numbers first, and a click opens the run. On a phone the points are only a few pixels apart, so a tap picks the
-  // nearest one and the bar under the chart opens it or steps to the run beside it. The device's own word for what it is can be wrong, so any touch counts.
-  const svg = box.querySelector('svg'), cross = box.querySelector('.cross'); let touch = matchMedia('(any-pointer: coarse)').matches && !matchMedia('(any-hover: hover)').matches, shown = -1, bar = null;
-  const at = e => { const b = box.getBoundingClientRect(); return [e.clientX - b.left, e.clientY - b.top]; }, close = far => u.reduce((a, x, i) => far(i) < far(a) ? i : a, 0);
-  const over = e => { const [x] = at(e); return close(i => Math.abs(X(T[i]) - x)); }, tapped = e => { const [x, y] = at(e); return close(i => Math.min(...SIDES.map(([k]) => Math.hypot(X(T[i]) - x, Y(u[i][k][1]) - y)))); };
-  const look = i => { const g = u[i]; shown = i; cross.setAttribute('x1', X(T[i])); cross.setAttribute('x2', X(T[i])); cross.setAttribute('visibility', 'visible');
-    hint(box, X(T[i]), Math.min(Y(g.real[1]), Y(g.fake[1])), `${day(g.ended)}, ${clock(g.ended)}<br>${SIDES.map(([k, n]) => `${tag(k)}<b>${avg(g[k][1])}</b> ${n}`).join('<br>')}${touch ? '' : `<br><em>${L('Click to see its formulas', '点击查看公式')}</em>`}`);
-    if (bar) tell(); };
-  const tell = () => { const some = shown >= 0; bar.innerHTML = `<button type="button" class="btn quiet" data-step="-1" aria-label="${L('Training before', '上一次训练')}"${some && shown ? '' : ' disabled'}>‹</button>`
-    + (some ? `<button type="button" class="btn" data-open>${L('See the formulas', '查看公式')}</button>` : `<p>${L('Tap a point to see its formulas', '点一下图上的点，查看公式')}</p>`)
-    + `<button type="button" class="btn quiet" data-step="1" aria-label="${L('Training after', '下一次训练')}"${some && shown < u.length - 1 ? '' : ' disabled'}>›</button>`; };
-  const fingers = () => { touch = true; if (bar) return; bar = document.createElement('div'); bar.className = 'pickbar'; box.append(bar); tell();
-    bar.onclick = e => { const b = e.target.closest('button'); if (!b) return; if ('open' in b.dataset) return open(u[shown]); const step = b.dataset.step; look(shown + +step); (bar.querySelector(`[data-step="${step}"]:enabled`) || bar.querySelector('[data-open]')).focus({preventScroll: true}); }; };
-  if (touch) fingers();
-  box.ontouchstart = fingers;
-  pick = code => { const i = u.findIndex(x => Training.code(x.ended) === code); if (i >= 0) look(i); };
-  svg.onclick = e => touch ? look(tapped(e)) : open(u[over(e)]);
-  svg.onpointermove = e => { if (!touch) look(over(e)); };
-  svg.onpointerleave = () => { if (!touch) { hint(box); cross.setAttribute('visibility', 'hidden'); } };
+const view = {span: 0, end: 0};                                    // how much time the chart shows, and up to when. end 0 follows the newest run
+function chart(d) {
+  const box = $('hours-plot'), w = box.clientWidth, H = 280, l = game.digits ? 56 : 48, r = 14, t = 14, b = 34, {HOUR, DAY, KEPT} = Training; if (!w) return;
+  const room = Math.max(12, Math.floor((w - l - r - 16) / 22)), runs = d.runs, one = game.digits ? Training.SPREAD_4D(draws) : Training.spread(game.balls, draws);
+  const everything = Training.points(d, 1e12, 1e6).list, newest = +new Date(runs[runs.length - 1].ended), oldestRun = +new Date(runs[0].ended), first = everything.reduce((a, p) => a + p.runs, 0) > runs.length ? Math.min(everything[0].from, oldestRun) : oldestRun, age = Math.max(newest - first, HOUR);
+  const stops = Training.stops(age), short = {[12 * HOUR]: L('12h', '12时'), [DAY]: L('24h', '24时'), [3 * DAY]: L('3d', '3天'), [7 * DAY]: L('1w', '1周'), [30 * DAY]: L('1m', '1月'), [91 * DAY]: L('3m', '3月'), [365 * DAY]: L('1y', '1年'), [Infinity]: L('All', '全部')},
+    long = {[12 * HOUR]: L('12 hours', '12 小时'), [DAY]: L('24 hours', '24 小时'), [3 * DAY]: L('3 days', '3 天'), [7 * DAY]: L('1 week', '1 周'), [30 * DAY]: L('1 month', '1 个月'), [91 * DAY]: L('3 months', '3 个月'), [365 * DAY]: L('1 year', '1 年'), [Infinity]: L('everything', '全部')};
+  // It opens on the longest of 12 and 24 hours that still shows every run by itself.
+  if (!stops.includes(view.span)) view.span = [DAY, 12 * HOUR].find(x => stops.includes(x) && x / HOUR <= room + 1.5) || (stops.includes(12 * HOUR) ? 12 * HOUR : Infinity);
+  let pts, vis, size, near, from, to, start, off, shown = -1, dragging = false, touch = matchMedia('(any-pointer: coarse)').matches && !matchMedia('(any-hover: hover)').matches;
+  box.innerHTML = `<div class="span"><button type="button" class="btn quiet" data-move="-1">‹ ${L('Earlier', '更早')}</button><b aria-live="polite"></b><button type="button" class="btn quiet" data-move="1">${L('Later', '更近')} ›</button></div><div class="hourly"></div>`
+    + (stops.length > 1 ? `<div class="zoom" style="--n:${stops.length}"><label for="zoom">${L('Zoom', '缩放')}</label><input id="zoom" type="range" min="0" max="${stops.length - 1}" step="1"><div class="stops">${stops.map((x, i) => `<button type="button" tabindex="-1" data-stop="${i}" title="${long[x]}">${short[x]}</button>`).join('')}</div></div>` : '') + '<div class="pickbar" hidden></div>';
+  const draw = box.querySelector('.hourly'), bar = box.querySelector('.pickbar'), slide = box.querySelector('#zoom'), label = box.querySelector('.span b'), [back, on] = box.querySelectorAll('[data-move]');
+  const X = v => l + 8 + (v - from) / (to - from) * (w - l - r - 16), Y = v => t + (chance + off - v) / (2 * off) * (H - t - b), luck = p => 1.96 * (p.run ? one / Math.sqrt(p.real[0]) : Training.luck(d.twins, one, p.real[0]));
+  const year = x => day(x) + (age > 300 * DAY ? ' ' + when(x, {year: 'numeric'}) : ''), month = x => when(x, {month: 'short', year: 'numeric'}), last = p => p.to - (p.runs > 1 || !near ? 1 : 0);
+  // What a point stands for: one run, some hours, a day, or a longer time.
+  const called = p => p.run ? `${day(p.t)}, ${clock(p.t)}` : near ? `${day(p.from)}, ${clock(p.from)} ${L('to', '至')} ${day(p.to) === day(p.from) ? '' : day(p.to) + ', '}${clock(p.to)}` : day(p.from) === day(last(p)) ? year(p.from) : size > 25 * DAY ? month(p.from) + (month(p.from) === month(last(p)) ? '' : ` ${L('to', '至')} ${month(last(p))}`) : `${year(p.from)} ${L('to', '至')} ${year(last(p))}`;
+  const inside = p => Training.stops(age).find(x => x < view.span && x >= (p.to - p.from || 0) * .99 && x < Infinity && (x > KEPT || p.to > oldestRun));      // the closer look that shows what a point is made of
+
+  function set() {                                                // points and window for the zoom now chosen
+    const full = view.span === Infinity, all = full ? age : view.span; near = all <= KEPT; ({list: pts, size} = Training.points(d, all, room));
+    start = near ? Math.max(first, oldestRun) : full ? first : everything.find(p => p.to - p.from < 2 * DAY || all > 300 * DAY)?.from ?? first;
+    const pad = near ? 0 : Math.min(size, all) / 2;
+    to = Math.min(view.end || Infinity, newest); from = full ? start : to - all; if (from < start) { from = start; to = Math.min(newest, start + all); } if (to >= newest) view.end = 0;
+    if (!near && full && pts.length > 1) { from = pts[0].t; to = pts[pts.length - 1].t; } else if (!near) { from += pad; to += pad; }
+    if (to - from < HOUR) { from = (from + to - HOUR) / 2; to = from + HOUR; }
+    vis = pts.map((p, i) => i).filter(i => pts[i].t >= from - 1e3 && pts[i].t <= to + 1e3);
+  }
+  function paint() {
+    set();
+    if (!dragging || !off) off = Math.max(.012 * fine(), ...vis.flatMap(i => [Math.abs(pts[i].real[1] - chance), Math.abs(pts[i].fake[1] - chance), luck(pts[i])])) * 1.1;
+    const v = vis.map(i => pts[i]), edgeOf = k => v.map(p => `${X(p.t)},${Y(chance + k * luck(p))}`), y = n => Math.max(t, Math.min(H - b, Y(n)));
+    let s = [-.8, .8].map(k => chance + k * off).map(n => `<line class="grid" x1="${l}" x2="${w - r}" y1="${Y(n)}" y2="${Y(n)}"/><text x="0" y="${Y(n) + 5}">${avg(n)}</text>`).join('') + `<polygon class="luckband" points="${edgeOf(1).concat(edgeOf(-1).reverse()).join(' ')}"/><line class="chance" x1="${l}" x2="${w - r}" y1="${Y(chance)}" y2="${Y(chance)}"/><text x="0" y="${Y(chance) + 5}">${avg(chance)}</text>`;
+    // A line joins points that followed each other. A long gap means the timer missed some hours, so the line stops there.
+    for (const [k] of [...SIDES].reverse()) s += `<path class="line is-${k}" d="${v.map((p, i) => `${i && p.t - v[i - 1].t < 2.5 * Math.max(size, p.to - p.from) ? 'L' : 'M'}${X(p.t)} ${y(p[k][1])}`).join('')}"/>` + v.map(p => `<circle class="spot is-${k}" cx="${X(p.t)}" cy="${y(p[k][1])}" r="5"/>`).join('');
+    const tick = p => near ? to - from <= 1.1 * DAY ? clock(p.run ? p.t : p.from) : `${day(p.t)}` : to - from > 300 * DAY ? month(p.t) : day(p.run ? p.t : p.from); let edge = -Infinity, before = '';
+    v.forEach((p, i) => { const x = X(p.t), end = i === v.length - 1, words = tick(p); if (words !== before && (end ? x - edge > 74 : x - edge > 74 && X(v[v.length - 1].t) - x > 74 || !i && v.length > 1)) { s += `<text x="${x}" y="${H - 8}" text-anchor="${v.length === 1 ? 'middle' : end ? 'end' : i ? 'middle' : 'start'}">${words}</text>`; edge = i ? x : x + 26; before = words; } });
+    draw.innerHTML = `<svg height="${H}" viewBox="0 0 ${w} ${H}" role="img" aria-label="${say('Average matches a draw on real and made-up draws over time. The table below has the numbers.', '真实与虚构开彩各时段的每期平均对中数，数字见下方表格。')}"><line class="grid cross" y1="${t}" y2="${H - b}" visibility="hidden"/>${s}</svg>`;
+    const a = v[0], z = v[v.length - 1];
+    label.textContent = !v.length ? '' : near ? `${day(a.from)}, ${clock(a.from)} – ${day(a.from) === day(z.to) ? '' : day(z.to) + ', '}${clock(z.to)}` : [a.from, Math.min(last(z), newest)].map(size > 25 * DAY ? month : year).join(' – ');
+    const whole = view.span === Infinity; back.disabled = whole || vis[0] === undefined || pts.findIndex(p => p.t >= start) >= vis[0]; on.disabled = whole || !view.end;
+    if (slide) { const i = stops.indexOf(view.span); slide.value = i; slide.setAttribute('aria-valuetext', long[view.span]); box.querySelectorAll('[data-stop]').forEach((x, j) => x.classList.toggle('on', i === j)); }
+    if (vis.includes(shown)) look(shown); else if (!dragging) { shown = -1; hint(box); tell(); }
+  }
+  function table() {
+    const v = vis.map(i => pts[i]).reverse();
+    $('hours-table').innerHTML = `<table><thead><tr>${[near && size === HOUR ? L('Run ended', '结束时间') : L('When', '时间'), L('Formulas', '公式'), SIDES[0][1], SIDES[1][1], L('Details', '详情')].map(x => `<th scope="col">${x}</th>`).join('')}</tr></thead><tbody>${v.map(p => `<tr><td>${called(p)}</td><td>${many(p.formulas)}</td><td>${avg(p.real[1])}</td><td>${avg(p.fake[1])}</td><td>${p.run ? `<a href="${page()}-run.html?game=${game.id}&run=${Training.code(p.run.ended)}">${L('Open', '打开')}<span class="sr"> ${called(p)}</span></a>` : L(`${p.runs} ${p.runs === 1 ? 'training' : 'trainings'}`, `${p.runs} 次训练`)}</td></tr>`).join('')}</tbody></table>`;
+  }
+  const update = () => { paint(); if (!dragging) table(); };
+  const zoom = (span, end) => { view.span = span; if (end !== undefined) view.end = end; shown = -1; hint(box); off = 0; update(); };
+  const enter = p => { const span = inside(p); if (span) zoom(span, Math.max((p.from + p.to) / 2 + span / 2, p.to)); };
+  const act = p => p.run ? open(p.run) : enter(p);
+  function look(i) {
+    const p = pts[i], cross = draw.querySelector('.cross'), x = X(p.t); shown = i; cross.setAttribute('x1', x); cross.setAttribute('x2', x); cross.setAttribute('visibility', 'visible');
+    hint(box, x, draw.offsetTop + Math.min(Y(p.real[1]), Y(p.fake[1])), `${called(p)}<br>${SIDES.map(([k, n]) => `${tag(k)}<b>${avg(p[k][1])}</b> ${n}`).join('<br>')}${p.run ? '' : `<br><em>${L(`average of ${p.runs} ${p.runs === 1 ? 'training' : 'trainings'}`, `${p.runs} 次训练的平均`)}</em>`}${touch || !p.run && !inside(p) ? '' : `<br><em>${p.run ? L('Click to see its formulas', '点击查看公式') : L('Click to zoom in', '点击放大')}</em>`}`);
+    tell();
+  }
+  // A mouse sees the numbers first, and a click opens the run. On a phone a tap picks the nearest point, and the bar under the chart opens it or steps to the one beside it.
+  function tell() {
+    bar.hidden = !touch; if (!touch) return;
+    const p = pts[shown], can = p && (p.run || inside(p));
+    bar.innerHTML = `<button type="button" class="btn quiet" data-step="-1" aria-label="${L('Point before', '前一点')}"${p && shown && pts[shown - 1].t >= start ? '' : ' disabled'}>‹</button>`
+      + (can ? `<button type="button" class="btn" data-open>${p.run ? L('See the formulas', '查看公式') : L('Zoom in here', '放大此处')}</button>` : `<p>${p ? L(`Average of ${p.runs} trainings`, `${p.runs} 次训练的平均`) : vis.some(i => pts[i].run) ? L('Tap a point to see its formulas', '点一下图上的点，查看公式') : L('Tap a point for its numbers', '点一下图上的点，查看数字')}</p>`)
+      + `<button type="button" class="btn quiet" data-step="1" aria-label="${L('Point after', '后一点')}"${p && shown < pts.length - 1 ? '' : ' disabled'}>›</button>`;
+  }
+  const show = i => { if (!vis.includes(i)) { view.end = Math.max(pts[i].t + (to - from) / 2, 1); shown = i; update(); } look(i); };
+  bar.onclick = e => { const k = e.target.closest('button'); if (!k || !pts[shown]) return; if ('open' in k.dataset) return act(pts[shown]); const step = k.dataset.step; show(shown + +step); (bar.querySelector(`[data-step="${step}"]:enabled`) || bar.querySelector('button:enabled'))?.focus({preventScroll: true}); };
+  const move = by => { view.end = Math.max(start + 1, (view.end || newest) + by); update(); };
+  back.onclick = () => { shown = -1; move(-.75 * view.span); }; on.onclick = () => { shown = -1; move(.75 * view.span); };
+  if (slide) { slide.oninput = () => zoom(stops[slide.value]); box.querySelector('.stops').onclick = e => { const k = e.target.closest('button'); if (k) zoom(stops[k.dataset.stop]); }; }
+
+  // Any touch counts as a finger, because the device's own word for what it is can be wrong. Dragging sideways moves through time.
+  const at = e => { const q = draw.getBoundingClientRect(); return [e.clientX - q.left, e.clientY - q.top]; }, close = far => vis.reduce((a, i) => a < 0 || far(i) < far(a) ? i : a, -1);
+  const over = e => close(i => Math.abs(X(pts[i].t) - at(e)[0])), tapped = e => { const [x, y] = at(e); return close(i => Math.min(...SIDES.map(([k]) => Math.hypot(X(pts[i].t) - x, Y(pts[i][k][1]) - y)))); };
+  let grab = null, moved = false;
+  box.ontouchstart = () => { if (!touch) { touch = true; tell(); } };
+  draw.onpointerdown = e => { moved = false; if (e.button || view.span === Infinity) return; grab = {x: e.clientX, end: to - (near ? 0 : Math.min(size, view.span) / 2), per: (to - from) / (w - l - r - 16)}; };
+  draw.onpointermove = e => {
+    if (grab && !dragging && Math.abs(e.clientX - grab.x) > 8) { dragging = moved = true; draw.setPointerCapture(e.pointerId); draw.classList.add('held'); shown = -1; hint(box); }
+    if (dragging) { view.end = Math.max(start + 1, grab.end - (e.clientX - grab.x) * grab.per); return paint(); }
+    if (!touch) { const i = over(e); if (i >= 0) look(i); }
+  };
+  const drop = () => { grab = null; if (!dragging) return; dragging = false; draw.classList.remove('held'); update(); };
+  draw.onpointerup = drop; draw.onpointercancel = drop;
+  draw.onpointerleave = () => { if (!dragging) grab = null; if (!touch && !dragging) { shown = -1; hint(box); draw.querySelector('.cross')?.setAttribute('visibility', 'hidden'); } };
+  draw.onclick = e => { if (moved) return void (moved = false); const i = touch ? tapped(e) : over(e); if (i >= 0) touch ? look(i) : act(pts[i]); };
+  pick = code => { const x = runs.find(x => Training.code(x.ended) === code); if (!x) return; const T = +new Date(x.ended);
+    if (!pts.some(p => p.run && p.run.ended === x.ended)) { view.span = stops.find(z => z / HOUR <= room + 1.5) || view.span; view.end = 0; set(); }
+    if (T < from) view.end = T + (to - from) / 2; update(); const i = pts.findIndex(p => p.run && p.run.ended === x.ended); if (i >= 0) look(i); };
+  update();
 }
 
 // ---------- the loop: a light goes round the five steps, and the list beside it follows ----------
@@ -305,18 +391,18 @@ async function past() {
     titled(r);
     story(r, runs); last(data);
     if (!r.real.top[0].path) $('best-text').textContent += L(' This training ran before we kept every formula a replay plays, so only its latest one is shown. That may not be the one that earned the score.', ' 这次训练时尚未保存每次重演所用的全部公式，因此只显示最新的一个，它未必是得分的主要来源。');
-  } catch (e) { console.error(e); $('run-title').textContent = L("We can't show this training", '无法显示这次训练'); $('story').textContent = L('The chart keeps the last 72 trainings, so an older one is gone. Otherwise, try again in a minute.', '图表只保留最近 72 次训练，更早的已移除。若非如此，请稍后再试。'); }
+  } catch (e) { console.error(e); $('run-title').textContent = L("We can't show this training", '无法显示这次训练'); $('story').textContent = L('We keep the formulas of the last 72 trainings, so an older one is gone. The chart still shows its day. Otherwise, try again in a minute.', '我们只保留最近 72 次训练的公式，更早的已移除，但图表仍显示当天的平均。若非如此，请稍后再试。'); }
 }
 
 // Each game has its own training. The last game's numbers go before the next one's are loaded.
 if (RUN && !new URLSearchParams(location.search).get('game')) location.replace(location.pathname.replace('-run', ''));       // no game named, so nothing to open
 else Games.follow(g => {
-  game = g; chance = g.digits ? .4 : 36 / g.balls; shelves = shelfFor(g); INFO = Object.assign({}, ...shelves.map(s => s[1])); data = null; started = 0;
+  game = g; chance = g.digits ? .4 : 36 / g.balls; shelves = shelfFor(g); INFO = Object.assign({}, ...shelves.map(s => s[1])); data = null; started = 0; view.span = view.end = 0;
   if (RUN) return void past();
   ['last', 'best', 'hours'].forEach(i => { $(i).hidden = true; }); $('ring-draws').textContent = ''; $('next').dataset.is = ''; $('next').innerHTML = `<p>${L('Loading the latest training…', '正在载入最新训练…')}</p>`;
   ways(null); shelf(new Set()); load();
 });
 if (!RUN) setInterval(() => data ? tick() : Date.now() - asked > 6e4 && load(), 1000);
 if (!RUN) document.addEventListener('visibilitychange', () => { if (!document.hidden) tick(); });
-let width = innerWidth; addEventListener('resize', () => { if (innerWidth === width || !data) return; width = innerWidth; if (data.last) race(data.last); if (data.runs?.length) chart(data.runs); });
+let width = innerWidth; addEventListener('resize', () => { if (innerWidth === width || !data) return; width = innerWidth; if (data.last) race(data.last); if (data.runs?.length) chart(data); });
 }

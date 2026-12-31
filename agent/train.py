@@ -18,7 +18,7 @@ From hour to hour the agent learns how to search, from practice drills: random d
 Draws 4143 to 4246 stay sealed: no formula is trained or scored on them. The other games have sealed draws too. 4D replays are in fourd/formula4d.py. This never touches saved picks or state.json.
 
 The site's Hourly training page (site/training.js) reads the saved file: "last" is the newest run with its 3 best replays
-on real and on fake draws, and "runs" has one line for each run. The page for one run (training-run.html) reads runs/, see keep().
+on real and on fake draws, "runs" has one line for each run, and "days" one for each day, for good. The page for one run (training-run.html) reads runs/, see keep().
 """
 import datetime as dt, json, os, re, sys, time
 import formulas                       # sets one thread for each process before numpy loads
@@ -31,7 +31,8 @@ from money_score import score
 SETTINGS = dict(block=[25, 50, 100], memory=[300, 600, 10000], size=[6, 12, 18], price=[.0005, .001, .003], debate=[0, 1])
 TESTS, KEEP, WORKERS = 1000, 20, 4    # formulas for each block, best replays kept, replays at once
 TWINS = 20                            # made-up histories. Each is played again and again, just like the one real history
-RUNS, TOP = 72, 3                     # runs kept for the page's chart, best replays shown for the last run
+RUNS, TOP = 72, 3                     # runs kept one by one, best replays shown for the last run
+DAYS = 400                            # days kept one by one. Older ones become months, so the file stays small however many years this runs
 SHARES = {int(k): v for k, v in json.load(open(os.path.join(os.path.dirname(os.path.dirname(os.path.abspath(__file__))), 'toto', 'money_scores.json')))['typical_share'].items()}
 
 
@@ -110,6 +111,22 @@ def line(run):
     return dict(ended=run['ended'], formulas=run['formulas'], **{k: [len(run[k]['scores']), round(sum(run[k]['scores'])/len(run[k]['scores']), 5)] for k in ('real', 'fake')})
 
 
+def days(t):
+    """One line for each day, made from its runs, so the chart can go back to the start after the runs themselves are gone."""
+    if 'days' in t: old, new = [dict(d) for d in t['days']], t['runs'][-1:]
+    else: old, new = [], t['runs']                                                    # from before days were kept
+    def join(a, b, day): return dict(day=day, runs=a['runs']+b['runs'], formulas=a['formulas']+b['formulas'], **{k: [a[k][0]+b[k][0], round((a[k][0]*a[k][1]+b[k][0]*b[k][1])/(a[k][0]+b[k][0]), 7)] for k in ('real', 'fake')})
+    def put(out, x): out[-1:] = [join(out[-1], x, x['day'])] if out and out[-1]['day'] == x['day'] else out[-1:]+[x]
+    for r in new: put(old, dict(day=r['ended'][:10], runs=1, formulas=r['formulas'], real=r['real'], fake=r['fake']))
+    single = [d for d in old if len(d['day']) == 10]
+    if len(single) > DAYS:
+        # whole months only, so no month is part days and part month
+        first = single[-DAYS]['day'][:7]; out = []
+        for d in old: put(out, dict(d, day=d['day'][:7]) if d['day'][:7] < first else d)
+        old = out
+    return old
+
+
 def keep(path, t, run):
     """The run's details, for the page that opens from a point on the chart: runs/GAME'S FILE/TIME.json, one file for each run on the chart.
     The game's own file, which every visitor of the training page loads, goes without the longest parts."""
@@ -152,7 +169,7 @@ def main(path, seconds, game='singapore'):
             if round_ % 2 == 0: play([(n+i, next_(10**6+n+i), 'drill', game) for i in range(WORKERS)]); began_ = time.time()          # a third of the time goes to drills
             n = before+t['real']['replays']; play([(n+i, next_(n+i), real, game) for i in range(WORKERS//2) for real in (True, False)]); round_ += 1
             if sum(r['real'] != 'drill' for r in results) >= least and time.time()+(time.time()-began_) > stop: break
-    t['updated'] = now(); t['last'] = summary(began, t['updated'], results); t['runs'] = (t.get('runs', [])+[line(t['last'])])[-RUNS:]; t['last'] = keep(path, t, t['last'])
+    t['updated'] = now(); t['last'] = summary(began, t['updated'], results); t['runs'] = (t.get('runs', [])+[line(t['last'])])[-RUNS:]; t['days'] = days(t); t['last'] = keep(path, t, t['last'])
     with open(path+'.new', 'w') as f: json.dump(t, f, indent=1)
     os.replace(path+'.new', path)
     print(f"{t['formulas']:,} formulas so far. Real draws: {t['real']}. Fake draws: {t['fake']}")

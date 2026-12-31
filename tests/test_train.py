@@ -101,4 +101,13 @@ for game, bonus in (('star', True), ('power', False), ('supreme', False)):
     assert r['moment']['win'] == [int(i)+1 for i in np.flatnonzero(g.M[g.keys.index(r['moment']['draw'])])] and all(1 <= n <= g.n for n in r['moment']['ticket'])
 assert train.worth('supreme', [1, 2, 3, 4, 50, 51], [1, 2, 3, 4, 5, 6], None) == 78 and train.worth('star', [1, 2, 3, 7, 50, 49], [1, 2, 3, 4, 5, 6], 7) == 17 and train.worth('singapore', [1, 2, 3, 40, 41, 42], [1, 2, 3, 4, 5, 6], 7) == 9
 t6 = formulas.ticket(formulas.lottery('power').keys[-1]+100, dt.date(2027, 3, 3), ['add', 'gap', ['mirror', 'sandpile']], 'power'); assert len(set(t6)) == 12 and max(t6) <= 55
+# One line for each day: nothing is lost when the runs go, and years of them stay few.
+import datetime as dt
+t, t0 = dict(runs=[]), dt.datetime(2026, 12, 29, 1, 15, tzinfo=dt.timezone(dt.timedelta(hours=8))); most = 0
+for h in range(24*800):
+    t['runs'] = (t['runs']+[dict(ended=(t0+dt.timedelta(hours=h)).isoformat(), formulas=10, real=[2, .7+h % 2/10], fake=[3, .8])])[-train.RUNS:]
+    if h == 40: t.pop('days', None)                                                # as on the day this was added
+    t['days'] = train.days(t); most = max(most, len(t['days']))
+d = t['days']; assert sum(x['runs'] for x in d) == 24*800 == sum(x['formulas'] for x in d)/10 and abs(sum(x['real'][0]*x['real'][1] for x in d)/sum(x['real'][0] for x in d)-.75) < 1e-5
+assert most < 450 and [x['day'] for x in d] == sorted({x['day'] for x in d}) and d[0]['day'] == '2026-12' and d[-1]['day'] == '2029-03-08' and not {x['day'] for x in d if len(x['day']) == 7} & {x['day'][:7] for x in d if len(x['day']) == 10}
 print('train: no result seen early, sealed draws untouched')
