@@ -39,6 +39,7 @@ The four 4D games train too (`fourd/formula4d.py`, files `training-4d-GAME.json`
 | `agent/winners.py`, `site/winners.js` | the numbers that won a prize in a real draw, on every game's Winning picks page. Only picks saved before the draw count, and the random rival is left out |
 | `agent/past_wins.py`, `site/past/` | the second part of that page, marked as a test: each method's biggest wins on past draws. Run it again for each game when a method is added |
 | `site/crowd.js`, `toto/new-angles/` | the crowd score on the picks, and the study of players it comes from |
+| `site/bet-size.html`, `toto/bet-size/` | how much to bet: the chance of being ahead for each amount and length of play, beside the lottery that the Selbees beat. `python3 toto/bet-size/bet_size.py DRAWS-ALL.json` works it out again |
 | `schedule.json` | dates of special draws that aren't on a Monday or Thursday, such as `{"4260": "2027-02-12"}` |
 
 ## 4D
