@@ -3,7 +3,7 @@ import contextlib, datetime as dt, io, json, os, random, re, subprocess
 import members as M, replay as R
 from bets import BETS, orders
 from extra import BEST, SOLAR
-from member_methods import ALL, CHECKS, HE_TU, MIXES, ROOT, cast, draw_element, history, member_number, reading, signs, ties
+from member_methods import ALL, CHECKS, HE_TU, MIXES, ROOT, WAYS, cast, draw_element, history, member_number, reading, signs, ties
 from methods import METHODS
 
 H, RES = history(), R.read(); draws = sorted(H); day_of = lambda d: dt.date.fromisoformat(RES[d]['date'])
@@ -15,7 +15,7 @@ rnd = random.Random(1); some = rnd.sample(draws, 40); cases = []
 for _ in range(3000):
     avoid = ''.join(sorted(rnd.sample('0123456789', rnd.choice([0, 0, 1, 3, 5])))); free = [c for c in '0123456789' if c not in avoid]
     own = ''.join(rnd.choice(free) if rnd.random() < .25 else '_' for _ in range(4))
-    w = {m: rnd.randint(1, 5) for m in rnd.sample(METHODS+BEST+SOLAR+['my_bazi']*6, rnd.choice([1, 1, 2, 4, 9]))}
+    w = {m: rnd.randint(1, 5) for m in rnd.sample(METHODS+BEST+SOLAR+[*WAYS]*3, rnd.choice([1, 1, 2, 4, 9]))}
     birth = ([rnd.randrange(60) for _ in range(rnd.choice([3, 4]))], rnd.choice([None, [rnd.choice([1, -1]), rnd.randint(1950, 2020)*100+rnd.randint(1, 12)]]))
     cases.append((dict(weights=w, own=own, avoid=avoid, bet=rnd.choice(BETS), **({'mix': rnd.choice(list(MIXES))} if rnd.random() < .3 else {}), **({'check': rnd.choice(list(CHECKS))} if rnd.random() < .3 else {})), rnd.choice(some), birth))
 mine = [member_number(r, H[d], d, day_of(d), (tuple(p), l and tuple(l))) for r, d, (p, l) in cases]

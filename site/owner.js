@@ -58,7 +58,7 @@ function post(p) {
 const GAME = {toto: 'SG TOTO 6/49', star: 'MY Star 6/50', power: 'MY Power 6/55', supreme: 'MY Supreme 6/58', '4d': 'SG Pools', magnum: 'MY Magnum', sportstoto: 'MY Sports Toto 4D', damacai: 'MY Da Ma Cai'};
 const BET4 = {big: L('Big', '大'), small: L('Small', '小'), ibet: 'iBet Big', system: L('System Big', '系统大')}, MIX = {odd_even: L('half odd, half even', '单双各半'), low_high: L('half low, half high', '大小各半')};
 function recipe(m) {
-  const four = m.side === '4d', r = m.rules, about = k => (four ? Names4D.about(k) : NAMES[k])?.[0] || k, comma = L(', ', '、'), own = k => k === 'my_bazi' ? L('their 八字', '本人八字') : about(k);
+  const four = m.side === '4d', r = m.rules, about = k => (four ? Names4D.about(k) : NAMES[k])?.[0] || k, comma = L(', ', '、'), own = k => /^(my_bazi|bazi_)/.test(k) ? about(k).replace(L('Your', '我的'), L('their', '本人')) : about(k);
   return [Object.entries(r.weights).sort((a, b) => b[1] - a[1]).map(([k, w]) => `${own(k)} ${+w}`).join(comma), four ? r.own !== '____' && L('own digits ', '自选数字 ') + r.own.replace(/_/g, '?') : r.own.length && L('own numbers ', '自选号码 ') + r.own.join(comma),
     r.avoid.length && L('avoids ', '避开 ') + [...r.avoid].join(comma), MIX[r.mix], CHECK[r.check], four ? BET4[r.bet] : r.bet > 6 ? L('System ', '系统 ') + r.bet : L('Ordinary bet', '普通投注')].filter(Boolean).join(L('; ', '；'));
 }

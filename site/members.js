@@ -30,7 +30,7 @@ if (window.TOTO_ACCOUNTS) {
           db.from(FOUR ? 'methods' : 'methods_4d').select('name,rules').is('retired_at', null),
           db.from('methods' + tail).select('created_at').not('retired_at', 'is', null).gt('created_at', new Date(Date.now() - 864e5).toISOString()).order('created_at')]).then(r => r.map(got));
         const email = (await db.auth.getSession()).data.session?.user.email;
-        return {email, name: profile?.display_name, staff: !!(profile?.owner || profile?.moderator), bazi: profile?.bazi, luck: profile?.luck, early: early.map(m => m.created_at), elsewhere: other.filter(m => m.rules.weights.my_bazi).map(m => m.name), methods: methods.map(m => ({...m, tickets: tickets.filter(t => t.method_id === m.id)}))};
+        return {email, name: profile?.display_name, staff: !!(profile?.owner || profile?.moderator), bazi: profile?.bazi, luck: profile?.luck, early: early.map(m => m.created_at), elsewhere: other.filter(m => Object.keys(m.rules.weights).some(k => /^(my_bazi|bazi_)/.test(k))).map(m => m.name), methods: methods.map(m => ({...m, tickets: tickets.filter(t => t.method_id === m.id)}))};
       },
       // The numbers and scores of the member's current methods in one game outside Singapore, newest first.
       abroad: async (game, ids) => { const out = []; for (;;) { const page = got(await db.from('tickets' + tail + '_abroad').select('method_id,draw,date,cost,prize,' + (FOUR ? 'number,bet,hits' : 'numbers,matches')).eq('game', game).in('method_id', ids).order('draw', {ascending: false}).order('method_id').range(out.length, out.length + 999)); out.push(...page); if (page.length < 1000) return out; } },

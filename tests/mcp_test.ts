@@ -3,7 +3,8 @@
 import { Client, StreamableHTTPClientTransport } from "npm:@modelcontextprotocol/client@2.6.0";
 import { exportJWK, generateKeyPair, SignJWT } from "npm:jose@6.2.3";
 import { handle, tooMany } from "../supabase/functions/mcp/index.ts";
-import { nameOf } from "../supabase/functions/mcp/names.ts";
+import { nameOf, OWN } from "../supabase/functions/mcp/names.ts";
+import { Bazi } from "../supabase/functions/mcp/site.ts";
 import { bets4D, FIXED, totoCost, totoGroups } from "../supabase/functions/mcp/rules.ts";
 const ROOT = new URL("..", import.meta.url).pathname, read = (p: string) => Deno.readTextFileSync(ROOT + p);
 const eq = (label: string, a: unknown, b: unknown) => { if (JSON.stringify(a) !== JSON.stringify(b)) throw Error(`${label}:\n${JSON.stringify(a)}\n${JSON.stringify(b)}`); console.log("ok:", label); };
@@ -57,6 +58,7 @@ eq("4D names", Object.keys(D4.next.tickets).filter((k) => !k.includes("+") && na
   eq("TOTO ingredients are the ones the database takes", [...ingredients("toto")].sort(), known("20261230160000_invented_methods.sql"));
   eq("4D ingredients are the ones the database takes", [...ingredients("4d")].sort(), known("20261230230000_four_d_parity.sql"));
 }
+eq("the member's own 八字", [OWN, Object.keys(OWN)], [Object.fromEntries(Object.keys(OWN).map((k) => [k, N[k][0]])), Object.keys(Bazi.WAYS)]);
 eq("lists start with the ticket", Object.keys(D.next.lists).filter((k) => String(D.next.lists[k].slice(0, 6).sort((a: number, b: number) => a - b)) !== String(D.next.tickets[k])), []);
 
 eq("no window left behind for libraries to trip on", "window" in globalThis, false);

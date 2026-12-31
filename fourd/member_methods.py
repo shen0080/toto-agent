@@ -1,13 +1,13 @@
 """Members' 4D methods. A method is a small set of settings, so nothing a member types is ever run.
 
-rules = {"weights": {"moon_phase": 3, ...},   strength 1-5 for any of the 35 methods, or for my_bazi, the member's own 八字 against the draw's
+rules = {"weights": {"moon_phase": 3, ...},   strength 1-5 for any of the 35 methods, or for one of bazi.WAYS, the member's own 八字 against the draw's
          "own":     "8__8",                   their own digit in any of the four places, _ where the ingredients decide
          "avoid":   "4",                      up to 5 digits never to pick, lowest first
          "bet":     "big" | "small" | "ibet" | "system",
          "mix":     "odd_even" | "low_high",         optional: two odd digits and two even, or two from 0 to 4 and two from 5 to 9
          "check":   "plum_blossom" | "bazi_element"} optional: a Chinese reading that can turn a number down
 
-Each ingredient votes with its strength for its digit in each place, as in agent.py. my_bazi votes in every place for the two He Tu digits
+Each ingredient votes with its strength for its digit in each place, as in agent.py. The 八字 ones vote in every place for the two He Tu digits
 of the element the member's 八字 favours for the draw. The digit with the most votes wins; equal votes are settled by a shuffle fixed for the draw.
 With a mix or a check, the number is the one with the most votes among those that pass. If none can pass, the check is dropped, then the mix.
 site/pick4d.js runs the same rule in the browser; test_members.py compares the two.
@@ -17,7 +17,7 @@ from functools import lru_cache
 import numpy as np
 from methods import METHODS, ROOT
 sys.path += [os.path.join(ROOT, 'agent'), os.path.join(ROOT, 'toto', 'divination')]                      # after this folder, so its own modules come first
-from bazi import HE_TU, draw_element
+from bazi import HE_TU, WAYS, draw_element, uses_bazi
 from streams import CYCLE, TRIGRAMS, hexagram
 
 HISTORY = os.path.join(ROOT, 'fourd', 'history_picks.csv')
@@ -75,14 +75,14 @@ def reading(number, date):
 
 
 def member_number(rules, tickets, draw, date, birth=None):
-    """The method's 4D number, or None if nothing it relies on has a pick for this draw. birth is (pillars, luck), for my_bazi only."""
+    """The method's 4D number, or None if nothing it relies on has a pick for this draw. birth is (pillars, luck), for bazi.WAYS only."""
     votes = [[0]*10 for _ in range(4)]
     for m, w in rules['weights'].items():
         if m in tickets:
             for i, c in enumerate(tickets[m]): votes[i][int(c)] += w
-    if 'my_bazi' in rules['weights'] and birth:
-        for x in HE_TU[draw_element(*birth, date)]:
-            for v in votes: v[int(x)] += rules['weights']['my_bazi']
+        elif m in WAYS and birth:
+            for x in HE_TU[WAYS[m](*birth, date)]:
+                for v in votes: v[int(x)] += w
     if '_' in rules['own'] and not any(map(any, votes)): return None
     mix, check = rules.get('mix'), rules.get('check')
     if not mix and not check:

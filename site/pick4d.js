@@ -25,8 +25,8 @@ window.Pick4D = (() => {
   function ticket(rules, next, birth) {
     const votes = Array.from({length: 4}, () => Array(10).fill(0));
     for (const [k, w] of Object.entries(rules.weights)) {
-      if (k !== 'my_bazi') [...next.tickets[k] || ''].forEach((d, i) => { votes[i][d] += w; });
-      else if (birth?.bazi) for (const d of Bazi.DIGITS[Bazi.draw(birth.bazi, birth.luck, next.date).lucky]) for (const v of votes) v[d] += w;
+      if (!Bazi.WAYS[k]) [...next.tickets[k] || ''].forEach((d, i) => { votes[i][d] += w; });
+      else if (birth?.bazi) for (const d of Bazi.DIGITS[Bazi.lucky(k, birth.bazi, birth.luck, next.date)]) for (const v of votes) v[d] += w;
     }
     if (rules.own.includes('_') && !votes.some(v => v.some(x => x))) return null;
     if (rules.mix || rules.check) return best(rules, next, votes);

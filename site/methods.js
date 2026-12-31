@@ -189,15 +189,18 @@ $('mine').addEventListener('submit', async e => {
 const PILLARS = [L('Year', '年柱'), L('Month', '月柱'), L('Day', '日柱'), L('Hour', '时柱')], WHERE = [L('year', '年'), L('month', '月'), L('day', '日'), L('hour', '时')];
 const el = e => ELEMENTS[e], both = p => { const c = Bazi.cell(p); return `<b lang="zh"><i class="${c.stemEl}">${c.stem}</i><i class="${c.branchEl}">${c.branch}</i></b>`; };
 // Names of the methods that use the saved 八字, on this side and the other: a change of 八字 retires them all.
-const usesBazi = () => [...me.methods.filter(m => m.rules.weights.my_bazi).map(m => m.name), ...(me.elsewhere || []).map(n => n + (window.Methods4D ? L(' (TOTO)', '（TOTO）') : L(' (4D)', '（4D）')))];
+const usesBazi = () => [...me.methods.filter(m => Bazi.uses(m.rules)).map(m => m.name), ...(me.elsewhere || []).map(n => n + (window.Methods4D ? L(' (TOTO)', '（TOTO）') : L(' (4D)', '（4D）')))];
+const way = k => $('ingredients').querySelector(`[data-k="${k}"]`);
 let next = null;                                    // the next draw, {draw, date}
 let loaded; const nextDraw = new Promise(done => { loaded = done; }), redraw = () => { loaded(); if (me?.name) { drawCards(); drawBazi(); } };
 Games.use(d => { next = d.next; redraw(); getAbroad(); }, () => { next = null; redraw(); getAbroad(); });
 $('born').max = new Date(Date.now() - 18 * 365.25 * 864e5).toISOString().slice(0, 10);
 function drawBazi() {
-  const x = draft || (me?.bazi && {pillars: me.bazi, luck: me.luck}), w = $('w-bazi');
-  w.disabled = !me?.bazi; if (w.disabled) w.value = 0; mark(w);                    // a method can only use pillars that are saved
-  $('own-bazi-note').textContent = me?.bazi ? NAMES.my_bazi[1] : L('save your 八字 above to use this', '请先在上方保存您的八字');
+  const x = draft || (me?.bazi && {pillars: me.bazi, luck: me.luck}), has = !!me?.bazi;
+  for (const k of Object.keys(Bazi.WAYS)) {                                         // a method can only use pillars that are saved
+    const w = way(k), e = has && next && Bazi.lucky(k, me.bazi, me.luck, next.date); w.disabled = !has; if (!has) w.value = 0; mark(w);
+    w.parentElement.querySelector('small').textContent = !has ? L('save your 八字 above to use this', '请先在上方保存您的八字') : NAMES[k][1] + (e ? L(`. Next draw: ${el(e)}`, `。下一期：${el(e)}`) : '');
+  }
   $('fortune').innerHTML = x ? fortune(x) : '';
   if (!x) return void ($('chart').innerHTML = `<p class="empty">${L('Your four pillars will appear here.', '您的四柱会显示在这里。')}</p>`);
   const b = Bazi.read(x.pillars), side = (c, e) => `<b class="${e}" lang="zh">${c}</b><small>${el(e)}</small>`;
@@ -249,13 +252,14 @@ $('chart').addEventListener('click', e => {
 
 // ---------- the settings form ----------
 $('bet').innerHTML = G.options();
+$('own-bazi').insertAdjacentHTML('afterend', Object.keys(Bazi.WAYS).slice(1).map(k => `<div class="ing"><label for="w-${k}">${esc(NAMES[k][0])}<small></small></label><input type="range" id="w-${k}" data-k="${k}" min="0" max="5" value="0"><output for="w-${k}">${L('off', '关')}</output></div>`).join(''));
 $('ingredients').insertAdjacentHTML('beforeend', G.groups.map(([f, ks], i) => `<details ${i ? '' : 'open'}><summary>${f}</summary>${G.wins?.(ks[0]) ? `<p class="small">${G.invented}</p>` : ''}${ks.map(k => `<div class="ing"><label for="w-${k}">${esc(G.about(k)[0])}<small>${esc(G.about(k)[1])}</small>${G.wins?.(k) ? `<small>${L(`${G.wins(k)} past wins`, `过往中 ${G.wins(k)} 次`)}${G.luck ? L(`, luck ${G.luck(k)}`, `，运气 ${G.luck(k)} 次`) : ''}</small>` : ''}</label><input type="range" id="w-${k}" data-k="${k}" min="0" max="5" value="0"><output for="w-${k}">${L('off', '关')}</output></div>`).join('')}</details>`).join(''));
 const sliders = [...document.querySelectorAll('[data-k]')], mark = s => { s.nextElementSibling.value = +s.value || L('off', '关'); };
 sliders.forEach(s => s.addEventListener('input', () => mark(s)));
 const read = () => G.read(Object.fromEntries(sliders.filter(s => +s.value).map(s => [s.dataset.k, +s.value])));
 function fill(name, r) {
   $('mname').value = name; $('bet').value = r.bet; G.fill(r);
-  sliders.forEach(s => { s.value = r.weights[s.dataset.k] || 0; mark(s); });
+  sliders.forEach(s => { s.value = s.disabled ? 0 : r.weights[s.dataset.k] || 0; mark(s); });
   $('ingredients').querySelectorAll('details').forEach(d => { d.open = [...d.querySelectorAll('input')].some(s => +s.value); });
 }
 $('suggest').addEventListener('click', act('build-msg', async () => {
@@ -278,7 +282,7 @@ if ($('chat-form')) $('chat-form').addEventListener('submit', async e => {
   try {
     const a = await M.chat([...talk, {role: 'user', content: t}]);
     talk.push({role: 'user', content: t}, {role: 'assistant', content: a.reply}); wait.textContent = a.reply;
-    if (a.method) { fill(a.method.name, a.method.rules); bubble(L(`I've filled in the settings for "${a.method.name}". Change anything you like, then press Save.`, `我已填好“${a.method.name}”的设定。您可以随意修改，然后按保存。`)); }
+    if (a.method) { fill(a.method.name, a.method.rules); bubble(L(`I've filled in the settings for "${a.method.name}". Change anything you like, then press Save.`, `我已填好“${a.method.name}”的设定。您可以随意修改，然后按保存。`)); if (!me?.bazi && Bazi.uses(a.method.rules)) bubble(L('It uses your 八字, which you haven\'t saved yet, so I left that part off. Save your 八字 above, then move its slider.', '它会用到您的八字，但您还没有保存，所以这部分先留空。请先在上方保存八字，再移动对应的滑块。')); }
     if (a.left <= 5) bubble(L(`You have ${a.left} ${a.left === 1 ? 'message' : 'messages'} left today.`, `您今天还可以发送 ${a.left} 条信息。`));
   } catch (x) { wait.textContent = Lang.tr(x.message); mine.remove(); $('say').value = t; } finally { b.disabled = false; }
 });

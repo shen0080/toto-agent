@@ -26,8 +26,7 @@ window.Pick = (() => {
   function ranked(rules, next, birth, keep = []) {
     const d = next.parts;                                          // ties holds every ball once: 49 in Singapore, 50 to 58 in Malaysia
     const balls = d.ties.length, votes = Array(balls + 1).fill(0), add = (ns, w) => { for (const n of ns || []) votes[n] += w; };
-    for (const [k, w] of Object.entries(rules.weights)) if (k !== 'my_bazi') add(next.tickets[k], w);
-    if (rules.weights.my_bazi && birth?.bazi) add(d.elements[Bazi.draw(birth.bazi, birth.luck, next.date).lucky], rules.weights.my_bazi);
+    for (const [k, w] of Object.entries(rules.weights)) { if (!Bazi.WAYS[k]) add(next.tickets[k], w); else if (birth?.bazi) add(d.elements[Bazi.lucky(k, birth.bazi, birth.luck, next.date)], w); }
     add(rules.own, 5); add(keep, 1000);
     if (!votes.some(v => v)) return null;
     const order = d.ties.filter(n => !rules.avoid.includes(n)).sort((a, b) => votes[b] - votes[a]);      // equal votes stay in the order of ties

@@ -30,7 +30,7 @@ const keys = () => `<div class="slots big" aria-label="${L('Your number', '您�
     <div class="feel keys" role="group" aria-label="${L('Digits 0 to 9', '数字 0 至 9')}">${[1, 2, 3, 4, 5, 6, 7, 8, 9, 0].map(n => `<button type="button" data-n="${n}"${picked.length === 4 ? ' disabled' : ''}>${n}</button>`).join('')}</div>
     <p><button type="button" class="btn quiet" data-do="back"${picked.length ? '' : ' disabled'}>${L('Take back the last digit', '取消最后一个数字')}</button></p>`;
 const table = (draws, matches, rate) => `<dl class="facts"><div><dt>${draws[0]}</dt><dd>${draws[1]}</dd></div><div><dt>${FOUR ? L('digits right a draw', '平均每期对位') : L('matches a draw', '平均每期对中')}</dt><dd>${rate.toFixed(2)}</dd></div><div><dt>${FOUR ? L('digits right from luck alone', '单凭运气每期对位') : L('matches a draw from luck alone', '单凭运气每期对中')}</dt><dd>${MEAN.toFixed(2)}</dd></div></dl>`;
-// ---------- 八字 luck index: the member's saved pillars against the next draw's day (luck-index.js) ----------
+// ---------- 八字 luck index: the member's saved pillars against the next draw's day (in bazi.js) ----------
 const PILLAR = [L('year', '年'), L('month', '月'), L('day', '日'), L('hour', '时')], signed = n => n > 0 ? `+${n}` : n < 0 ? `−${-n}` : '0', zh = c => `<b lang="zh">${c}</b>`, many = a => new Intl.ListFormat(LOCALE, {type: 'conjunction'}).format(a);
 function sign(x, day) {
   const mine = x.i === undefined ? '' : zh(Bazi.cell(me.bazi[x.i]).branch), at = PILLAR[x.i], stem = zh(Bazi.cell(me.bazi[2]).stem), d = zh(day.stem), b = zh(day.branch);

@@ -4,7 +4,7 @@ ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__))); sys.path.ins
 import members
 from methods import SIDE, method_ticket
 from recipes import METHODS, rows
-from bazi import bazi_ticket, draw_element
+from bazi import WAYS, draw_element, element_ticket
 from streams import HE_TU
 
 R = {r['draw']: r for r in rows()}
@@ -16,7 +16,7 @@ BASE = dict(weights={}, own=[], avoid=[], bet=6, mix='any', check='none')
 rnd = random.Random(1); draws = list(H)
 for _ in range(1500):
     own = rnd.sample(range(1, 50), rnd.randint(0, 6)); avoid = rnd.sample([n for n in range(1, 50) if n not in own], rnd.randint(0, 18))
-    r = dict(weights={m: rnd.randint(1, 5) for m in rnd.sample([*METHODS, 'my_bazi'], rnd.randint(1, 5))}, own=own, avoid=avoid, bet=rnd.randint(6, 12),
+    r = dict(weights={m: rnd.randint(1, 5) for m in rnd.sample([*METHODS, *WAYS], rnd.randint(1, 5))}, own=own, avoid=avoid, bet=rnd.randint(6, 12),
              mix=rnd.choice(['any', *SIDE]), check=rnd.choice(['none', 'plum_blossom', 'bazi_element']))
     d = rnd.choice(draws); t = method_ticket(r, H[d], d, R[d]['date'], BORN)
     assert len(set(t)) == r['bet'] and not set(t) & set(avoid) and t == method_ticket(r, H[d], d, R[d]['date'], BORN), r
@@ -27,8 +27,8 @@ assert method_ticket(dict(BASE, weights={'sunspots': 1}), {}, 1, dt.date(2026, 1
 
 # a member's own 八字: six numbers with the He Tu digits of the element it favours for that draw, and the element does change
 els = [draw_element(*BORN, R[d]['date']) for d in draws]; assert len(set(els)) > 1
-for d, e in zip(draws, els): assert all(n % 10 in HE_TU[e] for n in bazi_ticket(*BORN, R[d]['date'])), d
-assert method_ticket(dict(BASE, weights={'my_bazi': 3}), H[draws[0]], draws[0], R[draws[0]]['date'], BORN) == sorted(bazi_ticket(*BORN, R[draws[0]]['date']))
+for d, e in zip(draws, els): assert all(n % 10 in HE_TU[e] for n in element_ticket(e, R[d]['date'])), d
+assert method_ticket(dict(BASE, weights={'my_bazi': 3}), H[draws[0]], draws[0], R[draws[0]]['date'], BORN) == sorted(element_ticket(draw_element(*BORN, R[draws[0]]['date']), R[draws[0]]['date']))
 assert method_ticket(dict(BASE, weights={'my_bazi': 3}), H[draws[0]], draws[0], R[draws[0]]['date']) is None
 
 # the job: score what can be scored, save new tickets before the draw only, never twice

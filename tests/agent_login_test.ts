@@ -151,7 +151,7 @@ eq("it removes the 八字", [(await call(a.c, "remove_bazi", { retire_methods: t
 await choose(ann, false, false, false); eq("all off again", [await refused(LOCKED), sql(`select count(*) from agent_choices where user_id = (select id from profiles where display_name = 'Ann_${run}')`)], [[], "0"]);
 eq("Ann puts her 八字 back on the site", (await rpc(ann, "set_bazi", { p_pillars: [6, 17, 59, 0], p_luck: [-1, 199304] })).status, 204);
 for (const g of ["toto", "4d"] as const) {
-  const known = sql(`select pg_get_functiondef('public.rules_ok${g === "4d" ? "_4d" : ""}(jsonb)'::regprocedure)`).match(/known text\[\] := array\[([\s\S]*?)\]/)[1].match(/\w+/g).filter((k: string) => k !== "my_bazi");
+  const known = sql(`select pg_get_functiondef('public.rules_ok${g === "4d" ? "_4d" : ""}(jsonb)'::regprocedure)`).match(/known text\[\] := array\[([\s\S]*?)\]/)[1].match(/\w+/g).filter((k: string) => !/^(my_bazi|bazi_)/.test(k));
   eq(`the ${g} ingredients are the ones the database knows`, ingredients(g).sort(), known.sort());
 }
 

@@ -1,6 +1,6 @@
 // node tests/test_luck_index.js - the 八字 luck index: hand-worked cases, limits, and a fair spread over made-up charts and draws.
 const assert = require('assert'), fs = require('fs'), path = require('path'); globalThis.window = globalThis;
-for (const f of ['bazi.js', 'luck-index.js']) (0, eval)(fs.readFileSync(path.join(__dirname, '../site', f), 'utf8'));
+for (const f of ['bazi.js']) (0, eval)(fs.readFileSync(path.join(__dirname, '../site', f), 'utf8'));
 const S = '甲乙丙丁戊己庚辛壬癸', B = '子丑寅卯辰巳午未申酉戌亥', P = t => t.split(' ').map(x => { for (let i = 0; i < 60; i++) if (S[i % 10] === x[0] && B[i % 12] === x[1]) return i; throw Error(x); });
 const kinds = (a, b) => window.LuckIndex.against(P(a), P(b)).signs.slice(1).map(x => x.kind + (x.i ?? '') + ':' + x.points).join(' ');
 // 1 January 2027 is a 庚辰 day (1 January 2000 was 戊午, and 9,862 days is 22 past a full cycle), and the draw is in its 乙酉 hour

@@ -22,7 +22,7 @@ import replay as R4
 from bets import SINGAPORE, chance as chance_4d, cost as cost_4d, prize as prize_4d
 from checks import day_values
 from games import FOUR, PRIZES_4D, TOTO, toto_prize
-from member_methods import history as history_4d, member_number
+from member_methods import history as history_4d, member_number, uses_bazi
 from money_score import NotPublished, prize, shares_from_draw
 from recipes import rows
 import database as DB
@@ -65,7 +65,7 @@ def parts_of(game, draw, day, rules):
     else: seed = draw; n = 49
     M.streams.BALLS = n; count, lucky = day_values(day) if rules['check'] != 'none' else (0, None)
     return dict(ties=[int(i)+1 for i in np.argsort(-np.random.default_rng(seed).random(n))], count=count, lucky=lucky,
-                elements={e: lotto.element_ticket.__wrapped__(e, day) for e in M.streams.CYCLE} if 'my_bazi' in rules['weights'] else {})
+                elements={e: lotto.element_ticket.__wrapped__(e, day) for e in M.streams.CYCLE} if uses_bazi(rules) else {})
 
 
 def paid(game, t, bet, r, amounts):
@@ -78,7 +78,7 @@ def paid(game, t, bet, r, amounts):
 
 
 def test(game, rules, birth=None, data=None, amounts=None):
-    """How the method would have done, or None if it never had numbers. birth is (pillars, luck), for my_bazi only."""
+    """How the method would have done, or None if it never had numbers. birth is (pillars, luck), for bazi.WAYS only."""
     h, results = data or past(game); four = game == '4d' or game in FOUR; bet = rules['bet']; played, luck, spent, won = [], 0., 0, []
     for d, tickets in h.items():
         r = results[d]; day = dt.date.fromisoformat(r['date'])
@@ -121,7 +121,7 @@ def sync():
         todo = [(t, m) for t in SIDES for m in DB.every(f'{t}?select=id,user_id,rules&retired_at=is.null&past=is.null&order=id') if (t, m['id']) not in tried]
         if not todo: break
         born = {}
-        if any('my_bazi' in m['rules']['weights'] for _, m in todo):
+        if any(uses_bazi(m['rules']) for _, m in todo):
             born = {p['id']: (tuple(p['bazi']), p['luck'] and tuple(p['luck'])) for p in DB.every('profiles?select=id,bazi,luck&bazi=not.is.null&order=id')}
         for t, m in todo:
             tried.add((t, m['id'])); out = {}

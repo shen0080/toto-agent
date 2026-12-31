@@ -15,6 +15,11 @@ export const METHODS: Record<string, string> = {
   time_mirror: "invented by you: reads the history backwards", parallel_worlds: "invented by you: 3,000 random worlds, keeping the closest to recent draws",
   frozen_magnet: "invented by you: numbers pull on each other like magnets", children: "invented by you: averages of two past draws",
   sandpile: "invented by you: drawn numbers drop sand that topples over", ball_diary: "invented by you: what followed each number's last 8 draws",
+  // from the member's own saved BaZi, five ways to choose the helpful element (用神); the site works them out, so the AI never sees the pillars
+  my_bazi: "the member's own BaZi (八字) with 大运 and 流年 against the draw's: supports a weak day master, drains a strong one (扶抑)",
+  bazi_bridge: "own BaZi, 通关: the element that bridges the two strongest that clash, used when the member's luck index for the draw is below 60, otherwise as my_bazi",
+  bazi_season: "own BaZi, 调候: fire for a winter birth, water for a summer one", bazi_medicine: "own BaZi, 病药: the element that controls the most common one",
+  bazi_follow: "own BaZi, 从旺: goes with an element that clearly dominates, otherwise as my_bazi",
 };
 const num = { type: "integer", enum: Array.from({ length: 49 }, (_, i) => i + 1) };
 const obj = (properties: Record<string, unknown>) => ({ type: "object", properties, required: Object.keys(properties), additionalProperties: false });
@@ -42,7 +47,7 @@ ${Object.entries(METHODS).map(([k, v]) => `  ${k}: ${v}`).join("\n")}
 - mix: odd_even for half odd and half even, low_high for half 1-24 and half 25-49, otherwise any.
 - check: plum_blossom or bazi_element changes a pick that the divination rejects, otherwise none.
 It needs at least one ingredient or own number.
-Members can also save their own BaZi (八字) on the same page and add it with the "Your 八字" slider. You can't see it or set it, so tell them to move that slider themselves. Never ask for a birth date or time.
+my_bazi and the four bazi_ settings use the BaZi (八字) the member saved on the same page. You can't see it, but you can add them when the member asks for their own BaZi, 用神, 通关, 调候, 病药, 从旺 or the luck index. Tell them these work only once their 八字 is saved in the section above. bazi_medicine and bazi_follow pull in opposite directions, so suggest only one of them. Never ask for a birth date or time.
 
 When the idea is clear enough, return a method with a short name you suggest (3 to 40 characters, no links or symbols), and say in the reply what each setting does. When it isn't, ask one question and return null. If an idea needs something not listed, say so and offer the closest settings.
 
@@ -79,7 +84,7 @@ export const FORMAT_4D = obj({
     })],
   },
 });
-const SETTINGS = SYSTEM.slice(SYSTEM.indexOf("- own_numbers"), SYSTEM.indexOf("Members can also save their own BaZi")), EXAMPLE = SYSTEM.slice(SYSTEM.lastIndexOf('{"reply"'));
+const SETTINGS = SYSTEM.slice(SYSTEM.indexOf("- own_numbers"), SYSTEM.indexOf("my_bazi and the four bazi_ settings")), EXAMPLE = SYSTEM.slice(SYSTEM.lastIndexOf('{"reply"'));
 /** The same instructions with the 4D settings in place of the TOTO ones, so the honesty and care rules can't drift apart. */
 export const SYSTEM_4D = SYSTEM
   .replace("You are the TOTO agent", "You are the 4D agent").replace("Singapore TOTO numbers (6 from 1 to 49) against random picks", "Singapore 4D numbers (one number from 0000 to 9999) against random picks")

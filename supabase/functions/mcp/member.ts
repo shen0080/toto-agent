@@ -3,7 +3,7 @@
 import { createRemoteJWKSet, jwtVerify } from "npm:jose@6.2.3";
 import { z } from "npm:zod@4.6.7";
 import { type GameId, info, page } from "./games.ts";
-import { findMethod, type Game, ingredients, nameOf } from "./names.ts";
+import { findMethod, type Game, ingredients, nameOf, OWN } from "./names.ts";
 import { totoCost } from "./rules.ts";
 import { Pick, Pick4D } from "./site.ts";
 
@@ -38,7 +38,7 @@ type Any = any;
 const BET4: Record<string, string> = { big: "Big", small: "Small", ibet: "iBet Big", system: "System Big" };
 const NOTE = "Scores use simulated money; nothing is bet. Draws are random, and no method on this site has beaten random picks. Always tell the member so.";
 const describe = (game: Game, r: Any) => ({
-  ingredients: Object.fromEntries(Object.entries(r.weights).map(([k, w]) => [k === "my_bazi" ? MINE : nameOf(game, k), w])),
+  ingredients: Object.fromEntries(Object.entries(r.weights).map(([k, w]) => [OWN[k] ?? nameOf(game, k), w])),
   ...(game === "toto" ? { own_numbers: r.own, avoid_numbers: r.avoid, bet: r.bet > 6 ? `System ${r.bet}, S$${totoCost(Array(r.bet).fill(0))}` : "Ordinary, S$1", ...(r.mix === "any" ? {} : { mix: r.mix }), ...(r.check === "none" ? {} : { check: nameOf("toto", `x+${r.check}`).replace("x with ", "") }) }
     : { own_digits: r.own, avoid_digits: r.avoid, bet: BET4[r.bet], ...(r.mix ? { mix: r.mix } : {}), ...(r.check ? { check: nameOf("4d", `x+${r.check}`).replace("x with ", "") } : {}) }),
 });
@@ -81,9 +81,9 @@ export async function retire(t: string, a: { game: Game; id: number; name: strin
 }
 
 const NAME = z.string().min(3).max(40).describe("The method's name, 3 to 40 characters. Other members can't see it, but the site's owner and moderators can, so no personal details");
-const MINE = "Your 八字";
-const recipe = (g: Game) => z.array(z.object({ name: z.enum([MINE, ...ingredients(g).map((k) => nameOf(g, k))] as [string, ...string[]]), strength: z.number().int().min(1).max(5) })).max(24).default([]).describe(`What the method goes by, each with a strength from 1 to 5. "${MINE}" is the member's own, and works only if they saved it and let you use it`);
-const weights = (g: Game, list: { name: string; strength: number }[]) => Object.fromEntries(list.map((i) => [i.name === MINE ? "my_bazi" : findMethod(g, ingredients(g), i.name)!, i.strength]));
+const MINE = Object.values(OWN);
+const recipe = (g: Game) => z.array(z.object({ name: z.enum([...MINE, ...ingredients(g).map((k) => nameOf(g, k))] as [string, ...string[]]), strength: z.number().int().min(1).max(5) })).max(28).default([]).describe(`What the method goes by, each with a strength from 1 to 5. The ones that start with "Your 八字" use the member's own, and work only if they saved it and let you use it. 通关 bridges the two strongest elements that clash, when the member's luck index is below 60; 调候 balances the season of birth; 病药 controls the most common element; 从旺 follows one that dominates; "Your 八字" alone supports a weak day master or drains a strong one`);
+const weights = (g: Game, list: { name: string; strength: number }[]) => Object.fromEntries(list.map((i) => [Object.keys(OWN).find((k) => OWN[k] === i.name) ?? findMethod(g, ingredients(g), i.name)!, i.strength]));
 const ball = z.number().int().min(1).max(49);
 export const TotoMethod = z.object({
   name: NAME, ingredients: recipe("toto"),
@@ -102,7 +102,7 @@ export const FourDMethod = z.object({
 });
 async function save(t: string, game: Game, name: string, rules: Any) {
   await rpc(t, "agent_save_method", { p_game: game, p_name: name, p_rules: rules });
-  return { saved: true, game, name, ...describe(game, rules), next: await (async () => coming(game, rules, rules.weights.my_bazi ? await birthOf(t) : null))().catch(() => null), note: `A saved method can't be edited, only renamed, or retired from 24 hours after it was saved. Its test on past draws shows on the member's methods page in a few minutes. It also plays the Malaysian ${game === "4d" ? "4D" : "Toto"} games. ${NOTE}` };
+  return { saved: true, game, name, ...describe(game, rules), next: await (async () => coming(game, rules, Object.keys(rules.weights).some((k) => OWN[k]) ? await birthOf(t) : null))().catch(() => null), note: `A saved method can't be edited, only renamed, or retired from 24 hours after it was saved. Its test on past draws shows on the member's methods page in a few minutes. It also plays the Malaysian ${game === "4d" ? "4D" : "Toto"} games. ${NOTE}` };
 }
 export const saveToto = (t: string, a: z.infer<typeof TotoMethod>) => {
   if (!a.ingredients.length && !a.own_numbers.length) throw new Tell("Add at least one ingredient or one number of the member's own.");

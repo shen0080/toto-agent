@@ -6,6 +6,7 @@ are read here, and the 八字 of members whose methods use it, never names or em
 """
 import datetime as dt, json, os, sys
 import database as DB
+from bazi import uses_bazi
 from methods import method_ticket
 from money_score import NotPublished, cost, prize
 from recipes import ROOT, rows
@@ -31,7 +32,7 @@ def sync(now):
         if done: print(f"draw {d}: scored {DB.api('rpc/score_draw', dict(p_draw=d, p_results=done))} member tickets")
     methods = DB.every('methods?select=id,user_id,rules&retired_at=is.null&order=id')
     born = {}
-    if any('my_bazi' in m['rules']['weights'] for m in methods):
+    if any(uses_bazi(m['rules']) for m in methods):
         born = {p['id']: (tuple(p['bazi']), p['luck'] and tuple(p['luck'])) for p in DB.every('profiles?select=id,bazi,luck&bazi=not.is.null&order=id')}
     n = max(results)+1; path = os.path.join(ROOT, 'picks', f'{n}.json')
     if os.path.exists(path):

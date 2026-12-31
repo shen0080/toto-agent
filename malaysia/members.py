@@ -9,7 +9,7 @@ import build_results as B, four, lotto                            # lotto puts a
 from bets import cost as cost_4d, hits, prize as prize_4d, terms
 from checks import CHECKS, redraw
 from games import FOUR, GAMES, PRIZES_4D, TOTO, toto_prize
-from member_methods import draw_element, member_number
+from member_methods import WAYS, member_number, uses_bazi
 from four import with_extra
 from run import HERE, SGT, closes, load
 import streams
@@ -18,10 +18,10 @@ import database as DB
 
 # ---------- a TOTO method's numbers from 50 to 58 balls: the same rule as site/pick.js; test_members.py compares the two ----------
 def ranked(rules, tickets, parts, date, birth=None):
-    """12 numbers, best first, or None if nothing the method relies on has numbers for this draw. birth is (pillars, luck), for my_bazi only."""
+    """12 numbers, best first, or None if nothing the method relies on has numbers for this draw. birth is (pillars, luck), for bazi.WAYS only."""
     n = streams.BALLS = len(parts['ties']); votes = [0]*(n+1)                 # wrap() in the redraw goes by BALLS
     for k, w in rules['weights'].items():
-        for x in tickets.get(k, []) if k != 'my_bazi' else parts['elements'][draw_element(*birth, date)] if birth else []: votes[x] += w
+        for x in tickets.get(k, []) if k not in WAYS else parts['elements'][WAYS[k](*birth, date)] if birth else []: votes[x] += w
     for x in rules['own']: votes[x] += 5
     if not any(votes): return None
     order = sorted((x for x in parts['ties'] if x not in rules['avoid']), key=lambda x: -votes[x])
@@ -75,7 +75,7 @@ def sync_game(game, methods, born, now):
 
 def sync(now):
     methods = {t: DB.every(f'{t}?select=id,user_id,rules&retired_at=is.null&order=id') for t in ('methods', 'methods_4d')}; born, failed = {}, []
-    if any('my_bazi' in m['rules']['weights'] for ms in methods.values() for m in ms):
+    if any(uses_bazi(m['rules']) for ms in methods.values() for m in ms):
         born = {p['id']: (tuple(p['bazi']), p['luck'] and tuple(p['luck'])) for p in DB.every('profiles?select=id,bazi,luck&bazi=not.is.null&order=id')}
     for g in GAMES:                                                          # one game that fails doesn't stop the others
         try: sync_game(g, methods['methods_4d' if g in FOUR else 'methods'], born, now)

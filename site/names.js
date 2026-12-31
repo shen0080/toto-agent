@@ -10,6 +10,11 @@ const NAMES = {
   frozen_magnet: [L('Frozen magnet', '冻结磁体'), L('numbers pull on each other like magnets', '号码如磁铁般互相牵引')], children: [L('Children', '子女'), L('the averages of two past draws', '两期过往号码的平均')], sandpile: [L('Sandpile', '沙堆'), L('drawn numbers drop sand that topples over', '开出的号码落下沙粒，堆高便倒塌')],
   ball_diary: [L('Ball diary', '球的日记'), L("what followed each number's last 8 draws", '每个号码近 8 期之后发生的事')], wind: [L('Wind', '风'), L('pressure from recent draws blows sideways', '近期开彩的气压向两旁吹')], magic_deck: [L('Magic deck', '魔术牌'), L('numbered cards, shuffled by each draw', '编号的牌，由每期结果洗牌')],
   my_bazi: [L('Your 八字', '我的八字'), L('with 大运 and 流年, against the draw', '结合大运、流年与开彩时辰')],
+  // The other ways to choose the helpful element from the member's own 八字 (WAYS in bazi.js).
+  bazi_bridge: [L('Your 八字: 通关', '我的八字：通关'), L('bridges the two strongest elements that clash, when your luck index is below 60', '幸运指数低于 60 时，取两大相克五行之间的通关五行')],
+  bazi_season: [L('Your 八字: 调候', '我的八字：调候'), L('warms a winter birth with fire, cools a summer one with water', '冬生取火暖局，夏生取水润局')],
+  bazi_medicine: [L('Your 八字: 病药', '我的八字：病药'), L('the element that controls the one you have too much of', '以克制过旺五行者为药')],
+  bazi_follow: [L('Your 八字: 从旺', '我的八字：从旺'), L('goes with an element that clearly dominates', '某一五行明显独旺时，顺从其势')],
   chinese_bazi: [L('BaZi', '八字'), L('Four Pillars and Flying Stars', '四柱与飞星')], chinese_iching: [L('I Ching', '易经'), L('Plum Blossom hexagrams', '梅花易数起卦')], western_astrology: [L('Western astrology', '西方占星'), L('Sun, Moon and planet positions', '太阳、月亮与行星位置')],
   western_numerology: [L('Numerology', '数字命理'), L('digits of the draw date', '开彩日期的数字')], indian_vedic: [L('Vedic', '印度占星'), L('lunar mansion and ruling planets', '月宿与主管行星')], egyptian_decans: [L('Egyptian decans', '埃及旬星'), L('the 365-day calendar', '365 天历法')],
   metaphysical_vote: [L('Metaphysics vote', '玄学投票'), L('most-chosen numbers', '最多方法选中的号码')], all_streams_vote: [L('Statistics and metaphysics vote', '统计与玄学投票'), L('most-chosen numbers', '最多方法选中的号码')],

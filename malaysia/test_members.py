@@ -1,6 +1,7 @@
 """python malaysia/test_members.py - members' methods on the Malaysian games: the browser's version of them, and the after-draw job against a stand-in database. Needs node."""
 import contextlib, datetime as dt, io, json, os, random, re, subprocess, tempfile
 import members as M, lotto, streams
+from bazi import WAYS
 from bets import orders
 from games import FOUR, GAMES, TOTO
 from run import ROOT, S, SGT
@@ -14,7 +15,7 @@ for g in TOTO:
         nexts.append(dict(draw=key, date=str(day), tickets={m: sorted(rnd.sample(range(1, n+1), 6)) for m in names}, **lotto.Game.extra(g, key)))
 for _ in range(3000):
     i = rnd.randrange(len(nexts)); n = len(nexts[i]['parts']['ties']); own = rnd.sample(range(1, 50), rnd.choice([0, 0, 1, 3, 6])); rest = [x for x in range(1, 50) if x not in own]
-    rules = dict(weights={m: rnd.randint(1, 5) for m in rnd.sample(names+['my_bazi']*8, rnd.choice([1, 1, 2, 4, 9]))}, own=own, avoid=rnd.sample(rest, rnd.choice([0, 0, 2, 9, 18])),
+    rules = dict(weights={m: rnd.randint(1, 5) for m in rnd.sample(names+[*WAYS]*3, rnd.choice([1, 1, 2, 4, 9]))}, own=own, avoid=rnd.sample(rest, rnd.choice([0, 0, 2, 9, 18])),
                  bet=rnd.choice([6, 6, 7, 9, 12]), mix=rnd.choice(['any', 'odd_even', 'low_high']), check=rnd.choice(['none', 'plum_blossom', 'bazi_element']))
     cases.append([rules, i, [[rnd.randrange(60) for _ in range(rnd.choice([3, 4]))], rnd.choice([None, [rnd.choice([1, -1]), rnd.randint(1950, 2020)*100+rnd.randint(1, 12)]])]])
 js = 'globalThis.window = globalThis;'+''.join(open(os.path.join(ROOT, 'site', f)).read()+'\n;' for f in ('bazi.js', 'pick.js'))+'''

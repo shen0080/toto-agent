@@ -38,3 +38,4 @@ fieldset{border:0;padding:0}details{border-top:1px solid var(--line)}summary{pad
 /* The result on past draws, on each method's card. */
 .mine h4{margin:0;font-size:17px;font-weight:500}.mine .past{margin:16px 0;padding:14px 0;border:solid var(--line);border-width:1px 0}.mine .past p{margin:8px 0 0}.mine .past dl{margin:8px 0}.mine .past details{margin-top:8px}.mine .past ul{list-style:none;margin:6px 0 0;padding:0}.mine .past li{margin:6px 0}.mine .past li small{display:inline-block;white-space:nowrap}
 .mine [data-do=retire]{font-variant-numeric:tabular-nums}
+#ingredients>.ing{padding:7px 0}

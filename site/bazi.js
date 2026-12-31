@@ -77,5 +77,60 @@ window.Bazi = (() => {
     const theirs = chart(date, '18:30').pillars, now = era(pillars, luck, +date.slice(0, 7).replace('-', ''));
     return {era: now, theirs, ...favour(pillars, now ? [now.pillar, ...theirs] : theirs)};
   }
-  return {chart, luck, era, favour, read, draw, cell, DIGITS, CYCLE};
+  // ---------- five ways to choose the helpful element (用神), each an ingredient of its own; the same rules run in agent/bazi.py ----------
+  // All count the elements as favour() does, with the running 大运 and the draw's pillars. Each element overcomes the one two steps on in CYCLE.
+  // Our own simple versions of the traditional ideas, fixed before they were tried on any draw.
+  const WAYS = {
+    my_bazi: (p, l, date) => draw(p, l, date).lucky,                                           // 扶抑: support a weak day master, drain a strong one
+    // 通关: the element between the two strongest that clash, on days when the luck index is below lucky. Otherwise as my_bazi.
+    bazi_bridge(p, l, date) {
+      const d = draw(p, l, date), n = CYCLE.map(e => d.count[e]); if (LuckIndex.against(p, d.theirs).score >= LuckIndex.LUCKY) return d.lucky;
+      const low = k => Math.min(n[k], n[(k + 2) % 5]), both = k => n[k] + n[(k + 2) % 5]; let best = 0;
+      for (let k = 1; k < 5; k++) if (low(k) > low(best) || low(k) === low(best) && both(k) > both(best)) best = k;
+      return low(best) ? CYCLE[(best + 1) % 5] : d.lucky;
+    },
+    // 调候: fire for a winter birth, water for a summer one, and the scarcer of the two for spring and autumn.
+    bazi_season(p, l, date) { const b = p[1] % 12; if ([11, 0, 1].includes(b)) return 'fire'; if ([5, 6, 7].includes(b)) return 'water'; const {count} = draw(p, l, date); return count.water < count.fire ? 'water' : 'fire'; },
+    // 病药: the element that overcomes the most common one.
+    bazi_medicine: (p, l, date) => CYCLE[(most(p, draw(p, l, date).count) + 3) % 5],
+    // 从旺: the most common element itself, if it is at least two fifths of all. Otherwise as my_bazi.
+    bazi_follow(p, l, date) { const d = draw(p, l, date), k = most(p, d.count); return 5 * d.count[CYCLE[k]] >= 2 * Object.values(d.count).reduce((a, b) => a + b) ? CYCLE[k] : d.lucky; }
+  };
+  const most = (p, count) => [0, 1, 2, 3, 4].map(k => ((p[2] % 10 >> 1) + k) % 5).reduce((a, b) => count[CYCLE[b]] > count[CYCLE[a]] ? b : a);      // a tie goes to the day master's side
+  const lucky = (way, p, l, date) => WAYS[way](p, l, date), uses = rules => Object.keys(rules.weights).some(k => WAYS[k]);
+  return {WAYS, lucky, uses, chart, luck, era, favour, read, draw, cell, DIGITS, CYCLE};
 })();
+/* The 八字 luck index on the gut feeling pages: a member's saved pillars against a draw's own four pillars, out of 100.
+   Worked out in the browser. It starts at 50 and each sign adds or takes away points. The signs are traditional; the points are
+   our own and were fixed before looking at any draw. The 通关 ingredient above uses it too; tests/test_luck_index.js. */
+var LuckIndex = (() => {
+  // The draw day counts most: three times the year, month or hour in the elements, and heavier for the member's own day branch.
+  const WEIGHT = [1, 1, 3, 1], LUCKY = 60, UNLUCKY = 40, mod = (a, n) => (a % n + n) % n;
+  const NOBLE = ['丑未', '子申', '亥酉', '亥酉', '丑未', '子申', '丑未', '午寅', '巳卯', '巳卯'];      // 天乙贵人, by day stem from 甲
+  function branches(a, b) {
+    if (mod(a - b, 12) === 6) return ['clash', -12, -18];                       // 六冲
+    if ((a + b) % 12 === 1) return ['pair', 8, 12];                             // 六合
+    if (mod(a - b, 4) === 0 && a !== b) return ['trio', 4, 6];                  // two of a 三合
+    if ((a + b) % 12 === 7) return ['harm', -6, -10];                            // 六害
+    return null;
+  }
+  function against(pillars, theirs) {
+    const {strong, master} = Bazi.read(pillars), me = Bazi.CYCLE.indexOf(master), stem = pillars[2] % 10, day = theirs[2], signs = [];
+    // A strong day master is helped by the three elements that drain it, a weak one by the two that support it.
+    // The good and bad steps differ so that both kinds of chart average the same.
+    const good = (strong ? [1, 2, 3] : [4, 0]).map(k => Bazi.CYCLE[(me + k) % 5]), [up, down] = strong ? [2, -3] : [3, -2];
+    let sum = 0, helpful = 0;
+    theirs.forEach((p, i) => { const c = Bazi.cell(p); for (const e of [c.stemEl, c.branchEl]) { const ok = good.includes(e); helpful += ok; sum += WEIGHT[i] * (ok ? up : down); } });
+    signs.push({kind: 'elements', helpful, good, points: Math.round(sum * 8 / 12)});
+    const gap = mod(day % 10 - stem, 10);
+    if (gap === 5) signs.push({kind: 'bond', mine: stem, points: 8});          // 五合
+    if (gap === 6) signs.push({kind: 'attack', mine: stem, points: -8});        // 七杀
+    if (NOBLE[stem].includes(Bazi.cell(day).branch)) signs.push({kind: 'noble', points: 8});
+    pillars.forEach((p, i) => { const x = branches(p % 12, day % 12); if (x) signs.push({kind: x[0], i, points: x[i === 2 ? 2 : 1]}); });
+    const score = Math.max(0, Math.min(100, 50 + signs.reduce((s, x) => s + x.points, 0)));
+    return {score, verdict: score >= LUCKY ? 'lucky' : score < UNLUCKY ? 'unlucky' : 'even', signs, theirs};
+  }
+  // date: the draw's day, '2027-01-01'. Draws start at 6.30pm.
+  return {against, on: (pillars, date) => against(pillars, Bazi.chart(date, '18:30').pillars), LUCKY, UNLUCKY};
+})();
+window.LuckIndex = LuckIndex;

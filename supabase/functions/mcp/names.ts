@@ -13,6 +13,9 @@ const TOTO: Record<string, string> = { ...SHARED, hot_all: "Hot numbers", overdu
 const FOUR_D: Record<string, string> = { ...SHARED, hot_digits: "Hot digits", hot_number: "Hot number", overdue_number: "Overdue number" };
 const CHECK: Record<string, string> = { plum_blossom: "Plum Blossom check", bazi_element: "BaZi check", moon_blocks: "Moon blocks (a coin toss)" };
 
+/** The ingredients that use the member's own 八字, as the methods page names them. */
+export const OWN: Record<string, string> = { my_bazi: "Your 八字", bazi_bridge: "Your 八字: 通关", bazi_season: "Your 八字: 调候", bazi_medicine: "Your 八字: 病药", bazi_follow: "Your 八字: 从旺" };
+
 export type Game = "toto" | "4d";
 
 export function nameOf(game: Game, key: string): string {
