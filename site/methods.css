@@ -40,3 +40,12 @@ fieldset{border:0;padding:0}details{border-top:1px solid var(--line)}summary{pad
 .mine h4{margin:0;font-size:17px;font-weight:500}.mine .past{margin:16px 0;padding:14px 0;border:solid var(--line);border-width:1px 0}.mine .past p{margin:8px 0 0}.mine .past dl{margin:8px 0}.mine .past details{margin-top:8px}.mine .past ul{list-style:none;margin:6px 0 0;padding:0}.mine .past li{margin:6px 0}.mine .past li small{display:inline-block;max-width:100%;overflow-wrap:break-word}
 .mine [data-do=retire]{font-variant-numeric:tabular-nums}
 #ingredients>.ing{padding:7px 0}
+/* Create your own formula */
+#f-form .acts,#f-out .acts{display:flex;flex-wrap:wrap;gap:8px;margin-top:10px}#f-msg{white-space:pre-wrap}#f-ideas{display:grid;gap:8px;margin:18px 0}#f-ideas[hidden]{display:none}#f-ideas h3{font-size:18px;margin:0 0 4px}
+#f-ideas button{text-align:left;font:16px/1.45 var(--text);color:var(--ink);background:rgb(var(--wash)/.06);border:1px solid var(--line);border-radius:14px;padding:12px 16px;min-height:44px;cursor:pointer}#f-ideas button:hover{background:rgb(var(--wash)/.12)}
+#f-out{border-radius:var(--round);background:var(--panel);padding:22px 24px;scroll-margin-top:110px;overflow-wrap:anywhere}#f-out .empty{color:var(--soft);margin:60px auto;max-width:30ch;text-align:center}#f-out h3{font-size:24px}#f-out h3:focus{outline:0}#f-out h4{margin:0 0 8px;font-size:17px;font-weight:500}
+#f-out .past{margin:18px 0;padding:16px 0;border:solid var(--line);border-width:1px 0}#f-out dl{display:flex;flex-wrap:wrap;gap:6px 26px;margin:12px 0}#f-out dt{font-size:15px;color:var(--soft)}#f-out dd{margin:0;font-size:24px;font-variant-numeric:lining-nums tabular-nums}#f-out .past ul{list-style:none;margin:6px 0 0;padding:0}
+#f-out progress{width:100%;height:10px;accent-color:var(--hot)}#f-save-form{display:grid;gap:14px;margin-top:20px}#f-save-form>*{margin-block:0}#f-save{justify-self:start}
+#f-code{font:14px/1.5 ui-monospace,Menlo,Consolas,monospace;margin-top:8px;tab-size:2}.mine pre{white-space:pre-wrap;overflow-wrap:anywhere;font:13px/1.5 ui-monospace,Menlo,Consolas,monospace;max-height:280px;overflow-y:auto}
+@media(max-width:480px){#f-out{padding:18px 16px}}
+#f-nums .mini+.small{margin:8px 0 0}#f-out .past details,#f-out .past+details{border:0}@media(min-width:821px){#formula .make>div:first-child{position:sticky;top:110px}}

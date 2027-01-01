@@ -24,6 +24,7 @@ window.Pick = (() => {
      keep: up to 3 numbers that must stay, such as a dream's, none of them on the method's avoid list.
      Returns 12 numbers, best first, or null if none of the ingredients has numbers for this draw. */
   function ranked(rules, next, birth, keep = []) {
+    if (rules.code) { if (!window.Formula?.known || next.parts.ties.length !== 49) return null; try { return Formula.pick(rules.code, {draws: Object.freeze(Formula.known.filter(x => x.draw < next.draw)), next: Formula.coming(next.draw, next.date)}).slice(0, 12); } catch { return null; } }      // the member's own formula
     const d = next.parts;                                          // ties holds every ball once: 49 in Singapore, 50 to 58 in Malaysia
     const balls = d.ties.length, votes = Array(balls + 1).fill(0), add = (ns, w) => { for (const n of ns || []) votes[n] += w; };
     for (const [k, w] of Object.entries(rules.weights)) { if (!Bazi.WAYS[k]) add(next.tickets[k], w); else if (birth?.bazi) add(d.elements[Bazi.lucky(k, birth.bazi, birth.luck, next.date)], w); }

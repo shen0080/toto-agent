@@ -38,7 +38,7 @@ const TOTO = () => {
   };
 };
 const G = window.Methods4D ? Methods4D($, comma) : TOTO();
-const recipe = r => [Object.entries(r.weights).sort((a, b) => b[1] - a[1]).map(([k, v]) => `${G.about(k)?.[0] || k} ${v}`).join(comma), ...G.recipe(r)].filter(Boolean).join(L('; ', '；'));
+const recipe = r => r.code ? L('Your own formula', '自创公式') : [Object.entries(r.weights).sort((a, b) => b[1] - a[1]).map(([k, v]) => `${G.about(k)?.[0] || k} ${v}`).join(comma), ...G.recipe(r)].filter(Boolean).join(L('; ', '；'));
 // The method's numbers for all bet types. Only the type it was saved with counts for its score.
 function everyBet(m) {
   const list = G.every(m, next, me); if (!list) return `<p>${L(`None of its ingredients has numbers for draw ${+next.draw}.`, `它所用的成分在第 ${+next.draw} 期都没有号码。`)}</p>`;
@@ -112,11 +112,11 @@ function result(m) {
   const g = Games.now, x = m.past?.[gameKey()], n = v => (+v).toLocaleString('en-SG'), end = L('.', '。');
   if (!m.past) return `<h4>${L('Test on past draws', '过往开彩测试')}</h4><p class="testing">${L('Testing now. It usually takes 1 to 2 minutes, and the result appears here by itself.', '正在测试，通常需要 1 至 2 分钟，结果会自动显示在这里。')}</p>`;
   if (!x) return `<h4>${L('Test on past draws', '过往开彩测试')}</h4><p>${L("This method couldn't be tested on this game's past draws.", '这个方法无法用该游戏的过往开彩测试。')}</p>`;
-  const b = barOf(m), ahead = b && +x.beats > +b.beats, same = b && b.bet === String(m.rules.bet);
+  const own = !!m.rules.code, b = barOf(m), ahead = b && +x.beats > +b.beats, same = b && b.bet === String(m.rules.bet);
   const money = x.won === null ? L(`It would have cost ${Games.money(+x.spent)}. ${x.waiting === 1 ? 'One prize amount is' : `${+x.waiting} prize amounts are`} still being collected.`, `总投注 ${Games.money(+x.spent)}，有 ${+x.waiting} 笔奖金数额仍在收集。`)
     : L(`It would have cost ${Games.money(+x.spent)} and won ${Games.money(+x.won)}, so ${Games.cash(+x.won - x.spent)} in all.`, `总投注 ${Games.money(+x.spent)}，奖金 ${Games.money(+x.won)}，合计 ${Games.cash(+x.won - x.spent)}。`);
   return `<h4>${L('Result on past draws', '过往开彩成绩')}</h4><dl><div><dt>${L('Wins', '中奖')}</dt><dd>${n(x.wins)}</dd></div><div><dt>${L('Luck gives', '运气平均')}</dt><dd>${+x.luck}</dd></div><div><dt>${L('Beats random pickers', '胜过随机选号者')}</dt><dd>${Games.share(x.beats)}</dd></div></dl>
-    ${b ? `<p>${ahead ? `<strong>${L('It beats every method on this site, so it counts for the top 3.', '它胜过本站所有方法，可以进入前三名评比。')}</strong> ` : L('Not in the top 3: it has to beat every method on this site. ', '未能进入前三名：须胜过本站所有方法。')}${same ? L(`The best one, ${esc(about(b.method))}, has ${n(b.wins)} wins with this bet type and beats ${Games.share(b.beats)}.`, `其中最好的是“${esc(about(b.method))}”，同一投注类型中 ${n(b.wins)} 次，胜过 ${Games.share(b.beats)}。`) : L(`The best one, ${esc(about(b.method))}, beats ${Games.share(b.beats)}.`, `其中最好的是“${esc(about(b.method))}”，胜过 ${Games.share(b.beats)}。`)}</p>` : ''}
+    ${b ? `<p>${own ? '' : ahead ? `<strong>${L('It beats every method on this site, so it counts for the top 3.', '它胜过本站所有方法，可以进入前三名评比。')}</strong> ` : L('Not in the top 3: it has to beat every method on this site. ', '未能进入前三名：须胜过本站所有方法。')}${same ? L(`${own ? "This site's best method" : 'The best one'}, ${esc(about(b.method))}, has ${n(b.wins)} wins with this bet type and beats ${Games.share(b.beats)}.`, `${own ? '本站最好的方法' : '其中最好的'}是“${esc(about(b.method))}”，同一投注类型中 ${n(b.wins)} 次，胜过 ${Games.share(b.beats)}。`) : L(`${own ? "This site's best method" : 'The best one'}, ${esc(about(b.method))}, beats ${Games.share(b.beats)}.`, `${own ? '本站最好的方法' : '其中最好的'}是“${esc(about(b.method))}”，胜过 ${Games.share(b.beats)}。`)}</p>` : ''}
     <details><summary>${L('More about this test', '测试详情')}</summary><p>${L(`${n(x.draws)} ${esc(g.name)} draws from ${esc(x.first)} to ${esc(x.last)}, simulated. A win is ${window.Methods4D ? 'any prize' : '3 or more matches'}. ${money}`, `${esc(g.name)} 共 ${n(x.draws)} 期，${esc(x.first)} 至 ${esc(x.last)}（模拟）。${window.Methods4D ? '得到任何奖项' : '对中 3 个或以上'}即算中奖。${money}`)}</p>
       ${x.best.length ? `<p>${L('Biggest past wins', '最大的过往中奖')}</p><ul>${x.best.map(pastWin).join('')}</ul>` : ''}</details>
     <p class="small">${L("These draws were already known, so a good result doesn't improve your odds in the next one.", '这些开彩结果早已公布，成绩好并不代表下一期更容易中奖。')}</p>`;
@@ -132,11 +132,14 @@ async function waitForTests() {
   }
   checking = false;
 }
+// A member's own formula: what it does and the formula itself.
+const own = m => m.rules.code ? `${m.rules.about ? `<p>${esc(m.rules.about)}</p>` : ''}<details><summary>${L('The formula', '公式')}</summary><pre>${esc(m.rules.code)}</pre></details>` : '';
 function card(m) {
+  if (Games.now.my && m.rules.code) return `<article data-id="${+m.id}"><h3 tabindex="-1">${esc(m.name)}</h3>${own(m)}<p>${L('Your own formulas work on Singapore TOTO only for now.', '自创公式目前只适用于新加坡 TOTO。')}</p><div class="acts"><button class="btn quiet" data-do="rename">${L('Rename', '改名')}</button>${retireButton(m)}</div><div class="ask"></div></article>`;
   if (Games.now.my) return malaysian(m, Games.now);
   const waiting = G.ready(next) && m.tickets[0]?.draw !== next.draw;        // no numbers saved for the next draw yet
   const done = m.tickets.filter(t => t.prize !== null), last = m.tickets[0], sum = k => done.reduce((s, t) => s + +t[k], 0);
-  return `<article data-id="${+m.id}"><h3 tabindex="-1">${esc(m.name)}</h3>${m.id === fresh ? `<p class="saved">${waiting ? L('Saved. Press “Show my numbers now” to see its numbers for the next draw.', '已保存。按“立即显示我的号码”，即可看到它下一期的号码。') : L('Saved.', '已保存。')}</p>` : ''}<p class="small">${G.bet(m.rules)}${L(', simulated. ', '（模拟）。')}${esc(recipe(m.rules))}${L('.', '。')}</p>
+  return `<article data-id="${+m.id}"><h3 tabindex="-1">${esc(m.name)}</h3>${m.id === fresh ? `<p class="saved">${waiting ? L('Saved. Press “Show my numbers now” to see its numbers for the next draw.', '已保存。按“立即显示我的号码”，即可看到它下一期的号码。') : L('Saved.', '已保存。')}</p>` : ''}<p class="small">${G.bet(m.rules)}${L(', simulated. ', '（模拟）。')}${esc(recipe(m.rules))}${L('.', '。')}</p>${own(m)}
     ${last ? `<p>${L(`Draw ${+last.draw}, ${esc(last.date)}`, `第 ${+last.draw} 期，${esc(last.date)}`)}${last.prize === null ? '' : G.result(last)}</p>${G.saved(last)}${last.prize === null ? `<div class="got">${pass(m, last.numbers || last.number, last)}</div>` : ''}` : L('<p>Its first numbers are saved on the next update, before the next draw.</p>', '<p>它的第一组号码会在下次更新时、下一期开彩前保存。</p>')}
     ${waiting ? `<div class="now" aria-live="polite"><button class="btn" data-do="now">${L('Show my numbers now', '立即显示我的号码')}</button></div>` : ''}
     ${G.ready(next) ? `<details class="all-bets"${open.has(m.id) ? ' open' : ''}><summary>${L('Numbers for every bet type', '每种投注类型的号码')}</summary><div>${open.has(m.id) ? everyBet(m) : ''}</div></details>` : ''}
@@ -286,6 +289,10 @@ $('build').addEventListener('submit', act('build-msg', async () => {
   fresh = me.methods.at(-1).id; drawCards();                        // the form has just got shorter, so take them to the new method instead of leaving them wherever the page ends up
   const a = $('mine').querySelector(`[data-id="${+fresh}"]`); a.scrollIntoView({behavior: 'instant'}); a.querySelector('h3').focus({preventScroll: true});
 }));
+
+// ---------- what formula-ui.js needs ----------
+window.Methods = {next: () => Games.now.my ? null : next, ready: nextDraw, redraw: () => { if (me?.name) drawCards(); }, result, free: () => !$('save').disabled,
+  async save(name, rules, past) { await M.add(name, rules, past); await load(); fresh = me.methods.at(-1).id; drawCards(); const a = $('mine').querySelector(`[data-id="${+fresh}"]`); a.scrollIntoView({behavior: 'instant'}); a.querySelector('h3').focus({preventScroll: true}); }};
 
 // ---------- the chat ----------
 const bubble = (t, mine) => { const p = document.createElement('p'); p.textContent = t; if (mine) p.className = 'me'; $('log').append(p); $('log').scrollTop = 1e6; return p; };
