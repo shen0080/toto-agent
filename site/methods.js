@@ -116,7 +116,7 @@ function result(m) {
   const money = x.won === null ? L(`It would have cost ${Games.money(+x.spent)}. ${x.waiting === 1 ? 'One prize amount is' : `${+x.waiting} prize amounts are`} still being collected.`, `总投注 ${Games.money(+x.spent)}，有 ${+x.waiting} 笔奖金数额仍在收集。`)
     : L(`It would have cost ${Games.money(+x.spent)} and won ${Games.money(+x.won)}, so ${Games.cash(+x.won - x.spent)} in all.`, `总投注 ${Games.money(+x.spent)}，奖金 ${Games.money(+x.won)}，合计 ${Games.cash(+x.won - x.spent)}。`);
   return `<h4>${L('Result on past draws', '过往开彩成绩')}</h4><dl><div><dt>${L('Wins', '中奖')}</dt><dd>${n(x.wins)}</dd></div><div><dt>${L('Luck gives', '运气平均')}</dt><dd>${+x.luck}</dd></div><div><dt>${L('Beats random pickers', '胜过随机选号者')}</dt><dd>${Games.share(x.beats)}</dd></div></dl>
-    ${b ? `<p>${own ? L("Not in the top 3: a method that isn't only a mix of the site's ingredients can't enter yet, because past results can be written into a formula. ", '未列入前三名：公式中可能写入过往结果，因此纯成分组合以外的方法暂不参与排名。') : ahead ? `<strong>${L('It beats every method on this site, so it counts for the top 3.', '它胜过本站所有方法，可以进入前三名评比。')}</strong> ` : L('Not in the top 3: it has to beat every method on this site. ', '未能进入前三名：须胜过本站所有方法。')}${same ? L(`${own ? "This site's best method" : 'The best one'}, ${esc(about(b.method))}, has ${n(b.wins)} wins with this bet type and beats ${Games.share(b.beats)}.`, `${own ? '本站最好的方法' : '其中最好的'}是“${esc(about(b.method))}”，同一投注类型中 ${n(b.wins)} 次，胜过 ${Games.share(b.beats)}。`) : L(`${own ? "This site's best method" : 'The best one'}, ${esc(about(b.method))}, beats ${Games.share(b.beats)}.`, `${own ? '本站最好的方法' : '其中最好的'}是“${esc(about(b.method))}”，胜过 ${Games.share(b.beats)}。`)}</p>` : ''}
+    ${b ? `<p>${ahead && !own ? `<strong>${L('It beats every method on this site.', '它胜过本站所有方法。')}</strong> ` : ''}${same ? L(`This site's best method, ${esc(about(b.method))}, has ${n(b.wins)} wins with this bet type and beats ${Games.share(b.beats)}.`, `本站最好的方法是“${esc(about(b.method))}”，同一投注类型中 ${n(b.wins)} 次，胜过 ${Games.share(b.beats)}。`) : L(`This site's best method, ${esc(about(b.method))}, beats ${Games.share(b.beats)}.`, `本站最好的方法是“${esc(about(b.method))}”，胜过 ${Games.share(b.beats)}。`)}</p>` : ''}
     <details><summary>${L('More about this test', '测试详情')}</summary><p>${L(`${n(x.draws)} ${esc(g.name)} draws from ${esc(x.first)} to ${esc(x.last)}, simulated. A win is ${window.Methods4D ? 'any prize' : '3 or more matches'}. ${money}`, `${esc(g.name)} 共 ${n(x.draws)} 期，${esc(x.first)} 至 ${esc(x.last)}（模拟）。${window.Methods4D ? '得到任何奖项' : '对中 3 个或以上'}即算中奖。${money}`)}</p>
       ${x.best.length ? `<p>${L('Biggest past wins', '最大的过往中奖')}</p><ul>${x.best.map(pastWin).join('')}</ul>` : ''}</details>
     <p class="small">${L("These draws were already known, so a good result doesn't improve your odds in the next one.", '这些开彩结果早已公布，成绩好并不代表下一期更容易中奖。')}</p>`;
@@ -134,6 +134,7 @@ async function waitForTests() {
 }
 // What a TOTO method does, and its formula. One saved before every method had a formula shows the same thing written as one.
 const own = m => window.Methods4D ? '' : `${m.rules.about ? `<p>${esc(m.rules.about)}</p>` : ''}<details><summary>${L('Its formula', '它的公式')}</summary><pre>${esc(m.rules.code || Formula.from(m.rules))}</pre></details>`;
+const TOP3 = L('The top 3 goes by this live record, from 5 draws and 1 win on.', '前三名按这项实战成绩排名，须经过至少 5 期并中奖至少一次。');
 function card(m) {
   if (Games.now.my && m.rules.code) return `<article data-id="${+m.id}"><h3 tabindex="-1">${esc(m.name)}</h3>${own(m)}<p>${L('This method works on Singapore TOTO only for now.', '这个方法目前只适用于新加坡 TOTO。')}</p><div class="acts"><button class="btn quiet" data-do="rename">${L('Rename', '改名')}</button>${retireButton(m)}</div><div class="ask"></div></article>`;
   if (Games.now.my) return malaysian(m, Games.now);
@@ -144,7 +145,7 @@ function card(m) {
     ${waiting ? `<div class="now" aria-live="polite"><button class="btn" data-do="now">${L('Show my numbers now', '立即显示我的号码')}</button></div>` : ''}
     ${G.ready(next) ? `<details class="all-bets"${open.has(m.id) ? ' open' : ''}><summary>${L('Numbers for every bet type', '每种投注类型的号码')}</summary><div>${open.has(m.id) ? everyBet(m) : ''}</div></details>` : ''}
     <div class="past">${result(m)}</div>
-    <h4>${L('Live, since you saved it', '保存后的实战')}</h4><dl><div><dt>${L('Net score', '净得分')}</dt><dd>${cash(sum('prize') - sum('cost')) }</dd></div><div><dt>${L('Draws', '期数')}</dt><dd>${done.length}</dd></div><div><dt>${L('Wins', '中奖')}</dt><dd>${done.filter(t => t.prize > 0).length}</dd></div></dl>
+    <h4>${L('Live, since you saved it', '保存后的实战')}</h4><dl><div><dt>${L('Net score', '净得分')}</dt><dd>${cash(sum('prize') - sum('cost')) }</dd></div><div><dt>${L('Draws', '期数')}</dt><dd>${done.length}</dd></div><div><dt>${L('Wins', '中奖')}</dt><dd>${done.filter(t => t.prize > 0).length}</dd></div></dl><p class="small">${TOP3}</p>
     <div class="acts"><a class="btn quiet" href="tracker.html#add-${+m.id}">${L('Record a bet', '记录投注')}</a><button class="btn quiet" data-do="rename">${L('Rename', '改名')}</button>${retireButton(m)}</div><div class="ask"></div></article>`;
 }
 // The same method on a Malaysian game: its next numbers, and its own score there in RM. tickets are its saved numbers, null while they load.
@@ -165,7 +166,7 @@ function malaysian(m, g) {
       : open ? `<p>${L('None of its ingredients has numbers for this draw.', '它所用的成分在这一期都没有号码。')}</p>` : `<p>${L(`Its ${g.name} numbers for the next draw appear here after the latest result is in, usually by about 10:40pm.`, `最新开彩结果公布后，这里会显示它下一期的 ${g.name} 号码，通常在晚上 10 时 40 分左右。`)}</p>`}
     ${last ? `<p>${L(`Last scored, ${esc(last.date)}: `, `最近计分，${esc(last.date)}：`)}${+last.prize ? L(`won ${Games.money(+last.prize)}`, `中奖 ${Games.money(+last.prize)}`) : L('no prize', '没有中奖')}</p>${balls(four ? last.number : last.numbers)}` : ''}
     <div class="past">${result(m)}</div>
-    ${mine ? `<h4>${L('Live, since you saved it', '保存后的实战')}</h4><dl><div><dt>${L('Net score', '净得分')}</dt><dd>${Games.cash(sum('prize') - sum('cost'))}</dd></div><div><dt>${L('Draws', '期数')}</dt><dd>${done.length}</dd></div><div><dt>${L('Wins', '中奖')}</dt><dd>${done.filter(x => +x.prize > 0).length}</dd></div></dl>` : ''}
+    ${mine ? `<h4>${L('Live, since you saved it', '保存后的实战')}</h4><dl><div><dt>${L('Net score', '净得分')}</dt><dd>${Games.cash(sum('prize') - sum('cost'))}</dd></div><div><dt>${L('Draws', '期数')}</dt><dd>${done.length}</dd></div><div><dt>${L('Wins', '中奖')}</dt><dd>${done.filter(x => +x.prize > 0).length}</dd></div></dl><p class="small">${TOP3}</p>` : ''}
     <p class="small">${L(`This score counts ${esc(g.name)} draws only. Each game has its own score, test and top 3.`, `此得分只计 ${esc(g.name)} 的开彩。每种游戏各有自己的得分、测试和前三名。`)}</p>
     <div class="acts"><button class="btn quiet" data-do="rename">${L('Rename', '改名')}</button>${retireButton(m)}</div><div class="ask"></div></article>`;
 }

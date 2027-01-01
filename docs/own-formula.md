@@ -19,7 +19,7 @@ The two saw different instructions: draws newest first for Gemma, oldest first w
 - A saved method holds `code` (at most 6,000 characters) and `about`; the database checks their shape (`formula_ok`), never the code itself. A mix made by hand is saved as ingredients, as before.
 - `agent/update.py` writes `site/past-draws.json` after each draw. `agent/build_history.py` writes `site/past-methods.json` when a method is added.
 - The connector shows a formula's explanation, but not its next numbers.
+- Top 3: a formula can hold past winning numbers and so fake a perfect past result, so Jerry chose "Count only new draws" for every method (1 January 2027).
 
 ## Left
-1. Top 3: a formula can hold past winning numbers and so fake a perfect past result. Until Jerry decides, a formula stays out; a mix of the site's ingredients counts as before.
-2. The Malaysian Toto games, 4D, and outside data one source at a time.
+1. The Malaysian Toto games, 4D, and outside data one source at a time.

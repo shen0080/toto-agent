@@ -9,7 +9,7 @@ if (window.TOTO_ACCOUNTS) {
     providers,
     gut: {stats: () => open('gut_stats' + tail)},
     top: game => open('top_past', {p_game: game || (FOUR ? '4d' : 'toto')}),      // game: one outside Singapore, by its id in games.js
-    // The best of the site's own methods on past draws, for each bet type of each game: what a member's method has to beat to enter the top 3.
+    // The best of the site's own methods on past draws, for each bet type of each game: shown beside a member's own result.
     bars: () => bars ||= fetch(`${url}/rest/v1/past_bars?select=game,bet,method,wins,luck,beats`, {headers: {apikey: key}}).then(r => { if (!r.ok) throw Error(r.status); return r.json(); }).catch(e => { bars = null; throw e; })
   };
   if (window.supabase) {

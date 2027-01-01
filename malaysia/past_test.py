@@ -1,4 +1,4 @@
-"""Tests members' new methods on past draws of all eight games, for the result on their card and for the top 3. test-methods.yml runs this within
+"""Tests members' new methods on past draws of all eight games, for the result on their card. test-methods.yml runs this within
 a minute of a method being saved, and update.yml runs it too in case that start was missed.
 
     python malaysia/past_test.py             tests every method that has no result yet. Needs SUPABASE_URL and SUPABASE_SECRET_KEY; does nothing without them
@@ -9,8 +9,8 @@ makes a member's live numbers (members.py), and every ingredient's pick for a pa
 The draws set aside in each game are never used. Only method settings are read, and the 八字 of members whose methods use it, never names or email addresses.
 
 beats is the score: the share of random pickers, playing the same bet type on the same draws, that a method does better than; an equal number of wins counts half.
-So bet types with more numbers have no advantage. A method enters the top 3 only if its share is higher than that of every method on this site with
-the same bet type in the same game: the bars below, which the database compares it with (migration past_ranking).
+So bet types with more numbers have no advantage. The bars below are the best of this site's own methods, shown
+beside a member's result. The top 3 doesn't use this test: it counts real draws after a method was saved (migration top3_new_draws).
 """
 import datetime as dt, gzip, itertools, json, os, sys
 from math import comb
@@ -109,7 +109,7 @@ def test(game, rules, birth=None, data=None, amounts=None):
 
 # ---------- the bars ----------
 def bars():
-    """The best of the site's own methods in each game, for each bet type its past test covers. The top 3 uses a game's ordinary bet for the others."""
+    """The best of the site's own methods in each game, for each bet type its past test covers. A card uses a game's ordinary bet for the others."""
     out = []
     def add(game, bet, n, methods):                                   # methods: {name: (wins, luck)}
         s = {m: beats(n, round(l, 1), w) for m, (w, l) in methods.items()}; m = max(s, key=s.get)
