@@ -11,4 +11,5 @@ eq(Live.find('toto', {draw: 4247, date: '2026-12-28'}, Live.same({data: {results
 const ten = n => Array.from({length: 10}, (_, i) => String(n - i)), whole = (consolations, first = '9167') => Live.find('4d', {draw: 1, date: 'x'}, {fourD: [{draw_no: 1, draw_date: 'x', first, second: '0847', third: '5780', starters: ten(4000), consolations}]});
 eq(whole(ten(6000)).starter, ten(4000).sort()); eq(whole(ten(6000)).consolation.length, 10); eq('starter' in whole([...ten(6000).slice(1), '2027']), false); eq(whole(ten(6000), '2027'), null);      // the source's known mistake
 eq(new Date(Live.opens({date: '2026-12-30'})).toISOString(), '2026-12-30T10:30:00.000Z');
+eq(new Date(Live.opens({date: '2027-01-01', time: '21:30'})).toISOString(), '2027-01-01T13:30:00.000Z');
 console.log('live results: all passed');

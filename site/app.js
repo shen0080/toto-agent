@@ -41,8 +41,8 @@ function show(d) {
   // small: the round button in the list of methods
   const pass = (what, list, small) => Share.button({title: `${what}${L(', ', '，')}${title}`, numbers: Bets.text(list, bet), draw: L(`draw ${+n.draw} on ${day(n.date)}`, `第 ${+n.draw} 期，${day(n.date)}`), odds: Bets.said(bet), page: '#picks', small});
   if (n) {
-    const past = Date.now() > new Date(n.date + 'T18:30:00+08:00');
-    $('tray').innerHTML = `<h3>${L(`${past ? 'The' : "Agent's pick for the"} ${esc(day(n.date))} draw`, `${esc(day(n.date))}开彩${past ? '' : '的智能体选号'}`)}</h3><div class="balls">${lists.agent ? Bets.balls(lists.agent, bet) : ''}</div>${lists.agent ? pass(L("The agent's TOTO pick", '智能体的 TOTO 选号'), lists.agent) : ''}
+    const past = Date.now() > Games.opens(n);
+    $('tray').innerHTML = `<h3>${L(`${past ? 'The' : "Agent's pick for the"} ${esc(day(n.date))} draw`, `${esc(day(n.date))}开彩${past ? '' : '的智能体选号'}`)}</h3>${Games.late(n)}<div class="balls">${lists.agent ? Bets.balls(lists.agent, bet) : ''}</div>${lists.agent ? pass(L("The agent's TOTO pick", '智能体的 TOTO 选号'), lists.agent) : ''}
       ${lists.agent ? `<p>${Crowd.line(lists.agent, bet)}</p>` : ''}
       ${lists.agent ? '' : `<p>${L(`${title} numbers start with draw ${n.draw + 1}.`, `${title} 的号码从第 ${n.draw + 1} 期开始提供。`)}</p>`}
       <p>${L(`${title}, ${Bets.sgd(cost)} a draw, simulated.`, `${title}，每期 ${Bets.sgd(cost)}（模拟）。`)}</p>

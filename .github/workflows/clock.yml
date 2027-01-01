@@ -1,5 +1,5 @@
 name: Start owed updates
-# GitHub's timer often starts runs late or drops them, so the database starts this every 10 minutes instead
+# GitHub's timer often starts runs late or drops them, so the database starts this every 10 minutes instead, every 5 from 6pm to midnight
 # (supabase/functions/update-timer); the schedule below is only a backup. This starts the after-draw update when one is owed. The times, and what "owed" means, are in agent/clock.py.
 on:
   schedule:

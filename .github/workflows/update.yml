@@ -1,6 +1,6 @@
 name: After-draw update
 # Scores new results and saves the next picks. It changes little when there is nothing new, so special draws on other days
-# are covered too. clock.yml starts it at 9:37am, 3:07pm, 5:07pm, 6:42pm, 6:52pm, 7:02pm, 7:22pm, 7:52pm, 8:22pm, on a special draw day also 9:42pm to 10:17pm, and 10:37pm Singapore time, or as soon after as GitHub allows.
+# are covered too. clock.yml starts it at 9:37am, 3:07pm, 5:07pm, 6:42pm, 6:52pm, 7:02pm, 7:22pm, 7:52pm, 8:22pm, whenever a source has a new result, and 10:37pm Singapore time, or as soon after as GitHub allows.
 on:
   workflow_dispatch:
   push:
@@ -24,7 +24,7 @@ jobs:
       - run: pip install -r requirements.txt
       - name: Test after a code change
         if: github.event_name == 'push'
-        run: python tests/test_update.py && python tests/test_money_score.py && python tests/test_members.py && python tests/test_pick.py && python tests/test_lists.py && python tests/test_train.py && python fourd/test_formula4d.py && python tests/test_clock.py && python tests/test_prizes.py && python tests/test_winners.py && python tests/test_weekly_thread.py && node tests/test_dream.js && node tests/test_crowd.js && node tests/test_gut.js && node tests/test_luck_index.js && node tests/test_blind_luck.js && node tests/test_training.js && node tests/test_share.js && node tests/test_files.js && node tests/test_formula.js
+        run: python tests/test_update.py && python tests/test_money_score.py && python tests/test_members.py && python tests/test_pick.py && python tests/test_lists.py && python tests/test_train.py && python fourd/test_formula4d.py && python tests/test_clock.py && python tests/test_upcoming.py && python tests/test_prizes.py && python tests/test_winners.py && python tests/test_weekly_thread.py && node tests/test_dream.js && node tests/test_crowd.js && node tests/test_gut.js && node tests/test_luck_index.js && node tests/test_blind_luck.js && node tests/test_training.js && node tests/test_share.js && node tests/test_files.js && node tests/test_formula.js
       - name: Test the 4D pages after a code change            # like the 4D step below, a failure here never stops the TOTO steps
         if: github.event_name == 'push'
         continue-on-error: true

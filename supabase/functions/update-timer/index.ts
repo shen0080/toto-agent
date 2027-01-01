@@ -1,11 +1,11 @@
 // Starts three workflows on GitHub, because GitHub's own timer runs hours late: clock.yml, which starts the site update if
 // one is owed (agent/clock.py), train.yml, the hourly training, and test-methods.yml, which tests members' new methods on past
-// draws. The database calls this every 10 minutes, and as soon as a member saves a method (migration past_ranking).
+// draws. The database calls this every 10 minutes, every 5 from 6pm to midnight, and as soon as a member saves a method (migration past_ranking).
 // It takes no input, leaves the first two alone until their gap has passed, and starts the third only while a method waits
 // for its test and no run is waiting to start, so anyone may call it.
 // GITHUB_UPDATE_KEY may only start this repository's workflows.
 const WORKFLOWS = "https://api.github.com/repos/shen0080/toto-agent/actions/workflows/";
-const GAPS: Record<string, number> = { "clock.yml": 9, "train.yml": 55 }; // minutes since the workflow's latest run
+const GAPS: Record<string, number> = { "clock.yml": 4, "train.yml": 55 }; // minutes since the workflow's latest run
 const env = (k: string) => Deno.env.get(k) ?? "";
 let testing = 0; // when this copy last started a test, so that repeated calls can't start many
 let asked = 0; // when this copy last asked GitHub, so repeated calls don't use up the key's hourly limit

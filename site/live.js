@@ -1,14 +1,14 @@
 /* A new Singapore result on the home page before the site has scored it. The after-draw update brings the checked result, the scores and the next picks;
    until then this reads public copies (github.com/darrentan90/hobeh-draws, which GitHub keeps for up to 5 minutes, and 4dlivetoday.com for TOTO) once a minute while the page is in view.
    It is only shown here. The update does the scoring.
-   Live.watch('toto' | '4d', next, show)   next: the draw the site is waiting for, {draw, date}. show(result) is called once. Live.stop() when another game is chosen. */
+   Live.watch('toto' | '4d', next, show)   next: the draw the site is waiting for, {draw, date, time}, time only for a special draw. show(result) is called once. Live.stop() when another game is chosen. */
 (function (root, make) { if (typeof module === 'object' && module.exports) module.exports = make(); else root.Live = make(); })(typeof self !== 'undefined' ? self : this, () => {
   const FROM = 'https://raw.githubusercontent.com/darrentan90/hobeh-draws/HEAD/latest.json', EVERY = 6e4;
   const MORE = 'https://4dlivetoday.com/api/v1/games/sg_toto?limit=1';      // TOTO only, also for special draws (CC BY 4.0, credited on the page)
   const read = async url => { const r = await fetch(url, {cache: 'no-cache'}); if (!r.ok) throw Error(r.status); return r.json(); };
   /* The second source in the first one's words. */
   const same = file => ({toto: file.data.results.map(r => ({draw_no: +r.draw_no, draw_date: r.date, numbers: r.numbers.map(Number), additional: +r.bonus[0]}))});
-  const opens = next => +new Date(next.date + 'T18:30:00+08:00');
+  const opens = next => +new Date(`${next.date}T${next.time || '18:30'}:00+08:00`);
   /* The awaited draw in the file, or null if it isn't there yet or doesn't look right. */
   function find(side, next, file) {
     const r = (file[side === '4d' ? 'fourD' : 'toto'] || []).find(x => x.draw_no === +next.draw && x.draw_date === next.date); if (!r) return null;

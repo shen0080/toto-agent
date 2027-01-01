@@ -6,7 +6,7 @@ An automatic agent that picks Singapore TOTO numbers before every draw, scores i
 
 ## After every draw
 
-`.github/workflows/update.yml` runs `agent/update.py` four times a day, Singapore time. GitHub's timer often runs late, so the database starts `clock.yml` every 10 minutes (`supabase/functions/update-timer`), which starts any update that is owed, and `agent/check_picks.py` stops a late run from saving picks after a draw has closed. When there is a new result it:
+`.github/workflows/update.yml` runs `agent/update.py` four times a day, Singapore time. GitHub's timer often runs late, so the database starts `clock.yml` every 10 minutes, every 5 from 6pm to midnight (`supabase/functions/update-timer`), which starts any update that is owed and one whenever a source has a result the site lacks, and `agent/check_picks.py` stops a late run from saving picks after a draw has closed. When there is a new result it:
 
 1. fetches the result from two public sources, and stops if they disagree
 2. scores every saved pick: prize money minus the S$1 bet, with 3 or more matches counted as a win (2 plus the additional number is -1)
@@ -40,7 +40,7 @@ The four 4D games train too (`fourd/formula4d.py`, files `training-4d-GAME.json`
 | `agent/past_wins.py`, `site/past/` | the second part of that page, marked as a test: each method's biggest wins on past draws. Run it again for each game when a method is added |
 | `site/crowd.js`, `toto/new-angles/` | the crowd score on the picks, and the study of players it comes from |
 | `site/bet-size.html`, `toto/bet-size/` | how much to bet: the chance of being ahead for each amount and length of play, beside the lottery that the Selbees beat. `python3 toto/bet-size/bet_size.py DRAWS-ALL.json` works it out again |
-| `schedule.json` | dates of special draws that aren't on a Monday or Thursday, such as `{"4260": "2027-02-12"}` |
+| `schedule.json`, `fourd/schedule.json` | special draws, such as `{"4248": "2027-01-01 21:30"}`. `agent/upcoming.py` reads the day and time from the result sources and fills them in; a line can also be added by hand |
 
 ## 4D
 

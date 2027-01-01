@@ -19,6 +19,7 @@ from methods import browser_parts
 from money_score import NotPublished, cost, prize, score as money, shares_from_draw
 from recipes import META, METHODS, P_WIN, ROOT, SKY, STAT, Record, rows
 from toto_agent import load as load_draws
+import upcoming
 from winners import showcase
 from checks import cast
 from streams import TRIGRAMS, hexagram
@@ -107,14 +108,15 @@ def new_results(found, known):
 
 
 def next_draw(last_draw, last_date, overrides):
-    """Draws are on Mondays and Thursdays at 6:30pm. Special draws go in schedule.json: {"4260": "2027-02-12"}."""
+    """Draws are on Mondays and Thursdays at 6:30pm. Special draws are in schedule.json (upcoming.py)."""
     n = last_draw+1
-    if str(n) in overrides: return n, dt.date.fromisoformat(overrides[str(n)])
+    if str(n) in overrides: return n, dt.date.fromisoformat(overrides[str(n)][:10])
     d = last_date+dt.timedelta(days=1)
     while d.weekday() not in (0, 3): d += dt.timedelta(days=1)
     return n, d
 
 
+# Picks close at 6:30pm even if a special draw is later that evening.
 def draw_time(d): return dt.datetime(d.year, d.month, d.day, 18, 30, tzinfo=SGT)
 
 
@@ -332,7 +334,7 @@ def site_data(state, known, now):
         saved = 'lists' in nxt; nxt = with_extra(nxt)          # a draw saved before a bet type or method was added can still show it, unscored
         lists = nxt.get('lists', {})
         nxt = {**nxt, 'lists_saved': saved, 'any_wins': {b: any_win([t[:size] for t in lists.values()], 100000) for b, size in BETS.items() if lists and b != '6'}}
-        nxt = {**nxt, 'any_win': any_win(nxt['tickets'].values()), 'parts': browser_parts(nxt['draw'], dt.date.fromisoformat(nxt['date']))}
+        nxt = {**nxt, **upcoming.when(p('schedule.json'), nxt['draw']), 'any_win': any_win(nxt['tickets'].values()), 'parts': browser_parts(nxt['draw'], dt.date.fromisoformat(nxt['date']))}
     live = {}
     for r in state['results']:
         for k, s in r['scores'].items():
@@ -381,8 +383,8 @@ def read_known():
     return {int(r['draw_number']): (r['date'], [int(r[f'n{k}']) for k in range(1, 7)], int(r['additional'])) for r in csv.DictReader(open(CSV))}
 
 
-def update(found, now, shares=dict):
-    """found: list of {draw: (date, numbers, additional)}, one per source. shares: function giving the prize amounts."""
+def update(found, now, shares=dict, told=None):
+    """found: list of {draw: (date, numbers, additional)}, one per source. shares: function giving the prize amounts. told: the next draw as upcoming.announced() read it."""
     path = p('state.json'); known = read_known()
     if os.path.exists(path): state = load(path)
     else:
@@ -400,8 +402,9 @@ def update(found, now, shares=dict):
         else: res['notes'] = ['No ticket was saved before this draw, so it was not scored.']
         print(f"draw {n}: agent {'scored' if res['counted'] else 'not scored'} {res['scores'].get('agent')}")
     add_money(state, shares); add_prizes(state, shares)
-    last = max(known); n, day = next_draw(last, dt.date.fromisoformat(known[last][0]), load(p('schedule.json')))
-    if not os.path.exists(p('picks', f'{n}.json')) and now < draw_time(day):
+    last = max(known); n, usual = next_draw(last, dt.date.fromisoformat(known[last][0]), {}); day, wait = upcoming.plan(p('schedule.json'), n, known[last][0], usual, told, now)
+    if wait: print(f'draw {n}: its day is not announced yet, so the picks wait')
+    if not wait and not os.path.exists(p('picks', f'{n}.json')) and now < draw_time(day):
         x = lock(state, record(state, known), n, day, now); print(f"saved tickets for draw {n} on {day}: agent {x['tickets']['agent']}")
     save(path, state); formula_draws.write()                                         # the draws members' formulas may use in the browser
     data = site_data(state, known, now); old = p('site', 'data.json')
@@ -410,4 +413,4 @@ def update(found, now, shares=dict):
 
 
 if __name__ == '__main__':
-    update([] if '--offline' in sys.argv else fetch(), dt.datetime.now(SGT), dict if '--offline' in sys.argv else prize_shares)
+    update([] if '--offline' in sys.argv else fetch(), dt.datetime.now(SGT), dict if '--offline' in sys.argv else prize_shares, None if '--offline' in sys.argv else upcoming.announced().get('toto'))

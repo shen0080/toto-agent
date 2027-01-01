@@ -1,6 +1,6 @@
 """The after-draw update for 4D. Safe to run as often as you like; it only acts when there is something new.
 
-1. Fetch new results. A draw is used only when two public sources agree on all 23 numbers.
+1. Fetch new results. A draw is used as soon as a fast source is sure of it, or when two agree on all 23 numbers.
 2. Score every pick saved before the draw, for each bet type: the prize minus the cost.
 3. Learn: try 20 new recipes, and promote a challenger only if it has earned it.
 4. Save the picks for the next draw, before it happens.
@@ -12,6 +12,7 @@ Usage: python fourd/update.py            (needs network)
 import contextlib, csv, datetime as dt, json, os, sys, urllib.request
 import agent as A, replay as R
 from own_formula import formulas
+import upcoming
 from winners import showcase
 from bets import BETS, SINGAPORE, chance, cost, prize
 from methods import METHODS, VOTES, rival, sky
@@ -105,14 +106,15 @@ def new_results(found, known):
 
 
 def next_draw(last, date, overrides):
-    """Draws are on Wednesdays, Saturdays and Sundays at 6:30pm. Special draws go in schedule.json: {"5600": "2027-02-09"}."""
+    """Draws are on Wednesdays, Saturdays and Sundays at 6:30pm. Special draws are in schedule.json (agent/upcoming.py)."""
     n = last+1
-    if str(n) in overrides: return n, dt.date.fromisoformat(overrides[str(n)])
+    if str(n) in overrides: return n, dt.date.fromisoformat(overrides[str(n)][:10])
     d = date+dt.timedelta(days=1)
     while d.weekday() not in (2, 5, 6): d += dt.timedelta(days=1)
     return n, d
 
 
+# Picks close at 6:30pm even if a special draw is later that evening.
 def draw_time(d): return dt.datetime(d.year, d.month, d.day, 18, 30, tzinfo=SGT)
 
 
@@ -279,7 +281,7 @@ def site_data(state, known, now):
         history.append(x)
     who = lambda c: {**c, 'recipe': A.describe(c['recipe'])}
     last = max(known)
-    return dict(updated=now.isoformat(timespec='seconds'), last_draw=last, last=known[last], next={**(x := with_extra(os.path.join(HERE, 'picks'), load(path))), **site_extra(x)} if os.path.exists(path) else None, replay=s, training=training_data(training(TRAINING), .4), live=live, history=history, winners=winners([r for r in state['results'] if r['counted']], lambda n: load(os.path.join(HERE, 'picks', f'{n}.json'))['tickets'], known),
+    return dict(updated=now.isoformat(timespec='seconds'), last_draw=last, last=known[last], next={**(x := with_extra(os.path.join(HERE, 'picks'), load(path))), **site_extra(x), **upcoming.when(os.path.join(HERE, 'schedule.json'), x['draw'])} if os.path.exists(path) else None, replay=s, training=training_data(training(TRAINING), .4), live=live, history=history, winners=winners([r for r in state['results'] if r['counted']], lambda n: load(os.path.join(HERE, 'picks', f'{n}.json'))['tickets'], known),
                 champion=who(state['champion']), challengers=[{**who(c), 'needed': bar(c)} for c in state['challengers']])
 
 
@@ -293,7 +295,7 @@ def early(path, write):
         raise
 
 
-def update(found, now):
+def update(found, now, told=None):
     path, csv_path = os.path.join(HERE, 'state.json'), os.path.join(HERE, 'results.csv'); known = R.read(csv_path); new = os.path.exists(path)
     state = load(path) if new else fresh()
     for r in state['results']: r['sources'] = max(r['sources'], sum(r['draw'] in f and same(f[r['draw']], known[r['draw']]) for f in found))       # a later run may confirm it with a third source
@@ -305,8 +307,9 @@ def update(found, now):
             w = csv.writer(f, lineterminator='\n')
             for d, r, _ in fresh_draws: w.writerow([d, r['date'], r['first'], r['second'], r['third'], ' '.join(r['starter']), ' '.join(r['consolation'])])
     with early(csv_path, write):
-        n, day = next_draw(max(known), dt.date.fromisoformat(known[max(known)]['date']), load(os.path.join(HERE, 'schedule.json')))
-        due = not os.path.exists(os.path.join(HERE, 'picks', f'{n}.json')) and now < draw_time(day)
+        before = known[max(known)]['date']; n, usual = next_draw(max(known), dt.date.fromisoformat(before), {}); day, wait = upcoming.plan(os.path.join(HERE, 'schedule.json'), n, before, usual, told, now)
+        if wait: print(f'draw {n}: its day is not announced yet, so the picks wait')
+        due = not wait and not os.path.exists(os.path.join(HERE, 'picks', f'{n}.json')) and now < draw_time(day)
         if fresh_draws or due or not new:
             picks, past = R.walk(known); record = lambda upto: A.Record([d for d in R.learnable(picks) if d <= upto], picks, known)
             if not new: learn(state, record(last), last)
@@ -324,4 +327,4 @@ def update(found, now):
     save(SITE, data)
 
 
-if __name__ == '__main__': '--offline' in sys.argv or solar(); update([] if '--offline' in sys.argv else fetch(), dt.datetime.now(SGT))
+if __name__ == '__main__': '--offline' in sys.argv or solar(); update([] if '--offline' in sys.argv else fetch(), dt.datetime.now(SGT), None if '--offline' in sys.argv else upcoming.announced().get('4d'))
