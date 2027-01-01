@@ -60,7 +60,7 @@ if (window.TOTO_ACCOUNTS) {
         posts: async before => got(await db.rpc('owner_posts', {p_before: before || null})),
         member: async (id, what) => got(await db.rpc('owner_member', {p_user: id, p_do: what})),
         erase: async id => got(await db.rpc('owner_erase', {p_id: id})),
-        private: async () => got(await db.rpc('owner_private'))      // refused for everyone but the owner, moderators too
+        private: async () => got(await db.rpc('owner_private'))      // refused for everyone but the owner and moderators
       },
       gut: {
         ...window.Members.gut,
