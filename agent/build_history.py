@@ -17,3 +17,4 @@ for i, r in enumerate(rs[WARMUP:]):
     out[r['draw']] = {**{k: stat[k][i] for k in STAT}, **{k: streams.METHODS[k](r['date']) for k in META}, **sky[str(r['draw'])]}
 json.dump(out, open(os.path.join(ROOT, 'agent', 'history_tickets.json'), 'w'), separators=(',', ':'))
 print(len(out), 'draws')
+import formula_draws; formula_draws.write(methods=True)                          # the same picks for members' formulas in the browser

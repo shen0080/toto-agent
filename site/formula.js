@@ -309,13 +309,13 @@ const Formula = (() => {
       gap: n => { pay(); const w = where(n); return draws.length - 1 - (w.length ? w.at(-1) : -1); }, moon: x => { const d = x && typeof x === 'object' ? num(read(x, 'days')) : num(x); return (((d + .4 - 5.76) % 29.530588 + 29.530588) % 29.530588) / 29.530588; }};
   };
   const sweep = e => { if (e instanceof Stop) throw e; throw new Stop(e instanceof RangeError ? 'the formula is too deep or uses a number out of range.' : 'the formula could not be worked out.'); };
-  /** Every ball, best first, with how many had a score above or below the others. */
-  function rank(code, {draws, next, balls = 49, methods = {}}) {
+  /** Every ball with its score, best first. ties: the balls in the order that settles equal scores, the draw's own one (parts.ties in data.json). */
+  function rank(code, {draws, next, balls = 49, methods = {}, ties: order}) {
     try {
       const go = ready(code); left = STEPS; depth = 0;
       const roll = mulberry(next.draw), score = go({...GLOBALS, draws, last: draws.at(-1), next, balls, random: () => { pay(); return roll(); }, ...helpers(draws, balls, methods)}); if (typeof score !== 'function') no('score has to be a function.');
-      const ties = mulberry(next.draw ^ 0x5bd1e995), out = [];
-      for (let n = 1; n <= balls; n++) { const v = score(n), x = v === true ? 1 : v === false || v === null || v === undefined ? 0 : v; if (typeof x !== 'number' || x !== x) no(`score(${n}) gave ${x !== x ? 'something that is not a number' : said(v)}. It has to give a number.`); out.push([n, x, ties()]); }
+      const roll2 = mulberry(next.draw ^ 0x5bd1e995), ties = order ? n => order.indexOf(n) : roll2, out = [];
+      for (let n = 1; n <= balls; n++) { const v = score(n), x = v === true ? 1 : v === false || v === null || v === undefined ? 0 : v; if (typeof x !== 'number' || x !== x) no(`score(${n}) gave ${x !== x ? 'something that is not a number' : said(v)}. It has to give a number.`); out.push([n, x, ties(n)]); }
       return out.sort((a, b) => (a[1] < b[1] ? 1 : a[1] > b[1] ? -1 : 0) || a[2] - b[2]);
     } catch (e) { return sweep(e); }
   }

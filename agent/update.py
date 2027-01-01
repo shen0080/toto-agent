@@ -11,6 +11,7 @@ Usage: python3 agent/update.py            (needs network)
 """
 import csv, datetime as dt, glob, json, math, os, subprocess, sys, tempfile, urllib.request
 import numpy as np
+import formula_draws
 import recipes as R
 from invented_picks import BEST, REST, next_lists
 from lists import BETS, ranked_lists, rival
@@ -390,7 +391,7 @@ def update(found, now, shares=dict):
     last = max(known); n, day = next_draw(last, dt.date.fromisoformat(known[last][0]), load(p('schedule.json')))
     if not os.path.exists(p('picks', f'{n}.json')) and now < draw_time(day):
         x = lock(state, record(state, known), n, day, now); print(f"saved tickets for draw {n} on {day}: agent {x['tickets']['agent']}")
-    save(path, state)
+    save(path, state); formula_draws.write()                                         # the draws members' formulas may use in the browser
     data = site_data(state, known, now); old = p('site', 'data.json')
     if os.path.exists(old) and {**load(old), 'updated': 0} == json.loads(json.dumps({**data, 'updated': 0})): return print('nothing new')
     save(old, data)

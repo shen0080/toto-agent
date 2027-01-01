@@ -14,21 +14,26 @@ for i in range(3000):
     rules = dict(weights=w, own=own, avoid=rnd.sample(rest, rnd.choice([0, 0, 2, 9, 18])), bet=rnd.choice([6, 6, 7, 9, 12]), mix=rnd.choice(['any', 'odd_even', 'low_high']), check=rnd.choice(['none', 'plum_blossom', 'bazi_element']))
     birth = [[rnd.randrange(60) for _ in range(rnd.choice([3, 4]))], rnd.choice([None, [rnd.choice([1, -1]), rnd.randint(1950, 2020)*100+rnd.randint(1, 12)]])]
     cases.append([rules, d, birth, rnd.sample([n for n in range(1, 50) if n not in rules['avoid']], rnd.randint(1, 3))])
-nexts = {d: dict(draw=d, date=str(days[d]), tickets=H[d], parts=browser_parts(d, days[d])) for d in draws}
-js = 'globalThis.window = globalThis;'+''.join(open(os.path.join(ROOT, 'site', f)).read()+'\n;' for f in ('bazi.js', 'pick.js'))+'''
-const {cases, nexts} = JSON.parse(require('fs').readFileSync(0));
-console.log(JSON.stringify(cases.map(([r, d, [bazi, luck], keep]) => [Pick.ticket(r, nexts[d], {bazi, luck}), Pick.ticket(r, nexts[d], {bazi, luck}, keep), Pick.ranked(r, nexts[d], {bazi, luck})])));'''
-got = json.loads(subprocess.run(['node', '-e', js], input=json.dumps(dict(cases=cases, nexts=nexts)), capture_output=True, text=True, check=True).stdout)
-none = 0
-for (r, d, (p, l), keep), (mine, kept, full) in zip(cases, got):
+PAST = [[r['draw'], str(r['date']), r['win'], r['extra']] for r in rows()]; nexts = {d: dict(draw=d, date=str(days[d]), tickets=H[d], parts=browser_parts(d, days[d])) for d in draws}
+js = 'globalThis.window = globalThis;'+''.join(open(os.path.join(ROOT, 'site', f)).read()+'\n;' for f in ('bazi.js', 'formula.js', 'pick.js'))+'''
+const {cases, nexts, past} = JSON.parse(require('fs').readFileSync(0)); Formula.known = Formula.past(past);
+const own = r => ({...r, weights: {}, own: [], code: Formula.from(r)});
+console.log(JSON.stringify(cases.map(([r, d, [bazi, luck], keep]) => [Pick.ticket(r, nexts[d], {bazi, luck}), Pick.ticket(r, nexts[d], {bazi, luck}, keep), Pick.ranked(r, nexts[d], {bazi, luck}), Pick.ranked(own(r), nexts[d], {bazi, luck}), Pick.ticket(own(r), nexts[d], {bazi, luck}, keep), own(r).code])));'''
+got = json.loads(subprocess.run(['node', '-e', js], input=json.dumps(dict(cases=cases, nexts=nexts, past=PAST)), capture_output=True, text=True, check=True).stdout)
+none = 0; tried = []
+for (r, d, (p, l), keep), (mine, kept, full, same, with_dream, code) in zip(cases, got):
     want = method_ticket(r, H[d], d, days[d], (tuple(p), l and tuple(l)))
     assert mine == want, (r, d, p, l, mine, want); none += want is None
     list12 = method_ranked(r, H[d], d, days[d], (tuple(p), l and tuple(l))); assert full == list12, (r, d, full, list12)
+    if full: assert same == full and set(with_dream) >= set(keep) and not set(with_dream) & set(r['avoid']), (r, d, full, same, keep, with_dream)      # the same mix written as a formula
+    if full and len(tried) < 8: tried.append((dict(r, weights={}, own=[], code=code), d, (tuple(p), l and tuple(l)), want))
     if full:                                                                      # every bet size keeps the avoid list and the balance
         assert len(set(full)) == 12 and not set(full) & set(r['avoid']) and sorted(full[:r['bet']]) == want
         if r['mix'] != 'any': assert all(abs(2*sum(map(SIDE[r['mix']], full[:b]))-b) <= 1 for b in range(5, 13)), (r, full)
     assert set(keep) <= set(kept) and len(set(kept)) == r['bet'] and not set(kept) & set(r['avoid']), (r, d, keep, kept)      # a dream's numbers stay in
     if r['mix'] != 'any': assert abs(2*sum(map(SIDE[r['mix']], kept))-r['bet']) <= 1, (r, kept)
+for r, d, b, want in tried: assert method_ticket(r, H[d], d, days[d], b) == want, (r, d)      # and by the after-draw job, in Node
+assert method_ticket(dict(tried[0][0], code='function score(n) { return fetch(n); }'), H[draws[0]], draws[0], days[draws[0]]) is None
 print(f'pick: {len(cases)} methods gave the same numbers in the browser ({none} had no ingredient with numbers for the draw)')
 
 # the invented methods: the site, the database and the test on past draws must agree on them

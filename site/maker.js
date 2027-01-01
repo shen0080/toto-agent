@@ -8,24 +8,23 @@ if (window.Members && document.getElementById('f-made')) window.Maker = (() => {
   $('f-ideas').lastElementChild.innerHTML = IDEAS.map(t => `<button type="button">${esc(t)}</button>`).join('');
   if (M.formulaNote) $('f-who').textContent = M.formulaNote;
   if (!M.formula) { $('f-form').hidden = $('f-ideas').hidden = $('f-who').hidden = true; $('by-hand').open = true; }
-  let talk = [], now = null, worker = null, data = null;          // now: {name, reply, code, avoid, edited, orders, past}. orders: every ball, best first, for each past draw
-  const NUMBERS = 6, unpack = s => s[0] === ' ' ? [] : [...s].map(c => c.charCodeAt() - 35), get = f => fetch(f).then(r => { if (!r.ok) throw Error(r.status); return r.json(); });
-  const loaded = get('past-draws.json').then(d => { data = d; data.by = new Map(d.rows.map(r => [r[0], r])); Formula.known = Object.freeze(Formula.past(d.rows)); Methods.redraw(); });
+  let talk = [], now = null, worker = null, data = null;          // now: {name, reply, code, avoid, edited, mixed, orders, past}. mixed: {weights, own} of a mix made by hand. orders: every ball, best first, for each past draw
+  const NUMBERS = 6, unpack = s => s[0] === ' ' ? [] : [...s].map(c => c.charCodeAt() - 35), get = f => fetch(f, {cache: 'no-cache'}).then(r => { if (!r.ok) throw Error(r.status); return r.json(); });
+  const loaded = Pick.load().then(d => { data = d; data.by = new Map(d.rows.map(r => [r[0], r])); Methods.redraw(); });
   loaded.catch(console.error);
   let old; const oldMethods = () => old ||= get('past-methods.json').catch(e => { old = null; throw e; });
-  /* What a formula may know for one draw. next: the draw from data.json. birth: {bazi, luck}, for the member's own 八字. */
-  Formula.at = (next, birth) => {
-    const methods = Object.fromEntries(Object.entries(next.tickets).map(([k, t]) => [k, t || []]));
-    for (const k in Bazi.WAYS) methods[k] = birth?.bazi ? next.parts.elements[Bazi.lucky(k, birth.bazi, birth.luck, next.date)] : [];
-    return {draws: Object.freeze(Formula.known.filter(d => d.draw < next.draw)), next: Formula.coming(next.draw, next.date), methods};
-  };
-  const rules = () => ({weights: {}, own: [], avoid: now.avoid, bet: +$('bet').value, mix: $('mix').value, check: $('check').value, code: now.code, about: now.edited ? '' : now.reply});
+  // A mix made by hand is saved as its ingredients, which say the same as its formula, so it also plays the Malaysian games.
+  const rules = () => ({weights: {}, own: [], ...now.mixed, avoid: now.avoid, bet: +$('bet').value, mix: $('mix').value, check: $('check').value, ...(now.mixed ? {} : {code: now.code, about: now.edited ? '' : now.reply})});
   const stop = () => { worker?.terminate(); worker = null; };
 
   // ---------- the method being made ----------
   function numbers() {
     const next = Methods.next(), me = Methods.me(), r = rules(), b = r.bet; let order, wrong = '';
-    try { order = next && Formula.rank(now.code, Formula.at(next, me)).filter(x => !r.avoid.includes(x[0])); } catch (e) { wrong = e.message; }
+    if (Games.now.my && now.mixed) {
+      const here = Methods.here(), t = here?.parts && Pick.ticket(r, here, me);
+      return void ($('f-nums').innerHTML = `<h4>${L(`Numbers for ${esc(Games.now.name)}`, `${esc(Games.now.name)} 的号码`)}</h4>${t ? `<span class="mini">${t.map(x => `<b>${+x}</b>`).join('')}</span>` : `<p>${L('None of its ingredients has numbers for this draw.', '它所用的成分在这一期都没有号码。')}</p>`}`);
+    }
+    try { order = next && Formula.rank(now.code, Pick.at(next, me)).filter(x => !r.avoid.includes(x[0])); } catch (e) { wrong = e.message; }
     if (!order) return void ($('f-nums').innerHTML = `<p>${esc(wrong || (Games.now.my ? L('This kind of method works on Singapore TOTO only for now. Choose SG TOTO 6/49 above to see its numbers.', '这种方法目前只适用于新加坡 TOTO。请在上方选择 SG TOTO 6/49 查看号码。') : L('The next draw is not open yet.', '下一期尚未开放。')))}</p>`);
     const list = Pick.choose(order.map(x => x[0]), r, next.parts).slice(0, b).sort((x, y) => x - y), cut = order[b - 1][1], clear = order.filter(x => x[1] > cut).length, tied = order.filter(x => x[1] === cut).length, plain = r.mix === 'any' && r.check === 'none';
     $('f-nums').innerHTML = `<h4>${L(`Numbers for draw ${+next.draw}, ${esc(next.date)}`, `第 ${+next.draw} 期（${esc(next.date)}）的号码`)}</h4><span class="mini">${list.map(x => `<b>${+x}</b>`).join('')}</span>
@@ -35,12 +34,13 @@ if (window.Members && document.getElementById('f-made')) window.Maker = (() => {
   const needsBazi = () => Bazi.uses(rules()) && !Methods.me()?.bazi;
   const title = L('Test on past draws', '过往开彩测试');
   function result(done = 0, of = 1048) {
-    $('f-past').innerHTML = now.past ? Methods.result({rules: rules(), past: {toto: now.past}}) : now.wrong ? `<h4>${title}</h4><p>${esc(now.wrong)}</p>`
+    $('f-past').innerHTML = Games.now.my ? (now.mixed ? `<h4>${title}</h4><p>${L('Its result for this game appears on its card after you save it.', '保存后，它在该游戏的成绩会显示在卡片上。')}</p>` : '') : now.past ? Methods.result({rules: rules(), past: {toto: now.past}}) : now.wrong ? `<h4>${title}</h4><p>${esc(now.wrong)}</p>`
       : `<h4>${L('Testing it on past draws', '正在用过往开彩测试')}</h4><progress max="${+of}" value="${+done}"></progress><p class="small">${L(`${count(done)} of ${count(of)} draws. Each pick sees only the draws before it.`, `已完成 ${count(done)} / ${count(of)} 期。每次选号只看到之前的开彩。`)}</p>`;
   }
   // A new bet type, balance or check changes which balls are taken, not their order, so the draws needn't be replayed.
   function finish() {
-    const r = rules(); now.past = FormulaTest.score(now.orders.map(([d, order]) => { const [, n, lucky] = now.values[d]; return [d, Pick.choose(order.filter(x => !r.avoid.includes(x)), r, {balls: 49, count: n, lucky})]; }), data.rows, r.bet, data.amounts); result();
+    const r = rules(), some = d => !now.mixed || now.mixed.own.length || Object.keys(now.mixed.weights).some(k => now.methods[d][k].length);      // a mix sits out a draw none of its ingredients has numbers for
+    now.past = FormulaTest.score(now.orders.filter(([d]) => some(d)).map(([d, order]) => { const [, n, lucky] = now.values[d]; return [d, Pick.choose(order.filter(x => !r.avoid.includes(x)), r, {balls: 49, count: n, lucky})]; }), data.rows, r.bet, data.amounts); result();
   }
   function draw() {
     $('f-empty').hidden = true; $('f-made').hidden = false; $('f-title').textContent = now.name; $('f-what').textContent = now.reply; $('f-hand').hidden = !now.edited; $('f-code').value = now.code; $('mname').value = now.name; tell('f-code-msg', '');
@@ -49,20 +49,21 @@ if (window.Members && document.getElementById('f-made')) window.Maker = (() => {
   // It has to work on the next draw and on the earliest one of the test, when the fewest draws are known.
   function works(code) {
     const next = Methods.next(), first = data.by.get(3095), names = Object.fromEntries([...Object.keys(next?.tickets || NAMES), ...Object.keys(Bazi.WAYS)].map(k => [k, [1, 2, 3, 4, 5, 6]]));
-    if (next) Formula.rank(code, Formula.at(next, Methods.me())); Formula.rank(code, {draws: Object.freeze(Formula.known.filter(d => d.draw < 3095)), next: Formula.coming(first[0], first[1]), methods: names});
+    if (next) Formula.rank(code, Pick.at(next, Methods.me())); Formula.rank(code, {draws: Object.freeze(Formula.known.filter(d => d.draw < 3095)), next: Formula.coming(first[0], first[1]), methods: names});
   }
   async function test() {
     stop(); const mine = now, fail = m => { if (mine !== now) return; stop(); mine.wrong = m; result(); }; let past;
     try { past = await oldMethods(); } catch { return fail(L("The past picks didn't load. Please refresh the page.", '过往选号未能载入，请刷新页面。')); } if (mine !== now) return;
-    const me = Methods.me(), own = Bazi.uses({weights: {}, code: now.code}) && me?.bazi, methods = {}; mine.values = past.draws;
-    for (const [d, [s]] of Object.entries(past.draws)) {
+    const me = Methods.me(), own = Bazi.uses({weights: {}, code: now.code}) && me?.bazi, methods = mine.methods = {}, ties = {}; mine.values = past.draws;
+    for (const [d, [s, , , order]] of Object.entries(past.draws)) {
+      ties[d] = unpack(order);
       const at = i => unpack(s.slice(i * NUMBERS, (i + 1) * NUMBERS)), m = methods[d] = Object.fromEntries(past.names.map((k, i) => [k, at(i)]));
       for (const k in Bazi.WAYS) m[k] = own ? at(past.names.length + past.elements.indexOf(Bazi.lucky(k, me.bazi, me.luck, data.by.get(+d)[1]))) : [];
     }
     const w = worker = new Worker('formula-test.js'), late = setTimeout(() => fail(L('This method is too slow to test. Ask for a simpler one.', '这个方法太慢，无法测试。请要求更简单的。')), 120000);
     w.onerror = () => { clearTimeout(late); fail(L("The test didn't start. Please try again.", '测试未能开始，请再试一次。')); };
     w.onmessage = e => { if (mine !== now) return clearTimeout(late); const {done, of, lists, error} = e.data; if (!error && !lists) return result(done, of); clearTimeout(late); if (error) return fail(error); stop(); mine.orders = lists; finish(); };
-    w.postMessage({code: now.code, rows: data.rows, methods});
+    w.postMessage({code: now.code, rows: data.rows, methods, ties});
   }
   const answer = m => JSON.stringify({reply: m.reply, name: m.name, code: m.code, avoid: m.avoid, bet: m.bet, balance: m.mix, check: m.check});
   function show(m) {
@@ -91,14 +92,14 @@ if (window.Members && document.getElementById('f-made')) window.Maker = (() => {
   async function hand(r, name, [parts, own]) {
     await ready();
     const reply = [parts && L(`Each ingredient votes for its six numbers: ${parts}.`, `每种成分各为自己的六个号码投票：${parts}。`), own && L(`Your own numbers, ${own}, get 5 votes each.`, `您的号码 ${own} 各得 5 票。`), L('The numbers with the most votes are picked.', '得票最多的号码会被选中。')].filter(Boolean).join(L(' ', ''));
-    const m = {name: name.length < 3 ? L('My own mix', '我的组合') : name, reply, code: Formula.from(r), avoid: r.avoid, bet: r.bet, mix: r.mix, check: r.check};
+    const m = {name: name.length < 3 ? L('My own mix', '我的组合') : name, reply, code: Formula.from(r), avoid: r.avoid, bet: r.bet, mix: r.mix, check: r.check, mixed: {weights: r.weights, own: r.own}};
     talk = [{role: 'user', content: L('I mixed this method by hand from the ingredients.', '我自己用各种成分组合了这个方法。')}, {role: 'assistant', content: answer(m)}]; show(m);
   }
 
   // ---------- changing and saving it ----------
   for (const id of ['bet', 'mix', 'check']) $(id).addEventListener('change', () => { if (now) { numbers(); if (now.orders) finish(); } });
   $('f-run').onclick = act('f-code-msg', async () => {
-    const code = $('f-code').value; works(code); const m = {...now, ...rules(), name: $('mname').value.trim() || now.name, reply: now.reply, edited: now.edited || code !== now.code, code};
+    const code = $('f-code').value; works(code); const m = {...now, ...rules(), name: $('mname').value.trim() || now.name, reply: now.reply, edited: now.edited || code !== now.code, mixed: code === now.code ? now.mixed : undefined, code};
     talk = [...talk, {role: 'user', content: 'I changed the formula by hand.'}, {role: 'assistant', content: answer(m)}]; show(m); $('f-inside').open = true;
   });
   $('f-save-form').onsubmit = act('f-save-msg', async () => {
@@ -106,5 +107,5 @@ if (window.Members && document.getElementById('f-made')) window.Maker = (() => {
     const r = rules(), past = now.past; await Methods.save($('mname').value, r, {toto: past}); reset();
   });
   if (location.hash === '#maker') Methods.ready.then(() => setTimeout(() => $('maker').scrollIntoView({behavior: 'instant'}), 400));      // after the cards above it are drawn
-  return {hand};
+  return {hand, redraw() { if (now) { numbers(); result(); } }};
 })();

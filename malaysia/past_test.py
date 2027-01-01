@@ -4,7 +4,7 @@ a minute of a method being saved, and update.yml runs it too in case that start 
     python malaysia/past_test.py             tests every method that has no result yet. Needs SUPABASE_URL and SUPABASE_SECRET_KEY; does nothing without them
     python malaysia/past_test.py --amounts   writes toto/past_amounts.json again: the prize amounts of the past test's TOTO draws
 
-A TOTO method is tested on Singapore's TOTO and the three Malaysian Toto games, a 4D method on the four 4D games. The numbers come from the rule that
+A TOTO method is tested on Singapore's TOTO and the three Malaysian Toto games (one with its own formula on Singapore's only), a 4D method on the four 4D games. The numbers come from the rule that
 makes a member's live numbers (members.py), and every ingredient's pick for a past draw was made from earlier draws only.
 The draws set aside in each game are never used. Only method settings are read, and the 八字 of members whose methods use it, never names or email addresses.
 
@@ -26,6 +26,7 @@ from member_methods import history as history_4d, member_number, uses_bazi
 from money_score import NotPublished, prize, shares_from_draw
 from recipes import rows
 import database as DB
+import member_formula
 HERE = os.path.dirname(os.path.abspath(__file__)); ROOT = os.path.dirname(HERE); AMOUNTS = os.path.join(ROOT, 'toto', 'past_amounts.json')
 SIDES = {'methods': ['toto', *TOTO], 'methods_4d': ['4d', *FOUR]}; BEST = 3
 SOURCE = 'https://raw.githubusercontent.com/TheEverestLab/TOTO-SG-Data/HEAD/toto/draws-all.json'       # as in agent/update.py
@@ -88,10 +89,12 @@ def matched(game, t, bet, r):
 
 def test(game, rules, birth=None, data=None, amounts=None):
     """How the method would have done, or None if it never had numbers. birth is (pillars, luck), for bazi.WAYS only."""
+    if rules.get('code') and game != 'toto': return None                 # a formula plays Singapore's TOTO only
     h, results = data or past(game); four = game == '4d' or game in FOUR; bet = rules['bet']; played, luck, spent, won = [], 0., 0, []
+    made = rules.get('code') and dict(zip(h, member_formula.tickets(rules, [dict(draw=d, date=results[d]['date'], tickets=t, parts=parts_of(game, d, dt.date.fromisoformat(results[d]['date']), rules)) for d, t in h.items()], birth)))
     for d, tickets in h.items():
         r = results[d]; day = dt.date.fromisoformat(r['date'])
-        t = member_number(rules, tickets, d, day, birth) if four else M.ticket(rules, tickets, parts_of(game, d, day, rules), day, birth)
+        t = made[d] if made else member_number(rules, tickets, d, day, birth) if four else M.ticket(rules, tickets, parts_of(game, d, day, rules), day, birth)
         if not t: continue
         played.append(d); spent += cost_4d(t, bet) if four else comb(bet, 6)*(1 if game == 'toto' else TOTO[game]['cost'])
         if four: luck += chance_4d(t, bet)

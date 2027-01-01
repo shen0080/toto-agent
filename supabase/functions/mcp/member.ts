@@ -38,12 +38,13 @@ type Any = any;
 const BET4: Record<string, string> = { big: "Big", small: "Small", ibet: "iBet Big", system: "System Big" };
 const NOTE = "Scores use simulated money; nothing is bet. Draws are random, and no method on this site has beaten random picks. Always tell the member so.";
 const describe = (game: Game, r: Any) => ({
-  ingredients: Object.fromEntries(Object.entries(r.weights).map(([k, w]) => [OWN[k] ?? nameOf(game, k), w])),
+  ...(r.code ? { own_formula: r.about || "The member changed its formula by hand." } : {}), ingredients: Object.fromEntries(Object.entries(r.weights).map(([k, w]) => [OWN[k] ?? nameOf(game, k), w])),
   ...(game === "toto" ? { own_numbers: r.own, avoid_numbers: r.avoid, bet: r.bet > 6 ? `System ${r.bet}, S$${totoCost(Array(r.bet).fill(0))}` : "Ordinary, S$1", ...(r.mix === "any" ? {} : { mix: r.mix }), ...(r.check === "none" ? {} : { check: nameOf("toto", `x+${r.check}`).replace("x with ", "") }) }
     : { own_digits: r.own, avoid_digits: r.avoid, bet: BET4[r.bet], ...(r.mix ? { mix: r.mix } : {}), ...(r.check ? { check: nameOf("4d", `x+${r.check}`).replace("x with ", "") } : {}) }),
 });
 /** The method's numbers for the next draw, by the same rule as the site; the next update saves the same ones. */
 async function coming(id: GameId, rules: Any, birth: Any = null) {
+  if (rules.code) return { note: id === "toto" ? "This method has its own formula. Its numbers show at https://tiobehpio.com/methods.html." : "A method with its own formula works on Singapore TOTO only for now." };
   const next = (await page(id)).next, P: Any = info(id).kind === "toto" ? Pick : Pick4D;
   if (!next) return { note: "The next draw's picks aren't ready yet." };
   if (Date.now() >= P.closes(next)) return { note: `The draw on ${next.date} has closed. Numbers for the one after it come once the result is in.` };

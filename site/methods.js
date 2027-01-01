@@ -86,7 +86,7 @@ async function load() {
   $('save').disabled = !free; $('save').toggleAttribute('data-off', !free); drawCards(); getAbroad(); waitForTests(); if (!bars) M.bars?.().then(b => { bars = b; drawResults(); }).catch(console.error);
   drawBazi();
 }
-function drawCards() { $('mine').innerHTML = me.methods.map(card).join(''); }
+function drawCards() { $('mine').innerHTML = me.methods.map(card).join(''); window.Maker?.redraw(); }
 // ---------- the 24 hours: the Retire button counts down until the method may be replaced. The database checks it again ----------
 const DAY = 864e5, clock = t => new Intl.DateTimeFormat(L('en-SG', 'zh-CN'), {weekday: 'short', hour: 'numeric', minute: '2-digit', timeZone: 'Asia/Singapore'}).format(t), two = n => String(n).padStart(2, '0');
 const left = m => m.created_at ? Math.max(0, Math.ceil((Date.parse(m.created_at) + DAY - Date.now()) / 1000)) : 0;
@@ -116,7 +116,7 @@ function result(m) {
   const money = x.won === null ? L(`It would have cost ${Games.money(+x.spent)}. ${x.waiting === 1 ? 'One prize amount is' : `${+x.waiting} prize amounts are`} still being collected.`, `总投注 ${Games.money(+x.spent)}，有 ${+x.waiting} 笔奖金数额仍在收集。`)
     : L(`It would have cost ${Games.money(+x.spent)} and won ${Games.money(+x.won)}, so ${Games.cash(+x.won - x.spent)} in all.`, `总投注 ${Games.money(+x.spent)}，奖金 ${Games.money(+x.won)}，合计 ${Games.cash(+x.won - x.spent)}。`);
   return `<h4>${L('Result on past draws', '过往开彩成绩')}</h4><dl><div><dt>${L('Wins', '中奖')}</dt><dd>${n(x.wins)}</dd></div><div><dt>${L('Luck gives', '运气平均')}</dt><dd>${+x.luck}</dd></div><div><dt>${L('Beats random pickers', '胜过随机选号者')}</dt><dd>${Games.share(x.beats)}</dd></div></dl>
-    ${b ? `<p>${own ? '' : ahead ? `<strong>${L('It beats every method on this site, so it counts for the top 3.', '它胜过本站所有方法，可以进入前三名评比。')}</strong> ` : L('Not in the top 3: it has to beat every method on this site. ', '未能进入前三名：须胜过本站所有方法。')}${same ? L(`${own ? "This site's best method" : 'The best one'}, ${esc(about(b.method))}, has ${n(b.wins)} wins with this bet type and beats ${Games.share(b.beats)}.`, `${own ? '本站最好的方法' : '其中最好的'}是“${esc(about(b.method))}”，同一投注类型中 ${n(b.wins)} 次，胜过 ${Games.share(b.beats)}。`) : L(`${own ? "This site's best method" : 'The best one'}, ${esc(about(b.method))}, beats ${Games.share(b.beats)}.`, `${own ? '本站最好的方法' : '其中最好的'}是“${esc(about(b.method))}”，胜过 ${Games.share(b.beats)}。`)}</p>` : ''}
+    ${b ? `<p>${own ? L("Not in the top 3: a method that isn't only a mix of the site's ingredients can't enter yet, because past results can be written into a formula. ", '未列入前三名：公式中可能写入过往结果，因此纯成分组合以外的方法暂不参与排名。') : ahead ? `<strong>${L('It beats every method on this site, so it counts for the top 3.', '它胜过本站所有方法，可以进入前三名评比。')}</strong> ` : L('Not in the top 3: it has to beat every method on this site. ', '未能进入前三名：须胜过本站所有方法。')}${same ? L(`${own ? "This site's best method" : 'The best one'}, ${esc(about(b.method))}, has ${n(b.wins)} wins with this bet type and beats ${Games.share(b.beats)}.`, `${own ? '本站最好的方法' : '其中最好的'}是“${esc(about(b.method))}”，同一投注类型中 ${n(b.wins)} 次，胜过 ${Games.share(b.beats)}。`) : L(`${own ? "This site's best method" : 'The best one'}, ${esc(about(b.method))}, beats ${Games.share(b.beats)}.`, `${own ? '本站最好的方法' : '其中最好的'}是“${esc(about(b.method))}”，胜过 ${Games.share(b.beats)}。`)}</p>` : ''}
     <details><summary>${L('More about this test', '测试详情')}</summary><p>${L(`${n(x.draws)} ${esc(g.name)} draws from ${esc(x.first)} to ${esc(x.last)}, simulated. A win is ${window.Methods4D ? 'any prize' : '3 or more matches'}. ${money}`, `${esc(g.name)} 共 ${n(x.draws)} 期，${esc(x.first)} 至 ${esc(x.last)}（模拟）。${window.Methods4D ? '得到任何奖项' : '对中 3 个或以上'}即算中奖。${money}`)}</p>
       ${x.best.length ? `<p>${L('Biggest past wins', '最大的过往中奖')}</p><ul>${x.best.map(pastWin).join('')}</ul>` : ''}</details>
     <p class="small">${L("These draws were already known, so a good result doesn't improve your odds in the next one.", '这些开彩结果早已公布，成绩好并不代表下一期更容易中奖。')}</p>`;
@@ -292,8 +292,8 @@ $('build').addEventListener('submit', act('build-msg', async () => {
   const a = $('mine').querySelector(`[data-id="${+fresh}"]`); a.scrollIntoView({behavior: 'instant'}); a.querySelector('h3').focus({preventScroll: true});
 }));
 
-// ---------- what formula-ui.js needs ----------
-window.Methods = {next: () => Games.now.my ? null : next, ready: nextDraw, redraw: () => { if (me?.name) drawCards(); }, result, me: () => me, clear: () => fill('', G.blank),
+// ---------- what maker.js needs ----------
+window.Methods = {next: () => Games.now.my ? null : next, here: () => next, ready: nextDraw, redraw: () => { if (me?.name) drawCards(); }, result, me: () => me, clear: () => fill('', G.blank),
   async save(name, rules, past) { await M.add(name, rules, past); await load(); fresh = me.methods.at(-1).id; drawCards(); const a = $('mine').querySelector(`[data-id="${+fresh}"]`); a.scrollIntoView({behavior: 'instant'}); a.querySelector('h3').focus({preventScroll: true}); }};
 
 // ---------- the chat ----------

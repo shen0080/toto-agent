@@ -30,6 +30,7 @@
       if (await window.Members.ready()) {
         await bring('bazi.js'); await bring(FOUR ? 'pick4d.js' : 'pick.js');
         const [me, data] = await Promise.all([window.Members.me(), fetch(FOUR ? '4d.json' : 'data.json', { cache: 'no-cache' }).then(r => r.json())]);
+        if (!FOUR && me.methods.some(m => m.rules.code)) { await bring('formula.js'); await window.Pick.load(); }
         member = { me, next: data.next, element: me.bazi && data.next ? window.Bazi.draw(me.bazi, me.luck, data.next.date).lucky : '' };
       }
     }

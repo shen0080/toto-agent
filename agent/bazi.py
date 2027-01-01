@@ -6,6 +6,7 @@ luck     (1 or -1, first month as YYYYMM) for the ten-year pillars (大运), or 
 site/bazi.js works out the pillars in the member's browser and runs the same rule; it is explained there.
 tests/test_bazi.py compares the two. A changed rule would be a new ingredient, not an edit to this one.
 """
+import re
 from functools import lru_cache
 from recipes import METHODS  # noqa: F401  (puts streams on the path)
 from streams import BRANCHES, BRANCH_EL, CYCLE, HE_TU, STEMS, bazi_parts, root, top_six
@@ -123,4 +124,4 @@ def follow(pillars, luck, date):
 WAYS = dict(my_bazi=draw_element, bazi_bridge=bridge, bazi_season=season, bazi_medicine=medicine, bazi_follow=follow)
 
 
-def uses_bazi(rules): return any(k in WAYS for k in rules['weights'])
+def uses_bazi(rules): return any(k in WAYS for k in rules['weights']) or bool(re.search(r'''['"](my_bazi|bazi_\w+)['"]''', rules.get('code') or ''))

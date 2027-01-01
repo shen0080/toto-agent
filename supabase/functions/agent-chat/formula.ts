@@ -1,5 +1,6 @@
 // What the AI is told when a member describes a method. Every method is a formula, whether it uses the site's own methods as ingredients or not. site/formula.js runs what it writes, in a closed space, so a wrong or hostile formula
 // can only give odd numbers. Tested on 1 January 2027 with ten ideas on the chat's Gemma 4 26B and on gpt-oss-120b, both free on Cloudflare: only the second follows complicated ideas (docs/own-formula.md).
+import type { Turn } from "./answer.ts";
 import { METHODS } from "./prompt.ts";
 
 export const FORMULA = `You turn a lottery player's idea into a method for picking numbers, written as a small formula, for the TOTO Prediction site, an experiment that tests ways of picking Singapore TOTO numbers (6 from 1 to 49) against random picks.
@@ -34,3 +35,27 @@ Beside the formula, set these, which the site applies to its scores:
 
 Answer only with a JSON object like this example:
 {"reply": "...", "name": "Birthday echo", "code": "const mine = [3, 14];\\nfunction score(n) {\\n  const near = Math.min(...mine.map(m => Math.abs(n - m)));\\n  return 10 - near + (last.numbers.includes(n) ? 2 : 0);\\n}", "avoid": [4], "bet": 6, "balance": "any", "check": "none"}`;
+
+/** The model's answer with every setting inside its limits. Throws if there is nothing to read. */
+export function readFormula(text: string) {
+  const x = JSON.parse(text.slice(text.indexOf("{"), text.lastIndexOf("}") + 1));
+  if (!x.reply) throw Error("no reply");
+  const code = typeof x.code === "string" && x.code.trim() ? x.code : null, one = (v: unknown, of: unknown[], other: unknown) => of.includes(v) ? v : other;
+  if (code && code.length > 6000) throw Error("too long");
+  return {
+    reply: String(x.reply).trim().slice(0, 1500), name: String(x.name || "My formula").slice(0, 40), code,
+    avoid: [...new Set((Array.isArray(x.avoid) ? x.avoid : []).map(Number))].filter((n) => Number.isInteger(n) && (n as number) >= 1 && (n as number) <= 49).slice(0, 18),
+    bet: one(x.bet, [6, 7, 8, 9, 10, 11, 12], 6), mix: one(x.balance, ["odd_even", "low_high"], "any"), check: one(x.check, ["plum_blossom", "bazi_element"], "none"),
+  };
+}
+/** Asks gpt-oss-120b on Cloudflare. It takes 13 to 54 seconds. */
+export async function writeFormula(messages: Turn[]) {
+  const env = (k: string) => Deno.env.get(k) ?? "";
+  const r = await fetch(`https://api.cloudflare.com/client/v4/accounts/${env("CLOUDFLARE_ACCOUNT_ID")}/ai/v1/chat/completions`, {
+    method: "POST", headers: { Authorization: `Bearer ${env("CLOUDFLARE_AI_TOKEN")}`, "Content-Type": "application/json" }, signal: AbortSignal.timeout(110_000),
+    body: JSON.stringify({ model: "@cf/openai/gpt-oss-120b", reasoning_effort: "medium", max_tokens: 9000, messages: [{ role: "system", content: FORMULA }, ...messages] }),
+  });
+  const out = await r.json().catch(() => ({})), text = out.choices?.[0]?.message?.content;
+  if (!r.ok || !text) throw Object.assign(Error("no answer"), { status: r.status });
+  return readFormula(String(text));
+}

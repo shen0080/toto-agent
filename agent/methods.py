@@ -7,8 +7,10 @@ rules = {"weights": {"moon_phase": 3, ...},   strength 1-5 for any of the agent'
          "bet":     6,                        6 is an ordinary bet, 7 to 12 a System bet
          "mix":     "any" | "odd_even" | "low_high",     half of each kind (low is 1 to 24)
          "check":   "none" | "plum_blossom" | "bazi_element"}
+or the last four with weights {}, own [] and "code", a formula (member_formula.py), and "about", the words that explain it
 """
 import numpy as np
+import member_formula
 from bazi import WAYS, element_ticket
 from checks import day_values, redraw
 from recipes import CHECKS, marks
@@ -42,6 +44,7 @@ def method_ranked(rules, tickets, draw, date, birth=None):
 
 
 def method_ticket(rules, tickets, draw, date, birth=None):
+    if rules.get('code'): return member_formula.tickets(rules, [dict(draw=draw, date=str(date), tickets=tickets, parts=browser_parts(draw, date))], birth, 30)[0]
     t = method_ranked(rules, tickets, draw, date, birth)
     return t and sorted(t[:rules['bet']])
 

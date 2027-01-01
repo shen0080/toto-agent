@@ -30,7 +30,7 @@ if (window.TOTO_ACCOUNTS) {
           db.from(FOUR ? 'methods' : 'methods_4d').select('name,rules').is('retired_at', null),
           db.from('methods' + tail).select('created_at').not('retired_at', 'is', null).gt('created_at', new Date(Date.now() - 864e5).toISOString()).order('created_at')]).then(r => r.map(got));
         const email = (await db.auth.getSession()).data.session?.user.email;
-        return {email, name: profile?.display_name, staff: !!(profile?.owner || profile?.moderator), bazi: profile?.bazi, luck: profile?.luck, early: early.map(m => m.created_at), elsewhere: other.filter(m => Object.keys(m.rules.weights).some(k => /^(my_bazi|bazi_)/.test(k))).map(m => m.name), methods: methods.map(m => ({...m, tickets: tickets.filter(t => t.method_id === m.id)}))};
+        return {email, name: profile?.display_name, staff: !!(profile?.owner || profile?.moderator), bazi: profile?.bazi, luck: profile?.luck, early: early.map(m => m.created_at), elsewhere: other.filter(m => Object.keys(m.rules.weights).some(k => /^(my_bazi|bazi_)/.test(k)) || /['"](my_bazi|bazi_\w+)['"]/.test(m.rules.code || '')).map(m => m.name), methods: methods.map(m => ({...m, tickets: tickets.filter(t => t.method_id === m.id)}))};
       },
       // The numbers and scores of the member's current methods in one game outside Singapore, newest first.
       abroad: async (game, ids) => { const out = []; for (;;) { const page = got(await db.from('tickets' + tail + '_abroad').select('method_id,draw,date,cost,prize,' + (FOUR ? 'number,bet,hits' : 'numbers,matches')).eq('game', game).in('method_id', ids).order('draw', {ascending: false}).order('method_id').range(out.length, out.length + 999)); out.push(...page); if (page.length < 1000) return out; } },
@@ -91,6 +91,18 @@ if (window.TOTO_ACCOUNTS) {
         choose: async (clientId, c) => got(await db.rpc('choose_for_agent', {p_client: clientId, p_manage: c.manage, p_bets: c.bets, p_bazi: c.bazi}))
       },
       deleteMe: async () => { got(await db.rpc('delete_me')); await db.auth.signOut({scope: 'local'}); },
+      // An idea in the member's words, made into a formula by the AI. check throws if the formula can't run; then the AI gets one more try.
+      formula: chat && !FOUR && (async (messages, check) => {
+        for (let again = false; ; again = true) {
+          const {data: a, error} = await db.functions.invoke('agent-chat', {body: {messages: messages.slice(-5), want: 'formula'}});
+          if (error) throw Error((await error.context?.json?.().catch(() => null))?.error || "The AI can't answer right now. Please try again in a minute.");
+          if (!a.code) return a;
+          try { check(a.code); return a; } catch (e) {
+            if (again) throw Error(L(`The AI's formula didn't run, even after a second try: ${e.message} Please describe the idea more simply.`, `人工智能写的公式两次都无法运行：${e.message} 请把想法说得简单一些。`));
+            messages = [...messages, {role: 'assistant', content: JSON.stringify(a)}, {role: 'user', content: `The formula can't run: ${e.message.slice(0, 300)} Correct it and answer with the whole JSON object again. Keep to the idea, and make it lighter if it takes too many steps.`}];
+          }
+        }
+      }),
       chat: chat && (async messages => {
         const {data, error} = await db.functions.invoke('agent-chat', {body: FOUR ? {messages, game: '4d'} : {messages}});
         if (error) throw Error((await error.context?.json?.().catch(() => null))?.error || "The agent can't answer right now.");

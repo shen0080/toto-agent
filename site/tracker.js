@@ -167,6 +167,7 @@ $('numbers').addEventListener('input', () => { note(); total(); }); $('units').a
 async function load() {
   if (!await M.ready()) { me = null; remember(''); return show('guest'); }
   [me] = await Promise.all([M.bets.mine(), ready]);
+  if (me.methods.toto.some(m => m.rules.code)) await Pick.load().catch(console.error);        // for methods with their own formula
   if (!me.name) return location.replace(window.SITE_SIDE === '4d' ? '4d-methods.html' : 'methods.html');            // a new member chooses a username there first
   show('member'); draw(); setGame(game);
   // "Record a bet with this method" on the methods page leads here.

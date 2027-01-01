@@ -10,6 +10,7 @@ globalThis.fetch = async (input: any, init?: any) => {
   const u = String(input.url ?? input), h = new Headers(init?.headers ?? input.headers);
   if (u.includes("/auth/v1/user")) return h.get("authorization") === `Bearer ${GOOD}` || h.get("authorization") === `Bearer ${AGENT}` ? Response.json({ id: "u1" }) : Response.json({ msg: "no" }, { status: 401 });
   if (u.includes("use_chat")) return Response.json(left);
+  if (u.includes("use_formula")) return Response.json(left);
   if (u.includes("rules_ok")) { last = u.split("/").pop()!; } if (u.includes("rules_ok")) return Response.json(valid);
   if (u.includes("openrouter.ai") || u.includes("api.cloudflare.com")) {
     const cf = u.includes("cloudflare"); if (cf) backup++;
@@ -56,3 +57,13 @@ valid = false; eq("settings the database rejects are dropped", (await call(hi))[
 stop = "refusal"; eq("a refusal is handled", (await call(hi))[1].method, null); stop = "end_turn";
 eq("other websites can't use it", (await call(hi, "good", "https://evil.test"))[2], "https://tiobehpio.com");
 eq("long chats are trimmed", turns(Array.from({ length: 21 }, (_, i) => ({ role: i % 2 ? "assistant" : "user", content: "a" })))?.length, 9);
+{ // a described method, written as a formula
+  const write = async (messages: unknown, token = GOOD) => { const r = await handle(new Request("https://f.test", { method: "POST", headers: { authorization: `Bearer ${token}` }, body: JSON.stringify({ messages, want: "formula" }) })); return [r.status, await r.json()] as const; };
+  const code = "function score(n) { return n; }"; busy = false; down = false; left = 4; valid = true; stop = "end_turn"; const before = asked;
+  wrap = () => "Here: " + JSON.stringify({ reply: "Big first.", name: "Big", code, avoid: [4, 4, 99, "x"], bet: 7, balance: "odd_even", check: "luck" });
+  eq("a formula with its settings inside their limits", (await write(hi))[1], { reply: "Big first.", name: "Big", code, avoid: [4], bet: 7, mix: "odd_even", check: "none", left: 4 });
+  eq("asks gpt-oss on Cloudflare once", [sent.model, sent.key, asked - before], ["@cf/openai/gpt-oss-120b", "Bearer cf", 1]);
+  eq("a long formula fits in the conversation", (await write([...hi, { role: "assistant", content: "x".repeat(8000) }, { role: "user", content: "avoid 4" }]))[0], 200);
+  eq("an agent can't ask", (await write(hi, AGENT))[0], 401); wrap = () => "no idea"; eq("no formula in the answer", (await write(hi))[0], 502);
+  left = -1; const n = asked; eq("its own daily limit", [(await write(hi))[0], asked - n], [429, 0]);
+}

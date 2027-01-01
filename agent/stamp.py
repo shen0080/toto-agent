@@ -9,7 +9,7 @@ import re
 import sys
 from pathlib import Path
 
-LINK = re.compile(r'''((?:src|href)="|bring\(')([\w-]+\.(?:js|css))(?=["'])''')
+LINK = re.compile(r'''((?:src|href)="|bring\('|Worker\('|importScripts\(')([\w-]+\.(?:js|css))(?=["'])''')
 
 
 def stamp(site):

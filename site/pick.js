@@ -24,7 +24,10 @@ window.Pick = (() => {
      keep: up to 3 numbers that must stay, such as a dream's, none of them on the method's avoid list.
      Returns 12 numbers, best first, or null if none of the ingredients has numbers for this draw. */
   function ranked(rules, next, birth, keep = []) {
-    if (rules.code) { if (typeof Formula === 'undefined' || !Formula.known || next.parts.ties.length !== 49) return null; try { return choose(Formula.pick(rules.code, Formula.at(next, birth)).filter(n => !rules.avoid.includes(n)), rules, next.parts, keep); } catch { return null; } }      // a method with its own formula
+    if (rules.code) {                                              // a method with its own formula (formula.js), for Singapore's TOTO only
+      if (typeof Formula === 'undefined' || !Formula.known || next.parts.ties.length !== 49) return null;
+      try { const o = Formula.pick(rules.code, at(next, birth)).filter(n => !rules.avoid.includes(n)); return choose([...o.filter(n => keep.includes(n)), ...o.filter(n => !keep.includes(n))], rules, next.parts, keep); } catch { return null; }
+    }
     const d = next.parts;                                          // ties holds every ball once: 49 in Singapore, 50 to 58 in Malaysia
     const balls = d.ties.length, votes = Array(balls + 1).fill(0), add = (ns, w) => { for (const n of ns || []) votes[n] += w; };
     for (const [k, w] of Object.entries(rules.weights)) { if (!Bazi.WAYS[k]) add(next.tickets[k], w); else if (birth?.bazi) add(d.elements[Bazi.lucky(k, birth.bazi, birth.luck, next.date)], w); }
@@ -32,6 +35,14 @@ window.Pick = (() => {
     if (!votes.some(v => v)) return null;
     return choose(d.ties.filter(n => !rules.avoid.includes(n)).sort((a, b) => votes[b] - votes[a]), rules, d, keep);      // equal votes stay in the order of ties
   }
+  /* What a formula may know for one draw: the draws before it, its date, the site's own picks for it, and the order that settles ties. Needs formula.js and load(). */
+  function at(next, birth) {
+    const methods = Object.fromEntries(Object.entries(next.tickets).map(([k, t]) => [k, t || []]));
+    for (const k in Bazi.WAYS) methods[k] = birth?.bazi ? next.parts.elements[Bazi.lucky(k, birth.bazi, birth.luck, next.date)] || [] : [];
+    const draws = Formula.known.filter(d => d.draw < next.draw); if (draws.at(-1).draw !== next.draw - 1) throw Error('The past draws are out of date.');
+    return {draws: Object.freeze(draws), next: Formula.coming(next.draw, next.date), methods, ties: next.parts.ties};
+  }
+  let past; const load = () => past ||= fetch('past-draws.json', {cache: 'no-cache'}).then(r => { if (!r.ok) throw Error(r.status); return r.json(); }).then(d => { Formula.known = Object.freeze(Formula.past(d.rows)); return d; }).catch(e => { past = null; throw e; });
   /* 12 numbers from the balls in order, best first, with the method's balance and check. d: {count, lucky}, the draw's date values. */
   function choose(order, rules, d, keep = []) {
     const balls = d.balls || d.ties.length;
@@ -47,5 +58,5 @@ window.Pick = (() => {
   }
   function ticket(rules, ...rest) { const t = ranked(rules, ...rest); return t && sorted(t.slice(0, rules.bet)); }
   const closes = next => Date.parse(next.date + 'T18:30:00+08:00');       // draws start at 6:30pm in Singapore
-  return {ranked, choose, ticket, closes};
+  return {ranked, choose, ticket, closes, at, load};
 })();
