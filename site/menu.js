@@ -78,8 +78,25 @@ function element(kind, title) {
   const p = document.createElement('p'); p.className = 'wish'; p.innerHTML = `<b lang="zh">${wish}</b>${note && `<small>${note}</small>`}`; title.before(p);
 }
 if (sky.dataset.scene && !document.querySelector('[data-view]')) element(sky.dataset.scene, document.querySelector('h1'));
+// Home lists every service, and every other page ends with the rest of its category. Both are copied from the menu, so they always match it.
+const offers = document.getElementById('offers'), ABOUT = [
+  [L('About this site', '关于本站'), L('How it works, and your privacy', '运作方式与隐私')],
+  [L('Self-improvement', '自我改进'), L('How the agent trains itself to do better', '智能体如何训练自己、不断改进')],
+  [L('Predict', '预测'), L('Numbers for the next draw, and every method you can use', '下期号码，以及您可以使用的每种方法')],
+  [L('Results', '成绩'), L('What came out, and how our numbers did', '开了什么号码，我们的选号表现如何')],
+  [L('Community', '社区'), L('Talk with other members, or bring your own AI', '与其他会员交流，或连接您自己的 AI')]], COLOUR = ['metal', 'water', 'wood', 'fire', 'earth'];
+const entries = g => [...g.querySelectorAll('.drop a')].map(a => `<a href="${a.getAttribute('href')}"${a.hasAttribute('aria-current') ? ' aria-current="page"' : ''}>${a.innerHTML}</a>`);
+// Self-improvement first, then Predict, Results, Community and About.
+if (offers) offers.innerHTML = [1, 2, 3, 4, 0].map(i => `<section data-element="${COLOUR[i]}"><h3>${ABOUT[i][0]}<small>${ABOUT[i][1]}</small></h3>${entries(groups[i]).filter(a => !a.includes('#all"')).join('')}</section>`).join('');
+const rest = document.createElement('nav'); rest.className = 'rest band'; rest.hidden = true;
+function others(link) {
+  const i = groups.findIndex(g => g.contains(link || null)); rest.hidden = i < 0; if (i < 0) return;
+  rest.dataset.element = COLOUR[i]; rest.setAttribute('aria-label', ABOUT[i][0]);
+  rest.innerHTML = `<h2>${i ? L(`More in ${ABOUT[i][0]}`, `${ABOUT[i][0]}的其他内容`) : L('More about this site', '更多关于本站')}</h2><div>${entries(groups[i]).filter(a => !a.startsWith(`<a href="${link.getAttribute('href')}"`)).join('')}</div>`;
+}
+document.querySelector('footer')?.before(rest);
 const views = [...document.querySelectorAll('[data-view]')], base = document.title;
-if (!views.length) return;
+if (!views.length) return others(links.find(a => a.hasAttribute('aria-current')));
 function show(moved) {
   const id = location.hash.slice(1).replace(/^pick$/, 'picks'), name = views.some(v => v.dataset.view === id) ? id : 'home';
   views.forEach(v => v.classList.toggle('off', v.dataset.view !== name));
@@ -88,8 +105,12 @@ function show(moved) {
   const link = links.find(a => a.hash === '#' + name && a.pathname === home.pathname), mark = (a, on) => on ? a.setAttribute('aria-current', 'page') : a.removeAttribute('aria-current');
   links.forEach(a => mark(a, a === link));
   groups.forEach(g => g.firstElementChild.classList.toggle('here', name === 'home' ? g === groups[0] : g.contains(link || null)));
-  document.title = link ? link.firstElementChild.textContent + L(', ', '，') + base : base;
-  if (id === 'top3') { const part = document.getElementById(id); part.scrollIntoView({block: 'center'}); part.tabIndex = -1; part.focus({preventScroll: true}); }
+  others(name === 'home' ? null : link);
+  document.title = link && name !== 'home' ? link.firstElementChild.textContent + L(', ', '，') + base : base;
+  if (id === 'top3' || id === 'all') { const part = document.getElementById(id); const go = () => part.scrollIntoView({block: id === 'all' ? 'start' : 'center', behavior: 'instant'}); go(); part.tabIndex = -1; part.focus({preventScroll: true});
+    // The results and the training above fill in late and push it down, so it is brought back until the visitor moves or 3 seconds pass.
+    const stop = new AbortController(), watch = new ResizeObserver(go); watch.observe(document.body); setTimeout(() => stop.abort(), 3000); stop.signal.addEventListener('abort', () => watch.disconnect());
+    for (const t of ['wheel', 'touchstart', 'keydown', 'pointerdown', 'hashchange']) addEventListener(t, () => stop.abort(), {signal: stop.signal, passive: true}); }
   else if (moved || name !== 'home') scrollTo({top: 0, behavior: 'instant'});
   if (moved) { const h = document.querySelector(`[data-view=${name}] :is(h1, h2)`); h.tabIndex = -1; h.focus({preventScroll: true}); }
 }

@@ -35,7 +35,7 @@
 
 /* The other views and pages: the figure stands dimmed behind the words. */
 main>[data-view]:not(.chapter){min-height:calc(100svh - 120px);padding-top:clamp(112px,16vh,160px)}[data-view] h2{outline:0}
-main>[data-view=reading]+[data-view=reading]{min-height:0;padding-top:24px}
+main>:is([data-view=reading]+[data-view=reading],[data-view=how]+[data-view=how]){min-height:0;padding-top:24px}
 main:not(:has([data-view])){background:linear-gradient(rgb(var(--veil)/0),rgb(var(--veil)/.74) 170px)}
 main.band h2{font-size:clamp(22px,2.1vw,28px);margin-top:36px}main.band h2:first-child{margin-top:0}
 .foot{background:rgb(var(--veil)/.8)}.foot[data-view]{background:none}.brief{padding-block:28px;border-top:1px solid var(--line)}.brief p,.foot>p:not(.wish){font-size:15px;color:var(--soft);margin-bottom:6px;max-width:90ch}
@@ -71,3 +71,8 @@ main.band h2{font-size:clamp(22px,2.1vw,28px);margin-top:36px}main.band h2:first
 /* The choice of operator in the result box. The line for people outside Singapore is part of the note under the result here. */
 .whose{grid-column:1/-1;margin:4px 0}.whose .small{display:none}.whose .tabs{margin:0;gap:6px}.whose .tabs button{padding:0 13px;font-size:14px;white-space:nowrap}
 @media(min-aspect-ratio:19/20) and (min-width:901px){.whose .tabs button{min-height:34px}}@media(min-aspect-ratio:19/20) and (min-width:901px) and (max-width:1200px){.whose .tabs{gap:4px}.whose .tabs button{padding:0 9px;font-size:13px}}
+/* Home: the training chapter leads straight on to the list of services. */
+#trains{min-height:0;padding-block:90px 30px}@media(max-aspect-ratio:19/20){#trains>div{padding-top:30svh}#trains>div::before{top:calc(30svh - 64px)}}
+.story .facts{max-width:640px}
+/* On a phone the headline starts higher, so the latest result comes sooner. */
+@media(max-aspect-ratio:19/20){.opening[data-view=home] .words{margin-top:26svh}}
