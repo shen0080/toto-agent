@@ -66,6 +66,26 @@ function method(m) {
   const pc = x => (Math.floor(+x * 10) / 10).toFixed(1) + '%', rows = Object.keys(GAME).filter(g => m.past[g]).map(g => { const x = m.past[g]; return `<li><b>${GAME[g]}</b> ${L(`${+x.wins} wins in ${+x.draws} draws, luck gives ${+x.luck}, beats ${pc(x.beats)} of random pickers`, `${+x.draws} 期中 ${+x.wins} 次，运气平均 ${+x.luck} 次，胜过 ${pc(x.beats)} 的随机选号者`)}${x.ranks ? tag(L('Beats every site method', '胜过本站所有方法')) : ''}</li>`; }).join('');
   return `<article class="post"><p class="meta"><b>${esc(m.name)}</b> <span>${esc(m.author)}${L(', ', '，')}${m.side === '4d' ? '4D' : 'TOTO'}${L(', saved ', '，保存于 ')}${time(m.created_at)}</span></p>${m.rules.code ? `<p class="small">${esc(m.rules.about || L('Its formula was changed by hand.', '公式由会员自行修改。'))}</p><details class="small"><summary>${L('Its formula', '它的公式')}</summary><pre style="white-space:pre-wrap;overflow-wrap:anywhere">${esc(m.rules.code)}</pre></details>` : ''}<p class="small">${esc(recipe(m))}${L('.', '。')}</p>${rows ? `<ul class="small">${rows}</ul>` : `<p class="small">${m.tested_at ? L("Couldn't be tested.", '无法测试。') : L('Its test on past draws is running.', '正在用过往开彩测试。')}</p>`}</article>`;
 }
+// ---------- the owner's private notes ----------
+// Every word comes from the database, which gives them to the owner alone. Nothing about them belongs in this public repository.
+const day = s => new Intl.DateTimeFormat(L('en-SG', 'zh-CN'), {weekday: 'short', day: 'numeric', month: 'short', timeZone: 'UTC'}).format(new Date(s));
+const flat = x => Array.isArray(x) ? x.join('; ') : x && typeof x === 'object' ? Object.entries(x).map(([k, v]) => `${k} ${v}`).join(', ') : x;
+function sitting(s, open) {
+  const six = s.numbers ? `<p class="mini">${s.numbers.map(n => `<b${s.win?.includes(n) ? ' class="hit"' : ''}>${+n}</b>`).join('')}</p>` : '';
+  const how = {direct: 'Saw the numbers directly', method: 'Followed a method: ', blend: 'Mixed methods: '}[s.way], from = (s.methods || []).map(k => NAMES[k]?.[0] || k).join(', ');
+  const result = s.matches != null ? `${+s.matches} of 6 matched. Winning numbers: ${s.win.join(', ')}` : s.locked_at ? 'Waiting for the draw' : 'Sitting not finished';
+  return `<article class="post"><p class="meta"><b>${esc(day(s.day))}</b> <span>draw ${+s.draw}, ${esc(day(s.draw_date))}</span>${tag(s.counts ? 'Counts' : 'Practice')}</p>${six}<p class="small">${[how && how + esc(from), esc(s.why || ''), esc(result)].filter(Boolean).map(x => x.replace(/\.$/, '')).join('. ')}.</p>
+    <details class="small"${open ? ' open' : ''}><summary>Notes of the sitting (${s.steps.length} of 7 steps, practice revision ${+s.rev})</summary>${s.steps.map((x, i) => `<h4>${i + 1}. ${esc(x.name)} <span>${esc(x.en)}</span></h4><p>${esc(x.text)}</p><p class="from">Step from: ${esc(x.from)}</p>`).join('')}${s.readings ? `<h4>Readings it took in</h4><ul>${Object.entries(s.readings).map(([k, v]) => `<li><b>${esc(k)}</b> ${esc(flat(v))}</li>`).join('')}</ul>` : ''}</details></article>`;
+}
+async function notes() {
+  const d = await O.private(), box = (n, text) => `<div><dt>${text}</dt><dd>${esc(n)}</dd></div>`, t = d.tally, now = d.practice[0];
+  $('private').innerHTML = `<h2>${esc(d.title)} ${tag('Only you can see this')}</h2>${d.intro.map(x => `<p class="small">${esc(x)}</p>`).join('')}
+    <dl class="totals">${box(`${+now.level} of 5`, 'Level of practice')}${box(+now.rev, 'Practice revision')}${box(+t.draws, 'Draws scored')}${box(+t.matches, 'Numbers matched')}${box(t.luck, 'Matches by luck alone')}${box(+t.wins, 'Draws with 3 or more')}</dl>
+    <ol class="levels">${d.levels.map((x, i) => `<li${i + 1 === +now.level ? ' aria-current="step"' : ''}>${esc(x)}</li>`).join('')}</ol><p class="small">${esc(d.levels_note)}</p>
+    <h3>How it practises now</h3><p class="small">${esc(now.guide)}</p><details class="small"><summary>Every revision of its practice</summary>${d.practice.map(p => `<h4>Revision ${+p.rev}, level ${+p.level}${p.after_draw ? `, after draw ${+p.after_draw}` : ''}</h4><p>${esc(p.changed)}</p><p class="from">${+p.sittings} sittings, ${+p.draws} draws scored, ${+p.matches} numbers matched</p>`).join('')}</details>
+    <h3>Sittings</h3>${d.sittings.map((s, i) => sitting(s, !i)).join('') || '<p class="small">None yet.</p>'}`;
+  $('private').hidden = false;
+}
 let shown = 0;
 async function methods(more) {
   if (!more) shown = 0;
@@ -98,7 +118,7 @@ async function start() {
   try {
     if (!await M.ready()) return show('guest');
     await totals();                                                // refused unless this is the owner or a moderator
-    show('desk'); visits().catch(x => tell('visits-msg', wrong(x), true)); methods().catch(x => tell('methods-msg', wrong(x), true)); await Promise.all([members(), posts()]);
+    show('desk'); if (owner) notes().catch(x => console.error(x)); visits().catch(x => tell('visits-msg', wrong(x), true)); methods().catch(x => tell('methods-msg', wrong(x), true)); await Promise.all([members(), posts()]);
   } catch (x) { console.error(x); if (/Only a moderator/.test(x.message)) return show('closed'); show('desk'); tell('people-msg', wrong(x), true); }
 }
 if (!O) show('closed');

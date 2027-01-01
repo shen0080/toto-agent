@@ -97,7 +97,7 @@
         countries: [['SG', 418], ['MY', 121], ['US', 27], ['CN', 22], ['ID', 14], ['AU', 9], ['GB', 6], ['TW', 4], ['JP', 3], ['DE', 2]].map(([country, visits]) => ({country, visits})), pages: [['index', 902], ['4d', 611], ['methods', 268], ['gut', 190], ['dream', 154], ['forum', 98], ['4d-gut', 77]].map(([page, views]) => ({page, views}))}); },
       members: () => wait([{id: 'a', name: 'SampleMei', joined: ago(9000), seen: ago(20), way: 'google', methods: 2, posts: 0, owner: true}, {id: 'b', name: 'SampleWei', joined: ago(6000), seen: ago(300), way: 'email', methods: 1, posts: 2}]),
       methods: () => wait(methods.map(m => ({side: FOUR ? '4d' : 'toto', author: 'SampleMei', tested_at: m.created_at, ...m, past: Object.fromEntries(Object.entries(m.past || {}).map(([g, x], i) => [g, {...x, ranks: !i && x.beats > 97}]))}))),
-      posts: () => wait([]), member: () => wait(), erase: () => wait()
+      posts: () => wait([]), member: () => wait(), erase: () => wait(), private: () => Promise.reject(Error('Nothing here in the preview.'))
     },
     usernameFree: n => wait(username(n) && !taken(n)), forum, gut, bets,
     chat: () => wait(FOUR ? {reply: 'This is a sample answer, because the real agent isn\'t connected in this preview.\n\nI\'d use the Moon\'s phase at strength 4 with the Vedic lunar mansion at strength 2, start with your 8, avoid 4, and keep two odd and two even digits. No method has beaten luck so far, so treat it as an experiment.',
