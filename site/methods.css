@@ -49,3 +49,4 @@ fieldset{border:0;padding:0}details{border-top:1px solid var(--line)}summary{pad
 #f-code{font:14px/1.5 ui-monospace,Menlo,Consolas,monospace;margin-top:8px;tab-size:2}.mine pre{white-space:pre-wrap;overflow-wrap:anywhere;font:13px/1.5 ui-monospace,Menlo,Consolas,monospace;max-height:280px;overflow-y:auto}
 @media(max-width:480px){#f-out{padding:18px 16px}}
 #f-nums .mini+.small{margin:8px 0 0}#f-out .past details,#f-out .past+details{border:0}@media(min-width:821px){#formula .make>div:first-child{position:sticky;top:110px}}
+#formula{scroll-margin-top:100px}

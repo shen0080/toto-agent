@@ -78,5 +78,5 @@ if (window.Members?.formula && document.getElementById('formula')) {
     now = {name: a.name, reply: a.reply, code: a.code, bet: now?.bet}; $('f-say').value = ''; words(); draw(); test();
     if (matchMedia('(max-width:820px)').matches) $('f-out').scrollIntoView({block: 'start'}); $('f-title').focus({preventScroll: true});
   });
-  box.hidden = false;
+  box.hidden = false; if (location.hash === '#formula') Methods.ready.then(() => setTimeout(() => box.scrollIntoView({behavior: 'instant'}), 400));      // after the cards above it are drawn
 }

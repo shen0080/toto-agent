@@ -1,6 +1,7 @@
 /* PREVIEW ONLY. Stands in for the free AI model. The five examples replay what gpt-oss-120b really answered (formula-examples.js);
    any other idea goes to Claude through the page's sample capability, with the same instructions. Load it right after config.js. */
 {
+  if (!location.hash) location.hash = 'formula';                  // the preview opens at the new section
   Members.formulaIdeas = FORMULA_EXAMPLES.map(x => x.idea);
   Members.formulaNote = L("In this preview, the five examples show the free AI model's real answers. Ideas you type are answered by Claude on your own account, because the preview can't reach the free model. Claude is stronger, so expect somewhat weaker formulas on the live site.", '在此预览版中，五个例子显示免费模型的真实回答。您输入的想法由 Claude 使用您的账户回答，因为预览版无法连接免费模型。Claude 较强，正式网站上的公式可能稍弱。');
   const read = t => { const x = JSON.parse(t.slice(t.indexOf('{'), t.lastIndexOf('}') + 1)); if (!x.reply) throw Error('no reply'); return {reply: String(x.reply), name: String(x.name || L('My formula', '我的公式')).slice(0, 40), code: x.code ? String(x.code) : null}; };
