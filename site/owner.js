@@ -74,7 +74,7 @@ function sitting(s, open) {
   const six = s.numbers ? `<p class="mini">${s.numbers.map(n => `<b${s.win?.includes(n) ? ' class="hit"' : ''}>${+n}</b>`).join('')}</p>` : '';
   const how = {direct: 'Saw the numbers directly', method: 'Followed a method: ', blend: 'Mixed methods: '}[s.way], from = (s.methods || []).map(k => NAMES[k]?.[0] || k).join(', ');
   const result = s.matches != null ? `${+s.matches} of 6 matched. Winning numbers: ${s.win.join(', ')}` : s.locked_at ? 'Waiting for the draw' : 'Sitting not finished';
-  return `<article class="post"><p class="meta"><b>${esc(day(s.day))}</b> <span>draw ${+s.draw}, ${esc(day(s.draw_date))}</span>${tag(s.counts ? 'Counts' : 'Practice')}</p>${six}<p class="small">${[how && how + esc(from), esc(s.why || ''), esc(result)].filter(Boolean).map(x => x.replace(/\.$/, '')).join('. ')}.</p>
+  return `<article class="post"><p class="meta"><b>${esc(time(s.started_at))}</b> <span>draw ${+s.draw}, ${esc(day(s.draw_date))}</span>${tag(s.counts ? 'Counts' : 'Practice')}</p>${six}<p class="small">${[how && how + esc(from), esc(s.why || ''), esc(result)].filter(Boolean).map(x => x.replace(/\.$/, '')).join('. ')}.</p>
     <details class="small"${open ? ' open' : ''}><summary>Notes of the sitting (${s.steps.length} of 7 steps, practice revision ${+s.rev})</summary>${s.steps.map((x, i) => `<h4>${i + 1}. ${esc(x.name)} <span>${esc(x.en)}</span></h4><p>${esc(x.text)}</p><p class="from">Step from: ${esc(x.from)}</p>`).join('')}${s.readings ? `<h4>Readings it took in</h4><ul>${Object.entries(s.readings).map(([k, v]) => `<li><b>${esc(k)}</b> ${esc(flat(v))}</li>`).join('')}</ul>` : ''}</details></article>`;
 }
 async function notes() {
