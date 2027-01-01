@@ -28,6 +28,7 @@ SGT = dt.timezone(dt.timedelta(hours=8))
 SOURCES = dict(a='https://raw.githubusercontent.com/TheEverestLab/TOTO-SG-Data/HEAD/toto/draws-all.json',
                b='https://raw.githubusercontent.com/playingmeow/SingaporePools/HEAD/toto_prizes.csv',
                c='https://4dlivetoday.com/api/v1/games/sg_toto?limit=30',
+               d='https://raw.githubusercontent.com/darrentan90/hobeh-draws/HEAD/latest.json',
                solar='https://kp.gfz.de/app/files/Kp_ap_Ap_SN_F107_since_1932.txt')
 CSV = p('toto', 'toto_results_clean.csv')
 MAX_CHALLENGERS = 5
@@ -51,7 +52,7 @@ def get(url):
 
 def parse_a(text):
     return {d['drawNumber']: (d['drawDate'][:10], sorted(d['winningNumbers']), d['additionalNumber'])
-            for d in json.loads(text)['draws'] if d.get('resultsStatus', 'final') == 'final' and d.get('additionalNumber')}
+            for d in json.loads(text)['draws'] if d.get('resultsStatus', 'final') in ('final', 'partial') and len(d['winningNumbers']) == 6 and d.get('additionalNumber')}      # partial: the numbers are out and the prize amounts aren't
 
 
 def parse_b(text):
@@ -68,9 +69,14 @@ def parse_c(text):
     return {int(r['draw_no']): (r['date'], sorted(map(int, r['numbers'])), int(r['bonus'][0])) for r in json.loads(text)['data']['results'] if len(r['numbers']) == 6 and len(r['bonus']) == 1}
 
 
+def parse_d(text):
+    """hobeh-draws, credited on the site. All of its 115 draws up to 4247 were right."""
+    return {d['draw_no']: (d['draw_date'], sorted(d['numbers']), d['additional']) for d in json.loads(text)['toto'] if len(d['numbers']) == 6 and d.get('additional')}
+
+
 def fetch():
     found = []
-    for k, parse in (('a', parse_a), ('b', parse_b), ('c', parse_c)):
+    for k, parse in (('a', parse_a), ('b', parse_b), ('c', parse_c), ('d', parse_d)):
         try: found.append(parse(get(SOURCES[k])))
         except Exception as e: print(f'source {k} failed: {e!r}')
     if not found: sys.exit('no results source could be read')
