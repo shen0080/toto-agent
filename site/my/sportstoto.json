@@ -1,6 +1,6 @@
 {
  "game": "sportstoto",
- "updated": "2027-01-01T09:44:58+08:00",
+ "updated": "2027-01-01T15:03:30+08:00",
  "last_draw": 20261230,
  "last": {
   "date": "2026-12-30",
@@ -2056,17 +2056,17 @@
   }
  },
  "training": {
-  "updated": "2027-01-01T09:15:52+08:00",
+  "updated": "2027-01-01T14:53:12+08:00",
   "blocks": 57,
-  "formulas": 9296000,
+  "formulas": 9920000,
   "chance": 0.4,
   "real": {
-   "replays": 404,
-   "average": 0.40147996506543837
+   "replays": 430,
+   "average": 0.40149041900853105
   },
   "fake": {
-   "replays": 404,
-   "average": 0.3999401409829362
+   "replays": 430,
+   "average": 0.39996951762426747
   }
  },
  "live": {
