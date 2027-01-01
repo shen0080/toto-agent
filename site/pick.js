@@ -24,13 +24,17 @@ window.Pick = (() => {
      keep: up to 3 numbers that must stay, such as a dream's, none of them on the method's avoid list.
      Returns 12 numbers, best first, or null if none of the ingredients has numbers for this draw. */
   function ranked(rules, next, birth, keep = []) {
-    if (rules.code) { if (!window.Formula?.known || next.parts.ties.length !== 49) return null; try { return Formula.pick(rules.code, {draws: Object.freeze(Formula.known.filter(x => x.draw < next.draw)), next: Formula.coming(next.draw, next.date)}).slice(0, 12); } catch { return null; } }      // the member's own formula
+    if (rules.code) { if (typeof Formula === 'undefined' || !Formula.known || next.parts.ties.length !== 49) return null; try { return choose(Formula.pick(rules.code, Formula.at(next, birth)).filter(n => !rules.avoid.includes(n)), rules, next.parts, keep); } catch { return null; } }      // a method with its own formula
     const d = next.parts;                                          // ties holds every ball once: 49 in Singapore, 50 to 58 in Malaysia
     const balls = d.ties.length, votes = Array(balls + 1).fill(0), add = (ns, w) => { for (const n of ns || []) votes[n] += w; };
     for (const [k, w] of Object.entries(rules.weights)) { if (!Bazi.WAYS[k]) add(next.tickets[k], w); else if (birth?.bazi) add(d.elements[Bazi.lucky(k, birth.bazi, birth.luck, next.date)], w); }
     add(rules.own, 5); add(keep, 1000);
     if (!votes.some(v => v)) return null;
-    const order = d.ties.filter(n => !rules.avoid.includes(n)).sort((a, b) => votes[b] - votes[a]);      // equal votes stay in the order of ties
+    return choose(d.ties.filter(n => !rules.avoid.includes(n)).sort((a, b) => votes[b] - votes[a]), rules, d, keep);      // equal votes stay in the order of ties
+  }
+  /* 12 numbers from the balls in order, best first, with the method's balance and check. d: {count, lucky}, the draw's date values. */
+  function choose(order, rules, d, keep = []) {
+    const balls = d.balls || d.ties.length;
     const low = SIDE[rules.mix], side = low && (n => low(n, balls)), half = t => t.filter(side).length;
     let pick = side ? [...order.filter(side).slice(0, 3), ...order.filter(n => !side(n)).slice(0, 3)] : order.slice(0, 6);
     pick.sort((a, b) => order.indexOf(a) - order.indexOf(b));
@@ -43,5 +47,5 @@ window.Pick = (() => {
   }
   function ticket(rules, ...rest) { const t = ranked(rules, ...rest); return t && sorted(t.slice(0, rules.bet)); }
   const closes = next => Date.parse(next.date + 'T18:30:00+08:00');       // draws start at 6:30pm in Singapore
-  return {ranked, ticket, closes};
+  return {ranked, choose, ticket, closes};
 })();

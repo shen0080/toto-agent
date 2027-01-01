@@ -3,7 +3,8 @@
    a network, a login, a file or the clock, because no word for them exists here. Every step and every list is counted, so it can't run for ever or fill the memory.
 
      Formula.check(code)                       throws a readable error if it can't be read
-     Formula.pick(code, {draws, next, balls})  all balls, best first. draws: past draws, oldest first, as in time. next: the draw to pick for
+     Formula.pick(code, {draws, next, balls, methods})  all balls, best first. draws: past draws, oldest first, as in time. next: the draw to pick for.
+                                               methods: {name: that method's six numbers for this draw, or []}, the site's own methods as ingredients
 
    A formula defines score(n), and the numbers with the highest scores are picked. Equal scores are settled by an order fixed by the draw's number.
    Used by the page, by the test in formula-worker.js and by tests/test_formula.js. */
@@ -288,7 +289,7 @@ const Formula = (() => {
   const BASE = {Math: MATH, Array: listOf, Number: num, String: v => plain(v) ? text(String(v)) : no('only numbers can be turned into text.'), parseInt: (v, b) => parseInt(num(v) === num(v) ? num(v) : String(v), b), parseFloat: v => parseFloat(String(num(v))), Boolean: v => !!v, isNaN: v => isNaN(num(v)), Infinity, NaN,
     Set: v => new Set(v === undefined || v === null ? [] : sized(items(v))), Map: v => new Map(v === undefined || v === null ? [] : sized(items(v)).map(p => items(p))), Object: bag({keys, values: o => keys(o).map(k => o[k]), entries: o => keys(o).map(k => [k, o[k]])})};
   for (const o of [MATH, LISTS, BASE.Object]) Object.freeze(o);
-  const GLOBALS = {...BASE, draws: 0, last: 0, next: 0, balls: 0, random: 0, count: 0, gap: 0, moon: 0};
+  const GLOBALS = {...BASE, draws: 0, last: 0, next: 0, balls: 0, random: 0, count: 0, gap: 0, moon: 0, method: 0};
   // Array.from, Number.isInteger and the like are words of their own here, since functions have no parts a formula can reach.
   const DOTTED = {Array: LISTS, Number: bag({isInteger: v => Number.isInteger(v), isFinite: v => Number.isFinite(v), parseInt: BASE.parseInt, parseFloat: BASE.parseFloat, MAX_SAFE_INTEGER: 2 ** 53 - 1, EPSILON: Number.EPSILON}), String: bag({fromCharCode: n => String.fromCharCode(num(n))})};
   const rename = x => { if (!x || typeof x !== 'object') return; if (x.k === 'get' && x.o.k === 'id' && DOTTED[x.o.name]) x.o = {...x.o, name: x.o.name + '.'}; else if (x.k === 'get' && x.o.k === 'id' && x.o.name === 'Math' && x.key.v === 'random') { x.k = 'id'; x.name = 'random'; } for (const k in x) if (k !== 'line') rename(x[k]); };
@@ -299,19 +300,20 @@ const Formula = (() => {
     if (!memo.has(code)) { const ast = parse(code); rename(ast); if (memo.size > 20) memo.clear(); memo.set(code, compile(ast, GLOBALS)); } return memo.get(code);
   }
   /* Ready-made answers, so a formula needn't work them out: count(n, k) is how often ball n came in the latest k draws (all without k), gap(n) how many draws
-     ago it last came (0: in the last draw), and moon(x) the Moon's age on the day of a draw, from 0 (new) through 0.5 (full) to 1. */
-  const helpers = (draws, balls) => {
+     ago it last came (0: in the last draw), and moon(x) the Moon's age on the day of a draw, from 0 (new) through 0.5 (full) to 1. method(name) is the six numbers one of the site's own methods picks for the coming draw, an empty list if it has none. */
+  const helpers = (draws, balls, methods) => {
     let seen = null;                                       // {ball: the places of its draws, oldest first}, made when first asked for
     const where = n => { if (!seen) { pay(draws.length); seen = Array.from({length: balls + 1}, () => []); draws.forEach((d, i) => { for (const x of d.numbers) seen[x]?.push(i); }); } return seen[num(n)] || []; };
-    return {count: (n, k) => { const w = where(n), from = k === undefined ? 0 : draws.length - num(k); pay(); if (from <= 0) return w.length; let c = 0; for (let i = w.length - 1; i >= 0 && w[i] >= from; i--) c++; pay(c); return c; },
+    return {method: k => { pay(6); return typeof k === 'string' && Object.hasOwn(methods, k) ? Object.freeze(methods[k].slice()) : no(`${said(k)} isn't one of this site's methods.`); },
+      count: (n, k) => { const w = where(n), from = k === undefined ? 0 : draws.length - num(k); pay(); if (from <= 0) return w.length; let c = 0; for (let i = w.length - 1; i >= 0 && w[i] >= from; i--) c++; pay(c); return c; },
       gap: n => { pay(); const w = where(n); return draws.length - 1 - (w.length ? w.at(-1) : -1); }, moon: x => { const d = x && typeof x === 'object' ? num(read(x, 'days')) : num(x); return (((d + .4 - 5.76) % 29.530588 + 29.530588) % 29.530588) / 29.530588; }};
   };
   const sweep = e => { if (e instanceof Stop) throw e; throw new Stop(e instanceof RangeError ? 'the formula is too deep or uses a number out of range.' : 'the formula could not be worked out.'); };
   /** Every ball, best first, with how many had a score above or below the others. */
-  function rank(code, {draws, next, balls = 49}) {
+  function rank(code, {draws, next, balls = 49, methods = {}}) {
     try {
       const go = ready(code); left = STEPS; depth = 0;
-      const roll = mulberry(next.draw), score = go({...GLOBALS, draws, last: draws.at(-1), next, balls, random: () => { pay(); return roll(); }, ...helpers(draws, balls)}); if (typeof score !== 'function') no('score has to be a function.');
+      const roll = mulberry(next.draw), score = go({...GLOBALS, draws, last: draws.at(-1), next, balls, random: () => { pay(); return roll(); }, ...helpers(draws, balls, methods)}); if (typeof score !== 'function') no('score has to be a function.');
       const ties = mulberry(next.draw ^ 0x5bd1e995), out = [];
       for (let n = 1; n <= balls; n++) { const v = score(n), x = v === true ? 1 : v === false || v === null || v === undefined ? 0 : v; if (typeof x !== 'number' || x !== x) no(`score(${n}) gave ${x !== x ? 'something that is not a number' : said(v)}. It has to give a number.`); out.push([n, x, ties()]); }
       return out.sort((a, b) => (a[1] < b[1] ? 1 : a[1] > b[1] ? -1 : 0) || a[2] - b[2]);
@@ -323,6 +325,8 @@ const Formula = (() => {
   const day = (draw, date) => { const [y, m, d] = date.split('-').map(Number); return {draw, year: y, month: m, day: d, days: Date.UTC(y, m - 1, d) / 864e5 - 10957, weekday: new Date(Date.UTC(y, m - 1, d)).getUTCDay() || 7}; };
   const past = rows => rows.map(([draw, date, numbers, extra]) => Object.freeze(bag({...day(draw, date), numbers: Object.freeze([...numbers].sort((a, b) => a - b)), extra})));
   const coming = (draw, date) => Object.freeze(bag(day(draw, date)));
-  return {check, rank, pick, past, coming, Stop};
+  /** A method made from the site's ingredients, as a formula. rules: {weights: {name: strength}, own: [numbers]}. */
+  const from = r => `// Each ingredient gives its strength in votes to its six numbers\nconst ingredients = [\n${Object.entries(r.weights).map(([k, w]) => `  [method("${k}"), ${w}]`).join(',\n')}\n];\n${r.own.length ? `const mine = [${r.own.join(', ')}];\n` : ''}function score(n) {\n  let votes = ${r.own.length ? 'mine.includes(n) ? 5 : 0' : '0'};\n  for (const [numbers, strength] of ingredients) if (numbers.includes(n)) votes += strength;\n  return votes;\n}`;
+  return {check, rank, pick, past, coming, from, Stop};
 })();
 if (typeof module !== 'undefined') module.exports = Formula;

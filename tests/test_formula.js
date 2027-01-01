@@ -16,6 +16,8 @@ assert.deepStrictEqual(F.pick('const score = n => Math.random()', at), F.pick('c
 assert.strictEqual(F.pick('const score = n => n', {...at, balls: 58})[0], 58);
 assert.strictEqual(value('count(last.numbers[0], 1)'), 1); assert.strictEqual(value('gap(last.numbers[0])'), 0); assert.strictEqual(value('count(5)'), rows.filter(r => r[2].includes(5)).length); assert.strictEqual(value('count(5, 50)'), rows.slice(-50).filter(r => r[2].includes(5)).length);
 assert(Math.abs(F.rank('function score(n) { return n === 1 ? moon({days: 9144}) : -9; }', at)[0][1] - .5) < .05);          // the full Moon of 13 January 2025
+const withMethods = {...at, methods: {moon_phase: [1, 2, 3, 4, 5, 6], my_bazi: []}}; assert.deepStrictEqual(F.pick('const m = method("moon_phase"); function score(n) { return m.includes(n) ? 9 - n : 0 }', withMethods).slice(0, 6), [1, 2, 3, 4, 5, 6]);
+for (const k of ['nope', 'constructor', '__proto__', 'toString']) assert.throws(() => F.pick(`const m = method("${k}"); function score(n) { return n }`, withMethods), /isn't one/); assert.throws(() => F.pick('method("moon_phase").push(1); function score(n) { return n }', withMethods), F.Stop);
 // Nothing outside can be reached, by any spelling.
 const bad = c => assert.throws(() => F.rank(c.includes('score') ? c : `function score(n) { return ${c}; }`, at), F.Stop, c);
 for (const c of ['window', 'globalThis', 'self', 'document', 'fetch("https://x.y")', 'eval("1")', 'Function("return 1")()', 'require("fs")', 'process.env', 'localStorage', 'Date.now()', 'new Date()', 'this', 'import("x")', 'setTimeout(score, 1)', 'postMessage(1)', 'Symbol', 'Reflect', 'Proxy', 'arguments',

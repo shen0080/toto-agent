@@ -97,7 +97,7 @@ window.Bazi = (() => {
     bazi_follow(p, l, date) { const d = draw(p, l, date), k = most(p, d.count); return 5 * d.count[CYCLE[k]] >= 2 * Object.values(d.count).reduce((a, b) => a + b) ? CYCLE[k] : d.lucky; }
   };
   const most = (p, count) => [0, 1, 2, 3, 4].map(k => ((p[2] % 10 >> 1) + k) % 5).reduce((a, b) => count[CYCLE[b]] > count[CYCLE[a]] ? b : a);      // a tie goes to the day master's side
-  const lucky = (way, p, l, date) => WAYS[way](p, l, date), uses = rules => Object.keys(rules.weights).some(k => WAYS[k]);
+  const lucky = (way, p, l, date) => WAYS[way](p, l, date), uses = rules => Object.keys(rules.weights).some(k => WAYS[k]) || /['"](my_bazi|bazi_\w+)['"]/.test(rules.code || '');
   return {WAYS, lucky, uses, chart, luck, era, favour, read, draw, cell, DIGITS, CYCLE};
 })();
 /* The 八字 luck index on the gut feeling pages: a member's saved pillars against a draw's own four pillars, out of 100.

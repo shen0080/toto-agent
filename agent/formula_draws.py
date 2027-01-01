@@ -1,12 +1,27 @@
-"""Writes site/past-draws.json, what members' own formulas may know: every 6/49 TOTO draw as [draw, date, six numbers, additional], and the prize amounts
-of the past test. Run it after a result is added to toto/toto_results_clean.csv."""
+"""What members' methods may know in the browser, written after a result is added to toto/toto_results_clean.csv:
+
+site/past-draws.json    every 6/49 TOTO draw as [draw, date, six numbers, additional], and the prize amounts of the past test
+site/past-methods.json  for each draw of the past test, the picks of the site's own methods (history_tickets.json), the He Tu numbers of each element
+                        for members' own 八字, and the date values of the divination checks. Each number is one letter: its code less 35. Only needed again
+                        when a method is added (build_history.py)."""
 import json, os
+from bazi import element_ticket
+from checks import day_values
 from recipes import ROOT, rows
+from streams import CYCLE
 
 
-def write(path=os.path.join(ROOT, 'site', 'past-draws.json')):
+def save(name, x):
+    with open(os.path.join(ROOT, 'site', name), 'w') as f: json.dump(x, f, separators=(',', ':'))
+
+
+def write(methods=False):
     with open(os.path.join(ROOT, 'toto', 'past_amounts.json')) as f: amounts = json.load(f)
-    with open(path, 'w') as f: json.dump(dict(rows=[[r['draw'], str(r['date']), r['win'], r['extra']] for r in rows()], amounts=amounts), f, separators=(',', ':'))
+    save('past-draws.json', dict(rows=[[r['draw'], str(r['date']), r['win'], r['extra']] for r in rows()], amounts=amounts))
+    if not methods: return
+    with open(os.path.join(ROOT, 'agent', 'history_tickets.json')) as f: past = {int(d): t for d, t in json.load(f).items()}
+    names = sorted({k for t in past.values() for k in t}); day = {r['draw']: r['date'] for r in rows()}; pack = lambda t: ''.join(chr(int(n)+35) for n in t) if t else ' '*6
+    save('past-methods.json', dict(names=names, elements=list(CYCLE), draws={d: [''.join(pack(t.get(k)) for k in names)+''.join(pack(element_ticket(e, day[d])) for e in CYCLE), *day_values(day[d])] for d, t in past.items()}))
 
 
-if __name__ == '__main__': write()
+if __name__ == '__main__': write(methods=True)

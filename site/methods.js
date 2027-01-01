@@ -38,7 +38,7 @@ const TOTO = () => {
   };
 };
 const G = window.Methods4D ? Methods4D($, comma) : TOTO();
-const recipe = r => r.code ? L('Your own formula', '自创公式') : [Object.entries(r.weights).sort((a, b) => b[1] - a[1]).map(([k, v]) => `${G.about(k)?.[0] || k} ${v}`).join(comma), ...G.recipe(r)].filter(Boolean).join(L('; ', '；'));
+const recipe = r => r.code ? G.recipe(r).filter(Boolean).join(L('; ', '；')) : [Object.entries(r.weights).sort((a, b) => b[1] - a[1]).map(([k, v]) => `${G.about(k)?.[0] || k} ${v}`).join(comma), ...G.recipe(r)].filter(Boolean).join(L('; ', '；'));
 // The method's numbers for all bet types. Only the type it was saved with counts for its score.
 function everyBet(m) {
   const list = G.every(m, next, me); if (!list) return `<p>${L(`None of its ingredients has numbers for draw ${+next.draw}.`, `它所用的成分在第 ${+next.draw} 期都没有号码。`)}</p>`;
@@ -132,14 +132,14 @@ async function waitForTests() {
   }
   checking = false;
 }
-// A member's own formula: what it does and the formula itself.
-const own = m => m.rules.code ? `${m.rules.about ? `<p>${esc(m.rules.about)}</p>` : ''}<details><summary>${L('The formula', '公式')}</summary><pre>${esc(m.rules.code)}</pre></details>` : '';
+// What a TOTO method does, and its formula. One saved before every method had a formula shows the same thing written as one.
+const own = m => window.Methods4D ? '' : `${m.rules.about ? `<p>${esc(m.rules.about)}</p>` : ''}<details><summary>${L('Its formula', '它的公式')}</summary><pre>${esc(m.rules.code || Formula.from(m.rules))}</pre></details>`;
 function card(m) {
-  if (Games.now.my && m.rules.code) return `<article data-id="${+m.id}"><h3 tabindex="-1">${esc(m.name)}</h3>${own(m)}<p>${L('Your own formulas work on Singapore TOTO only for now.', '自创公式目前只适用于新加坡 TOTO。')}</p><div class="acts"><button class="btn quiet" data-do="rename">${L('Rename', '改名')}</button>${retireButton(m)}</div><div class="ask"></div></article>`;
+  if (Games.now.my && m.rules.code) return `<article data-id="${+m.id}"><h3 tabindex="-1">${esc(m.name)}</h3>${own(m)}<p>${L('This method works on Singapore TOTO only for now.', '这个方法目前只适用于新加坡 TOTO。')}</p><div class="acts"><button class="btn quiet" data-do="rename">${L('Rename', '改名')}</button>${retireButton(m)}</div><div class="ask"></div></article>`;
   if (Games.now.my) return malaysian(m, Games.now);
   const waiting = G.ready(next) && m.tickets[0]?.draw !== next.draw;        // no numbers saved for the next draw yet
   const done = m.tickets.filter(t => t.prize !== null), last = m.tickets[0], sum = k => done.reduce((s, t) => s + +t[k], 0);
-  return `<article data-id="${+m.id}"><h3 tabindex="-1">${esc(m.name)}</h3>${m.id === fresh ? `<p class="saved">${waiting ? L('Saved. Press “Show my numbers now” to see its numbers for the next draw.', '已保存。按“立即显示我的号码”，即可看到它下一期的号码。') : L('Saved.', '已保存。')}</p>` : ''}<p class="small">${G.bet(m.rules)}${L(', simulated. ', '（模拟）。')}${esc(recipe(m.rules))}${L('.', '。')}</p>${own(m)}
+  return `<article data-id="${+m.id}"><h3 tabindex="-1">${esc(m.name)}</h3>${m.id === fresh ? `<p class="saved">${waiting ? L('Saved. Press “Show my numbers now” to see its numbers for the next draw.', '已保存。按“立即显示我的号码”，即可看到它下一期的号码。') : L('Saved.', '已保存。')}</p>` : ''}<p class="small">${G.bet(m.rules)}${L(', simulated. ', '（模拟）。')}${recipe(m.rules) && esc(recipe(m.rules)) + L('.', '。')}</p>${own(m)}
     ${last ? `<p>${L(`Draw ${+last.draw}, ${esc(last.date)}`, `第 ${+last.draw} 期，${esc(last.date)}`)}${last.prize === null ? '' : G.result(last)}</p>${G.saved(last)}${last.prize === null ? `<div class="got">${pass(m, last.numbers || last.number, last)}</div>` : ''}` : L('<p>Its first numbers are saved on the next update, before the next draw.</p>', '<p>它的第一组号码会在下次更新时、下一期开彩前保存。</p>')}
     ${waiting ? `<div class="now" aria-live="polite"><button class="btn" data-do="now">${L('Show my numbers now', '立即显示我的号码')}</button></div>` : ''}
     ${G.ready(next) ? `<details class="all-bets"${open.has(m.id) ? ' open' : ''}><summary>${L('Numbers for every bet type', '每种投注类型的号码')}</summary><div>${open.has(m.id) ? everyBet(m) : ''}</div></details>` : ''}
@@ -253,7 +253,7 @@ $('chart').addEventListener('click', e => {
   const go = e.target.dataset.bazi; if (!go) return;
   if (go === 'cancel') return void ($('bazi-ask').innerHTML = '');
   if (go === 'drop') { clearBirth(); return drawBazi(); }
-  if (go === 'use') { const w = $('w-bazi'); if (!+w.value) w.value = 3; mark(w); $('maker').scrollIntoView(); return w.focus({preventScroll: true}); }
+  if (go === 'use') { const w = $('w-bazi'); if (!+w.value) w.value = 3; mark(w); if ($('by-hand')) $('by-hand').open = true; $('maker').scrollIntoView(); return w.focus({preventScroll: true}); }
   const yes = go.endsWith('-yes'), save = go.startsWith('save'), used = usesBazi();
   if (used.length && !yes) return void ($('bazi-ask').innerHTML = `<p>${L(`This also retires ${used.map(esc).join(comma)}, because it uses your saved 八字. A retired method's score can't be brought back.`, `这也会停用使用八字的方法：${used.map(esc).join(comma)}。停用后得分无法恢复。`)}</p>
     <div class="inline"><button class="btn" data-bazi="${go}-yes">${save ? L('Save and retire', '保存并停用') : L('Remove and retire', '移除并停用')}</button><button class="btn quiet" data-bazi="cancel">${L('Cancel', '取消')}</button></div>`);
@@ -279,11 +279,13 @@ function fill(name, r) {
   sliders.forEach(s => { s.value = s.disabled ? 0 : r.weights[s.dataset.k] || 0; mark(s); });
   $('ingredients').querySelectorAll('details').forEach(d => { d.open = [...d.querySelectorAll('input')].some(s => +s.value); });
 }
-$('suggest').addEventListener('click', act('build-msg', async () => {
-  const r = read(), top = Object.entries(r.weights).sort((a, b) => b[1] - a[1]).slice(0, 2).map(x => G.about(x[0])[0]);
-  $('mname').value = ((top.join(L(' and ', '与')) || G.title(r)) + G.ending(r)).slice(0, 40).trim();
-}));
+const suggest = r => {
+  const top = Object.entries(r.weights).sort((a, b) => b[1] - a[1]).slice(0, 2).map(x => G.about(x[0])[0]);
+  return ((top.join(L(' and ', '与')) || G.title(r)) + G.ending(r)).slice(0, 40).trim();
+};
+$('suggest')?.addEventListener('click', act('build-msg', async () => { $('mname').value = suggest(read()); }));
 $('build').addEventListener('submit', act('build-msg', async () => {
+  if (window.Maker) { const r = read(); return Maker.hand(r, suggest({...r, mix: 'any'}), [Object.entries(r.weights).sort((a, b) => b[1] - a[1]).map(([k, v]) => `${G.about(k)[0]} ${v}`).join(comma), r.own.join(comma)]); }
   await M.add($('mname').value, read()); await load();
   fill('', G.blank);
   fresh = me.methods.at(-1).id; drawCards();                        // the form has just got shorter, so take them to the new method instead of leaving them wherever the page ends up
@@ -291,7 +293,7 @@ $('build').addEventListener('submit', act('build-msg', async () => {
 }));
 
 // ---------- what formula-ui.js needs ----------
-window.Methods = {next: () => Games.now.my ? null : next, ready: nextDraw, redraw: () => { if (me?.name) drawCards(); }, result, free: () => !$('save').disabled,
+window.Methods = {next: () => Games.now.my ? null : next, ready: nextDraw, redraw: () => { if (me?.name) drawCards(); }, result, me: () => me, clear: () => fill('', G.blank),
   async save(name, rules, past) { await M.add(name, rules, past); await load(); fresh = me.methods.at(-1).id; drawCards(); const a = $('mine').querySelector(`[data-id="${+fresh}"]`); a.scrollIntoView({behavior: 'instant'}); a.querySelector('h3').focus({preventScroll: true}); }};
 
 // ---------- the chat ----------

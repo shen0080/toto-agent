@@ -69,22 +69,34 @@
   <p class="msg" id="bazi-msg" role="status"></p>
 </section>
 <section class="band tint" id="maker">
-  <h2>Design a method</h2><p id="maker-lead">Tell the agent your idea and it fills in the settings, or set them yourself. Nothing is saved until you press Save.</p>
+  <h2>Design a method</h2><p id="maker-lead">Describe any way of picking numbers, even one that isn't on this site. It becomes your own formula, and you see its numbers and past results before you save it.</p>
   <div class="make">
-    <div class="chat"><h3>Ask the agent</h3><div class="log" id="log" aria-live="polite"></div>
-      <form id="chat-form"><label for="say">Your idea</label><div class="speak" id="speak" hidden><button type="button" class="btn" id="speak-go"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2a3 3 0 0 0-3 3v6a3 3 0 0 0 6 0V5a3 3 0 0 0-3-3Z"/><path d="M5.5 10.5v.5a6.5 6.5 0 0 0 13 0v-.5M12 17.5V22M8 22h8" fill="none" stroke="currentColor" stroke-width="1.8"/></svg><span></span></button><p id="speak-note" role="status"></p></div><textarea id="say" rows="3" maxlength="1000" required placeholder="For example: trust the Moon, include 8 and 18, avoid 4"></textarea><button class="btn">Send</button></form>
-      <p class="small">Your messages go to Gemma, a free AI model run by Google through OpenRouter, or by Cloudflare. We don't keep them, but those companies may for a while. If you speak, the recording goes to Cloudflare to be turned into text, and we don't save it. Please leave out personal details.</p></div>
-    <form id="build"><h3>Settings</h3>
-      <label for="mname">Method name</label><div class="inline"><input id="mname" required minlength="3" maxlength="40"><button type="button" class="btn quiet" id="suggest">Suggest a name</button></div>
-      <div class="grid2"><div><label for="bet">Bet type</label><select id="bet"></select></div><div><label for="mix">Balance</label><select id="mix"><option value="any">Any mix</option><option value="odd_even">Half odd, half even</option><option value="low_high">Half 1–24, half 25–49</option></select></div>
-      <div><label for="check">Divination check</label><select id="check"><option value="none">None</option><option value="plum_blossom">Plum Blossom I Ching</option><option value="bazi_element">BaZi lucky element</option></select></div></div>
-      <div class="grid2"><div><label for="own">Your numbers, up to 6</label><input id="own" inputmode="numeric" placeholder="8, 18"></div><div><label for="avoid">Numbers to avoid, up to 18</label><input id="avoid" inputmode="numeric" placeholder="4, 14"></div></div>
-      <fieldset id="ingredients"><legend>Ingredients and their strength</legend><div class="ing" id="own-bazi"><label for="w-bazi">Your 八字<small id="own-bazi-note"></small></label><input type="range" id="w-bazi" data-k="my_bazi" min="0" max="5" value="0"><output for="w-bazi"></output></div></fieldset>
-      <p class="msg" id="build-msg" role="status"></p><button class="btn" id="save">Save this method</button>
-      <p class="small">Saved settings can't be changed, so the score stays honest. Each new method is tested on past draws within minutes, and you can replace it 24 hours after saving it. Other members can't see your methods. The site's owner and moderators can.</p></form>
+    <div>
+      <form id="f-form"><label for="say" id="f-ask">Your idea</label><div class="speak" id="speak" hidden><button type="button" class="btn" id="speak-go"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2a3 3 0 0 0-3 3v6a3 3 0 0 0 6 0V5a3 3 0 0 0-3-3Z"/><path d="M5.5 10.5v.5a6.5 6.5 0 0 0 13 0v-.5M12 17.5V22M8 22h8" fill="none" stroke="currentColor" stroke-width="1.8"/></svg><span></span></button><p id="speak-note" role="status"></p></div><textarea id="say" rows="4" maxlength="1000" required></textarea>
+        <div class="acts"><button class="btn" id="f-go">Make my method</button><button type="button" class="btn quiet" id="f-new" hidden>Start again</button></div></form>
+      <p class="msg" id="f-msg" role="status"></p>
+      <div id="f-ideas"><h3>Try one of these</h3><div></div></div>
+      <details id="by-hand"><summary>Or mix the ingredients yourself</summary>
+        <form id="build"><p class="small">This makes a formula too. Every ingredient votes for its six numbers.</p>
+          <fieldset id="ingredients"><legend>Ingredients and their strength</legend><div class="ing" id="own-bazi"><label for="w-bazi">Your 八字<small id="own-bazi-note"></small></label><input type="range" id="w-bazi" data-k="my_bazi" min="0" max="5" value="0"><output for="w-bazi"></output></div></fieldset>
+          <div class="grid2"><div><label for="own">Your numbers, up to 6</label><input id="own" inputmode="numeric" placeholder="8, 18"></div><div><label for="avoid">Numbers to avoid, up to 18</label><input id="avoid" inputmode="numeric" placeholder="4, 14"></div></div>
+          <p class="msg" id="build-msg" role="status"></p><button class="btn">Make this method</button></form></details>
+      <p class="small">A method can use every past draw, dates, the Moon, the site's ingredients, your saved 八字 and anything you type. It can't use outside data such as weather or news.</p>
+      <p class="small" id="f-who">Your words go to gpt-oss, a free AI model run by Cloudflare. We don't keep them. If you speak, the recording goes to Cloudflare to be turned into text, and we don't save it. Please leave out personal details such as full names and phone numbers.</p>
+    </div>
+    <div id="f-out"><p class="empty" id="f-empty">Your method will appear here, with its numbers and its past results.</p>
+      <div id="f-made" hidden><h3 id="f-title" tabindex="-1"></h3><p id="f-what"></p><p class="small" id="f-hand" hidden>You changed the formula by hand, so this explanation may no longer fit.</p>
+        <div id="f-nums"></div><div class="past" id="f-past"></div>
+        <details id="f-inside"><summary>See or change its formula</summary><label for="f-code" class="small">It is written in a small part of JavaScript. The numbers with the highest scores are picked.</label><textarea id="f-code" rows="14" spellcheck="false" autocapitalize="none" autocomplete="off" maxlength="6000"></textarea>
+          <div class="acts"><button type="button" class="btn quiet" id="f-run">Use my changes</button></div><p class="msg" id="f-code-msg" role="status"></p></details>
+        <form id="f-save-form"><label for="mname">Method name</label><input id="mname" required minlength="3" maxlength="40">
+          <div class="grid2"><div><label for="bet">Bet type</label><select id="bet"></select></div><div><label for="mix">Balance</label><select id="mix"><option value="any">Any mix</option><option value="odd_even">Half odd, half even</option><option value="low_high">Half 1–24, half 25–49</option></select></div>
+          <div><label for="check">Divination check</label><select id="check"><option value="none">None</option><option value="plum_blossom">Plum Blossom I Ching</option><option value="bazi_element">BaZi lucky element</option></select></div></div>
+          <p class="msg" id="f-save-msg" role="status"></p><button class="btn" id="save">Save this method</button>
+          <p class="small">A saved method can't be changed, so its score stays honest. You can replace it 24 hours after saving it. Other members can't see your methods. The site's owner and moderators can.</p></form></div>
+    </div>
   </div>
 </section>
-<section class="band" id="formula" hidden></section>
 </div>
 </main>
 <footer class="band foot"><p>This is an experiment with simulated money. It isn't betting advice and isn't connected to Singapore Pools. If gambling is causing worry, the <a href="https://www.msf.gov.sg/ncpg/services/national-problem-gambling-helpline-and-webchat">National Problem Gambling Helpline</a> is open daily, 8am to 11pm.</p><p><a href="privacy.html">Privacy</a></p></footer>
@@ -104,7 +116,7 @@
 <script src="methods.js"></script>
 <script src="prizes.js"></script>
 <script src="formula-test.js"></script>
-<script src="formula-ui.js"></script>
+<script src="maker.js"></script>
 <script src="speak.js"></script>
 <script src="scene.js" defer></script>
 <script src="menu.js"></script>
