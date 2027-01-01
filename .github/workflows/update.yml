@@ -1,6 +1,6 @@
 name: After-draw update
 # Scores new results and saves the next picks. It changes little when there is nothing new, so special draws on other days
-# are covered too. clock.yml starts it at 9:37am, 3:07pm, 5:07pm, 6:42pm, 6:52pm, 7:02pm, 7:22pm, 7:52pm, 8:22pm and 10:37pm Singapore time, or as soon after as GitHub allows.
+# are covered too. clock.yml starts it at 9:37am, 3:07pm, 5:07pm, 6:42pm, 6:52pm, 7:02pm, 7:22pm, 7:52pm, 8:22pm, on a special draw day also 9:42pm to 10:17pm, and 10:37pm Singapore time, or as soon after as GitHub allows.
 on:
   workflow_dispatch:
   push:

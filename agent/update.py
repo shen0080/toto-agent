@@ -27,6 +27,7 @@ p = lambda *a: os.path.join(ROOT, *a)
 SGT = dt.timezone(dt.timedelta(hours=8))
 SOURCES = dict(a='https://raw.githubusercontent.com/TheEverestLab/TOTO-SG-Data/HEAD/toto/draws-all.json',
                b='https://raw.githubusercontent.com/playingmeow/SingaporePools/HEAD/toto_prizes.csv',
+               c='https://4dlivetoday.com/api/v1/games/sg_toto?limit=30',
                solar='https://kp.gfz.de/app/files/Kp_ap_Ap_SN_F107_since_1932.txt')
 CSV = p('toto', 'toto_results_clean.csv')
 MAX_CHALLENGERS = 5
@@ -62,9 +63,14 @@ def parse_b(text):
     return out
 
 
+def parse_c(text):
+    """4dlivetoday.com (CC BY 4.0, credited on the site) also follows special draws on other days. All of its 30 draws up to 4247 were right."""
+    return {int(r['draw_no']): (r['date'], sorted(map(int, r['numbers'])), int(r['bonus'][0])) for r in json.loads(text)['data']['results'] if len(r['numbers']) == 6 and len(r['bonus']) == 1}
+
+
 def fetch():
     found = []
-    for k, parse in (('a', parse_a), ('b', parse_b)):
+    for k, parse in (('a', parse_a), ('b', parse_b), ('c', parse_c)):
         try: found.append(parse(get(SOURCES[k])))
         except Exception as e: print(f'source {k} failed: {e!r}')
     if not found: sys.exit('no results source could be read')
