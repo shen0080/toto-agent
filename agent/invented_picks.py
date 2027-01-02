@@ -8,6 +8,7 @@ those ten in their own methods, and the list stays at ten: a new invention takes
 on a tie (Jerry, 30 Dec 2026). The one that loses its place moves to REST and to KEPT, so members' methods that already use it go on getting
 numbers. To add an invention: put its class last in invented.py, add its name to REST, run this, and follow what it says. Then update
 site/names.js, the names and prompt files in supabase/functions, and the database's rules_ok, which only ever gains names. A random picker wins about 19.5 times, so the order is mostly luck. The agent's own pick uses none of them.
+The slime mould plays a refined rule since 2 Jan 2027 (REFINED in invented.py): the first one gave the last draw's numbers again every time.
 Draws 4143 to 4246 count as history for later draws, but nothing here scores them.
 """
 import functools, importlib.util, json, os, sys
@@ -15,7 +16,7 @@ import numpy as np
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 _spec = importlib.util.spec_from_file_location('invented_rules', os.path.join(ROOT, 'toto', 'rsi', 'invented.py')); rules = importlib.util.module_from_spec(_spec); _spec.loader.exec_module(rules)
 
-BEST = ['chord', 'quantum_walk', 'riemann', 'slime_mould', 'time_mirror', 'parallel_worlds', 'frozen_magnet', 'children', 'sandpile', 'ball_diary']
+BEST = ['chord', 'quantum_walk', 'riemann', 'time_mirror', 'parallel_worlds', 'frozen_magnet', 'slime_mould', 'children', 'sandpile', 'ball_diary']
 REST = ['wind', 'magic_deck']                                                     # tested too, so the luck check counts every one
 KEPT = []                                                                         # those of REST that once were in BEST: they still get numbers
 START = 5                                                                         # draws a method sees before its first pick
@@ -23,7 +24,7 @@ START = 5                                                                       
 
 def play(name, M):
     """{t: 12 numbers for draw t, best first, from draws 0 to t-1 only}, for every t from START to len(M), which is the next draw."""
-    n = M.shape[1]; k = [c.__name__ for c in rules.ALL].index(name); m = rules.ALL[k](n); tie = np.random.default_rng([49, k, n]); out = {}
+    n = M.shape[1]; k = [c.__name__ for c in rules.ALL].index(name); m = rules.REFINED.get(name, rules.ALL[k])(n); tie = np.random.default_rng([49, k, n]); out = {}
     for t in range(len(M)+1):
         if t >= START: out[t] = [int(i)+1 for i in np.argsort(-(m.score()+tie.random(n)*1e-9), kind='stable')[:12]]
         if t < len(M): m.learn(np.flatnonzero(M[t]), 0)

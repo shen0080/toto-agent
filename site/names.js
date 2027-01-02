@@ -6,7 +6,7 @@ const NAMES = {
   overdue: [L('Overdue', '久未开出'), L('longest since last drawn', '距上次开出最久')], recent_weighted: [L('Fading memory', '渐淡记忆'), L('recent draws count more', '越近的开彩比重越大')], follows_last_draw: [L('Follow-ons', '跟随号码'), L('often drawn after similar draws', '常在相似开彩之后开出')],
   common_pairs: [L('Common pairs', '常见对子'), L('numbers often drawn together', '常一起开出的号码')], learned_model: [L('Machine learning', '机器学习'), L('logistic regression on all of these', '以上各项的逻辑回归')], combined_vote: [L('Statistics vote', '统计投票'), L('most-chosen numbers', '最多方法选中的号码')],
   chord: [L('Chord', '和弦'), L('numbers as notes that sound good together', '把号码当音符，找和谐的音')], quantum_walk: [L('Quantum walk', '量子漫步'), L('a quantum particle moving round the numbers', '在号码间游走的量子粒子')], riemann: [L('Riemann zeros', '黎曼零点'), L('waves tuned to a famous maths puzzle', '以著名数学难题调音的波')],
-  slime_mould: [L('Slime mould', '黏菌'), L('paths grow between draws that follow each other', '在相继开出的号码间长出路径')], time_mirror: [L('Time mirror', '时间之镜'), L('reads the history backwards', '倒着读历史')], parallel_worlds: [L('Parallel worlds', '平行世界'), L('3,000 random worlds, keeping the closest', '3,000 个随机世界，留下最接近的')],
+  slime_mould: [L('Slime mould', '黏菌'), L('paths grow between draws that follow each other; picks saved from 2 Jan 2027 no longer repeat the last draw', '在相继开出的号码间长出路径；2027 年 1 月 2 日起保存的选号不再重复上一期')], time_mirror: [L('Time mirror', '时间之镜'), L('reads the history backwards', '倒着读历史')], parallel_worlds: [L('Parallel worlds', '平行世界'), L('3,000 random worlds, keeping the closest', '3,000 个随机世界，留下最接近的')],
   frozen_magnet: [L('Frozen magnet', '冻结磁体'), L('numbers pull on each other like magnets', '号码如磁铁般互相牵引')], children: [L('Children', '子女'), L('the averages of two past draws', '两期过往号码的平均')], sandpile: [L('Sandpile', '沙堆'), L('drawn numbers drop sand that topples over', '开出的号码落下沙粒，堆高便倒塌')],
   ball_diary: [L('Ball diary', '球的日记'), L("what followed each number's last 8 draws", '每个号码近 8 期之后发生的事')], wind: [L('Wind', '风'), L('pressure from recent draws blows sideways', '近期开彩的气压向两旁吹')], magic_deck: [L('Magic deck', '魔术牌'), L('numbered cards, shuffled by each draw', '编号的牌，由每期结果洗牌')],
   my_bazi: [L('Your 八字', '我的八字'), L('with 大运 and 流年, against the draw', '结合大运、流年与开彩时辰')],
@@ -25,10 +25,10 @@ const CHECK = {plum_blossom: L('Plum Blossom check', '梅花易数检验'), bazi
 const FAMILIES = [[L('Statistics', '统计'), ['hot_all', 'hot_last_50', 'cold_last_50', 'overdue', 'recent_weighted', 'follows_last_draw', 'common_pairs', 'learned_model', 'combined_vote']],
   [L('Metaphysics', '玄学'), ['chinese_bazi', 'chinese_iching', 'western_astrology', 'western_numerology', 'indian_vedic', 'egyptian_decans', 'metaphysical_vote', 'all_streams_vote']],
   [L('Sky and season', '天象与季节'), ['season', 'moon_phase', 'moon_direction', 'moon_distance', 'tidal_force', 'planet_pull_direction', 'planet_pull_strength', 'sunspots', 'solar_radio_flux', 'magnetic_storms', 'astrophysics_vote']],
-  [L('Invented by the agent', '智能体自创'), ['chord', 'quantum_walk', 'riemann', 'slime_mould', 'time_mirror', 'parallel_worlds', 'frozen_magnet', 'children', 'sandpile', 'ball_diary', 'wind', 'magic_deck']]];
+  [L('Invented by the agent', '智能体自创'), ['chord', 'quantum_walk', 'riemann', 'time_mirror', 'parallel_worlds', 'frozen_magnet', 'slime_mould', 'children', 'sandpile', 'ball_diary', 'wind', 'magic_deck']]];
 // The agent's inventions, all of them, by how often each matched 3 or more on 1,048 past Singapore draws (agent/invented_picks.py). Members can use the first ten.
 // The list stays at ten: a new one takes a place only by winning more often.
-const INVENTED_WINS = {chord: 27, quantum_walk: 24, riemann: 24, slime_mould: 23, time_mirror: 22, parallel_worlds: 21, frozen_magnet: 21, children: 20, sandpile: 20, ball_diary: 17};
+const INVENTED_WINS = {chord: 27, quantum_walk: 24, riemann: 24, time_mirror: 22, parallel_worlds: 21, frozen_magnet: 21, slime_mould: 20, children: 20, sandpile: 20, ball_diary: 17};
 const TEST_ONLY = FAMILIES.at(-1)[1].filter(k => !(k in INVENTED_WINS));             // the rest: in the test results, but not offered to members
 // A family's rows in the test results, best first. The inventions keep growing, so only their top ten show at first; the rest and the full count are always there.
 // ks: the family's methods in order. ours: the family is the inventions.

@@ -53,6 +53,13 @@ class slime_mould(Base):
         return p
 
 
+class slime_links(slime_mould):
+    """The slime mould method on the site since 2 Jan 2027. The first rule also counted the food laid on the last draw's own numbers, so its pick
+    was always the last draw again. This one counts only the slime that arrives through the tubes: a number of the last draw can still be picked,
+    but only if its links earn it. Fixed before its past wins were counted. The formula search and 4D keep the first rule: saved formulas were built on it."""
+    def score(s): return super().score()-.3*s.hot()/6
+
+
 class frozen_magnet(Base):
     def setup(s): s.C = np.zeros((s.n, s.n))
     def step(s, d, x): s.C[np.ix_(d, d)] += 1
@@ -117,6 +124,7 @@ class parallel_worlds(Base):
 
 
 ALL = [sandpile, magic_deck, chord, slime_mould, frozen_magnet, children, time_mirror, riemann, quantum_walk, wind, ball_diary, parallel_worlds]
+REFINED = {'slime_mould': slime_links}                                # what the TOTO picks play instead of the class of that name
 
 
 def history(M, X):

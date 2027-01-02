@@ -40,7 +40,15 @@ print(f'pick: {len(cases)} methods gave the same numbers in the browser ({none} 
 names = subprocess.run(['node', '-e', 'const L = x => x;'+open(os.path.join(ROOT, 'site', 'names.js')).read()+';console.log(JSON.stringify([FAMILIES.at(-1)[1], INVENTED_WINS, TEST_ONLY, FAMILIES.flatMap(f => f[1]).filter(k => !NAMES[k])]))'], capture_output=True, text=True, check=True)
 with open(os.path.join(ROOT, 'toto', 'bet_scores.json')) as f: past = json.load(f)['bets']['6']
 assert json.loads(names.stdout) == [BEST+REST, {k: past[k]['wins'] for k in BEST}, REST, []], names.stdout
-with open(os.path.join(ROOT, 'supabase', 'migrations', '20261230160000_invented_methods.sql')) as f: assert ','.join(f"'{k}'" for k in BEST) in f.read()
+with open(os.path.join(ROOT, 'supabase', 'migrations', '20261230160000_invented_methods.sql')) as f: sql = f.read(); assert all(f"'{k}'" in sql for k in BEST)         # the database knows them all; their order is the site's
 assert all(sum(len(set(t[k]) & set(r['win'])) >= 3 for r in rows() for t in [H.get(r['draw'], {})] if k in t) == past[k]['wins'] for k in BEST+KEPT)
 assert len(BEST) == 10 and set(KEPT) <= set(REST) and min(past[k]['wins'] for k in BEST) >= max(past[k]['wins'] for k in REST)      # the list stays at ten, the best ones
 print('invented methods: the site, the database and the past test agree')
+
+# the slime mould once gave the last draw again every time: no invented method may do that
+from invented_picks import play
+from lists import CSV
+from toto_agent import load
+M = load(CSV)[1][:500]
+for k in BEST: assert sum(set(x[:6]) == set((M[t-1].nonzero()[0]+1).tolist()) for t, x in play(k, M).items()) < 3, k
+print('invented methods: none just repeats the last draw')

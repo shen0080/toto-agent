@@ -265,14 +265,6 @@
    "luck": 0.211815,
    "money_luck": 0.5305675
   },
-  "slime_mould": {
-   "wins": 46,
-   "spent": 2684,
-   "prizes": 175,
-   "best": 40,
-   "luck": 0.05606,
-   "money_luck": 0.42637
-  },
   "time_mirror": {
    "wins": 32,
    "spent": 2684,
@@ -296,6 +288,14 @@
    "best": 40,
    "luck": 0.702055,
    "money_luck": 0.2297375
+  },
+  "slime_mould": {
+   "wins": 34,
+   "spent": 2684,
+   "prizes": 139,
+   "best": 40,
+   "luck": 0.6406775,
+   "money_luck": 0.6884775
   },
   "children": {
    "wins": 34,
