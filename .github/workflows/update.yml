@@ -53,7 +53,7 @@ jobs:
           git config user.name 'github-actions[bot]'
           git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
           git commit -m "Update after draw $(python -c "import json; d=json.load(open('site/data.json')); print(d['last_draw'], '- version', d['champion']['version'])")"
-          git push
+          for i in 1 2 3; do git push && exit 0; git pull --rebase origin main; done; exit 1       # someone may have pushed during the run: put this save on top of it
       - name: Is the website switched on?
         id: pages
         env: {GH_TOKEN: '${{ github.token }}'}
