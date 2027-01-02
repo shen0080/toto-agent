@@ -6,7 +6,7 @@ Singapore Pools, so the after-draw update reads them there and keeps the unusual
 import csv, datetime as dt, json, os, urllib.request
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__))); SGT = dt.timezone(dt.timedelta(hours=8)); USUAL = '18:30'
-RAW = 'https://raw.githubusercontent.com/'; HOBEH = RAW+'darrentan90/hobeh-draws/HEAD/latest.json'; EVEREST = RAW+'TheEverestLab/TOTO-SG-Data/HEAD/toto/draws-all.json'; LIVE = 'https://4dlivetoday.com/api/v1/'
+RAW = 'https://raw.githubusercontent.com/'; HOBEH = RAW+'darrentan90/hobeh-draws/HEAD/latest.json'; EVEREST = RAW+'TheEverestLab/TOTO-SG-Data/HEAD/toto/draws-all.json'; EVEREST_4D = RAW+'TheEverestLab/TOTO-SG-Data/HEAD/4d/latest.json'; LIVE = 'https://4dlivetoday.com/api/v1/'
 at = lambda *a: os.path.join(ROOT, *a)
 
 
@@ -80,6 +80,7 @@ def news(get=get, root=at):
     look('TOTO', lambda: max(d['draw_no'] for d in read(HOBEH)['toto'] if d.get('additional')) > toto)
     look('TOTO', lambda: max(d['drawNumber'] for d in read(EVEREST)['draws'] if d.get('additionalNumber')) > toto)
     look('4D', lambda: max(d['draw_no'] for d in read(HOBEH)['fourD'] if d['draw_no']) > four)
+    look('4D', lambda: max(d['drawNumber'] for d in read(EVEREST_4D)['draws']) > four)
     look('next TOTO', lambda: 'toto' in told and told['toto'][0] > day and not os.path.exists(root('picks', f'{toto+1}.json')))
     look('next 4D', lambda: '4d' in told and told['4d'][0] > four_day and not os.path.exists(root('fourd', 'picks', f'{four+1}.json')))
     ok = ('checked', 'history')

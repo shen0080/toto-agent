@@ -68,9 +68,16 @@ def from_hobeh(text):
     return out
 
 
+def from_everest(text):
+    """The open data of the TOTO Results SG app, usually out by 6:52pm. Of its 624 draws up to 5581, 616 match results.csv. In the other 8 a number drawn twice is listed once, which leaves 9 in a group, so valid() turns them away."""
+    out = Fast({d['drawNumber']: entry(d['drawDate'], [d['firstPrize'], d['secondPrize'], d['thirdPrize']], d['starterPrizes'], d['consolationPrizes']) for d in json.loads(text)['draws']}); out.sure = frozenset(out)
+    return out
+
+
 SOURCES = {
     RAW+'bernardsoh-cmyk/SG-4D/HEAD/data/history.json': lambda t: {d['draw']: entry(d['date'], [d['first'], d['second'], d['third']], d['starter'], d['consolation']) for d in json.loads(t)['fourd']},
     RAW+'darrentan90/hobeh-draws/HEAD/latest.json': from_hobeh,
+    RAW+'TheEverestLab/TOTO-SG-Data/HEAD/4d/latest.json': from_everest,
     RAW+'playingmeow/SingaporePools/HEAD/4d_prizes.csv': from_archive,
     # The newest result only, soon after the draw, like hobeh-draws. The other two follow overnight or later. CC BY 4.0, credited on the site.
     'https://4dlivetoday.com/api/v1/latest': from_live}
