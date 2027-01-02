@@ -70,20 +70,34 @@ function method(m) {
 // Every word comes from the database, which gives them to the owner and moderators only. Nothing about them belongs in this public repository.
 const day = s => new Intl.DateTimeFormat(L('en-SG', 'zh-CN'), {weekday: 'short', day: 'numeric', month: 'short', timeZone: 'UTC'}).format(new Date(s));
 const flat = x => Array.isArray(x) ? x.join('; ') : x && typeof x === 'object' ? Object.entries(x).map(([k, v]) => `${k} ${v}`).join(', ') : x;
-function sitting(s, open) {
-  const six = s.numbers ? `<p class="mini">${s.numbers.map(n => `<b${s.win?.includes(n) ? ' class="hit"' : ''}>${+n}</b>`).join('')}</p>` : '';
+const mini = s => s.numbers ? `<span class="mini">${s.numbers.map(n => `<b${s.win?.includes(n) ? ' class="hit"' : ''}>${+n}</b>`).join('')}</span>` : '';
+function sitting(s, row) {
   const how = {direct: 'Saw the numbers directly', method: 'Followed a method: ', blend: 'Mixed methods: '}[s.way], from = (s.methods || []).map(k => NAMES[k]?.[0] || k).join(', ');
   const result = s.matches != null ? `${+s.matches} of 6 matched. Winning numbers: ${s.win.join(', ')}` : s.locked_at ? 'Waiting for the draw' : 'Sitting not finished';
-  return `<article class="post"><p class="meta"><b>${esc(time(s.started_at))}</b> <span>draw ${+s.draw}, ${esc(day(s.draw_date))}</span>${tag(s.counts ? 'Counts' : 'Practice')}</p>${six}<p class="small">${[how && how + esc(from), esc(s.why || ''), esc(result)].filter(Boolean).map(x => x.replace(/\.$/, '')).join('. ')}.</p>
-    <details class="small"${open ? ' open' : ''}><summary>Notes of the sitting (${s.steps.length} of 7 steps, practice revision ${+s.rev})</summary>${s.steps.map((x, i) => `<h4>${i + 1}. ${esc(x.name)} <span>${esc(x.en)}</span></h4><p>${esc(x.text)}</p><p class="from">Step from: ${esc(x.from)}</p>`).join('')}${s.readings ? `<h4>Readings it took in</h4><ul>${Object.entries(s.readings).map(([k, v]) => `<li><b>${esc(k)}</b> ${esc(flat(v))}</li>`).join('')}</ul>` : ''}</details></article>`;
+  const head = `<b>${esc(time(s.started_at))}</b> <span>draw ${+s.draw}, revision ${+s.rev}${row && s.matches != null ? `, ${+s.matches} of 6` : ''}</span>${tag(s.counts ? 'Counts' : 'Practice')}`;
+  const body = `<p class="small">${[how && how + esc(from), esc(s.why || ''), esc(result)].filter(Boolean).map(x => x.replace(/\.$/, '')).join('. ')}.</p>
+    ${s.change?.length ? `<h4>Why the numbers changed</h4><ul class="small">${s.change.map(x => `<li>${esc(x)}</li>`).join('')}</ul>` : ''}
+    <details class="small"><summary>Notes of the sitting (${s.steps.length} of 7 steps)</summary>${s.steps.map((x, i) => `<h4>${i + 1}. ${esc(x.name)} <span>${esc(x.en)}</span></h4><p>${esc(x.text)}</p><p class="from">Step from: ${esc(x.from)}</p>`).join('')}${s.readings ? `<h4>Readings it took in</h4><ul>${Object.entries(s.readings).map(([k, v]) => `<li><b>${esc(k)}</b> ${esc(flat(v))}</li>`).join('')}</ul>` : ''}</details>`;
+  return row ? `<details class="fold"><summary><span class="meta">${head}</span>${mini(s)}</summary>${body}</details>` : `<article class="post"><p class="meta">${head}</p>${mini(s)}${body}</article>`;
 }
+const revision = p => `<details class="fold"><summary><span class="meta"><b>Revision ${+p.rev}</b> <span>level ${+p.level}${p.after_draw ? `, after draw ${+p.after_draw}` : ''}, ${+p.sittings} sitting${+p.sittings === 1 ? '' : 's'}, ${+p.matches} matched in ${+p.draws} draws</span></span></summary><p class="small">${esc(p.changed)}</p><p class="small">${esc(p.guide)}</p></details>`;
+// Only the newest is open, older ones are one line each, and a few more come when asked, so the page stays short however long this runs.
 async function notes() {
-  const d = await O.private(), box = (n, text) => `<div><dt>${text}</dt><dd>${esc(n)}</dd></div>`, t = d.tally, now = d.practice[0];
-  $('private').innerHTML = `<h2>${esc(d.title)} ${tag('Only the owner and moderators can see this')}</h2>${d.intro.map(x => `<p class="small">${esc(x)}</p>`).join('')}
+  const d = await O.private(), box = (n, text) => `<div><dt>${text}</dt><dd>${esc(n)}</dd></div>`, t = d.tally, now = d.practice[0], [last, ...past] = d.sittings, old = d.practice.slice(1);
+  $('private').innerHTML = `<h2>${esc(d.title)} ${tag('Only the owner and moderators can see this')}</h2>
     <dl class="totals">${box(`${+now.level} of 5`, 'Level of practice')}${box(+now.rev, 'Practice revision')}${box(+t.draws, 'Draws scored')}${box(+t.matches, 'Numbers matched')}${box(t.luck, 'Matches by luck alone')}${box(+t.wins, 'Draws with 3 or more')}</dl>
-    <ol class="levels">${d.levels.map((x, i) => `<li${i + 1 === +now.level ? ' aria-current="step"' : ''}>${esc(x)}</li>`).join('')}</ol><p class="small">${esc(d.levels_note)}</p>
-    <h3>How it practises now</h3><p class="small">${esc(now.guide)}</p><details class="small"><summary>Every revision of its practice</summary>${d.practice.map(p => `<h4>Revision ${+p.rev}, level ${+p.level}${p.after_draw ? `, after draw ${+p.after_draw}` : ''}</h4><p>${esc(p.changed)}</p><p class="from">${+p.sittings} sittings, ${+p.draws} draws scored, ${+p.matches} numbers matched</p>`).join('')}</details>
-    <h3>Sittings</h3>${d.sittings.map((s, i) => sitting(s, !i)).join('') || '<p class="small">None yet.</p>'}`;
+    <h3>Latest sitting</h3>${last ? sitting(last) : '<p class="small">None yet.</p>'}
+    ${past.length ? `<h3>Earlier sittings</h3><div id="past">${past.map(s => sitting(s, true)).join('')}</div><button type="button" class="btn quiet" id="more-past"${past.length < 5 ? ' hidden' : ''}>Show older sittings</button>` : ''}
+    <h3>How it practises now</h3><p class="small">${esc(now.guide)}</p>${old.length ? `<h3>Earlier revisions</h3><div id="revs"></div><button type="button" class="btn quiet" id="more-revs">Show older revisions</button>` : ''}
+    <details class="small"><summary>How this works, and the five levels</summary>${d.intro.map(x => `<p>${esc(x)}</p>`).join('')}<ol class="levels">${d.levels.map((x, i) => `<li${i + 1 === +now.level ? ' aria-current="step"' : ''}>${esc(x)}</li>`).join('')}</ol><p>${esc(d.levels_note)}</p></details>`;
+  let before = past.at(-1)?.started_at;
+  const more = $('more-past'), revs = $('more-revs'), next = () => { $('revs').insertAdjacentHTML('beforeend', old.splice(0, 3).map(revision).join('')); revs.hidden = !old.length; };
+  if (more) more.onclick = async () => {
+    more.disabled = true;
+    try { const list = await O.private(before); before = list.at(-1)?.started_at ?? before; $('past').insertAdjacentHTML('beforeend', list.map(s => sitting(s, true)).join('')); more.hidden = list.length < 10; more.textContent = 'Show older sittings'; }
+    catch (e) { console.error(e); more.textContent = 'That didn\u2019t load. Try again'; } finally { more.disabled = false; }
+  };
+  if (revs) { revs.onclick = next; next(); }
   $('private').hidden = false;
 }
 let shown = 0;
