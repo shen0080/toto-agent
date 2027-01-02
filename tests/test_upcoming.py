@@ -39,5 +39,6 @@ with tempfile.TemporaryDirectory() as t:
     files('4248,2027-01-01', '5581,2026-12-30', '2026-12-30', 'picks/4249.json'); assert now() == []
     live = lambda status: {'v1/latest': dict(data=dict(results=[dict(operator='magnum', date='2027-01-02', status=status), dict(operator='sg', date='2027-01-02', draw_no='5582', status=status)]))}
     assert now(**live('checked')) == ['4D', 'magnum'] and now(**live('verifying')) == []
+    app = lambda n: U.news(web({'SG-Data/HEAD/4d': dict(draws=[dict(drawNumber=n)]), 'hobeh': hobeh(), 'TheEverest': everest}), root); assert app(5582) == ['4D'] and app(5581) == []      # the results app's open data
     assert now(toto_star=dict(data=dict(results=[dict(date='2027-01-02')]))) == ['star'] and U.news(web({}), root) == []
 print('upcoming: all passed')

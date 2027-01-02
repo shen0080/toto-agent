@@ -93,6 +93,8 @@ class Update(unittest.TestCase):
         wait = U.from_live(json.dumps(dict(data=dict(results=[dict(row, status='verifying')])))); self.assertEqual(draws(wait), [])
         hobeh = lambda last: U.from_hobeh(json.dumps(dict(fourD=[dict(draw_no=5581, draw_date='2026-12-30', first='9167', second='0847', third='5780', starters=nums(10), consolations=nums(20)[:9]+[last])])))
         self.assertEqual((draws(hobeh('5555')), draws(hobeh('2027'))), ([(5581, 1)], []))                                 # a number like a year may be its known mistake
+        app = lambda last: U.from_everest(json.dumps(dict(draws=[dict(drawNumber=5581, drawDate='2026-12-30', firstPrize='9167', secondPrize='0847', thirdPrize='5780', starterPrizes=nums(10), consolationPrizes=nums(20)[:9]+last)])))
+        self.assertEqual((draws(app(['5555'])), draws(app([]))), ([(5581, 1)], []))                                       # it lists a number drawn twice only once
 
     def at(self, n, hour, days=0): return dt.datetime.combine(dt.date.fromisoformat(self.all[n]['date'])+dt.timedelta(days=days), dt.time(hour), U.SGT)
 
