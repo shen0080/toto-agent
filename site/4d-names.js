@@ -7,6 +7,7 @@ const OWN = {
   follows_last_draw: [L('Follow-ons', '跟随数字'), L('digits often drawn after the last first prize', '上期头奖之后常开出的数字')], common_pairs: [L('Common pairs', '常见对子'), L('digits often side by side', '常相邻开出的数字')], hot_number: [L('Hot number', '热门号码'), L('the 4D number drawn most often since 1991', '1991 年以来最常开出的 4D 号码')],
   overdue_number: [L('Overdue number', '久未开出的号码'), L('the 4D number longest since last drawn', '距上次开出最久的 4D 号码')], learned_model: [L('Machine learning', '机器学习'), L('regression on recent and past digit counts', '以近期和过往数字次数作回归')],
   all_streams_vote: [NAMES.all_streams_vote[0], DIGITS],
+  slime_mould: [NAMES.slime_mould[0], L('paths grow between first prizes that follow each other', '在相继的头奖数字间长出路径')],
   combined_vote: [L('Statistics vote', '统计投票'), DIGITS], metaphysical_vote: [L('Metaphysics vote', '玄学投票'), DIGITS], astrophysics_vote: [L('Sky vote', '天象投票'), DIGITS]};
 const GROUPS = [[L('Statistics', '统计'), ['hot_digits', 'hot_last_50', 'cold_last_50', 'recent_weighted', 'follows_last_draw', 'common_pairs', 'hot_number', 'overdue_number', 'learned_model', 'combined_vote']],
   [L('Metaphysics', '玄学'), ['chinese_bazi', 'chinese_iching', 'western_astrology', 'western_numerology', 'indian_vedic', 'egyptian_decans', 'metaphysical_vote', 'all_streams_vote']],
