@@ -1,5 +1,5 @@
 {
- "updated": "2027-01-02T18:54:55+08:00",
+ "updated": "2027-01-02T19:09:21+08:00",
  "last_draw": 5582,
  "last": {
   "date": "2027-01-02",
@@ -3308,7 +3308,7 @@
   {
    "draw": 5582,
    "date": "2027-01-02",
-   "sources": 2,
+   "sources": 3,
    "counted": true,
    "notes": [
     "Tried 20 new recipes. None beat the current challengers on past draws.",
