@@ -392,15 +392,15 @@
     "money_luck": 0.04845
    },
    "slime_mould": {
-    "wins": 12,
+    "wins": 10,
     "expected": 12.5,
     "low": 6,
     "high": 20,
-    "luck": 0.5987246482523716,
+    "luck": 0.801890157208565,
     "spent": 5458,
-    "prizes": 2820,
-    "best": 1000,
-    "money_luck": 0.5458
+    "prizes": 1320,
+    "best": 180,
+    "money_luck": 0.89345
    },
    "time_mirror": {
     "wins": 6,
@@ -856,15 +856,15 @@
     "money_luck": 0.09645
    },
    "slime_mould": {
-    "wins": 2,
+    "wins": 0,
     "expected": 1.6,
     "low": 0,
     "high": 5,
-    "luck": 0.48704343773194037,
+    "luck": 1.0,
     "spent": 5458,
-    "prizes": 3000,
-    "best": 2000,
-    "money_luck": 0.5675
+    "prizes": 0,
+    "best": 0,
+    "money_luck": 1.0
    },
    "time_mirror": {
     "wins": 1,
@@ -1320,15 +1320,15 @@
     "money_luck": 0.8931
    },
    "slime_mould": {
-    "wins": 227,
-    "expected": 215.6,
-    "low": 188,
-    "high": 244,
-    "luck": 0.22319751728560744,
+    "wins": 209,
+    "expected": 214.1,
+    "low": 187,
+    "high": 243,
+    "luck": 0.6486542109501746,
     "spent": 5458,
-    "prizes": 3725,
+    "prizes": 3289,
     "best": 250,
-    "money_luck": 0.3626
+    "money_luck": 0.6721
    },
    "time_mirror": {
     "wins": 215,
@@ -1339,7 +1339,7 @@
     "spent": 5458,
     "prizes": 3810,
     "best": 209,
-    "money_luck": 0.3236
+    "money_luck": 0.32525
    },
    "wind": {
     "wins": 194,
@@ -1350,7 +1350,7 @@
     "spent": 5458,
     "prizes": 3629,
     "best": 625,
-    "money_luck": 0.4345
+    "money_luck": 0.4337
    },
    "sunspots": {
     "wins": 219,
@@ -1361,7 +1361,7 @@
     "spent": 5458,
     "prizes": 3223,
     "best": 209,
-    "money_luck": 0.7381
+    "money_luck": 0.7344
    },
    "solar_radio_flux": {
     "wins": 211,
@@ -1372,7 +1372,7 @@
     "spent": 5458,
     "prizes": 3121,
     "best": 250,
-    "money_luck": 0.7758
+    "money_luck": 0.77515
    },
    "magnetic_storms": {
     "wins": 208,
@@ -1383,7 +1383,7 @@
     "spent": 5458,
     "prizes": 3411,
     "best": 250,
-    "money_luck": 0.5753
+    "money_luck": 0.576
    },
    "all_streams_vote": {
     "wins": 201,
@@ -1394,7 +1394,7 @@
     "spent": 5458,
     "prizes": 3628,
     "best": 209,
-    "money_luck": 0.42205
+    "money_luck": 0.41785
    }
   },
   "system": {
@@ -1693,7 +1693,7 @@
     "spent": 96193,
     "prizes": 60100,
     "best": 2500,
-    "money_luck": 0.55415
+    "money_luck": 0.5553
    },
    "children": {
     "wins": 205,
@@ -1704,7 +1704,7 @@
     "spent": 86630,
     "prizes": 55960,
     "best": 3000,
-    "money_luck": 0.4618
+    "money_luck": 0.4598
    },
    "chord": {
     "wins": 42,
@@ -1715,7 +1715,7 @@
     "spent": 18128,
     "prizes": 8860,
     "best": 2500,
-    "money_luck": 0.74925
+    "money_luck": 0.7488
    },
    "frozen_magnet": {
     "wins": 181,
@@ -1726,7 +1726,7 @@
     "spent": 83580,
     "prizes": 46420,
     "best": 2500,
-    "money_luck": 0.8083
+    "money_luck": 0.80775
    },
    "magic_deck": {
     "wins": 196,
@@ -1737,7 +1737,7 @@
     "spent": 95939,
     "prizes": 59880,
     "best": 2500,
-    "money_luck": 0.54775
+    "money_luck": 0.54885
    },
    "parallel_worlds": {
     "wins": 204,
@@ -1748,7 +1748,7 @@
     "spent": 95866,
     "prizes": 52480,
     "best": 2500,
-    "money_luck": 0.84565
+    "money_luck": 0.84745
    },
    "quantum_walk": {
     "wins": 221,
@@ -1759,7 +1759,7 @@
     "spent": 100408,
     "prizes": 61360,
     "best": 2500,
-    "money_luck": 0.60815
+    "money_luck": 0.61065
    },
    "riemann": {
     "wins": 222,
@@ -1770,7 +1770,7 @@
     "spent": 96516,
     "prizes": 76280,
     "best": 2680,
-    "money_luck": 0.0542
+    "money_luck": 0.05535
    },
    "sandpile": {
     "wins": 198,
@@ -1781,18 +1781,18 @@
     "spent": 97064,
     "prizes": 53740,
     "best": 2500,
-    "money_luck": 0.83555
+    "money_luck": 0.836
    },
    "slime_mould": {
-    "wins": 227,
-    "expected": 215.6,
-    "low": 188,
-    "high": 244,
-    "luck": 0.22319751728560744,
-    "spent": 95845,
-    "prizes": 60740,
-    "best": 2560,
-    "money_luck": 0.5087
+    "wins": 209,
+    "expected": 214.1,
+    "low": 187,
+    "high": 243,
+    "luck": 0.6486542109501746,
+    "spent": 95148,
+    "prizes": 59060,
+    "best": 2680,
+    "money_luck": 0.57415
    },
    "time_mirror": {
     "wins": 215,
@@ -1803,7 +1803,7 @@
     "spent": 96618,
     "prizes": 69040,
     "best": 2500,
-    "money_luck": 0.19965
+    "money_luck": 0.2019
    },
    "wind": {
     "wins": 194,
@@ -1814,7 +1814,7 @@
     "spent": 95390,
     "prizes": 56740,
     "best": 2560,
-    "money_luck": 0.6762
+    "money_luck": 0.68005
    },
    "sunspots": {
     "wins": 219,
@@ -1836,7 +1836,7 @@
     "spent": 93409,
     "prizes": 48400,
     "best": 2500,
-    "money_luck": 0.9122
+    "money_luck": 0.91305
    },
    "magnetic_storms": {
     "wins": 208,
@@ -1847,7 +1847,7 @@
     "spent": 87762,
     "prizes": 54680,
     "best": 2500,
-    "money_luck": 0.556
+    "money_luck": 0.5583
    },
    "all_streams_vote": {
     "wins": 201,
@@ -1858,7 +1858,7 @@
     "spent": 82278,
     "prizes": 57300,
     "best": 2500,
-    "money_luck": 0.2701
+    "money_luck": 0.27425
    }
   }
  },

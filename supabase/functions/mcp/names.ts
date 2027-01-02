@@ -31,4 +31,4 @@ export function findMethod(game: Game, keys: string[], asked: string): string | 
 }
 
 /** What a member's method can be made of: every method on the site except the agent, the votes, the two inventions that came last in that game's test and the member's own 八字. */
-export const ingredients = (game: Game): string[] => Object.keys(game === "toto" ? TOTO : FOUR_D).filter((k) => !/^(agent|random_rival)$|_vote$/.test(k) && !(game === "toto" ? /^(wind|magic_deck)$/ : /^(time_mirror|slime_mould)$/).test(k));
+export const ingredients = (game: Game): string[] => Object.keys(game === "toto" ? TOTO : FOUR_D).filter((k) => !/^(agent|random_rival)$|_vote$/.test(k) && !(game === "toto" ? /^(wind|magic_deck)$/ : /^(time_mirror|frozen_magnet)$/).test(k));

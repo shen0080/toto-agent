@@ -11,7 +11,8 @@ Every rule was fixed before the first scoring.
   Checked      a method's number if the reading favours it, otherwise the favoured number that keeps the most of its digits.
 BEST are the ten furthest above luck on Singapore's past draws: wins in any order minus the wins luck gives, because a method that repeats a
 digit, as chord does, has fewer orders to win with. (Plain wins were the first plan; the first run showed they aren't comparable.) Members can use
-those ten. site/4d-names.js shows how often each won, and test_members.py checks both against scores.json.
+those ten. The slime mould plays a refined rule since January 2027 (REFINED in invented.py); the first one gave the last first prize again every
+time. Frozen magnet then left the ten; no member's method used it. site/4d-names.js shows how often each won, and test_members.py checks both against scores.json.
 """
 import csv, datetime as dt, json, os, sys
 import numpy as np
@@ -21,8 +22,8 @@ import invented as I
 
 SOLAR_FILE = os.path.join(ROOT, 'solar_activity.txt')
 SOLAR = ['sunspots', 'solar_radio_flux', 'magnetic_storms']
-BEST = ['ball_diary', 'parallel_worlds', 'magic_deck', 'wind', 'riemann', 'children', 'chord', 'sandpile', 'quantum_walk', 'frozen_magnet']
-REST = ['time_mirror', 'slime_mould']                                       # tested too, so the luck check counts every one
+BEST = ['slime_mould', 'ball_diary', 'parallel_worlds', 'magic_deck', 'wind', 'riemann', 'children', 'chord', 'sandpile', 'quantum_walk']
+REST = ['frozen_magnet', 'time_mirror']                                     # tested too, so the luck check counts every one
 CHECKED = [(m, c) for m in ('chinese_bazi', 'chinese_iching', 'combined_vote') for c in ('plum_blossom', 'bazi_element')]      # as on the TOTO side
 START = 100                                                          # draws before the first pick, as in replay.py
 
@@ -65,7 +66,7 @@ class parallel_worlds(I.Base):
     def score(s): f = np.sum(s.q, 0); v = np.zeros(40); np.add.at(v, s.nxt[np.argsort(-f, kind='stable')[:30]]+np.arange(4)*10, 1); return v
 
 
-RULES = {k: globals().get(k) or getattr(I, k) for k in BEST+REST}
+RULES = {k: globals().get(k) or I.REFINED.get(k) or getattr(I, k) for k in BEST+REST}
 
 
 def inventions(firsts, start):

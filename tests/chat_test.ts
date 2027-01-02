@@ -49,8 +49,8 @@ eq("a method comes back as settings", (await call(hi))[1], { reply: "Moon it is.
   eq("mix and check are kept", (await four({ ...m, mix: "odd_even", check: "plum_blossom" }))[1].method.rules, { weights: { sunspots: 3 }, own: "8___", avoid: "04", bet: "big", mix: "odd_even", check: "plum_blossom" });
   eq("four own digits leave nothing to balance", toRules4D({ ...m, own_digits: "8118", mix: "odd_even", check: "plum_blossom" }), { weights: { sunspots: 3 }, own: "8118", avoid: "04", bet: "big" });
   eq("the 4D instructions keep every honesty and care rule", [/own_numbers|avoid_numbers|1 to 49|System 7|TOTO numbers/.test(SYSTEM_4D), SYSTEM_4D.includes(SYSTEM.slice(SYSTEM.indexOf("Never say or suggest"), SYSTEM.indexOf("The JSON object must")))], [false, true]);
-  const sql = (await Deno.readTextFile(new URL("../supabase/migrations/20261230230000_four_d_parity.sql", import.meta.url))).split("known text[]")[1].split("];")[0];
-  eq("the 4D ingredients are the ones the database takes", Object.keys(METHODS_4D).filter((k) => !k.startsWith("bazi_")).sort(), [...sql.matchAll(/'(\w+)'/g)].map((x) => x[1]).sort());
+  const sql = (await Deno.readTextFile(new URL("../supabase/migrations/20270102120000_slime_mould_4d.sql", import.meta.url))).split("known text[]")[1].split("];")[0];
+  eq("the 4D ingredients are the ones the database takes", Object.keys(METHODS_4D).filter((k) => !k.startsWith("bazi_")).sort(), [...sql.matchAll(/'(\w+)'/g)].map((x) => x[1]).filter((k) => k !== "frozen_magnet" && !k.startsWith("bazi_")).sort());
   wrap = (x) => x; await call(hi);
 }
 valid = false; eq("settings the database rejects are dropped", (await call(hi))[1].method, null); valid = true;

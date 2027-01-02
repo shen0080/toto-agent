@@ -59,14 +59,14 @@ The JSON object must look like this example, with every key present. "method" is
 {"reply": "...", "method": {"name": "Moon and lucky 8", "ingredients": [{"method": "moon_phase", "strength": 3}], "own_numbers": [8], "avoid_numbers": [4], "bet": 6, "mix": "any", "check": "none"}}`;
 
 // ---------- the 4D side ----------
-const { hot_all: _a, overdue: _b, slime_mould: _c, time_mirror: _d, ...SHARED } = METHODS;
+const { hot_all: _a, overdue: _b, frozen_magnet: _c, time_mirror: _d, ...SHARED } = METHODS;
 export const METHODS_4D: Record<string, string> = {
   hot_digits: "digits drawn most often in each place since 1991", ...SHARED,
   hot_last_50: "digits drawn most often in each place in the last 50 draws", cold_last_50: "digits drawn least often in each place in the last 50 draws",
   follows_last_draw: "digits often drawn after the last first prize", common_pairs: "digits often drawn side by side",
   hot_number: "the 4D number drawn most often", overdue_number: "the 4D number longest since last drawn",
   chord: "invented by you: digits as musical notes, picking those in harmony with the last first prize", quantum_walk: "invented by you: a quantum particle nudged round the digits by every draw",
-  frozen_magnet: "invented by you: digits pull on each other like magnets", children: "invented by you: averages of two past first prizes",
+  slime_mould: "invented by you: paths grow between first prizes that follow each other", children: "invented by you: averages of two past first prizes",
   sandpile: "invented by you: drawn digits drop sand that topples over", ball_diary: "invented by you: what followed each digit's last 8 draws",
   wind: "invented by you: the draws blow like wind across the digits", magic_deck: "invented by you: the draws shuffle a pack of cards",
 };

@@ -56,7 +56,7 @@ eq("4D names", Object.keys(D4.next.tickets).filter((k) => !k.includes("+") && na
 {
   const { ingredients } = await import("../supabase/functions/mcp/names.ts"), known = (f: string) => [...read(`supabase/migrations/${f}`).split("known text[]")[1].split("];")[0].matchAll(/'(\w+)'/g)].map((x: any) => x[1]).filter((k: string) => k !== "my_bazi").sort();
   eq("TOTO ingredients are the ones the database takes", [...ingredients("toto")].sort(), known("20261230160000_invented_methods.sql"));
-  eq("4D ingredients are the ones the database takes", [...ingredients("4d")].sort(), known("20261230230000_four_d_parity.sql"));
+  eq("4D ingredients are the ones the database takes", [...ingredients("4d")].sort(), known("20270102120000_slime_mould_4d.sql").filter((k) => k !== "frozen_magnet" && !k.startsWith("bazi_")))         // frozen magnet left the ten, but stays accepted;
 }
 eq("the member's own 八字", [OWN, Object.keys(OWN)], [Object.fromEntries(Object.keys(OWN).map((k) => [k, N[k][0]])), Object.keys(Bazi.WAYS)]);
 eq("lists start with the ticket", Object.keys(D.next.lists).filter((k) => String(D.next.lists[k].slice(0, 6).sort((a: number, b: number) => a - b)) !== String(D.next.tickets[k])), []);

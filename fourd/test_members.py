@@ -78,3 +78,7 @@ with contextlib.redirect_stdout(io.StringIO()): M.sync_gut(at(17, 59)); M.sync_g
 score = ('rpc/settle_gut_4d', dict(p_draw=last, p_win=r['first']))
 assert calls == [score, ('rpc/open_gut_4d', dict(p_draw=nxt, p_date=str(day))), score], calls
 print('4D members: all passed')
+
+# the slime mould once gave the last first prize again every time: no invention may do that
+keys = sorted(H); assert all(sum(H[b][m] == RES[a]['first'] for a, b in zip(keys, keys[1:]) if b == a+1) < len(keys)/20 for m in BEST+['time_mirror', 'frozen_magnet'])
+print('inventions: none just repeats the last first prize')
