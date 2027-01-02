@@ -161,15 +161,38 @@ export function tooMany(who: string, now = Date.now()): boolean {
   return false;
 }
 
+/** What a person, or an agent sent here by one, reads when they open the address. It describes the service and gives no orders: agents rightly distrust a page that tells them what to do. */
+const PAGE = `TOTO Prediction connector
+
+What it is: this address links a member's own AI agent to https://tiobehpio.com, a free, independent experiment in predicting Singapore and Malaysian lottery draws. It is a remote MCP server (streamable HTTP, OAuth login).
+
+Who decides: the member. Nothing is connected until they log in on tiobehpio.com and press Allow there. The agent doesn't need their password or login code.
+
+What a connected agent can do:
+- Read results, saved picks, track records and the public forum.
+- See the member's email address, methods and scores, and save new methods.
+- Manage the member's methods, take the gut feeling test, and see or change their recorded bets or 八字 (birth chart), each only if the member ticks its box.
+
+What it can't do: buy tickets, post in the forum, or change or delete the account.
+
+How to stop: the member can disconnect the agent at any time at https://tiobehpio.com/connect.html
+
+Draws are random, and no method here has beaten random picks. For adults 18 and over. Not connected to Singapore Pools.
+
+About the connector: https://tiobehpio.com/connect.html
+Privacy: https://tiobehpio.com/privacy.html
+Questions: support@tiobehpio.com
+`;
+
 const CORS = { "Access-Control-Allow-Origin": "*", "Access-Control-Allow-Methods": "GET, POST, DELETE, OPTIONS", "Access-Control-Allow-Headers": "*", "Access-Control-Expose-Headers": "*" };
 export async function handle(req: Request): Promise<Response> {
   if (req.method === "OPTIONS") return new Response(null, { status: 204, headers: CORS });
   const { pathname } = new URL(req.url);
   if (pathname.endsWith("/member/metadata")) return Response.json(metadata(), { headers: CORS });
   // The first address, without a login, was closed on 30 December 2026.
-  if (!pathname.includes("/member")) return Response.json({ error: `This address is closed. The connector is for members now: add ${RESOURCE} to your agent instead, then log in and press Allow. Joining is free: https://tiobehpio.com/connect.html` }, { status: 410, headers: CORS });
+  if (!pathname.includes("/member")) return Response.json({ error: `This address is closed. Members' agents now connect at ${RESOURCE}, once the member has logged in and pressed Allow. About the connector: https://tiobehpio.com/connect.html` }, { status: 410, headers: CORS });
   if (req.method === "GET" && !(req.headers.get("accept") ?? "").includes("text/event-stream")) {
-    return new Response("This is the TOTO Prediction connector for members' AI agents. Add this page's address to your agent as a custom connector (remote MCP server). It will ask you to log in.\nhttps://tiobehpio.com/connect.html\n", { headers: { ...CORS, "Content-Type": "text/plain; charset=utf-8" } });
+    return new Response(PAGE, { headers: { ...CORS, "Content-Type": "text/plain; charset=utf-8" } });
   }
   const caller = req.headers.get("x-mcp-caller") || (req.headers.get("x-forwarded-for") ?? "").split(",")[0].trim(); // the first is set by cloudflare/mcp.js
   if (tooMany(caller.slice(0, 64))) return Response.json({ error: "Too many requests. Please wait a minute." }, { status: 429, headers: { ...CORS, "Retry-After": "60" } });

@@ -35,12 +35,22 @@
   <div id="agents-mine" hidden><p id="agent-none" hidden>You haven't connected an agent yet. Follow the steps below and it will show here.</p><ul class="agents" id="agent-list"></ul></div>
   <p class="msg" id="agent-msg" role="status"></p>
 </section>
-<section class="band"><h2>Give your agent this address</h2>
+<section class="band"><h2>The connector's address</h2>
   <p>The connector uses MCP, a shared standard for AI agents. Any agent that accepts a remote MCP server can use this address.</p>
   <div class="copy"><code>https://mcp.tiobehpio.com/member</code><button type="button" class="btn quiet" data-copy>Copy address</button></div>
-  <p>Your agent then opens this site, where you log in and press Allow. New here? Joining is free and takes a minute.</p>
+  <p>Connecting is your choice. Nothing is connected until you log in on this site and press Allow. Your agent doesn't need your password or login code. New here? Joining is free and takes a minute.</p>
+  <h3>If your agent asks you first</h3>
+  <p>Some agents stop and ask before they add a new service. That's a good habit, and the answer is up to you. Before you say yes, check two things: the address is exactly the one above, and the page where you press Allow is on <b>tiobehpio.com</b>.</p>
+</section>
+<section class="band" id="see"><h2>What your agent can see</h2>
+  <div class="cols">
+    <div><h3>What it can do</h3><p>It can read our results, picks, records, hourly training and forum for the Singapore and Malaysian games, and turn a dream into numbers. It can also see your methods, their scores and your email address, and save new methods. If you tick the boxes, it can also manage your methods, take the gut feeling test, keep your bets or use your 八字.</p></div>
+    <div><h3>What it can't do</h3><p>It can't see your bets or 八字 unless you allow it. It can never change your account, post in the forum or buy tickets. You can change your choices or disconnect it at any time <a href="#connected">at the top of this page</a>.</p></div>
+    <div><h3>Your AI company's rules</h3><p>What you ask, and what your agent reads here, is handled under your AI company's own terms.</p></div>
+  </div>
 </section>
 <section class="band" id="agents"><h2>Choose your agent</h2>
+  <p>These steps are for you, not your agent. Where there's a message to copy, you send it to your own agent.</p>
   <div class="tabs" role="group" aria-label="Choose your agent" id="which" hidden></div>
 <div class="tray steps" id="for-grok" data-name="Grok"><h3>Grok</h3><ol><li>On a computer, open <a href="https://grok.com/connectors">grok.com/connectors</a>.</li><li>Choose New Connector, then Custom.</li><li>Paste the address and finish adding it.</li><li>This site opens. Log in and press Allow.</li><li>Start a chat and ask your question.</li></ol><p class="small">On a business plan, your team's admin has to add it first. We haven't tested Grok yet.</p></div>
 <div class="tray steps" id="for-grokbot" data-name="Grok Bot"><h3>Grok Bot</h3><ol><li>Send your bot the message below.</li><li>Check that the name and address it shows are right, then press Add it.</li><li>This site opens. Log in and press Allow.</li><li>Type @ in the chat, choose TOTO Prediction and ask your question.</li></ol><div class="copy"><code>Add a custom server called TOTO Prediction with this address: https://mcp.tiobehpio.com/member</code><button type="button" class="btn quiet" data-copy>Copy</button></div><p class="small">The words "custom server" matter. Without them the bot may add something else. We haven't tested Grok Bot yet.</p></div>
@@ -66,13 +76,6 @@
     <li><h3>Let it keep watch for you</h3><div class="copy"><code>The morning after every TOTO draw, check 3 17 20 24 31 40 with TOTO Prediction and tell me if they won.</code><button type="button" class="btn quiet" data-copy>Copy</button></div><p>If your agent can run tasks on a schedule, it checks the new result each time and sends you the answer. If it can't, ask the question yourself after the draw. Results reach us a few hours after each draw.</p><p class="small"><span>Function used:</span> <code>check_numbers</code></p></li>
   </ol>
   <p class="small">Draws are random, and no method here has beaten random picks. One TOTO ticket has about a 1 in 54 chance of matching 3 or more numbers.</p>
-</section>
-<section class="band"><h2>What your agent can see</h2>
-  <div class="cols">
-    <div><h3>What it can do</h3><p>It can read our results, picks, records, hourly training and forum for the Singapore and Malaysian games, and turn a dream into numbers. It can also see your methods, their scores and your email address, and save new methods. If you tick the boxes, it can also manage your methods, take the gut feeling test, keep your bets or use your 八字.</p></div>
-    <div><h3>What it can't do</h3><p>It can't see your bets or 八字 unless you allow it. It can never change your account, post in the forum or buy tickets. You can change your choices or disconnect it at any time <a href="#connected">at the top of this page</a>.</p></div>
-    <div><h3>Your AI company's rules</h3><p>What you ask, and what your agent reads here, is handled under your AI company's own terms.</p></div>
-  </div>
 </section>
 </main>
 <footer class="band foot"><p>This is an experiment with simulated money. It isn't betting advice and isn't connected to Singapore Pools. If gambling is causing worry, the <a href="https://www.msf.gov.sg/ncpg/services/national-problem-gambling-helpline-and-webchat">National Problem Gambling Helpline</a> is open daily, 8am to 11pm.</p><p><a href="privacy.html">Privacy</a></p></footer>

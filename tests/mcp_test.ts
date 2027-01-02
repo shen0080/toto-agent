@@ -130,7 +130,7 @@ for (const v of ["2025-03-26", "2025-06-18", "2025-11-25"]) {
   eq(`an agent on the ${v} protocol`, [x[0], x[1].includes(`"protocolVersion":"${v}"`)], [200, true]);
 }
 eq("the old way of calling a function", /"text":"\{\\"game\\":\\"Singapore TOTO\\"/.test((await post({ jsonrpc: "2.0", id: 2, method: "tools/call", params: { name: "get_results", arguments: { game: "toto" } } }))[1]), true);
-eq("opened in a browser", /members' AI agents/.test(await (await real(url)).text()), true);
+eq("the address opened in a browser describes itself and gives no orders", await real(url).then(async (x) => { const t = await x.text(); return [x.status, /can't do/.test(t), /support@tiobehpio\.com/.test(t), /add this|you must|ignore|verified/i.test(t)]; }), [200, true, true, false]);
 eq("one caller can't flood it", [Array.from({ length: 241 }, () => tooMany("x")).at(-1), tooMany("x", Date.now() + 61_000)], [true, false]);
 down = true; const now = Date.now; Date.now = () => now() + 6 * 60_000;
 eq("the last good copy is used when the site is down", /"draw\\":/.test((await post({ jsonrpc: "2.0", id: 3, method: "tools/call", params: { name: "get_results", arguments: { game: "toto" } } }))[1]), true);
