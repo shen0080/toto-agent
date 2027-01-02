@@ -1,5 +1,5 @@
 {
- "updated": "2027-01-02T09:43:27+08:00",
+ "updated": "2027-01-02T13:17:54+08:00",
  "chance": 0.01863754500202234,
  "last_draw": 4248,
  "next": {
@@ -1214,17 +1214,17 @@
   }
  ],
  "training": {
-  "updated": "2027-01-02T08:46:24+08:00",
+  "updated": "2027-01-02T13:15:57+08:00",
   "blocks": 63,
-  "formulas": 23520628,
+  "formulas": 24685413,
   "real": {
-   "replays": 1428,
-   "average": 0.7346090548368864,
+   "replays": 1476,
+   "average": 0.7345079473625152,
    "best": 0.8104138851802403
   },
   "fake": {
-   "replays": 1428,
-   "average": 0.7356521873546926,
+   "replays": 1476,
+   "average": 0.7355090267903122,
    "best": 0.8331108144192256
   },
   "chance": 0.7346938775510204,
@@ -3613,11 +3613,6 @@
     "net": -778
    },
    {
-    "method": "slime_mould",
-    "wins": 23,
-    "net": -668
-   },
-   {
     "method": "time_mirror",
     "wins": 22,
     "net": -733
@@ -3631,6 +3626,11 @@
     "method": "frozen_magnet",
     "wins": 21,
     "net": -728
+   },
+   {
+    "method": "slime_mould",
+    "wins": 20,
+    "net": -848
    },
    {
     "method": "children",
@@ -3933,10 +3933,10 @@
       "tops": 0
      },
      "slime_mould": {
-      "wins": 115,
-      "prizes": 17961,
+      "wins": 122,
+      "prizes": 9760,
       "waiting": 0,
-      "best": 6501,
+      "best": 575,
       "tops": 0
      },
      "time_mirror": {
@@ -4270,8 +4270,8 @@
       "tops": 0
      },
      "slime_mould": {
-      "wins": 41,
-      "prizes": 2420,
+      "wins": 31,
+      "prizes": 1525,
       "waiting": 0,
       "best": 190,
       "tops": 0
@@ -4607,10 +4607,10 @@
       "tops": 0
      },
      "slime_mould": {
-      "wins": 62,
-      "prizes": null,
-      "waiting": 1,
-      "best": 460,
+      "wins": 48,
+      "prizes": 8511,
+      "waiting": 0,
+      "best": 1651,
       "tops": 0
      },
      "time_mirror": {
@@ -4944,10 +4944,10 @@
       "tops": 0
      },
      "slime_mould": {
-      "wins": 79,
+      "wins": 69,
       "prizes": null,
       "waiting": 1,
-      "best": 6156,
+      "best": 2608,
       "tops": 0
      },
      "time_mirror": {
@@ -5281,10 +5281,10 @@
       "tops": 0
      },
      "slime_mould": {
-      "wins": 112,
+      "wins": 98,
       "prizes": null,
       "waiting": 1,
-      "best": 8820,
+      "best": 10935,
       "tops": 0
      },
      "time_mirror": {
@@ -5618,10 +5618,10 @@
       "tops": 0
      },
      "slime_mould": {
-      "wins": 138,
+      "wins": 130,
       "prizes": null,
-      "waiting": 1,
-      "best": 12134,
+      "waiting": 2,
+      "best": 14672,
       "tops": 0
      },
      "time_mirror": {
@@ -5955,10 +5955,10 @@
       "tops": 0
      },
      "slime_mould": {
-      "wins": 176,
+      "wins": 161,
       "prizes": null,
-      "waiting": 3,
-      "best": 16198,
+      "waiting": 2,
+      "best": 19159,
       "tops": 0
      },
      "time_mirror": {
@@ -6021,7 +6021,7 @@
     "expected": 155.08100964715211,
     "low": 133,
     "high": 178,
-    "best_by_luck": 0.8499891066520757
+    "best_by_luck": 0.9780372990275145
    }
   },
   "expected": 19.53214716211941,

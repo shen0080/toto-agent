@@ -1,6 +1,6 @@
 {
  "game": "star",
- "updated": "2027-01-02T09:44:50+08:00",
+ "updated": "2027-01-02T13:19:24+08:00",
  "last_draw": 20261230,
  "last": {
   "date": "2026-12-30",
@@ -738,14 +738,6 @@
     "luck": 0.9528125,
     "money_luck": 0.9365125
    },
-   "slime_mould": {
-    "wins": 23,
-    "spent": 1249,
-    "prizes": 264,
-    "best": 28,
-    "luck": 0.4410525,
-    "money_luck": 0.2061
-   },
    "time_mirror": {
     "wins": 18,
     "spent": 1249,
@@ -769,6 +761,14 @@
     "best": 28,
     "luck": 0.1632725,
     "money_luck": 0.1651575
+   },
+   "slime_mould": {
+    "wins": 20,
+    "spent": 1249,
+    "prizes": 210,
+    "best": 28,
+    "luck": 0.69234,
+    "money_luck": 0.52496
    },
    "children": {
     "wins": 23,
@@ -815,17 +815,17 @@
   "rich_by_luck": 0.6414834566429484
  },
  "training": {
-  "updated": "2027-01-02T08:46:07+08:00",
+  "updated": "2027-01-02T13:16:21+08:00",
   "blocks": 63,
-  "formulas": 17510787,
+  "formulas": 18257657,
   "chance": 0.72,
   "real": {
-   "replays": 952,
-   "average": 0.7155114674120989
+   "replays": 996,
+   "average": 0.7153461964991569
   },
   "fake": {
-   "replays": 952,
-   "average": 0.7226345453604882
+   "replays": 996,
+   "average": 0.7224811697569492
   }
  },
  "live": {
